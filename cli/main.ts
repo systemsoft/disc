@@ -578,6 +578,8 @@ const COMMAND_HELP: Record<string, string> = {
       --jwt-secret ${gray("<key>")} ${gray(".".repeat(7))} JWT signing secret (enables auth)
       --read-only ${gray(".".repeat(14))} Refuse writes (DDL + INSERT/UPDATE/DELETE)
       --require-auth ${gray(".".repeat(11))} Reject unauthenticated requests on protected routes
+      --require-email-verification ${gray(".")} Refuse sign-in and reset until the email is verified
+      ${" ".repeat(30)} (needs DISC_EMAIL_BASE_URL)
       --service-token ${gray("<tok>")} ${gray(".".repeat(4))} Static bearer token for a trusted backend (≥32 bytes; bypasses
       ${" ".repeat(30)} access policies on /query and /transaction/*). Visible in \`ps\`;
       ${" ".repeat(30)} prefer DISC_SERVICE_TOKEN
@@ -678,6 +680,7 @@ async function main() {
       /*** Instance-level security toggles (gh/geldata#5234). Each pairs with a `DISC_*` env var and
            a `[server]` key in `disc.toml`; the CLI flag wins over both when supplied. ***/
       "require-auth",
+      "require-email-verification",
       "rollback",
       "rust",
       "skip-postgres",
@@ -1144,6 +1147,7 @@ async function main() {
           port: args.port ? parseInt(args.port) : undefined,
           readOnly: args["read-only"],
           requireAuth: args["require-auth"],
+          requireEmailVerification: args["require-email-verification"],
           schemaDir: args["schema-dir"],
           schemaFile: args.schema,
           serviceToken: args["service-token"],

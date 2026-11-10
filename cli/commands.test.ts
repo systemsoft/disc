@@ -389,6 +389,23 @@ Deno.test("applySecurityToggleEnvVars — sets DISC_TRUST_PROXY when --trust-pro
   }
 });
 
+Deno.test("applySecurityToggleEnvVars — sets DISC_REQUIRE_EMAIL_VERIFICATION when --require-email-verification is on", async () => {
+  const { applySecurityToggleEnvVars } = await import("./commands.ts");
+  const env = new EnvMock();
+
+  try {
+    env.clear("DISC_REQUIRE_EMAIL_VERIFICATION");
+
+    applySecurityToggleEnvVars({}); /*** no flag: nothing set ***/
+    assertEquals(Deno.env.get("DISC_REQUIRE_EMAIL_VERIFICATION"), undefined);
+
+    applySecurityToggleEnvVars({ requireEmailVerification: true });
+    assertEquals(Deno.env.get("DISC_REQUIRE_EMAIL_VERIFICATION"), "true");
+  } finally {
+    env.restore();
+  }
+});
+
 Deno.test("applySecurityToggleEnvVars — leaves env vars untouched when flags are absent or false", async () => {
   const { applySecurityToggleEnvVars } = await import("./commands.ts");
   const env = new EnvMock();

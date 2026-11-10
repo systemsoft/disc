@@ -87,6 +87,7 @@ export const AUTH_PUBLIC_ROUTES: ReadonlySet<string> = new Set([
   "reset",
   "reset/confirm",
   "verify",
+  "verify/resend",
   "webauthn/login/begin",
   "webauthn/login/finish"
 ]);
@@ -864,6 +865,43 @@ export class AuthRoutes {
         await this.provider.resetPassword(reset_token, new_password);
 
         return new Response(JSON.stringify({ success: true }), {
+          headers: { "Content-Type": "application/json" },
+          status: 200
+        });
+      } catch (error) {
+        return this.handleError(error);
+      }
+    };
+  }
+
+  /**
+   * Re-send the email-verification link. Public, rate-limited like
+   * `/auth/reset`. Body: `{ email: "..." }`. Answers the same 200 whether
+   * the email is unknown, already verified or unverified, so it can't be
+   * used to probe account state; only an unverified account gets a new
+   * token, which retires the old one and fires `EmailVerificationRequested`.
+   */
+  resendVerification(): (request: Request) => Promise<Response> {
+    return async (request: Request) => {
+      const limited = this.checkRateLimit(request);
+
+      if (limited)
+        return limited;
+
+      try {
+        const body = await request.json();
+        const { email } = body;
+
+        if (!email) {
+          return new Response(JSON.stringify({ error: "Email is required" }), {
+            headers: { "Content-Type": "application/json" },
+            status: 400
+          });
+        }
+
+        await this.provider.resendVerification(String(email));
+
+        return new Response(JSON.stringify({ message: "Verification email sent", success: true }), {
           headers: { "Content-Type": "application/json" },
           status: 200
         });

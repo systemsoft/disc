@@ -36,6 +36,9 @@ const stubProvider = {
   resetPassword() {
     return Promise.resolve();
   },
+  resendVerification() {
+    return Promise.resolve(null);
+  },
   resetPasswordRequest() {
     return Promise.resolve("plaintext-token");
   }
@@ -75,6 +78,33 @@ Deno.test("AuthRoutes - login is rate-limited after burst is exhausted (P0-05)",
   assertEquals(r4.status, 429);
   assertEquals(r4.headers.get("Retry-After"), "60");
   await r4.body?.cancel();
+
+  routes.dispose();
+});
+
+Deno.test("AuthRoutes - verify/resend is rate-limited, sharing the bucket with reset", async () => {
+  const limiter = new RateLimiter({ burstSize: 2, requestsPerMinute: 60 });
+  const routes = new AuthRoutes(stubProvider, stubMiddleware, { rateLimiter: limiter });
+
+  const mk = (path: string) =>
+    new Request(`http://localhost/auth/${path}`, {
+      body: JSON.stringify({ email: "a@b.com" }),
+      headers: { "content-type": "application/json" },
+      method: "POST"
+    });
+
+  const r1 = await routes.resetPasswordRequest()(mk("reset"));
+  const r2 = await routes.resendVerification()(mk("verify/resend"));
+
+  for (const r of [r1, r2]) {
+    assertEquals(r.status, 200);
+    await r.body?.cancel();
+  }
+
+  const r3 = await routes.resendVerification()(mk("verify/resend"));
+  assertEquals(r3.status, 429);
+  assertEquals(r3.headers.get("Retry-After"), "60");
+  assertEquals(await r3.json(), { code: "RATE_LIMIT_EXCEEDED", error: "Too many requests" });
 
   routes.dispose();
 });

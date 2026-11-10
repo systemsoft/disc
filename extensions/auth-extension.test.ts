@@ -131,10 +131,10 @@ Deno.test("AuthExtensionAdapter - metadata description is set", () => {
 
 // ── Routes ────────────────────────────────────────────────────────────
 
-Deno.test("AuthExtensionAdapter - getRoutes returns exactly 9 routes", () => {
+Deno.test("AuthExtensionAdapter - getRoutes returns exactly 10 routes", () => {
   const adapter = makeAdapter();
   const routes = adapter.getRoutes();
-  assertEquals(routes.length, 9);
+  assertEquals(routes.length, 10);
 });
 
 Deno.test("AuthExtensionAdapter - getRoutes includes /auth/register", () => {
@@ -189,6 +189,12 @@ Deno.test("AuthExtensionAdapter - getRoutes includes /auth/verify", () => {
   const adapter = makeAdapter();
   const paths = adapter.getRoutes().map(r => r.path);
   assertEquals(paths.includes("/auth/verify"), true);
+});
+
+Deno.test("AuthExtensionAdapter - getRoutes includes POST /auth/verify/resend", () => {
+  const adapter = makeAdapter();
+  const route = adapter.getRoutes().find(r => r.path === "/auth/verify/resend");
+  assertEquals(route?.method, "POST");
 });
 
 // ── Lifecycle ─────────────────────────────────────────────────────────

@@ -13,6 +13,7 @@ import { AuthRoutes } from "../auth/integration.ts";
 import { AuthMiddleware } from "../auth/middleware.ts";
 import { PgPoolDatabaseAdapter } from "../auth/pg-database-adapter.ts";
 import { AuthProvider } from "../auth/provider.ts";
+import type { AuthConfig } from "../auth/types.ts";
 import type { Schema } from "../compiler/context.ts";
 import { mergeSchemaAdditions } from "../compiler/context.ts";
 import { createExtensionContext } from "../extensions/context.ts";
@@ -23,6 +24,7 @@ import { bootstrapStdlib } from "../lib/stdlib-sql.ts";
 import { PostgresInstance } from "../postgres/instance.ts";
 import { logger } from "../postgres/logger.ts";
 import { BinaryProtocolServer } from "../protocol/binary-server.ts";
+import type { SmtpConfig } from "../smtp/types.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { MigrationEngine } from "../migration/engine.ts";
 import { MigrationTracker } from "../migration/tracker.ts";
@@ -852,24 +854,8 @@ export class DiscServer {
     const adapter = new PgPoolDatabaseAdapter(this.auth_db);
     await adapter.connect();
 
-    // Build auth config
-    const authConfig = {
-      jwtSecret: this.config.jwtSecret,
-      jwtIssuer: this.config.authConfig?.jwtIssuer,
-      jwtAudience: this.config.authConfig?.jwtAudience,
-      tokenExpiry: this.config.authConfig?.tokenExpiry,
-      bcryptRounds: this.config.authConfig?.bcryptRounds,
-      sessionTimeout: this.config.authConfig?.sessionTimeout,
-      allowRegistration: this.config.authConfig?.allowRegistration,
-      requireEmailVerification: this
-        .config
-        .authConfig
-        ?.requireEmailVerification,
-      passwordMinLength: this.config.authConfig?.passwordMinLength
-    };
-
     // Initialize provider (creates tables + crypto key)
-    this.authProvider = new AuthProvider(authConfig, adapter);
+    this.authProvider = new AuthProvider(buildAuthConfig(this.config), adapter);
     await this.authProvider.initialize();
 
     // Create middleware and routes
@@ -1150,6 +1136,28 @@ export function checkServiceToken(
 }
 
 /**
+ * Map the server config onto the `AuthProvider` config. Exported so the
+ * hand-off (including the email settings from `readAuthEmailEnv`) is
+ * testable without a database.
+ */
+export function buildAuthConfig(config: Pick<Types.ServerConfig, "authConfig" | "jwtSecret">): AuthConfig {
+  return {
+    jwtSecret: config.jwtSecret,
+    jwtIssuer: config.authConfig?.jwtIssuer,
+    jwtAudience: config.authConfig?.jwtAudience,
+    tokenExpiry: config.authConfig?.tokenExpiry,
+    bcryptRounds: config.authConfig?.bcryptRounds,
+    sessionTimeout: config.authConfig?.sessionTimeout,
+    allowRegistration: config.authConfig?.allowRegistration,
+    requireEmailVerification: config.authConfig?.requireEmailVerification,
+    passwordMinLength: config.authConfig?.passwordMinLength,
+    smtp: config.authConfig?.smtp,
+    emailBaseUrl: config.authConfig?.emailBaseUrl,
+    branding: config.authConfig?.branding
+  };
+}
+
+/**
  * Order-sensitive equality for two optional string arrays. `undefined`
  * and `[]` are treated as equal — both mean "no allowlist set".
  */
@@ -1341,6 +1349,13 @@ export function buildEnvOptions(
     config.binaryPassword = binaryPassword;
   }
 
+  /*** Auth email (SMTP transport, link base URL, app name). Throws on a half-configured
+       transport; with nothing set, `authConfig` stays undefined exactly as before. ***/
+  const authEmail = readAuthEmailEnv();
+  if (Object.keys(authEmail).length > 0) {
+    config.authConfig = authEmail;
+  }
+
   return config;
 }
 
@@ -1363,6 +1378,153 @@ function parseBoolEnv(key: string): boolean | undefined {
     return false;
   }
   return undefined;
+}
+
+/*** What `readAuthEmailEnv` reads into `authConfig`. ***/
+type AuthEmailEnv = Pick<Types.AuthServerConfig, "branding" | "emailBaseUrl" | "requireEmailVerification" | "smtp">;
+
+/**
+ * Read the auth email settings `disc serve` hands to the `AuthProvider`:
+ *
+ *   - `DISC_SMTP_HOST` / `DISC_SMTP_PORT` / `DISC_SMTP_SECURE` — transport
+ *   - `DISC_SMTP_USER` / `DISC_SMTP_PASSWORD` — AUTH credentials (both or neither)
+ *   - `DISC_SMTP_FROM` — default From address (required with a host)
+ *   - `DISC_EMAIL_BASE_URL` — base for reset/verification/magic links
+ *   - `DISC_AUTH_APP_NAME` — `branding.appName` in subjects and bodies
+ *   - `DISC_REQUIRE_EMAIL_VERIFICATION` — `requireEmailVerification` (needs a base URL)
+ *
+ * Empty values count as unset (the `disc deploy` env template ships them
+ * blank). Throws a descriptive error on a half-configured transport, a
+ * base URL that isn't absolute http(s), or verification required without
+ * a base URL, so `serve` refuses to boot instead of silently never sending
+ * mail. Error messages never include the password.
+ */
+export function readAuthEmailEnv(): AuthEmailEnv {
+  const read = (key: string): string | undefined => {
+    const value = Deno.env.get(key)?.trim();
+    return value ? value : undefined;
+  };
+
+  const host = read("DISC_SMTP_HOST");
+  const portRaw = read("DISC_SMTP_PORT");
+  const secureRaw = read("DISC_SMTP_SECURE");
+  const user = read("DISC_SMTP_USER");
+  /*** Not trimmed: whitespace can be part of a password. ***/
+  const pass = Deno.env.get("DISC_SMTP_PASSWORD") || undefined;
+  const from = read("DISC_SMTP_FROM");
+  const emailBaseUrl = read("DISC_EMAIL_BASE_URL");
+  const appName = read("DISC_AUTH_APP_NAME");
+
+  const result: AuthEmailEnv = {};
+
+  if (emailBaseUrl !== undefined) {
+    let protocol = "";
+    try {
+      protocol = new URL(emailBaseUrl).protocol;
+    } catch {
+      /*** not an absolute URL — reported below ***/
+    }
+    if (protocol !== "http:" && protocol !== "https:") {
+      throw new Error(
+        `DISC_EMAIL_BASE_URL must be an absolute http:// or https:// URL (e.g. https://app.example.com); got ${JSON.stringify(emailBaseUrl)}.`
+      );
+    }
+    result.emailBaseUrl = emailBaseUrl;
+  }
+
+  if (appName !== undefined) {
+    result.branding = { appName };
+  }
+
+  if (read("DISC_REQUIRE_EMAIL_VERIFICATION") !== undefined) {
+    const requireVerification = parseBoolEnv("DISC_REQUIRE_EMAIL_VERIFICATION");
+
+    if (requireVerification === undefined) {
+      throw new Error(
+        `DISC_REQUIRE_EMAIL_VERIFICATION must be true/false (or 1/0, yes/no); got ${JSON.stringify(Deno.env.get("DISC_REQUIRE_EMAIL_VERIFICATION"))}.`
+      );
+    }
+
+    if (requireVerification) {
+      if (emailBaseUrl === undefined) {
+        throw new Error(
+          "DISC_EMAIL_BASE_URL is required when DISC_REQUIRE_EMAIL_VERIFICATION is on: verification emails " +
+            "link to <base>/auth/verify?token=…, and without it nobody could ever verify (e.g. https://app.example.com)."
+        );
+      }
+
+      result.requireEmailVerification = true;
+    }
+  }
+
+  const smtpKeysSet = [
+    ["DISC_SMTP_PORT", portRaw],
+    ["DISC_SMTP_SECURE", secureRaw],
+    ["DISC_SMTP_USER", user],
+    ["DISC_SMTP_PASSWORD", pass],
+    ["DISC_SMTP_FROM", from]
+  ]
+    .filter(([, value]) => value !== undefined)
+    .map(([key]) => key);
+
+  if (host === undefined) {
+    if (smtpKeysSet.length > 0) {
+      throw new Error(
+        `DISC_SMTP_HOST is required when other SMTP settings are set (found ${smtpKeysSet.join(", ")}). ` +
+          "Set DISC_SMTP_HOST or unset the DISC_SMTP_* variables."
+      );
+    }
+    return result;
+  }
+
+  if (from === undefined) {
+    throw new Error(
+      "DISC_SMTP_FROM is required when DISC_SMTP_HOST is set (the default From address, e.g. \"App <no-reply@example.com>\")."
+    );
+  }
+
+  if (emailBaseUrl === undefined) {
+    throw new Error(
+      "DISC_EMAIL_BASE_URL is required when DISC_SMTP_HOST is set: password-reset, verification and " +
+        "magic-link emails build their links from it (e.g. https://app.example.com)."
+    );
+  }
+
+  if ((user === undefined) !== (pass === undefined)) {
+    throw new Error(
+      user === undefined ?
+        "DISC_SMTP_USER is required when DISC_SMTP_PASSWORD is set." :
+        "DISC_SMTP_PASSWORD is required when DISC_SMTP_USER is set."
+    );
+  }
+
+  const smtp: SmtpConfig = { from, host };
+
+  if (portRaw !== undefined) {
+    const port = /^\d+$/.test(portRaw) ? parseInt(portRaw, 10) : NaN;
+    if (!(port >= 1 && port <= 65535)) {
+      throw new Error(`DISC_SMTP_PORT must be an integer between 1 and 65535; got ${JSON.stringify(portRaw)}.`);
+    }
+    smtp.port = port;
+  }
+
+  if (secureRaw !== undefined) {
+    const secure = parseBoolEnv("DISC_SMTP_SECURE");
+    if (secure === undefined) {
+      throw new Error(
+        `DISC_SMTP_SECURE must be true/false (or 1/0, yes/no); got ${JSON.stringify(secureRaw)}. ` +
+          "true = implicit TLS on connect (port 465); false = STARTTLS when offered (port 587)."
+      );
+    }
+    smtp.secure = secure;
+  }
+
+  if (user !== undefined && pass !== undefined) {
+    smtp.auth = { pass, user };
+  }
+
+  result.smtp = smtp;
+  return result;
 }
 
 /**

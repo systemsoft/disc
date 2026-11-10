@@ -495,6 +495,8 @@ export class HttpServer extends HttpRouteHandlers {
         return await this.authRoutes.resetPassword()(request);
       case "verify":
         return await this.authRoutes.verifyEmail()(request);
+      case "verify/resend":
+        return await this.authRoutes.resendVerification()(request);
       case "anonymous":
         return await this.authRoutes.loginAnonymous()(request);
       case "upgrade":

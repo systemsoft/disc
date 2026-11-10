@@ -5,10 +5,17 @@
  * Server types and interfaces for Disc database
  */
 
+import type { AuthBrandingConfig } from "../auth/types.ts";
 import type { Schema } from "../compiler/context.ts";
 import type { Extension } from "../extensions/types.ts";
+import type { SmtpConfig } from "../smtp/types.ts";
 
 export interface AuthServerConfig {
+  /*** Auth email (password reset, verification, magic link). Read from `DISC_SMTP_*`,
+       `DISC_EMAIL_BASE_URL` and `DISC_AUTH_APP_NAME` by `readAuthEmailEnv`. ***/
+  branding?: AuthBrandingConfig;
+  emailBaseUrl?: string;
+  smtp?: SmtpConfig;
   jwtIssuer?: string;
   jwtAudience?: string;
   tokenExpiry?: number;

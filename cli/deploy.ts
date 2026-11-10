@@ -193,6 +193,37 @@ export class DeployCommand {
       DISC_ENABLE_ACCESS_POLICIES="false"
 
       # =============================================================================
+      # Auth Email (password reset, verification, magic link)
+      # =============================================================================
+
+      # SMTP server. Leave blank to send no auth email. Setting a host requires
+      # DISC_SMTP_FROM and DISC_EMAIL_BASE_URL, or serve refuses to start.
+      DISC_SMTP_HOST=""
+
+      # SMTP port (default 587 with STARTTLS, 465 when DISC_SMTP_SECURE=true)
+      DISC_SMTP_PORT=""
+
+      # Use TLS on connect (port 465 style) instead of STARTTLS (true/false)
+      DISC_SMTP_SECURE=""
+
+      # SMTP AUTH credentials (set both or neither)
+      DISC_SMTP_USER=""
+      DISC_SMTP_PASSWORD=""
+
+      # Default From address, e.g. "App <no-reply@example.com>"
+      DISC_SMTP_FROM=""
+
+      # Your app's origin; emails link to <url>/auth/reset?token=…
+      DISC_EMAIL_BASE_URL=""
+
+      # App name shown in email subjects and bodies
+      DISC_AUTH_APP_NAME=""
+
+      # Refuse sign-in and password reset until the email is verified; register
+      # mails <DISC_EMAIL_BASE_URL>/auth/verify?token=… (requires DISC_EMAIL_BASE_URL)
+      DISC_REQUIRE_EMAIL_VERIFICATION=""
+
+      # =============================================================================
       # Logging
       # =============================================================================
 

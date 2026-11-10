@@ -131,6 +131,7 @@ Available when `jwtSecret` is configured and `enableAuth` is not `false`.
 | POST   | `/auth/reset`         | Request password reset    |
 | POST   | `/auth/reset/confirm` | Confirm password reset    |
 | GET    | `/auth/verify`        | Verify email address      |
+| POST   | `/auth/verify/resend` | Re-send verification link |
 
 Admin operations on other users accept only the service token (`serviceToken` / `DISC_SERVICE_TOKEN`) as `Authorization: Bearer <token>`, never a user JWT, and are refused when no service token is configured:
 
@@ -207,32 +208,49 @@ Connect via WebSocket upgrade on the server URL. Messages are JSON objects with 
 
 ### Environment Variables
 
-| Variable                      | Maps To                               |
-| ----------------------------- | ------------------------------------- |
-| `DISC_HOST`                   | `host`                                |
-| `DISC_PORT`                   | `port`                                |
-| `DATABASE_URL`                | `databaseUrl`                         |
-| `DISC_MAX_CONNECTIONS`        | `maxConnections`                      |
-| `DISC_REQUEST_TIMEOUT`        | `requestTimeout`                      |
-| `DISC_ENABLE_CORS`            | `enableCors`                          |
-| `DISC_CORS_ORIGINS`           | `corsOrigins` (comma-separated)       |
-| `DISC_ENABLE_WEBSOCKETS`      | `enableWebsockets`                    |
-| `DISC_JWT_SECRET`             | `jwtSecret`                           |
-| `DISC_ENABLE_AUTH`            | `enableAuth`                          |
-| `DISC_ENABLE_ACCESS_POLICIES` | `enableAccessPolicies`                |
-| `DISC_CACHE_MAX_SIZE`         | `cacheMaxSize`                        |
-| `DISC_SLOW_QUERY_MS`          | `slowQueryThresholdMs`                |
-| `DISC_ENABLE_METRICS`         | `enableMetrics`                       |
-| `DISC_RATE_LIMIT_RPM`         | `rateLimitRpm`                        |
-| `DISC_RATE_LIMIT_BURST`       | `rateLimitBurst`                      |
-| `DISC_PROTOCOL`               | `protocol` ("full" default/"simple")  |
-| `DISC_LOG_LEVEL`              | Logging level (DEBUG/INFO/WARN/ERROR) |
-| `DISC_LOG_FORMAT`             | Logging format ("json"/"text")        |
-| `DISC_TLS_CERT`               | TLS certificate file path             |
-| `DISC_TLS_KEY`                | TLS key file path                     |
-| `DISC_TLS_REDIRECT`           | Enable HTTP-to-HTTPS redirect         |
-| `DISC_TLS_REDIRECT_PORT`      | HTTP redirect listen port             |
-| `DISC_EXPLAIN_CACHE_TTL`      | EXPLAIN plan cache TTL in ms          |
+| Variable                          | Maps To                               |
+| --------------------------------- | ------------------------------------- |
+| `DISC_HOST`                       | `host`                                |
+| `DISC_PORT`                       | `port`                                |
+| `DATABASE_URL`                    | `databaseUrl`                         |
+| `DISC_MAX_CONNECTIONS`            | `maxConnections`                      |
+| `DISC_REQUEST_TIMEOUT`            | `requestTimeout`                      |
+| `DISC_ENABLE_CORS`                | `enableCors`                          |
+| `DISC_CORS_ORIGINS`               | `corsOrigins` (comma-separated)       |
+| `DISC_ENABLE_WEBSOCKETS`          | `enableWebsockets`                    |
+| `DISC_JWT_SECRET`                 | `jwtSecret`                           |
+| `DISC_ENABLE_AUTH`                | `enableAuth`                          |
+| `DISC_ENABLE_ACCESS_POLICIES`     | `enableAccessPolicies`                |
+| `DISC_CACHE_MAX_SIZE`             | `cacheMaxSize`                        |
+| `DISC_SLOW_QUERY_MS`              | `slowQueryThresholdMs`                |
+| `DISC_ENABLE_METRICS`             | `enableMetrics`                       |
+| `DISC_RATE_LIMIT_RPM`             | `rateLimitRpm`                        |
+| `DISC_RATE_LIMIT_BURST`           | `rateLimitBurst`                      |
+| `DISC_PROTOCOL`                   | `protocol` ("full" default/"simple")  |
+| `DISC_LOG_LEVEL`                  | Logging level (DEBUG/INFO/WARN/ERROR) |
+| `DISC_LOG_FORMAT`                 | Logging format ("json"/"text")        |
+| `DISC_TLS_CERT`                   | TLS certificate file path             |
+| `DISC_TLS_KEY`                    | TLS key file path                     |
+| `DISC_TLS_REDIRECT`               | Enable HTTP-to-HTTPS redirect         |
+| `DISC_TLS_REDIRECT_PORT`          | HTTP redirect listen port             |
+| `DISC_EXPLAIN_CACHE_TTL`          | EXPLAIN plan cache TTL in ms          |
+| `DISC_SMTP_HOST`                  | Auth email SMTP host                  |
+| `DISC_SMTP_PORT`                  | SMTP port (default 587, or 465)       |
+| `DISC_SMTP_SECURE`                | Implicit TLS on connect (port 465)    |
+| `DISC_SMTP_USER`                  | SMTP AUTH user (with password)        |
+| `DISC_SMTP_PASSWORD`              | SMTP AUTH password (with user)        |
+| `DISC_SMTP_FROM`                  | Default From address                  |
+| `DISC_EMAIL_BASE_URL`             | Base URL for auth email links         |
+| `DISC_AUTH_APP_NAME`              | App name in auth emails (`branding`)  |
+| `DISC_REQUIRE_EMAIL_VERIFICATION` | Require a verified email to sign in   |
+
+#### Auth email
+
+With auth enabled, `disc serve` sends password-reset, verification and magic-link emails when `DISC_SMTP_HOST`, `DISC_SMTP_FROM` and `DISC_EMAIL_BASE_URL` are set. Links point at `${DISC_EMAIL_BASE_URL}/auth/reset?token=…` (and `/auth/verify`, `/auth/magic`), so the base URL is your app’s origin, not Disc’s. `DISC_SMTP_SECURE=true` connects with TLS (port 465 by default); otherwise the client connects in plaintext and upgrades via STARTTLS when the server offers it (port 587 by default). `DISC_SMTP_USER` and `DISC_SMTP_PASSWORD` go together. `DISC_EMAIL_BASE_URL` alone wires the email listener with a no-op mailer (logs instead of sending). Empty values count as unset.
+
+`DISC_REQUIRE_EMAIL_VERIFICATION=true` (or `--require-email-verification`) turns on `requireEmailVerification`: register mails `${DISC_EMAIL_BASE_URL}/auth/verify?token=…`, and sign-in (403 `EMAIL_NOT_VERIFIED`) and password reset are refused until the link is used. `POST /auth/verify/resend` mails a fresh link and retires the old one.
+
+`serve` refuses to start on a half-configured transport (any `DISC_SMTP_*` without `DISC_SMTP_HOST`, a host without `DISC_SMTP_FROM` or `DISC_EMAIL_BASE_URL`, a user without a password, a bad port or `DISC_SMTP_SECURE` value), a base URL that isn’t an absolute `http://`/`https://` URL, or `DISC_REQUIRE_EMAIL_VERIFICATION` on without `DISC_EMAIL_BASE_URL` (nobody could ever verify). These are env-only (never `disc.toml`) and restart-required. See [`smtp/README.md`](../smtp/README.md) for the client itself.
 
 ## Server Lifecycle
 

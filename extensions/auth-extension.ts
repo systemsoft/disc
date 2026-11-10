@@ -99,6 +99,11 @@ export class AuthExtensionAdapter extends BaseExtension {
         handler: (request, _authContext, info) => this.dispatch(request, info, this.authRoutes.verifyEmail()),
         method: "GET",
         path: "/auth/verify"
+      },
+      {
+        handler: (request, _authContext, info) => this.dispatch(request, info, this.authRoutes.resendVerification()),
+        method: "POST",
+        path: "/auth/verify/resend"
       }
     ];
   }

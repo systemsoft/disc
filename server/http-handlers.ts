@@ -177,6 +177,7 @@ export abstract class HttpRouteHandlers extends HttpServerBase {
         reset: "/auth/reset",
         reset_confirm: "/auth/reset/confirm",
         verify: "/auth/verify",
+        verify_resend: "/auth/verify/resend",
         anonymous: "/auth/anonymous",
         upgrade: "/auth/upgrade",
         mfa_totp_enroll: "/auth/mfa/totp/enroll",

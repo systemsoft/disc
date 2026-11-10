@@ -13,7 +13,7 @@ import * as Codegen from "../codegen/mod.ts";
 import { buildCommand, BuildOptions } from "./build.ts";
 import { buildSchemaFromIntrospection } from "../compiler/pg-introspect.ts";
 import { ConnectionPool } from "../lib/connection-pool.ts";
-import { createServerFromEnv } from "../server/server.ts";
+import { createServerFromEnv, readAuthEmailEnv } from "../server/server.ts";
 import { DbImport } from "./db-import.ts";
 import { DatabaseConnection } from "../lib/database.ts";
 import { dbCommand } from "./db.ts";
@@ -75,6 +75,8 @@ export interface ServeOptions {
    * pipeline is unchanged. CLI > env var > `disc.toml` > default.
    */
   requireAuth?: boolean;
+  /*** `--require-email-verification`, forwarded to `DISC_REQUIRE_EMAIL_VERIFICATION`. ***/
+  requireEmailVerification?: boolean;
   schemaDir?: string;
   /**
    * Schema source overrides. When `schemaFile` is set, the server loads
@@ -103,10 +105,13 @@ export interface ServeOptions {
  * testable without spinning up the full `serve` command.
  */
 export function applySecurityToggleEnvVars(
-  options: Pick<ServeOptions, "readOnly" | "requireAuth" | "serviceToken" | "trustProxy">
+  options: Pick<ServeOptions, "readOnly" | "requireAuth" | "requireEmailVerification" | "serviceToken" | "trustProxy">
 ): void {
   if (options.requireAuth)
     Deno.env.set("DISC_REQUIRE_AUTH", "true");
+
+  if (options.requireEmailVerification)
+    Deno.env.set("DISC_REQUIRE_EMAIL_VERIFICATION", "true");
 
   if (options.readOnly)
     Deno.env.set("DISC_READ_ONLY", "true");
@@ -821,6 +826,13 @@ export class CLICommands {
          "Try 'disc start'" hint doesn't attach to a config error. ***/
     assertAuthSecretPresent(options);
 
+    /*** Forward the flags first so the check below sees `--require-email-verification`. ***/
+    applySecurityToggleEnvVars(options);
+
+    /*** Throws on half-configured SMTP (e.g. DISC_SMTP_HOST without DISC_SMTP_FROM), a
+         non-http(s) DISC_EMAIL_BASE_URL, or verification required without a base URL. ***/
+    readAuthEmailEnv();
+
     try {
       const ctx = resolveProjectContext();
 
@@ -861,8 +873,6 @@ export class CLICommands {
 
       if (options.tlsKey)
         Deno.env.set("DISC_TLS_KEY", options.tlsKey);
-
-      applySecurityToggleEnvVars(options);
 
       /*** Load the project schema. Default is multi-file discovery in `./dbschema` (every `*.disc`
            file), so cross-module references resolve. `--schema <file>` opts back into

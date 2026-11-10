@@ -101,7 +101,8 @@ const routes = {
   "/auth/register": auth.routes.register(),
   "/auth/reset": auth.routes.resetPasswordRequest(),
   "/auth/reset/confirm": auth.routes.resetPassword(),
-  "/auth/verify": auth.routes.verifyEmail()
+  "/auth/verify": auth.routes.verifyEmail(),
+  "/auth/verify/resend": auth.routes.resendVerification()
 };
 ```
 
@@ -517,6 +518,20 @@ Complete password reset with token.
 ### GET /auth/verify?token=...
 
 Verify email address with verification token.
+
+### POST /auth/verify/resend
+
+Mail a fresh verification link to an unverified account; the previous link stops working. Rate-limited per IP like `/auth/reset`.
+
+**Request:**
+
+```json
+{
+  "email": "user@example.com"
+}
+```
+
+**Response:** `200 { "message": "Verification email sent", "success": true }` whether the email is unknown, already verified or unverified, so it doesn't reveal account state. `400 { "error": "Email is required" }` without an email; `429 { "code": "RATE_LIMIT_EXCEEDED", ... }` over the limit.
 
 ### POST /auth/admin/users/delete
 

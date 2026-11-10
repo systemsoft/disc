@@ -242,6 +242,7 @@ Deno.test(
       assertEquals(body.endpoints.auth.reset, "/auth/reset");
       assertEquals(body.endpoints.auth.reset_confirm, "/auth/reset/confirm");
       assertEquals(body.endpoints.auth.verify, "/auth/verify");
+      assertEquals(body.endpoints.auth.verify_resend, "/auth/verify/resend");
     } finally {
       await cleanup();
     }

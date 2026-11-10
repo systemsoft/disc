@@ -32,6 +32,7 @@ Deno.test("classifyAuthRoute — bootstrap routes resolve to public", () => {
       "reset",
       "reset/confirm",
       "verify",
+      "verify/resend",
       "magic-link/request",
       "magic-link/consume",
       "mfa/totp/login",
