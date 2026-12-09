@@ -16,7 +16,7 @@
  * marker.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { SDLParser } from "../schema/parser.ts";
 import { SchemaValidator } from "../schema/validator.ts";
@@ -63,7 +63,7 @@ function makeType(
 // Introspection — first-class `secret` field
 // =========================================================================
 
-Deno.test("secret-annotation - property without secret annotation has secret: false", () => {
+Ende.test("secret-annotation - property without secret annotation has secret: false", () => {
   const properties = new Map<string, PropertyDef>([
     ["email", {
       name: "email",
@@ -81,7 +81,7 @@ Deno.test("secret-annotation - property without secret annotation has secret: fa
   assertEquals(emailProp!.secret, false);
 });
 
-Deno.test("secret-annotation - property with @secret := true has secret: true", () => {
+Ende.test("secret-annotation - property with @secret := true has secret: true", () => {
   const properties = new Map<string, PropertyDef>([
     ["password_hash", {
       name: "password_hash",
@@ -100,7 +100,7 @@ Deno.test("secret-annotation - property with @secret := true has secret: true", 
   assertEquals(pw!.secret, true);
 });
 
-Deno.test("secret-annotation - property with @secret := false has secret: false", () => {
+Ende.test("secret-annotation - property with @secret := false has secret: false", () => {
   const properties = new Map<string, PropertyDef>([
     ["public_id", {
       name: "public_id",
@@ -119,7 +119,7 @@ Deno.test("secret-annotation - property with @secret := false has secret: false"
   assertEquals(p!.secret, false);
 });
 
-Deno.test("secret-annotation - qualified std::secret annotation also recognized", () => {
+Ende.test("secret-annotation - qualified std::secret annotation also recognized", () => {
   const properties = new Map<string, PropertyDef>([
     ["api_key", {
       name: "api_key",
@@ -138,7 +138,7 @@ Deno.test("secret-annotation - qualified std::secret annotation also recognized"
   assertEquals(ak!.secret, true);
 });
 
-Deno.test("secret-annotation - link with @secret := true has secret: true", () => {
+Ende.test("secret-annotation - link with @secret := true has secret: true", () => {
   const links = new Map<string, LinkDef>([
     ["recoveryContact", {
       name: "recoveryContact",
@@ -155,7 +155,7 @@ Deno.test("secret-annotation - link with @secret := true has secret: true", () =
   assertEquals(link!.secret, true);
 });
 
-Deno.test("secret-annotation - type-level @secret := true has secret: true", () => {
+Ende.test("secret-annotation - type-level @secret := true has secret: true", () => {
   const schema = makeSchema([
     makeType("Credential", { annotations: { secret: "true" } })
   ]);
@@ -164,7 +164,7 @@ Deno.test("secret-annotation - type-level @secret := true has secret: true", () 
   assertEquals(desc.secret, true);
 });
 
-Deno.test("secret-annotation - generic annotation other than secret does not flip secret flag", () => {
+Ende.test("secret-annotation - generic annotation other than secret does not flip secret flag", () => {
   const properties = new Map<string, PropertyDef>([
     ["email", {
       name: "email",
@@ -187,7 +187,7 @@ Deno.test("secret-annotation - generic annotation other than secret does not fli
 // Validator — `secret` is a built-in annotation
 // =========================================================================
 
-Deno.test("secret-annotation - validator: @secret usage requires no abstract declaration", () => {
+Ende.test("secret-annotation - validator: @secret usage requires no abstract declaration", () => {
   const sdl = `
     module default {
       type User {
@@ -206,7 +206,7 @@ Deno.test("secret-annotation - validator: @secret usage requires no abstract dec
   assertEquals(result.ok, true);
 });
 
-Deno.test("secret-annotation - validator: qualified std::secret usage requires no abstract declaration", () => {
+Ende.test("secret-annotation - validator: qualified std::secret usage requires no abstract declaration", () => {
   const sdl = `
     module default {
       type Token {
@@ -229,7 +229,7 @@ Deno.test("secret-annotation - validator: qualified std::secret usage requires n
 // End-to-end: SDL -> SchemaManager -> describeType
 // =========================================================================
 
-Deno.test("secret-annotation - end-to-end: SDL @secret := true round-trips through SchemaManager", () => {
+Ende.test("secret-annotation - end-to-end: SDL @secret := true round-trips through SchemaManager", () => {
   const sdl = `
     module default {
       type User {

@@ -7,7 +7,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assertEquals, assertExists } from "@std/assert";
+import { assertEquals, assertExists } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -15,7 +15,7 @@ import * as Types from "./types.ts";
 
 /*** RUNTIME ------------------------------------------ ***/
 
-Deno.test("Types - getTypeMapping for built-in types", () => {
+Ende.test("Types - getTypeMapping for built-in types", () => {
   const strMapping = Types.getTypeMapping("str");
   assertExists(strMapping);
   assertEquals(strMapping.edgeqlType, "str");
@@ -32,12 +32,12 @@ Deno.test("Types - getTypeMapping for built-in types", () => {
   assertEquals(intMapping.typescriptType, "number");
 });
 
-Deno.test("Types - getTypeMapping for nonexistent type", () => {
+Ende.test("Types - getTypeMapping for nonexistent type", () => {
   const mapping = Types.getTypeMapping("NonExistentType");
   assertEquals(mapping, null);
 });
 
-Deno.test("Types - mapEdgeQLTypeToTypeScript for primitive types", () => {
+Ende.test("Types - mapEdgeQLTypeToTypeScript for primitive types", () => {
   /*** Required string ***/
   assertEquals(Types.mapEdgeQLTypeToTypeScript("str", true, false), "string");
 
@@ -51,12 +51,12 @@ Deno.test("Types - mapEdgeQLTypeToTypeScript for primitive types", () => {
   assertEquals(Types.mapEdgeQLTypeToTypeScript("str", false, true), "string[] | null");
 });
 
-Deno.test("Types - mapEdgeQLTypeToTypeScript for numeric types", () => {
+Ende.test("Types - mapEdgeQLTypeToTypeScript for numeric types", () => {
   assertEquals(Types.mapEdgeQLTypeToTypeScript("int32", true, false), "number");
   assertEquals(Types.mapEdgeQLTypeToTypeScript("float64", false, false), "number | null");
 });
 
-Deno.test("Types - arbitrary-precision types map to TS types that keep every digit", () => {
+Ende.test("Types - arbitrary-precision types map to TS types that keep every digit", () => {
   assertEquals(Types.mapEdgeQLTypeToTypeScript("decimal", true, false), "string");
   assertEquals(Types.mapEdgeQLTypeToTypeScript("decimal", false, false), "string | null");
   assertEquals(Types.mapEdgeQLTypeToTypeScript("decimal", true, true), "string[]");
@@ -66,7 +66,7 @@ Deno.test("Types - arbitrary-precision types map to TS types that keep every dig
   assertEquals(Types.mapEdgeQLTypeToTypeScript("array<bigint>", true, false), "bigint[]");
 });
 
-Deno.test("Types - mapEdgeQLTypeToTypeScript for datetime types", () => {
+Ende.test("Types - mapEdgeQLTypeToTypeScript for datetime types", () => {
   assertEquals(Types.mapEdgeQLTypeToTypeScript("datetime", true, false), "Date");
   // A local datetime has no time zone, so a `Date` (an instant) would give it one;
   // it stays the ISO-8601 string it arrives as, like the other `cal::` types.
@@ -78,13 +78,13 @@ Deno.test("Types - mapEdgeQLTypeToTypeScript for datetime types", () => {
   assertEquals(Types.mapEdgeQLTypeToTypeScript("cal::date_duration", true, false), "string");
 });
 
-Deno.test("Types - mapEdgeQLTypeToTypeScript for special types", () => {
+Ende.test("Types - mapEdgeQLTypeToTypeScript for special types", () => {
   assertEquals(Types.mapEdgeQLTypeToTypeScript("uuid", true, false), "string");
   assertEquals(Types.mapEdgeQLTypeToTypeScript("json", true, false), "unknown");
   assertEquals(Types.mapEdgeQLTypeToTypeScript("bytes", false, false), "Uint8Array | null");
 });
 
-Deno.test("Types - mapEdgeQLTypeToTypeScript for collection types", () => {
+Ende.test("Types - mapEdgeQLTypeToTypeScript for collection types", () => {
   /*** array<scalar> → TS array ***/
   assertEquals(Types.mapEdgeQLTypeToTypeScript("array<str>", true, false), "string[]");
   assertEquals(Types.mapEdgeQLTypeToTypeScript("array<int64>", false, false), "bigint[] | null");
@@ -126,7 +126,7 @@ Deno.test("Types - mapEdgeQLTypeToTypeScript for collection types", () => {
   assertEquals(/\bstr\b/.test(out), false);
 });
 
-Deno.test("Types - mapEdgeQLTypeToTypeScript for custom object types", () => {
+Ende.test("Types - mapEdgeQLTypeToTypeScript for custom object types", () => {
   /*** For object types that don’t have built-in mappings ***/
   assertEquals(Types.mapEdgeQLTypeToTypeScript("User", true, false), "User");
   assertEquals(Types.mapEdgeQLTypeToTypeScript("User", false, false), "User | null");
@@ -134,7 +134,7 @@ Deno.test("Types - mapEdgeQLTypeToTypeScript for custom object types", () => {
   assertEquals(Types.mapEdgeQLTypeToTypeScript("MyCustomType", false, true), "MyCustomType[] | null");
 });
 
-Deno.test("Types - DEFAULT_TYPE_MAPPINGS completeness", () => {
+Ende.test("Types - DEFAULT_TYPE_MAPPINGS completeness", () => {
   const expectedTypes = [
     "bool",
     "bytes",
@@ -163,7 +163,7 @@ Deno.test("Types - DEFAULT_TYPE_MAPPINGS completeness", () => {
   }
 });
 
-Deno.test("Types - TypeMapping interface structure", () => {
+Ende.test("Types - TypeMapping interface structure", () => {
   const mapping = Types.DEFAULT_TYPE_MAPPINGS[0];
 
   assertExists(mapping.edgeqlType);
@@ -176,7 +176,7 @@ Deno.test("Types - TypeMapping interface structure", () => {
     assertEquals(typeof mapping.importRequired, "string");
 });
 
-Deno.test("Types - CodegenConfig interface defaults", () => {
+Ende.test("Types - CodegenConfig interface defaults", () => {
   /*** Test that partial config can be constructed ***/
   const partialConfig: Partial<Types.CodegenConfig> = {
     outputDir: "./test-output",
@@ -203,7 +203,7 @@ Deno.test("Types - CodegenConfig interface defaults", () => {
   assertEquals(fullConfig.includeQueryBuilders, true);
 });
 
-Deno.test("Types - PropertyDefinition structure", () => {
+Ende.test("Types - PropertyDefinition structure", () => {
   const property: Types.PropertyDefinition = {
     array: false,
     defaultValue: undefined,
@@ -220,7 +220,7 @@ Deno.test("Types - PropertyDefinition structure", () => {
   assertEquals(property.array, false);
 });
 
-Deno.test("Types - TypeDefinition structure", () => {
+Ende.test("Types - TypeDefinition structure", () => {
   const typeDef: Types.TypeDefinition = {
     description: "User entity type",
     export: true,
@@ -242,7 +242,7 @@ Deno.test("Types - TypeDefinition structure", () => {
   assertEquals(typeDef.properties.length, 1);
 });
 
-Deno.test("Types - GeneratedFile structure", () => {
+Ende.test("Types - GeneratedFile structure", () => {
   const file: Types.GeneratedFile = {
     content: "export interface User { id: string; }",
     path: "generated/types.ts",
@@ -254,7 +254,7 @@ Deno.test("Types - GeneratedFile structure", () => {
   assertEquals(file.content.includes("interface User"), true);
 });
 
-Deno.test("Types - CodegenResult structure", () => {
+Ende.test("Types - CodegenResult structure", () => {
   const result: Types.CodegenResult = {
     errors: [],
     files: [{
@@ -270,7 +270,7 @@ Deno.test("Types - CodegenResult structure", () => {
   assertEquals(result.errors.length, 0);
 });
 
-Deno.test("Types - edge cases for type mapping", () => {
+Ende.test("Types - edge cases for type mapping", () => {
   /*** Test empty string type ***/
   assertEquals(Types.mapEdgeQLTypeToTypeScript("", true, false), "");
 
@@ -290,14 +290,14 @@ Deno.test("Types - edge cases for type mapping", () => {
 
 /*** --- mapEdgeQLTypeToEdgeQLCast tests --- ***/
 
-Deno.test("Types - mapEdgeQLTypeToEdgeQLCast for standard types", () => {
+Ende.test("Types - mapEdgeQLTypeToEdgeQLCast for standard types", () => {
   assertEquals(Types.mapEdgeQLTypeToEdgeQLCast("str"), "<str>");
   assertEquals(Types.mapEdgeQLTypeToEdgeQLCast("int32"), "<int32>");
   assertEquals(Types.mapEdgeQLTypeToEdgeQLCast("bool"), "<bool>");
   assertEquals(Types.mapEdgeQLTypeToEdgeQLCast("datetime"), "<datetime>");
 });
 
-Deno.test("Types - mapEdgeQLTypeToEdgeQLCast for all numeric types", () => {
+Ende.test("Types - mapEdgeQLTypeToEdgeQLCast for all numeric types", () => {
   assertEquals(Types.mapEdgeQLTypeToEdgeQLCast("int16"), "<int16>");
   assertEquals(Types.mapEdgeQLTypeToEdgeQLCast("int64"), "<int64>");
   assertEquals(Types.mapEdgeQLTypeToEdgeQLCast("float32"), "<float32>");
@@ -306,21 +306,21 @@ Deno.test("Types - mapEdgeQLTypeToEdgeQLCast for all numeric types", () => {
   assertEquals(Types.mapEdgeQLTypeToEdgeQLCast("decimal"), "<decimal>");
 });
 
-Deno.test("Types - mapEdgeQLTypeToEdgeQLCast for temporal types", () => {
+Ende.test("Types - mapEdgeQLTypeToEdgeQLCast for temporal types", () => {
   assertEquals(Types.mapEdgeQLTypeToEdgeQLCast("duration"), "<duration>");
   assertEquals(Types.mapEdgeQLTypeToEdgeQLCast("cal::local_datetime"), "<cal::local_datetime>");
   assertEquals(Types.mapEdgeQLTypeToEdgeQLCast("cal::local_date"), "<cal::local_date>");
   assertEquals(Types.mapEdgeQLTypeToEdgeQLCast("cal::local_time"), "<cal::local_time>");
 });
 
-Deno.test("Types - mapEdgeQLTypeToEdgeQLCast for uuid, bytes, json, sequence", () => {
+Ende.test("Types - mapEdgeQLTypeToEdgeQLCast for uuid, bytes, json, sequence", () => {
   assertEquals(Types.mapEdgeQLTypeToEdgeQLCast("uuid"), "<uuid>");
   assertEquals(Types.mapEdgeQLTypeToEdgeQLCast("bytes"), "<bytes>");
   assertEquals(Types.mapEdgeQLTypeToEdgeQLCast("json"), "<json>");
   assertEquals(Types.mapEdgeQLTypeToEdgeQLCast("sequence"), "<sequence>");
 });
 
-Deno.test("Types - mapEdgeQLTypeToEdgeQLCast fallback for unknown type", () => {
+Ende.test("Types - mapEdgeQLTypeToEdgeQLCast fallback for unknown type", () => {
   assertEquals(Types.mapEdgeQLTypeToEdgeQLCast("custom_type"), "<custom_type>");
   assertEquals(Types.mapEdgeQLTypeToEdgeQLCast("my_module::MyType"), "<my_module::MyType>");
 });

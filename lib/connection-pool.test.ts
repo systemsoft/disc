@@ -9,11 +9,11 @@ import {
   assertEquals,
   assertExists,
   assertRejects
-} from "@std/assert";
+} from "@ende/assert";
 import { ConnectionPool, PoolConfig } from "./connection-pool.ts";
 import { DatabaseConnection } from "./database.ts";
 
-Deno.test("ConnectionPool - creates pool with default config", async () => {
+Ende.test("ConnectionPool - creates pool with default config", async () => {
   const pool = new ConnectionPool({
     connectionString: "postgresql://test@localhost/test"
   });
@@ -25,7 +25,7 @@ Deno.test("ConnectionPool - creates pool with default config", async () => {
   await pool.close();
 });
 
-Deno.test("ConnectionPool - creates pool with custom config", async () => {
+Ende.test("ConnectionPool - creates pool with custom config", async () => {
   const config: PoolConfig = {
     connectionString: "postgresql://test@localhost/test",
     minConnections: 2,
@@ -43,7 +43,7 @@ Deno.test("ConnectionPool - creates pool with custom config", async () => {
   await pool.close();
 });
 
-Deno.test("ConnectionPool - initializes minimum connections", async () => {
+Ende.test("ConnectionPool - initializes minimum connections", async () => {
   const pool = new ConnectionPool({
     connectionString: "postgresql://test@localhost/test",
     minConnections: 3,
@@ -70,7 +70,7 @@ Deno.test("ConnectionPool - initializes minimum connections", async () => {
   }
 });
 
-Deno.test("ConnectionPool - initialize is idempotent (no duplicate connections or timers)", async () => {
+Ende.test("ConnectionPool - initialize is idempotent (no duplicate connections or timers)", async () => {
   const pool = new ConnectionPool({
     connectionString: "postgresql://test@localhost/test",
     minConnections: 2,
@@ -98,7 +98,7 @@ Deno.test("ConnectionPool - initialize is idempotent (no duplicate connections o
   }
 });
 
-Deno.test("ConnectionPool - acquires and releases connections", async () => {
+Ende.test("ConnectionPool - acquires and releases connections", async () => {
   const pool = new ConnectionPool({
     connectionString: "postgresql://test@localhost/test",
     minConnections: 1,
@@ -133,7 +133,7 @@ Deno.test("ConnectionPool - acquires and releases connections", async () => {
   await pool.close();
 });
 
-Deno.test("ConnectionPool - respects max connections limit", async () => {
+Ende.test("ConnectionPool - respects max connections limit", async () => {
   const pool = new ConnectionPool({
     connectionString: "postgresql://test@localhost/test",
     minConnections: 0,
@@ -167,7 +167,7 @@ Deno.test("ConnectionPool - respects max connections limit", async () => {
   await pool.close();
 });
 
-Deno.test("ConnectionPool - handles connection errors gracefully", async () => {
+Ende.test("ConnectionPool - handles connection errors gracefully", async () => {
   const pool = new ConnectionPool({
     connectionString: "postgresql://invalid@localhost/test",
     minConnections: 0,
@@ -194,7 +194,7 @@ Deno.test("ConnectionPool - handles connection errors gracefully", async () => {
   await pool.close();
 });
 
-Deno.test("ConnectionPool - validates connections before returning", async () => {
+Ende.test("ConnectionPool - validates connections before returning", async () => {
   const pool = new ConnectionPool({
     connectionString: "postgresql://test@localhost/test",
     minConnections: 1,
@@ -225,7 +225,7 @@ Deno.test("ConnectionPool - validates connections before returning", async () =>
   await pool.close();
 });
 
-Deno.test("ConnectionPool - removes idle connections after timeout", async () => {
+Ende.test("ConnectionPool - removes idle connections after timeout", async () => {
   const pool = new ConnectionPool({
     connectionString: "postgresql://test@localhost/test",
     minConnections: 0,
@@ -256,7 +256,7 @@ Deno.test("ConnectionPool - removes idle connections after timeout", async () =>
   await pool.close();
 });
 
-Deno.test("ConnectionPool - handles concurrent acquisitions", async () => {
+Ende.test("ConnectionPool - handles concurrent acquisitions", async () => {
   const pool = new ConnectionPool({
     connectionString: "postgresql://test@localhost/test",
     minConnections: 0,
@@ -287,7 +287,7 @@ Deno.test("ConnectionPool - handles concurrent acquisitions", async () => {
   await pool.close();
 });
 
-Deno.test("ConnectionPool - queues requests when pool is full", async () => {
+Ende.test("ConnectionPool - queues requests when pool is full", async () => {
   const pool = new ConnectionPool({
     connectionString: "postgresql://test@localhost/test",
     minConnections: 0,
@@ -322,7 +322,7 @@ Deno.test("ConnectionPool - queues requests when pool is full", async () => {
   await pool.close();
 });
 
-Deno.test("ConnectionPool - rejects when wait queue is full", async () => {
+Ende.test("ConnectionPool - rejects when wait queue is full", async () => {
   const pool = new ConnectionPool({
     connectionString: "postgresql://test@localhost/test",
     minConnections: 0,
@@ -356,7 +356,7 @@ Deno.test("ConnectionPool - rejects when wait queue is full", async () => {
   await pool.close();
 });
 
-Deno.test("ConnectionPool - tracks statistics", async () => {
+Ende.test("ConnectionPool - tracks statistics", async () => {
   const pool = new ConnectionPool({
     connectionString: "postgresql://test@localhost/test",
     minConnections: 1,
@@ -390,7 +390,7 @@ Deno.test("ConnectionPool - tracks statistics", async () => {
   await pool.close();
 });
 
-Deno.test("ConnectionPool - executes query through pool", async () => {
+Ende.test("ConnectionPool - executes query through pool", async () => {
   const pool = new ConnectionPool({
     connectionString: "postgresql://test@localhost/test",
     minConnections: 1,
@@ -420,7 +420,7 @@ Deno.test("ConnectionPool - executes query through pool", async () => {
   await pool.close();
 });
 
-Deno.test("ConnectionPool - executes transaction through pool", async () => {
+Ende.test("ConnectionPool - executes transaction through pool", async () => {
   const pool = new ConnectionPool({
     connectionString: "postgresql://test@localhost/test",
     minConnections: 1,
@@ -528,7 +528,7 @@ function settled(promise: Promise<DatabaseConnection>): Promise<DatabaseConnecti
   return promise.then(conn => conn, (error: Error) => error.message);
 }
 
-Deno.test("ConnectionPool - concurrent acquires open exactly maxConnections; the rest are served FIFO by releases", async () => {
+Ende.test("ConnectionPool - concurrent acquires open exactly maxConnections; the rest are served FIFO by releases", async () => {
   const pool = new ConnectionPool({
     connectionString: "postgresql://test@localhost/test",
     connectionTimeout: 5000,
@@ -574,7 +574,7 @@ Deno.test("ConnectionPool - concurrent acquires open exactly maxConnections; the
   }
 });
 
-Deno.test("ConnectionPool - a caller queued behind a creation in flight is served by release", async () => {
+Ende.test("ConnectionPool - a caller queued behind a creation in flight is served by release", async () => {
   const pool = new ConnectionPool({
     connectionString: "postgresql://test@localhost/test",
     connectionTimeout: 5000,
@@ -602,7 +602,7 @@ Deno.test("ConnectionPool - a caller queued behind a creation in flight is serve
   }
 });
 
-Deno.test("ConnectionPool - a failed creation hands its slot to the next queued caller", async () => {
+Ende.test("ConnectionPool - a failed creation hands its slot to the next queued caller", async () => {
   const pool = new ConnectionPool({
     connectionString: "postgresql://test@localhost/test",
     connectionTimeout: 5000,
@@ -638,7 +638,7 @@ Deno.test("ConnectionPool - a failed creation hands its slot to the next queued 
   }
 });
 
-Deno.test("ConnectionPool - when every creation fails, each queued caller is rejected with the creation error", async () => {
+Ende.test("ConnectionPool - when every creation fails, each queued caller is rejected with the creation error", async () => {
   const pool = new ConnectionPool({
     connectionString: "postgresql://test@localhost/test",
     connectionTimeout: 5000,
@@ -667,7 +667,7 @@ Deno.test("ConnectionPool - when every creation fails, each queued caller is rej
   }
 });
 
-Deno.test("ConnectionPool - a creation that makes no attempt fails the caller instead of parking it", async () => {
+Ende.test("ConnectionPool - a creation that makes no attempt fails the caller instead of parking it", async () => {
   const pool = new ConnectionPool({
     connectionString: "postgresql://test@localhost/test",
     connectionTimeout: 5000,
@@ -690,7 +690,7 @@ Deno.test("ConnectionPool - a creation that makes no attempt fails the caller in
   }
 });
 
-Deno.test("ConnectionPool - idle cleanup that frees a slot serves a caller queued meanwhile", async () => {
+Ende.test("ConnectionPool - idle cleanup that frees a slot serves a caller queued meanwhile", async () => {
   const pool = new ConnectionPool({
     cleanupInterval: 0,
     connectionString: "postgresql://test@localhost/test",
@@ -724,7 +724,7 @@ Deno.test("ConnectionPool - idle cleanup that frees a slot serves a caller queue
   }
 });
 
-Deno.test("ConnectionPool - a connection destroyed by validation frees its slot without exceeding the cap", async () => {
+Ende.test("ConnectionPool - a connection destroyed by validation frees its slot without exceeding the cap", async () => {
   const pool = new ConnectionPool({
     connectionString: "postgresql://test@localhost/test",
     connectionTimeout: 5000,
@@ -763,7 +763,7 @@ Deno.test("ConnectionPool - a connection destroyed by validation frees its slot 
   }
 });
 
-Deno.test("ConnectionPool - a timed-out caller is skipped, by release and by a freed slot", async () => {
+Ende.test("ConnectionPool - a timed-out caller is skipped, by release and by a freed slot", async () => {
   const pool = new ConnectionPool({
     connectionString: "postgresql://test@localhost/test",
     connectionTimeout: 200,
@@ -808,7 +808,7 @@ Deno.test("ConnectionPool - a timed-out caller is skipped, by release and by a f
   }
 });
 
-Deno.test("ConnectionPool - acquire during initialize is served from the pool being opened, not a connection of its own", async () => {
+Ende.test("ConnectionPool - acquire during initialize is served from the pool being opened, not a connection of its own", async () => {
   const pool = new ConnectionPool({
     cleanupInterval: 0,
     connectionString: "postgresql://test@localhost/test",
@@ -835,7 +835,7 @@ Deno.test("ConnectionPool - acquire during initialize is served from the pool be
   }
 });
 
-Deno.test("ConnectionPool - an idle connection is reused before a new one is opened", async () => {
+Ende.test("ConnectionPool - an idle connection is reused before a new one is opened", async () => {
   const pool = new ConnectionPool({
     connectionString: "postgresql://test@localhost/test",
     maxConnections: 5,

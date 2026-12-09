@@ -18,7 +18,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assert, assertEquals, assertExists } from "@std/assert";
+import { assert, assertEquals, assertExists } from "@ende/assert";
 
 /*** IMPORT ------------------------------------------- ***/
 
@@ -46,7 +46,7 @@ const RUN_PG = canRunPgTests();
 /*** --- A. Unit Tests (no database required) --- ***/
 
 /*** --- 1. readSchemaFile parses valid SDL into Module[] --- ***/
-Deno.test(
+Ende.test(
   "CLI Integration - readSchemaFile parses valid SDL into Module[]",
   async () => {
     const capture = new ConsoleCapture();
@@ -56,7 +56,7 @@ Deno.test(
     try {
       const schemaFile = `${tempDir}/widget.disc`;
 
-      await Deno.writeTextFile(
+      await Ende.writeTextFile(
         schemaFile,
         `module default {
   type Widget {
@@ -80,7 +80,7 @@ Deno.test(
 );
 
 /*** --- 2. readSchemaFile returns null for missing file --- ***/
-Deno.test(
+Ende.test(
   "CLI Integration - readSchemaFile returns null for missing file",
   async () => {
     const capture = new ConsoleCapture();
@@ -99,7 +99,7 @@ Deno.test(
 );
 
 /*** --- 3. readSchemaFile returns null for invalid SDL --- ***/
-Deno.test(
+Ende.test(
   "CLI Integration - readSchemaFile returns null for invalid SDL",
   async () => {
     const capture = new ConsoleCapture();
@@ -108,7 +108,7 @@ Deno.test(
 
     try {
       const schemaFile = `${tempDir}/bad.disc`;
-      await Deno.writeTextFile(schemaFile, "this is not valid SDL at all!!!");
+      await Ende.writeTextFile(schemaFile, "this is not valid SDL at all!!!");
 
       const commands = new CLICommands();
       const readSchemaFile = getPrivateMethod(commands, "readSchemaFile");
@@ -123,7 +123,7 @@ Deno.test(
 );
 
 /*** --- 4. readSchemaAsCompilerSchema returns Schema from valid SDL --- ***/
-Deno.test(
+Ende.test(
   "CLI Integration - readSchemaAsCompilerSchema returns Schema from valid SDL",
   async () => {
     const capture = new ConsoleCapture();
@@ -132,7 +132,7 @@ Deno.test(
 
     try {
       const schemaFile = `${tempDir}/gadget.disc`;
-      await Deno.writeTextFile(
+      await Ende.writeTextFile(
         schemaFile,
         `module default {
   type Gadget {
@@ -165,7 +165,7 @@ Deno.test(
 );
 
 /*** --- 5. readSchemaAsCompilerSchema returns null for missing file --- ***/
-Deno.test(
+Ende.test(
   "CLI Integration - readSchemaAsCompilerSchema returns null for missing file",
   async () => {
     const capture = new ConsoleCapture();
@@ -184,7 +184,7 @@ Deno.test(
 );
 
 /*** --- 6. codegen with real SDL uses parsed schema (Widget, not User/Post) --- ***/
-Deno.test(
+Ende.test(
   "CLI Integration - codegen with real SDL uses parsed schema",
   async () => {
     const capture = new ConsoleCapture();
@@ -195,7 +195,7 @@ Deno.test(
       const schemaFile = `${tempDir}/widget.disc`;
       const outputDir = `${tempDir}/generated`;
 
-      await Deno.writeTextFile(
+      await Ende.writeTextFile(
         schemaFile,
         `module default {
   type Widget {
@@ -232,7 +232,7 @@ Deno.test(
 );
 
 /*** --- 7. DiscServer accepts schema option --- ***/
-Deno.test(
+Ende.test(
   "CLI Integration - DiscServer accepts schema option",
   () => {
     const schema = Context.createTestSchema();
@@ -251,7 +251,7 @@ Deno.test(
 );
 
 /*** --- 8. DiscServer without schema falls back to defaults --- ***/
-Deno.test(
+Ende.test(
   "CLI Integration - DiscServer without schema falls back to defaults",
   () => {
     const server = new DiscServer({
@@ -267,7 +267,7 @@ Deno.test(
 );
 
 /*** --- 9. createServerFromEnv passes schema through --- ***/
-Deno.test(
+Ende.test(
   "CLI Integration - createServerFromEnv passes schema through",
   () => {
     const schema = Context.createTestSchema();
@@ -281,7 +281,7 @@ Deno.test(
 
 /*** --- 10. migrate dry-run with real SDL produces plan output --- ***/
 /*** Dry-run diffs against the database's applied schema, so it needs PostgreSQL. ***/
-Deno.test({
+Ende.test({
   name: "CLI Integration - migrate dry-run with real SDL produces plan output",
   ignore: !RUN_PG,
   fn: async () => {
@@ -293,7 +293,7 @@ Deno.test({
     try {
       const schemaFile = `${tempDir}/schema.disc`;
 
-      await Deno.writeTextFile(
+      await Ende.writeTextFile(
         schemaFile,
         `module default {
   type Sprocket {
@@ -327,7 +327,7 @@ Deno.test({
 });
 
 /*** --- 11. migrate --create with dry-run mode shows plan details --- ***/
-Deno.test({
+Ende.test({
   name: "CLI Integration - migrate --create with dry-run shows plan details",
   ignore: !RUN_PG,
   fn: async () => {
@@ -339,7 +339,7 @@ Deno.test({
     try {
       const schemaFile = `${tempDir}/schema.disc`;
 
-      await Deno.writeTextFile(
+      await Ende.writeTextFile(
         schemaFile,
         `module default {
   type Gizmo {
@@ -380,7 +380,7 @@ Deno.test({
 });
 
 /*** --- 12. SchemaManager round-trip: SDL -> Module[] -> Schema -> types --- ***/
-Deno.test(
+Ende.test(
   "CLI Integration - SchemaManager round-trip SDL to Schema types",
   () => {
     const sdl = `
@@ -436,7 +436,7 @@ Deno.test(
 /*** --- B. PG Integration Tests (guarded by canRunPgTests) --- ***/
 
 /*** --- 13. migrate apply creates tables from SDL (PG) --- ***/
-Deno.test({
+Ende.test({
   fn: async () => {
     const dsn = await getTestDsn();
 
@@ -491,7 +491,7 @@ Deno.test({
 });
 
 /*** --- 14. Full workflow: parse SDL -> plan -> generate DDL -> apply (PG) --- ***/
-Deno.test({
+Ende.test({
   fn: async () => {
     const dsn = await getTestDsn();
 
@@ -568,7 +568,7 @@ Deno.test({
 });
 
 /*** --- 15. Schema evolution via CLI workflow (PG) --- ***/
-Deno.test({
+Ende.test({
   fn: async () => {
     const dsn = await getTestDsn();
 
@@ -644,6 +644,6 @@ Deno.test({
  * of testing internal wiring without exposing implementation details.
  */
 function getPrivateMethod<T>(obj: CLICommands, methodName: string): (...args: unknown[]) => T {
-  // deno-lint-ignore no-explicit-any
+  // ende-lint-ignore no-explicit-any
   return (obj as any)[methodName].bind(obj);
 }

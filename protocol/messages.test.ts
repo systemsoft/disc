@@ -5,7 +5,7 @@
  * Tests for protocol message encode/decode round-trips.
  */
 
-import { assertEquals, assertThrows } from "@std/assert";
+import { assertEquals, assertThrows } from "@ende/assert";
 import {
   Cardinality,
   ClientMessageType,
@@ -83,7 +83,7 @@ function makeUUID(seed: number): Uint8Array {
 // CLIENT MESSAGES
 // ===================================================================
 
-Deno.test("ClientHandshake - round-trip", () => {
+Ende.test("ClientHandshake - round-trip", () => {
   const msg: ClientHandshakeMsg = {
     kind: "ClientHandshake",
     majorVersion: 2,
@@ -116,7 +116,7 @@ Deno.test("ClientHandshake - round-trip", () => {
   assertEquals(result.extensions[0].annotations[0].value, "val");
 });
 
-Deno.test(
+Ende.test(
   "ClientHandshake - empty params and extensions",
   () => {
     const msg: ClientHandshakeMsg = {
@@ -134,7 +134,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "AuthenticationSASLInitialResponse - round-trip",
   () => {
     const msg: AuthenticationSASLInitialResponseMsg = {
@@ -150,7 +150,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "AuthenticationSASLResponse - round-trip",
   () => {
     const msg: AuthenticationSASLResponseMsg = {
@@ -164,7 +164,7 @@ Deno.test(
   }
 );
 
-Deno.test("Parse message - round-trip", () => {
+Ende.test("Parse message - round-trip", () => {
   const stateId = makeUUID(0x10);
   const msg: ParseMsg = {
     kind: "Parse",
@@ -201,7 +201,7 @@ Deno.test("Parse message - round-trip", () => {
   assertEquals(result.stateData, new Uint8Array([7, 8, 9]));
 });
 
-Deno.test("Parse message - SQL input language (not on v2 wire)", () => {
+Ende.test("Parse message - SQL input language (not on v2 wire)", () => {
   // inputLanguage was added in protocol v3.0; disc speaks v2.0 so the
   // field is not encoded/decoded over the wire. The decoded value is
   // always EDGEQL regardless of what the caller put on the typed message.
@@ -225,7 +225,7 @@ Deno.test("Parse message - SQL input language (not on v2 wire)", () => {
   assertEquals(result.expectedCardinality, Cardinality.ONE);
 });
 
-Deno.test("Execute message - round-trip", () => {
+Ende.test("Execute message - round-trip", () => {
   const stateId = makeUUID(0x20);
   const inputId = makeUUID(0x30);
   const outputId = makeUUID(0x40);
@@ -263,19 +263,19 @@ Deno.test("Execute message - round-trip", () => {
   );
 });
 
-Deno.test("Sync message - round-trip", () => {
+Ende.test("Sync message - round-trip", () => {
   const msg: SyncMsg = { kind: "Sync" };
   const result = roundTripClient(msg) as SyncMsg;
   assertEquals(result.kind, "Sync");
 });
 
-Deno.test("Flush message - round-trip", () => {
+Ende.test("Flush message - round-trip", () => {
   const msg: FlushMsg = { kind: "Flush" };
   const result = roundTripClient(msg) as FlushMsg;
   assertEquals(result.kind, "Flush");
 });
 
-Deno.test("Terminate message - round-trip", () => {
+Ende.test("Terminate message - round-trip", () => {
   const msg: TerminateMsg = { kind: "Terminate" };
   const result = roundTripClient(msg) as TerminateMsg;
   assertEquals(result.kind, "Terminate");
@@ -285,7 +285,7 @@ Deno.test("Terminate message - round-trip", () => {
 // SERVER MESSAGES
 // ===================================================================
 
-Deno.test("ServerHandshake - round-trip", () => {
+Ende.test("ServerHandshake - round-trip", () => {
   const msg: ServerHandshakeMsg = {
     kind: "ServerHandshake",
     majorVersion: 2,
@@ -309,7 +309,7 @@ Deno.test("ServerHandshake - round-trip", () => {
   assertEquals(result.extensions[0].annotations[0].value, "SCRAM-SHA-256");
 });
 
-Deno.test(
+Ende.test(
   "ServerHandshake - no extensions",
   () => {
     const msg: ServerHandshakeMsg = {
@@ -324,13 +324,13 @@ Deno.test(
   }
 );
 
-Deno.test("AuthenticationOK - round-trip", () => {
+Ende.test("AuthenticationOK - round-trip", () => {
   const msg: AuthenticationOKMsg = { kind: "AuthenticationOK" };
   const result = roundTripServer(msg) as AuthenticationOKMsg;
   assertEquals(result.kind, "AuthenticationOK");
 });
 
-Deno.test(
+Ende.test(
   "AuthenticationRequiredSASL - round-trip",
   () => {
     const msg: AuthenticationRequiredSASLMsg = {
@@ -346,7 +346,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "AuthenticationSASLContinue - round-trip",
   () => {
     const msg: AuthenticationSASLContinueMsg = {
@@ -360,7 +360,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "AuthenticationSASLFinal - round-trip",
   () => {
     const msg: AuthenticationSASLFinalMsg = {
@@ -374,7 +374,7 @@ Deno.test(
   }
 );
 
-Deno.test("ReadyForCommand - NOT_IN_TRANSACTION", () => {
+Ende.test("ReadyForCommand - NOT_IN_TRANSACTION", () => {
   const msg: ReadyForCommandMsg = {
     kind: "ReadyForCommand",
     annotations: [],
@@ -390,7 +390,7 @@ Deno.test("ReadyForCommand - NOT_IN_TRANSACTION", () => {
   assertEquals(result.annotations.length, 0);
 });
 
-Deno.test("ReadyForCommand - IN_TRANSACTION with annotations", () => {
+Ende.test("ReadyForCommand - IN_TRANSACTION with annotations", () => {
   const msg: ReadyForCommandMsg = {
     kind: "ReadyForCommand",
     annotations: [{ name: "hint", value: "use COMMIT" }],
@@ -406,7 +406,7 @@ Deno.test("ReadyForCommand - IN_TRANSACTION with annotations", () => {
   assertEquals(result.annotations[0].value, "use COMMIT");
 });
 
-Deno.test("ReadyForCommand - IN_FAILED_TRANSACTION", () => {
+Ende.test("ReadyForCommand - IN_FAILED_TRANSACTION", () => {
   const msg: ReadyForCommandMsg = {
     kind: "ReadyForCommand",
     annotations: [],
@@ -420,7 +420,7 @@ Deno.test("ReadyForCommand - IN_FAILED_TRANSACTION", () => {
   );
 });
 
-Deno.test("CommandComplete - round-trip", () => {
+Ende.test("CommandComplete - round-trip", () => {
   const stateId = makeUUID(0x50);
   const msg: CommandCompleteMsg = {
     kind: "CommandComplete",
@@ -440,7 +440,7 @@ Deno.test("CommandComplete - round-trip", () => {
   assertEquals(result.stateData, new Uint8Array([1, 2]));
 });
 
-Deno.test("CommandDataDescription - round-trip", () => {
+Ende.test("CommandDataDescription - round-trip", () => {
   const inputId = makeUUID(0x60);
   const outputId = makeUUID(0x70);
 
@@ -467,7 +467,7 @@ Deno.test("CommandDataDescription - round-trip", () => {
   );
 });
 
-Deno.test("Data message - single element", () => {
+Ende.test("Data message - single element", () => {
   const encoder = new TextEncoder();
   const msg: DataMsg = {
     kind: "Data",
@@ -481,7 +481,7 @@ Deno.test("Data message - single element", () => {
   assertEquals(decoder.decode(result.data[0]), "{\"name\":\"Ada\"}");
 });
 
-Deno.test("Data message - multiple elements", () => {
+Ende.test("Data message - multiple elements", () => {
   const encoder = new TextEncoder();
   const msg: DataMsg = {
     kind: "Data",
@@ -496,13 +496,13 @@ Deno.test("Data message - multiple elements", () => {
   assertEquals(result.data.length, 3);
 });
 
-Deno.test("Data message - empty", () => {
+Ende.test("Data message - empty", () => {
   const msg: DataMsg = { kind: "Data", data: [] };
   const result = roundTripServer(msg) as DataMsg;
   assertEquals(result.data.length, 0);
 });
 
-Deno.test("ErrorResponse - round-trip", () => {
+Ende.test("ErrorResponse - round-trip", () => {
   const encoder = new TextEncoder();
   const msg: ErrorResponseMsg = {
     kind: "ErrorResponse",
@@ -530,7 +530,7 @@ Deno.test("ErrorResponse - round-trip", () => {
   );
 });
 
-Deno.test("ErrorResponse - FATAL severity", () => {
+Ende.test("ErrorResponse - FATAL severity", () => {
   const msg: ErrorResponseMsg = {
     kind: "ErrorResponse",
     severity: ErrorSeverity.FATAL,
@@ -543,7 +543,7 @@ Deno.test("ErrorResponse - FATAL severity", () => {
   assertEquals(result.severity, ErrorSeverity.FATAL);
 });
 
-Deno.test("ErrorResponse - PANIC severity", () => {
+Ende.test("ErrorResponse - PANIC severity", () => {
   const msg: ErrorResponseMsg = {
     kind: "ErrorResponse",
     severity: ErrorSeverity.PANIC,
@@ -556,7 +556,7 @@ Deno.test("ErrorResponse - PANIC severity", () => {
   assertEquals(result.severity, ErrorSeverity.PANIC);
 });
 
-Deno.test("ParameterStatus - round-trip", () => {
+Ende.test("ParameterStatus - round-trip", () => {
   const encoder = new TextEncoder();
   const msg: ParameterStatusMsg = {
     kind: "ParameterStatus",
@@ -571,7 +571,7 @@ Deno.test("ParameterStatus - round-trip", () => {
   assertEquals(decoder.decode(result.value), "2.0");
 });
 
-Deno.test("ServerKeyData - round-trip", () => {
+Ende.test("ServerKeyData - round-trip", () => {
   const keyData = new Uint8Array(32);
   for (let i = 0; i < 32; i++) {
     keyData[i] = i;
@@ -587,7 +587,7 @@ Deno.test("ServerKeyData - round-trip", () => {
   assertEquals(result.data, keyData);
 });
 
-Deno.test("ServerKeyData - rejects wrong size", () => {
+Ende.test("ServerKeyData - rejects wrong size", () => {
   const msg: ServerKeyDataMsg = {
     kind: "ServerKeyData",
     data: new Uint8Array(16) // wrong size
@@ -600,7 +600,7 @@ Deno.test("ServerKeyData - rejects wrong size", () => {
   );
 });
 
-Deno.test("LogMessage - round-trip", () => {
+Ende.test("LogMessage - round-trip", () => {
   const msg: LogMessageMsg = {
     kind: "LogMessage",
     severity: ErrorSeverity.ERROR,
@@ -624,23 +624,23 @@ Deno.test("LogMessage - round-trip", () => {
 // WIRE FORMAT CORRECTNESS
 // ===================================================================
 
-Deno.test("wire format - mtype byte is correct for Sync", () => {
+Ende.test("wire format - mtype byte is correct for Sync", () => {
   const wire = encodeClientMessage({ kind: "Sync" });
   assertEquals(wire[0], ClientMessageType.Sync); // 0x53 = 'S'
   assertEquals(wire[0], 0x53);
 });
 
-Deno.test("wire format - mtype byte is correct for Flush", () => {
+Ende.test("wire format - mtype byte is correct for Flush", () => {
   const wire = encodeClientMessage({ kind: "Flush" });
   assertEquals(wire[0], ClientMessageType.Flush); // 0x48 = 'H'
 });
 
-Deno.test("wire format - mtype byte is correct for Terminate", () => {
+Ende.test("wire format - mtype byte is correct for Terminate", () => {
   const wire = encodeClientMessage({ kind: "Terminate" });
   assertEquals(wire[0], ClientMessageType.Terminate); // 0x58 = 'X'
 });
 
-Deno.test(
+Ende.test(
   "wire format - empty payload messages have length 4",
   () => {
     const wire = encodeClientMessage({ kind: "Sync" });
@@ -652,7 +652,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "wire format - Authentication mtype is 0x52 for all auth subtypes",
   () => {
     const ok = encodeServerMessage({ kind: "AuthenticationOK" });
@@ -682,11 +682,11 @@ Deno.test(
 // splitWireMessage
 // ===================================================================
 
-Deno.test("splitWireMessage - returns null for short buffer", () => {
+Ende.test("splitWireMessage - returns null for short buffer", () => {
   assertEquals(splitWireMessage(new Uint8Array(4)), null);
 });
 
-Deno.test(
+Ende.test(
   "splitWireMessage - returns null for incomplete message",
   () => {
     const wire = encodeClientMessage({ kind: "Sync" });
@@ -695,7 +695,7 @@ Deno.test(
   }
 );
 
-Deno.test("splitWireMessage - parses complete message", () => {
+Ende.test("splitWireMessage - parses complete message", () => {
   const wire = encodeClientMessage({ kind: "Sync" });
   const result = splitWireMessage(wire);
   assertEquals(result !== null, true);
@@ -707,7 +707,7 @@ Deno.test("splitWireMessage - parses complete message", () => {
 // ERROR CASES
 // ===================================================================
 
-Deno.test(
+Ende.test(
   "decodeClientMessage - unknown mtype throws",
   () => {
     assertThrows(
@@ -718,7 +718,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "decodeServerMessage - unknown mtype throws",
   () => {
     assertThrows(
@@ -733,7 +733,7 @@ Deno.test(
 // ENUM VALUE SERIALIZATION
 // ===================================================================
 
-Deno.test("Cardinality values serialize correctly", () => {
+Ende.test("Cardinality values serialize correctly", () => {
   assertEquals(Cardinality.NO_RESULT, 0x6e);
   assertEquals(Cardinality.AT_MOST_ONE, 0x6f);
   assertEquals(Cardinality.ONE, 0x41);
@@ -741,31 +741,31 @@ Deno.test("Cardinality values serialize correctly", () => {
   assertEquals(Cardinality.AT_LEAST_ONE, 0x4d);
 });
 
-Deno.test("TransactionState values serialize correctly", () => {
+Ende.test("TransactionState values serialize correctly", () => {
   assertEquals(TransactionState.NOT_IN_TRANSACTION, 0x49);
   assertEquals(TransactionState.IN_TRANSACTION, 0x54);
   assertEquals(TransactionState.IN_FAILED_TRANSACTION, 0x45);
 });
 
-Deno.test("InputLanguage values serialize correctly", () => {
+Ende.test("InputLanguage values serialize correctly", () => {
   assertEquals(InputLanguage.EDGEQL, 0x45);
   assertEquals(InputLanguage.SQL, 0x53);
 });
 
-Deno.test("OutputFormat values serialize correctly", () => {
+Ende.test("OutputFormat values serialize correctly", () => {
   assertEquals(OutputFormat.BINARY, 0x62);
   assertEquals(OutputFormat.JSON, 0x6a);
   assertEquals(OutputFormat.JSON_ELEMENTS, 0x4a);
   assertEquals(OutputFormat.NONE, 0x6e);
 });
 
-Deno.test("ErrorSeverity values serialize correctly", () => {
+Ende.test("ErrorSeverity values serialize correctly", () => {
   assertEquals(ErrorSeverity.ERROR, 120);
   assertEquals(ErrorSeverity.FATAL, 200);
   assertEquals(ErrorSeverity.PANIC, 255);
 });
 
-Deno.test("ClientMessageType values are correct", () => {
+Ende.test("ClientMessageType values are correct", () => {
   assertEquals(ClientMessageType.ClientHandshake, 0x56);
   assertEquals(
     ClientMessageType.AuthenticationSASLInitialResponse,
@@ -779,7 +779,7 @@ Deno.test("ClientMessageType values are correct", () => {
   assertEquals(ClientMessageType.Terminate, 0x58);
 });
 
-Deno.test("ServerMessageType values are correct", () => {
+Ende.test("ServerMessageType values are correct", () => {
   assertEquals(ServerMessageType.ServerHandshake, 0x76);
   assertEquals(ServerMessageType.Authentication, 0x52);
   assertEquals(ServerMessageType.ReadyForCommand, 0x5a);

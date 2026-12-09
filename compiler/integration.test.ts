@@ -5,7 +5,7 @@
  * Integration tests for EdgeQL to SQL compilation
  */
 
-import { assertStringIncludes } from "@std/assert";
+import { assertStringIncludes } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { SQLCodeGenerator } from "./codegen.ts";
 import { EdgeQLCompiler } from "./compiler.ts";
@@ -159,7 +159,7 @@ function compileToSQL(edgeql: string): string {
   }
 }
 
-Deno.test("EdgeQL to SQL - Simple SELECT", () => {
+Ende.test("EdgeQL to SQL - Simple SELECT", () => {
   const edgeql = `SELECT User`;
   const sql = compileToSQL(edgeql);
   const normalized = normalizeSQL(sql);
@@ -170,7 +170,7 @@ Deno.test("EdgeQL to SQL - Simple SELECT", () => {
   assertStringIncludes(normalized, "FROM users AS");
 });
 
-Deno.test("EdgeQL to SQL - SELECT with specific fields", () => {
+Ende.test("EdgeQL to SQL - SELECT with specific fields", () => {
   const edgeql = `SELECT User { name, email }`;
   const sql = compileToSQL(edgeql);
   const normalized = normalizeSQL(sql);
@@ -182,7 +182,7 @@ Deno.test("EdgeQL to SQL - SELECT with specific fields", () => {
   assertStringIncludes(normalized, "FROM users AS");
 });
 
-Deno.test("EdgeQL to SQL - SELECT with filter", () => {
+Ende.test("EdgeQL to SQL - SELECT with filter", () => {
   const edgeql = `SELECT User FILTER .email = "test@example.com"`;
   const sql = compileToSQL(edgeql);
   const normalized = normalizeSQL(sql);
@@ -193,7 +193,7 @@ Deno.test("EdgeQL to SQL - SELECT with filter", () => {
   assertStringIncludes(normalized, "email = 'test@example.com'");
 });
 
-Deno.test("EdgeQL to SQL - SELECT with ORDER BY and LIMIT", () => {
+Ende.test("EdgeQL to SQL - SELECT with ORDER BY and LIMIT", () => {
   const edgeql = `SELECT User ORDER BY .name LIMIT 10`;
   const sql = compileToSQL(edgeql);
   const normalized = normalizeSQL(sql);
@@ -205,7 +205,7 @@ Deno.test("EdgeQL to SQL - SELECT with ORDER BY and LIMIT", () => {
   assertStringIncludes(normalized, "LIMIT 10");
 });
 
-Deno.test("EdgeQL to SQL - SELECT with nested shape", () => {
+Ende.test("EdgeQL to SQL - SELECT with nested shape", () => {
   const edgeql = `
     SELECT User {
       name,
@@ -232,7 +232,7 @@ Deno.test("EdgeQL to SQL - SELECT with nested shape", () => {
   assertStringIncludes(normalized, "FROM users AS");
 });
 
-Deno.test("EdgeQL to SQL - Complex filter with AND", () => {
+Ende.test("EdgeQL to SQL - Complex filter with AND", () => {
   const edgeql = `
     SELECT User
     FILTER .email = "admin@example.com" AND .active = true
@@ -248,7 +248,7 @@ Deno.test("EdgeQL to SQL - Complex filter with AND", () => {
   assertStringIncludes(normalized, "active = TRUE");
 });
 
-Deno.test("EdgeQL to SQL - SELECT with computed field", () => {
+Ende.test("EdgeQL to SQL - SELECT with computed field", () => {
   const edgeql = `
     SELECT User {
       name,
@@ -267,7 +267,7 @@ Deno.test("EdgeQL to SQL - SELECT with computed field", () => {
   assertStringIncludes(normalized, "FROM users AS");
 });
 
-Deno.test("EdgeQL to SQL - backlink through junction-table multi-link", async () => {
+Ende.test("EdgeQL to SQL - backlink through junction-table multi-link", async () => {
   // The forward link `multi options -> PaymentOption` is junction-backed, so
   // the computed reverse-link `requirements` reuses that junction with its
   // source/target columns swapped — aggregating the source-side ids where the
@@ -308,7 +308,7 @@ Deno.test("EdgeQL to SQL - backlink through junction-table multi-link", async ()
   assertStringIncludes(normalized, "target_id = paymentoption_1.id");
 });
 
-Deno.test("EdgeQL to SQL - SELECT with computed backlink + type intersection", async () => {
+Ende.test("EdgeQL to SQL - SELECT with computed backlink + type intersection", async () => {
   // The forward link `options` is a single FK (colon-form), so the computed
   // reverse-link `requirements` resolves to an FK backlink: aggregate target
   // rows whose `options_id` points back to the current row.
@@ -347,7 +347,7 @@ Deno.test("EdgeQL to SQL - SELECT with computed backlink + type intersection", a
   assertStringIncludes(normalized, "jsonb_agg");
 });
 
-Deno.test("EdgeQL to SQL - SELECT with SDL-declared computed property", async () => {
+Ende.test("EdgeQL to SQL - SELECT with SDL-declared computed property", async () => {
   // Regression: a computed property declared in SDL like
   // `expires := .created + ...` has no physical column. The compiler must
   // inline the captured expression at shape resolution, NOT emit
@@ -389,7 +389,7 @@ Deno.test("EdgeQL to SQL - SELECT with SDL-declared computed property", async ()
   }
 });
 
-Deno.test("EdgeQL to SQL - SELECT with function call", () => {
+Ende.test("EdgeQL to SQL - SELECT with function call", () => {
   const edgeql = `SELECT count(User)`;
   const sql = compileToSQL(edgeql);
   const normalized = normalizeSQL(sql);
@@ -399,7 +399,7 @@ Deno.test("EdgeQL to SQL - SELECT with function call", () => {
   assertStringIncludes(normalized, "FROM users AS");
 });
 
-Deno.test("EdgeQL to SQL - SELECT with DISTINCT", () => {
+Ende.test("EdgeQL to SQL - SELECT with DISTINCT", () => {
   const edgeql = `SELECT DISTINCT User.email`;
   const sql = compileToSQL(edgeql);
   const normalized = normalizeSQL(sql);
@@ -410,7 +410,7 @@ Deno.test("EdgeQL to SQL - SELECT with DISTINCT", () => {
   assertStringIncludes(normalized, "FROM users AS");
 });
 
-Deno.test("EdgeQL to SQL - SELECT with IN filter", () => {
+Ende.test("EdgeQL to SQL - SELECT with IN filter", () => {
   const edgeql = `
     SELECT User
     FILTER .role IN {"admin", "moderator"}

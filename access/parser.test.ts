@@ -7,7 +7,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assertEquals, assertThrows } from "@std/assert";
+import { assertEquals, assertThrows } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -17,7 +17,7 @@ import { SyntaxError } from "../lib/errors.ts";
 
 /*** RUNTIME ------------------------------------------ ***/
 
-Deno.test("AccessPolicyParser - parse simple allow policy", () => {
+Ende.test("AccessPolicyParser - parse simple allow policy", () => {
   const source = `
     access policy public_read for User {
       allow select;
@@ -38,7 +38,7 @@ Deno.test("AccessPolicyParser - parse simple allow policy", () => {
   assertEquals(policy.rules[0].operations[0].operation, "select");
 });
 
-Deno.test("AccessPolicyParser - parse policy with multiple operations", () => {
+Ende.test("AccessPolicyParser - parse policy with multiple operations", () => {
   const source = `
     access policy user_crud for Post {
       allow select, insert, update, delete;
@@ -57,7 +57,7 @@ Deno.test("AccessPolicyParser - parse policy with multiple operations", () => {
   assertEquals(policy.rules[0].operations[3].operation, "delete");
 });
 
-Deno.test("AccessPolicyParser - parse policy with condition", () => {
+Ende.test("AccessPolicyParser - parse policy with condition", () => {
   const source = `
     access policy owner_access for Post {
       allow all when .author = current_user;
@@ -73,7 +73,7 @@ Deno.test("AccessPolicyParser - parse policy with condition", () => {
   assertEquals(policy.rules[0].condition?.kind, "AccessComparison");
 });
 
-Deno.test("AccessPolicyParser - parse policy with using clause", () => {
+Ende.test("AccessPolicyParser - parse policy with using clause", () => {
   const source = `
     access policy tenant_isolation for Document {
       allow select;
@@ -89,7 +89,7 @@ Deno.test("AccessPolicyParser - parse policy with using clause", () => {
   assertEquals(policy.using?.kind, "AccessComparison");
 });
 
-Deno.test("AccessPolicyParser - parse policy with with check clause", () => {
+Ende.test("AccessPolicyParser - parse policy with with check clause", () => {
   const source = `
     access policy valid_status for Order {
       allow insert;
@@ -105,7 +105,7 @@ Deno.test("AccessPolicyParser - parse policy with with check clause", () => {
   assertEquals(policy.withCheck?.kind, "AccessComparison");
 });
 
-Deno.test("AccessPolicyParser - parse policy with deny rule", () => {
+Ende.test("AccessPolicyParser - parse policy with deny rule", () => {
   const source = `
     access policy no_delete for AuditLog {
       deny delete;
@@ -125,7 +125,7 @@ Deno.test("AccessPolicyParser - parse policy with deny rule", () => {
   assertEquals(policy.rules[1].operations[0].operation, "select");
 });
 
-Deno.test("AccessPolicyParser - parse policy with column restrictions", () => {
+Ende.test("AccessPolicyParser - parse policy with column restrictions", () => {
   const source = `
     access policy partial_update for User {
       allow update(name, bio);
@@ -142,7 +142,7 @@ Deno.test("AccessPolicyParser - parse policy with column restrictions", () => {
   assertEquals(policy.rules[1].operations[0].columns, ["email", "role"]);
 });
 
-Deno.test("AccessPolicyParser - parse complex condition", () => {
+Ende.test("AccessPolicyParser - parse complex condition", () => {
   const source = `
     access policy complex_rule for Document {
       allow select when
@@ -160,7 +160,7 @@ Deno.test("AccessPolicyParser - parse complex condition", () => {
   assertEquals(policy.rules[0].condition?.kind, "AccessLogical");
 });
 
-Deno.test("AccessPolicyParser - parse global policy", () => {
+Ende.test("AccessPolicyParser - parse global policy", () => {
   const source = `
     access policy require_auth {
       deny all when current_user = null;
@@ -177,7 +177,7 @@ Deno.test("AccessPolicyParser - parse global policy", () => {
   assertEquals(policy.rules[0].action, "deny");
 });
 
-Deno.test("AccessPolicyParser - error on invalid operation", () => {
+Ende.test("AccessPolicyParser - error on invalid operation", () => {
   const source = `
     access policy bad_op for User {
       allow invalid_operation;
@@ -191,7 +191,7 @@ Deno.test("AccessPolicyParser - error on invalid operation", () => {
   assertThrows(() => parser.parseAccessPolicy(), SyntaxError, "Invalid access operation");
 });
 
-Deno.test("AccessPolicyParser - parse policy with errmessage (Gel #4095)", () => {
+Ende.test("AccessPolicyParser - parse policy with errmessage (Gel #4095)", () => {
   const source = `
     access policy admin_only for User {
       allow update when current_role = "admin";
@@ -209,7 +209,7 @@ Deno.test("AccessPolicyParser - parse policy with errmessage (Gel #4095)", () =>
   assertEquals(policy.rules[0].action, "allow");
 });
 
-Deno.test("AccessPolicyParser - errmessage is undefined when not specified", () => {
+Ende.test("AccessPolicyParser - errmessage is undefined when not specified", () => {
   const source = `
     access policy plain_policy for User {
       allow select;
@@ -224,7 +224,7 @@ Deno.test("AccessPolicyParser - errmessage is undefined when not specified", () 
   assertEquals(policy.errmessage, undefined);
 });
 
-Deno.test("AccessPolicyParser - parse function calls in conditions", () => {
+Ende.test("AccessPolicyParser - parse function calls in conditions", () => {
   const source = `
     access policy admin_only for SystemConfig {
       allow all when has_role("admin");

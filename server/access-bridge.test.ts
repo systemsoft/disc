@@ -1,11 +1,11 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { authContextToAccessContext } from "./access-bridge.ts";
 import type { AuthContext } from "./types.ts";
 
-Deno.test("access-bridge: maps full auth context", () => {
+Ende.test("access-bridge: maps full auth context", () => {
   const auth: AuthContext = {
     userId: "user-123",
     roles: ["admin", "editor"],
@@ -24,7 +24,7 @@ Deno.test("access-bridge: maps full auth context", () => {
   });
 });
 
-Deno.test("access-bridge: maps empty auth context", () => {
+Ende.test("access-bridge: maps empty auth context", () => {
   const auth: AuthContext = {
     roles: [],
     permissions: []
@@ -41,7 +41,7 @@ Deno.test("access-bridge: maps empty auth context", () => {
   });
 });
 
-Deno.test("access-bridge: uses only first role as userRole", () => {
+Ende.test("access-bridge: uses only first role as userRole", () => {
   const auth: AuthContext = {
     userId: "user-456",
     roles: ["viewer", "editor", "admin"],
@@ -57,7 +57,7 @@ Deno.test("access-bridge: uses only first role as userRole", () => {
   });
 });
 
-Deno.test("access-bridge: jwt claims flow through to sessionData", () => {
+Ende.test("access-bridge: jwt claims flow through to sessionData", () => {
   const auth: AuthContext = {
     userId: "user-789",
     roles: ["member"],

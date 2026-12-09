@@ -5,10 +5,10 @@
  * Tests for EdgeQL Parser — GlobalRef and SetGlobalQuery
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { EdgeQLParser } from "./parser.ts";
 
-Deno.test("EdgeQL Parser - GlobalRef in filter expression", () => {
+Ende.test("EdgeQL Parser - GlobalRef in filter expression", () => {
   const source = `
     SELECT User
     FILTER .id = global current_user_id
@@ -31,7 +31,7 @@ Deno.test("EdgeQL Parser - GlobalRef in filter expression", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - Qualified GlobalRef with module", () => {
+Ende.test("EdgeQL Parser - Qualified GlobalRef with module", () => {
   const source = `
     SELECT User
     FILTER .id = global default::current_user_id
@@ -53,7 +53,7 @@ Deno.test("EdgeQL Parser - Qualified GlobalRef with module", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - SET GLOBAL with type-cast value", () => {
+Ende.test("EdgeQL Parser - SET GLOBAL with type-cast value", () => {
   const source = `SET GLOBAL current_user_id := <uuid>'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'`;
 
   const parser = new EdgeQLParser(source);
@@ -71,7 +71,7 @@ Deno.test("EdgeQL Parser - SET GLOBAL with type-cast value", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - SET GLOBAL with qualified name", () => {
+Ende.test("EdgeQL Parser - SET GLOBAL with qualified name", () => {
   const source = `SET GLOBAL default::current_user_id := <uuid>'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11'`;
 
   const parser = new EdgeQLParser(source);
@@ -85,7 +85,7 @@ Deno.test("EdgeQL Parser - SET GLOBAL with qualified name", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - SET GLOBAL with numeric value", () => {
+Ende.test("EdgeQL Parser - SET GLOBAL with numeric value", () => {
   const source = `SET GLOBAL some_var := 42`;
 
   const parser = new EdgeQLParser(source);

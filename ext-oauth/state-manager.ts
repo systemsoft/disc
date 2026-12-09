@@ -11,7 +11,7 @@
  * with the same API; this module is intentionally swappable via DI.)
  */
 
-import { encodeBase64Url } from "@std/encoding/base64url";
+import { encodeBase64Url } from "@ende/encoding/base64url";
 
 import { sha256 } from "../lib/crypto.ts";
 import type { OAuthState } from "./types.ts";

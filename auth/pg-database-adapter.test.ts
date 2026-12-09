@@ -7,7 +7,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assertEquals, assertStrictEquals } from "@std/assert";
+import { assertEquals, assertStrictEquals } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -68,44 +68,44 @@ class FakeDatabaseConnection {
 
 /*** convertPlaceholders tests ***/
 
-Deno.test("convertPlaceholders - single placeholder", () => {
+Ende.test("convertPlaceholders - single placeholder", () => {
   assertEquals(convertPlaceholders("SELECT * FROM users WHERE id = ?"), "SELECT * FROM users WHERE id = $1");
 });
 
-Deno.test("convertPlaceholders - multiple placeholders", () => {
+Ende.test("convertPlaceholders - multiple placeholders", () => {
   assertEquals(
     convertPlaceholders("INSERT INTO users (id, email, name) VALUES (?, ?, ?)"),
     "INSERT INTO users (id, email, name) VALUES ($1, $2, $3)"
   );
 });
 
-Deno.test("convertPlaceholders - no placeholders", () => {
+Ende.test("convertPlaceholders - no placeholders", () => {
   const sql = "SELECT * FROM users";
   assertEquals(convertPlaceholders(sql), sql);
 });
 
-Deno.test("convertPlaceholders - skips ? inside single-quoted strings", () => {
+Ende.test("convertPlaceholders - skips ? inside single-quoted strings", () => {
   assertEquals(
     convertPlaceholders("SELECT * FROM users WHERE name = '?' AND id = ?"),
     "SELECT * FROM users WHERE name = '?' AND id = $1"
   );
 });
 
-Deno.test("convertPlaceholders - handles escaped single quotes", () => {
+Ende.test("convertPlaceholders - handles escaped single quotes", () => {
   assertEquals(
     convertPlaceholders("SELECT * FROM users WHERE name = 'it''s?' AND id = ?"),
     "SELECT * FROM users WHERE name = 'it''s?' AND id = $1"
   );
 });
 
-Deno.test("convertPlaceholders - mixed string and param placeholders", () => {
+Ende.test("convertPlaceholders - mixed string and param placeholders", () => {
   assertEquals(
     convertPlaceholders("UPDATE users SET name = ? WHERE email = '?' AND id = ?"),
     "UPDATE users SET name = $1 WHERE email = '?' AND id = $2"
   );
 });
 
-Deno.test("convertPlaceholders - complex INSERT with many params", () => {
+Ende.test("convertPlaceholders - complex INSERT with many params", () => {
   assertEquals(
     convertPlaceholders(
       "INSERT INTO users (id, email, username, passwordHash, emailVerified, metadata, verification_token) VALUES (?, ?, ?, ?, ?, ?, ?)"
@@ -116,7 +116,7 @@ Deno.test("convertPlaceholders - complex INSERT with many params", () => {
 
 /*** PgDatabaseAdapter delegation tests ***/
 
-Deno.test("PgDatabaseAdapter - delegates connect", async () => {
+Ende.test("PgDatabaseAdapter - delegates connect", async () => {
   const fake = new FakeDatabaseConnection();
   const adapter = new PgDatabaseAdapter(fake as any);
 
@@ -126,7 +126,7 @@ Deno.test("PgDatabaseAdapter - delegates connect", async () => {
   assertEquals(fake.calls[0].method, "connect");
 });
 
-Deno.test("PgDatabaseAdapter - delegates close", async () => {
+Ende.test("PgDatabaseAdapter - delegates close", async () => {
   const fake = new FakeDatabaseConnection();
   const adapter = new PgDatabaseAdapter(fake as any);
 
@@ -136,7 +136,7 @@ Deno.test("PgDatabaseAdapter - delegates close", async () => {
   assertEquals(fake.calls[0].method, "close");
 });
 
-Deno.test("PgDatabaseAdapter - delegates isConnected", async () => {
+Ende.test("PgDatabaseAdapter - delegates isConnected", async () => {
   const fake = new FakeDatabaseConnection();
   const adapter = new PgDatabaseAdapter(fake as any);
 
@@ -145,7 +145,7 @@ Deno.test("PgDatabaseAdapter - delegates isConnected", async () => {
   assertEquals(adapter.isConnected(), true);
 });
 
-Deno.test("PgDatabaseAdapter - execute converts placeholders", async () => {
+Ende.test("PgDatabaseAdapter - execute converts placeholders", async () => {
   const fake = new FakeDatabaseConnection();
   const adapter = new PgDatabaseAdapter(fake as any);
 
@@ -156,7 +156,7 @@ Deno.test("PgDatabaseAdapter - execute converts placeholders", async () => {
   assertEquals(executeCall?.args[1], ["Ada", "123"]);
 });
 
-Deno.test("PgDatabaseAdapter - query converts placeholders", async () => {
+Ende.test("PgDatabaseAdapter - query converts placeholders", async () => {
   const fake = new FakeDatabaseConnection();
   fake.queryResult = { rows: [{ id: "1" }], rowCount: 1 };
 
@@ -170,7 +170,7 @@ Deno.test("PgDatabaseAdapter - query converts placeholders", async () => {
   assertEquals(result.rowCount, 1);
 });
 
-Deno.test("PgDatabaseAdapter - transaction passes adapter to callback", async () => {
+Ende.test("PgDatabaseAdapter - transaction passes adapter to callback", async () => {
   const fake = new FakeDatabaseConnection();
   const adapter = new PgDatabaseAdapter(fake as any);
 
@@ -225,14 +225,14 @@ class FakeConnectionPool {
   }
 }
 
-Deno.test("PgPoolDatabaseAdapter - connect initializes the pool", async () => {
+Ende.test("PgPoolDatabaseAdapter - connect initializes the pool", async () => {
   const pool = new FakeConnectionPool();
   await new PgPoolDatabaseAdapter(pool as any).connect();
 
   assertEquals(pool.calls.map(c => c.method), ["initialize"]);
 });
 
-Deno.test("PgPoolDatabaseAdapter - isConnected is false once the pool is closed", async () => {
+Ende.test("PgPoolDatabaseAdapter - isConnected is false once the pool is closed", async () => {
   const pool = new FakeConnectionPool();
   const adapter = new PgPoolDatabaseAdapter(pool as any);
 
@@ -241,21 +241,21 @@ Deno.test("PgPoolDatabaseAdapter - isConnected is false once the pool is closed"
   assertEquals(adapter.isConnected(), false);
 });
 
-Deno.test("PgPoolDatabaseAdapter - query converts placeholders", async () => {
+Ende.test("PgPoolDatabaseAdapter - query converts placeholders", async () => {
   const pool = new FakeConnectionPool();
   await new PgPoolDatabaseAdapter(pool as any).query("SELECT * FROM users WHERE email = ?", ["a@b.co"]);
 
   assertEquals(pool.calls[0].args, ["SELECT * FROM users WHERE email = $1", ["a@b.co"]]);
 });
 
-Deno.test("PgPoolDatabaseAdapter - execute converts placeholders", async () => {
+Ende.test("PgPoolDatabaseAdapter - execute converts placeholders", async () => {
   const pool = new FakeConnectionPool();
   await new PgPoolDatabaseAdapter(pool as any).execute("DELETE FROM users WHERE id = ?", ["1"]);
 
   assertEquals(pool.calls[0].args, ["DELETE FROM users WHERE id = $1", ["1"]]);
 });
 
-Deno.test("PgPoolDatabaseAdapter - transaction statements run on the transaction's own connection", async () => {
+Ende.test("PgPoolDatabaseAdapter - transaction statements run on the transaction's own connection", async () => {
   const pool = new FakeConnectionPool();
   const adapter = new PgPoolDatabaseAdapter(pool as any);
 

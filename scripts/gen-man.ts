@@ -25,8 +25,8 @@
  * `just release` runs after the binary build.
  */
 
-import { ensureDir } from "@std/fs";
-import { join } from "@std/path";
+import { ensureDir } from "@ende/fs";
+import { join } from "@ende/path";
 
 const DOCS_DIR = "vendor/disc.md/documents";
 const OUT_DIR = "build/man";
@@ -41,12 +41,12 @@ const SKIP = new Set([
 
 const encoder = new TextEncoder();
 function info(message: string): void {
-  Deno.stderr.writeSync(encoder.encode(`${message}\n`));
+  Ende.stderr.writeSync(encoder.encode(`${message}\n`));
 }
 
 async function pandocExists(): Promise<boolean> {
   try {
-    const { success } = await new Deno.Command("pandoc", {
+    const { success } = await new Ende.Command("pandoc", {
       args: ["--version"],
       stdout: "null",
       stderr: "null"
@@ -65,7 +65,7 @@ async function renderManPage(
   section: string,
   version: string
 ): Promise<void> {
-  const { success, stderr } = await new Deno.Command("pandoc", {
+  const { success, stderr } = await new Ende.Command("pandoc", {
     args: [
       "--standalone",
       "--from",
@@ -103,7 +103,7 @@ if (!(await pandocExists())) {
     "[ERROR] pandoc is required to generate man pages but was not found on PATH.\n" +
       "        Install it (e.g. `brew install pandoc`, `apt install pandoc`) and retry."
   );
-  Deno.exit(1);
+  Ende.exit(1);
 }
 
 /**
@@ -113,7 +113,7 @@ if (!(await pandocExists())) {
  */
 async function docsAvailable(): Promise<boolean> {
   try {
-    for await (const entry of Deno.readDir(DOCS_DIR)) {
+    for await (const entry of Ende.readDir(DOCS_DIR)) {
       if (entry.isFile && entry.name.endsWith(".md")) {
         return true;
       }
@@ -130,10 +130,10 @@ if (!(await docsAvailable())) {
       "        Documentation lives in the disc.md submodule. Initialize it:\n" +
       "          git submodule update --init vendor/disc.md"
   );
-  Deno.exit(1);
+  Ende.exit(1);
 }
 
-const version = (await Deno.readTextFile("version.txt")).trim();
+const version = (await Ende.readTextFile("version.txt")).trim();
 
 const man1 = join(OUT_DIR, "man1");
 const man7 = join(OUT_DIR, "man7");
@@ -141,7 +141,7 @@ await ensureDir(man1);
 await ensureDir(man7);
 
 const docs: string[] = [];
-for await (const entry of Deno.readDir(DOCS_DIR)) {
+for await (const entry of Ende.readDir(DOCS_DIR)) {
   if (entry.isFile && entry.name.endsWith(".md") && !SKIP.has(entry.name)) {
     docs.push(entry.name);
   }

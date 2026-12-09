@@ -12,8 +12,8 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assert, assertEquals, assertExists, assertRejects, assertStringIncludes } from "@std/assert";
-import { join } from "@std/path";
+import { assert, assertEquals, assertExists, assertRejects, assertStringIncludes } from "@ende/assert";
+import { join } from "@ende/path";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -26,24 +26,24 @@ const PLATFORMS = ["darwin-arm64", "linux-arm64", "linux-x64", "windows-x64"];
 
 /** Build a tar.gz shaped like a theseus release: `<top>/bin/pg_dump`, `psql`, … */
 async function buildFakeArchive(topDir: string): Promise<Uint8Array> {
-  const root = await Deno.makeTempDir({ prefix: "disc-client-fake-" });
+  const root = await Ende.makeTempDir({ prefix: "disc-client-fake-" });
 
   try {
     const binDir = join(root, topDir, "bin");
-    await Deno.mkdir(binDir, { recursive: true });
+    await Ende.mkdir(binDir, { recursive: true });
 
     for (const tool of ["pg_dump", "pg_dumpall", "pg_restore", "psql"]) {
-      await Deno.writeTextFile(join(binDir, tool), `#!/bin/sh\necho ${tool}\n`);
-      await Deno.chmod(join(binDir, tool), 0o755);
+      await Ende.writeTextFile(join(binDir, tool), `#!/bin/sh\necho ${tool}\n`);
+      await Ende.chmod(join(binDir, tool), 0o755);
     }
 
     const archive = join(root, "archive.tar.gz");
-    const tar = await new Deno.Command("tar", { args: ["-czf", archive, "-C", root, topDir] }).output();
+    const tar = await new Ende.Command("tar", { args: ["-czf", archive, "-C", root, topDir] }).output();
     assert(tar.success, "tar -czf failed while building the fake archive");
 
-    return await Deno.readFile(archive);
+    return await Ende.readFile(archive);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await Ende.remove(root, { recursive: true });
   }
 }
 
@@ -56,26 +56,26 @@ function mockFetch(body: Uint8Array, calls: string[], status = 200): typeof fetc
 }
 
 async function withEnv(key: string, value: string | undefined, fn: () => Promise<void>): Promise<void> {
-  const previous = Deno.env.get(key);
+  const previous = Ende.env.get(key);
 
   if (value === undefined)
-    Deno.env.delete(key);
+    Ende.env.delete(key);
   else
-    Deno.env.set(key, value);
+    Ende.env.set(key, value);
 
   try {
     await fn();
   } finally {
     if (previous === undefined)
-      Deno.env.delete(key);
+      Ende.env.delete(key);
     else
-      Deno.env.set(key, previous);
+      Ende.env.set(key, previous);
   }
 }
 
 /*** RUNTIME ------------------------------------------ ***/
 
-Deno.test("clientToolsManifest - every bundled server version resolves for every platform", () => {
+Ende.test("clientToolsManifest - every bundled server version resolves for every platform", () => {
   for (const serverVersion of ["16.4", "17.0", "18.4"]) {
     for (const platform of PLATFORMS) {
       const manifest = clientToolsManifest(serverVersion, platform);
@@ -88,7 +88,7 @@ Deno.test("clientToolsManifest - every bundled server version resolves for every
   }
 });
 
-Deno.test("clientToolsManifest - builds the theseus-rs release URL from the target triple", () => {
+Ende.test("clientToolsManifest - builds the theseus-rs release URL from the target triple", () => {
   const manifest = clientToolsManifest("18.4", "darwin-arm64");
 
   assertEquals(
@@ -98,7 +98,7 @@ Deno.test("clientToolsManifest - builds the theseus-rs release URL from the targ
   assertEquals(manifest?.sha256, "1b68828f524b638a24918e258b173d0f16773547a0d3b83d9ba74473b61649f2");
 });
 
-Deno.test("clientToolsManifest - maps each platform to its glibc/msvc target triple", () => {
+Ende.test("clientToolsManifest - maps each platform to its glibc/msvc target triple", () => {
   const triples: Record<string, string> = {
     "darwin-arm64": "aarch64-apple-darwin",
     "linux-arm64": "aarch64-unknown-linux-gnu",
@@ -112,61 +112,61 @@ Deno.test("clientToolsManifest - maps each platform to its glibc/msvc target tri
   }
 });
 
-Deno.test("clientToolsManifest - accepts a bare major version (as found in PG_VERSION)", () => {
+Ende.test("clientToolsManifest - accepts a bare major version (as found in PG_VERSION)", () => {
   assertEquals(clientToolsManifest("16", "linux-x64")?.release, "16.4.1");
   assertEquals(clientToolsManifest("18", "linux-x64")?.release, "18.4.0");
 });
 
-Deno.test("clientToolsManifest - an older server uses the oldest newer client (pg_dump reads older servers)", () => {
+Ende.test("clientToolsManifest - an older server uses the oldest newer client (pg_dump reads older servers)", () => {
   assertEquals(clientToolsManifest("15", "linux-x64")?.release, "16.4.1");
   assertEquals(clientToolsManifest("14.9", "darwin-arm64")?.serverMajor, "16");
 });
 
-Deno.test("clientToolsManifest - a server newer than every published client is unsupported", () => {
+Ende.test("clientToolsManifest - a server newer than every published client is unsupported", () => {
   assertEquals(clientToolsManifest("19.0", "linux-x64"), null);
 });
 
-Deno.test("clientToolsManifest - unknown platform or unparseable version returns null", () => {
+Ende.test("clientToolsManifest - unknown platform or unparseable version returns null", () => {
   assertEquals(clientToolsManifest("18.4", "freebsd-x64"), null);
   assertEquals(clientToolsManifest("latest", "linux-x64"), null);
 });
 
-Deno.test("pgToolPath - appends .exe on Windows only", () => {
+Ende.test("pgToolPath - appends .exe on Windows only", () => {
   assertEquals(pgToolPath(join("a", "bin"), "pg_dump", "darwin"), join("a", "bin", "pg_dump"));
   assertEquals(pgToolPath(join("a", "bin"), "psql", "windows"), join("a", "bin", "psql.exe"));
 });
 
-Deno.test("readDataDirVersion - reads PG_VERSION, null when absent", async () => {
-  const dir = await Deno.makeTempDir();
+Ende.test("readDataDirVersion - reads PG_VERSION, null when absent", async () => {
+  const dir = await Ende.makeTempDir();
 
   try {
     assertEquals(await readDataDirVersion(dir), null);
-    await Deno.writeTextFile(join(dir, "PG_VERSION"), "16\n");
+    await Ende.writeTextFile(join(dir, "PG_VERSION"), "16\n");
     assertEquals(await readDataDirVersion(dir), "16");
   } finally {
-    await Deno.remove(dir, { recursive: true });
+    await Ende.remove(dir, { recursive: true });
   }
 });
 
-Deno.test("PostgresClientTools - ensure() reuses a cached install without fetching", async () => {
-  const baseDir = await Deno.makeTempDir();
+Ende.test("PostgresClientTools - ensure() reuses a cached install without fetching", async () => {
+  const baseDir = await Ende.makeTempDir();
   const calls: string[] = [];
 
   try {
     const binDir = join(baseDir, "18.4.0", "bin");
-    await Deno.mkdir(binDir, { recursive: true });
-    await Deno.writeTextFile(join(binDir, "pg_dump"), "");
+    await Ende.mkdir(binDir, { recursive: true });
+    await Ende.writeTextFile(join(binDir, "pg_dump"), "");
 
     const tools = new PostgresClientTools({ baseDir, fetch: mockFetch(new Uint8Array(), calls), platform: "darwin-arm64" });
     assertEquals(await tools.ensure("18.4"), binDir);
     assertEquals(calls.length, 0);
   } finally {
-    await Deno.remove(baseDir, { recursive: true });
+    await Ende.remove(baseDir, { recursive: true });
   }
 });
 
-Deno.test("PostgresClientTools - install() verifies the checksum, extracts and flattens the release dir", async () => {
-  const baseDir = await Deno.makeTempDir();
+Ende.test("PostgresClientTools - install() verifies the checksum, extracts and flattens the release dir", async () => {
+  const baseDir = await Ende.makeTempDir();
   const calls: string[] = [];
 
   try {
@@ -185,22 +185,22 @@ Deno.test("PostgresClientTools - install() verifies the checksum, extracts and f
     assertEquals(calls, [manifest.url]);
 
     for (const tool of ["pg_dump", "pg_dumpall", "pg_restore", "psql"])
-      assertEquals((await Deno.stat(join(binDir, tool))).isFile, true, `${tool} missing`);
+      assertEquals((await Ende.stat(join(binDir, tool))).isFile, true, `${tool} missing`);
 
     /*** Only the release dir remains — no staging dirs or archives left behind. ***/
     const entries = [];
 
-    for await (const entry of Deno.readDir(baseDir))
+    for await (const entry of Ende.readDir(baseDir))
       entries.push(entry.name);
 
     assertEquals(entries, ["18.4.0"]);
   } finally {
-    await Deno.remove(baseDir, { recursive: true });
+    await Ende.remove(baseDir, { recursive: true });
   }
 });
 
-Deno.test("PostgresClientTools - install() rejects a checksum mismatch and caches nothing", async () => {
-  const baseDir = await Deno.makeTempDir();
+Ende.test("PostgresClientTools - install() rejects a checksum mismatch and caches nothing", async () => {
+  const baseDir = await Ende.makeTempDir();
 
   try {
     const body = await buildFakeArchive("postgresql-18.4.0-aarch64-apple-darwin");
@@ -217,17 +217,17 @@ Deno.test("PostgresClientTools - install() rejects a checksum mismatch and cache
 
     const entries = [];
 
-    for await (const entry of Deno.readDir(baseDir))
+    for await (const entry of Ende.readDir(baseDir))
       entries.push(entry.name);
 
     assertEquals(entries, []);
   } finally {
-    await Deno.remove(baseDir, { recursive: true });
+    await Ende.remove(baseDir, { recursive: true });
   }
 });
 
-Deno.test("PostgresClientTools - ensure() rejects a tampered download of the pinned release", async () => {
-  const baseDir = await Deno.makeTempDir();
+Ende.test("PostgresClientTools - ensure() rejects a tampered download of the pinned release", async () => {
+  const baseDir = await Ende.makeTempDir();
   const calls: string[] = [];
 
   try {
@@ -236,12 +236,12 @@ Deno.test("PostgresClientTools - ensure() rejects a tampered download of the pin
     await assertRejects(() => tools.ensure("17.0"), Error, "Checksum mismatch");
     assertEquals(calls, [clientToolsManifest("17.0", "linux-x64")!.url]);
   } finally {
-    await Deno.remove(baseDir, { recursive: true });
+    await Ende.remove(baseDir, { recursive: true });
   }
 });
 
-Deno.test("PostgresClientTools - HTTP failure surfaces the URL and the --pg-bin-dir escape hatch", async () => {
-  const baseDir = await Deno.makeTempDir();
+Ende.test("PostgresClientTools - HTTP failure surfaces the URL and the --pg-bin-dir escape hatch", async () => {
+  const baseDir = await Ende.makeTempDir();
 
   try {
     const tools = new PostgresClientTools({ baseDir, fetch: mockFetch(new Uint8Array(), [], 404), platform: "linux-x64" });
@@ -250,12 +250,12 @@ Deno.test("PostgresClientTools - HTTP failure surfaces the URL and the --pg-bin-
     assertStringIncludes(err.message, "HTTP 404");
     assertStringIncludes(err.message, "--pg-bin-dir");
   } finally {
-    await Deno.remove(baseDir, { recursive: true });
+    await Ende.remove(baseDir, { recursive: true });
   }
 });
 
-Deno.test("PostgresClientTools - network failure (offline) gives a clear error", async () => {
-  const baseDir = await Deno.makeTempDir();
+Ende.test("PostgresClientTools - network failure (offline) gives a clear error", async () => {
+  const baseDir = await Ende.makeTempDir();
 
   try {
     const failing = (() => Promise.reject(new TypeError("error sending request: dns error"))) as typeof fetch;
@@ -266,12 +266,12 @@ Deno.test("PostgresClientTools - network failure (offline) gives a clear error",
     assertStringIncludes(err.message, "dns error");
     assertStringIncludes(err.message, "--pg-bin-dir");
   } finally {
-    await Deno.remove(baseDir, { recursive: true });
+    await Ende.remove(baseDir, { recursive: true });
   }
 });
 
-Deno.test("PostgresClientTools - DISC_OFFLINE=1 refuses to download and names the staging path", async () => {
-  const baseDir = await Deno.makeTempDir();
+Ende.test("PostgresClientTools - DISC_OFFLINE=1 refuses to download and names the staging path", async () => {
+  const baseDir = await Ende.makeTempDir();
   const calls: string[] = [];
 
   try {
@@ -285,11 +285,11 @@ Deno.test("PostgresClientTools - DISC_OFFLINE=1 refuses to download and names th
 
     assertEquals(calls.length, 0);
   } finally {
-    await Deno.remove(baseDir, { recursive: true });
+    await Ende.remove(baseDir, { recursive: true });
   }
 });
 
-Deno.test("PostgresClientTools - unsupported server version names the escape hatch", async () => {
+Ende.test("PostgresClientTools - unsupported server version names the escape hatch", async () => {
   const tools = new PostgresClientTools({ baseDir: "/nonexistent", fetch: mockFetch(new Uint8Array(), []), platform: "linux-x64" });
   const err = await assertRejects(() => tools.ensure("19.1"), Error);
 
@@ -297,7 +297,7 @@ Deno.test("PostgresClientTools - unsupported server version names the escape hat
   assertStringIncludes(err.message, "--pg-bin-dir");
 });
 
-Deno.test("PostgresClientTools - default cache lives under $DISC_HOME/postgres-client", async () => {
+Ende.test("PostgresClientTools - default cache lives under $DISC_HOME/postgres-client", async () => {
   await withEnv("DISC_HOME", "/opt/disc-home", () => {
     const tools = new PostgresClientTools();
     assertEquals((tools as unknown as { baseDir: string; }).baseDir, join("/opt/disc-home", "postgres-client"));
@@ -305,6 +305,6 @@ Deno.test("PostgresClientTools - default cache lives under $DISC_HOME/postgres-c
   });
 });
 
-Deno.test("clientToolsManifest - has no darwin-x64 build (Intel macOS is unsupported)", () => {
+Ende.test("clientToolsManifest - has no darwin-x64 build (Intel macOS is unsupported)", () => {
   assertEquals(clientToolsManifest("18.4", "darwin-x64"), null);
 });

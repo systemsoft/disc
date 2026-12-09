@@ -10,7 +10,7 @@
  * - DDL generates no-op comments for CreateGlobal / DropGlobal
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 import * as AST from "../schema/ast.ts";
 import { Module } from "../schema/converter.ts";
 import { DDLGenerator } from "./ddl.ts";
@@ -61,7 +61,7 @@ function makeModuleWithGlobals(
 // Differ Tests
 // ============================================================
 
-Deno.test("Differ - detects new global (CreateGlobal)", () => {
+Ende.test("Differ - detects new global (CreateGlobal)", () => {
   const differ = new SchemaDiffer();
   const oldModules: Module[] = [{ name: "default", items: [] }];
   const newModules = makeModuleWithGlobals([
@@ -83,7 +83,7 @@ Deno.test("Differ - detects new global (CreateGlobal)", () => {
   assertEquals(createGlobal.readonly, false);
 });
 
-Deno.test("Differ - detects removed global (DropGlobal)", () => {
+Ende.test("Differ - detects removed global (DropGlobal)", () => {
   const differ = new SchemaDiffer();
   const oldModules = makeModuleWithGlobals([
     { name: "current_user_id", type: "uuid" }
@@ -100,7 +100,7 @@ Deno.test("Differ - detects removed global (DropGlobal)", () => {
   assertEquals(dropGlobal.module, "default");
 });
 
-Deno.test("Differ - detects changed global type (DropGlobal + CreateGlobal)", () => {
+Ende.test("Differ - detects changed global type (DropGlobal + CreateGlobal)", () => {
   const differ = new SchemaDiffer();
   const oldModules = makeModuleWithGlobals([
     { name: "current_user_id", type: "uuid" }
@@ -132,7 +132,7 @@ Deno.test("Differ - detects changed global type (DropGlobal + CreateGlobal)", ()
 // DDL Tests
 // ============================================================
 
-Deno.test("DDL - CreateGlobal and DropGlobal generate no-op comments", () => {
+Ende.test("DDL - CreateGlobal and DropGlobal generate no-op comments", () => {
   const createOp: Types.CreateGlobalOperation = {
     kind: "CreateGlobal",
     name: "current_user_id",

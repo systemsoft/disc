@@ -8,8 +8,8 @@
  * `auth/webhooks.ts`'s `fetchImpl` injection.
  */
 
-import { assert, assertEquals, assertRejects } from "@std/assert";
-import { decodeBase64 } from "@std/encoding/base64";
+import { assert, assertEquals, assertRejects } from "@ende/assert";
+import { decodeBase64 } from "@ende/encoding/base64";
 import { SmtpClient } from "./client.ts";
 import type { SmtpConn, SmtpConnectImpl } from "./types.ts";
 
@@ -105,7 +105,7 @@ function makeScriptedSocket(steps: ScriptStep[]): FakeSocketResult {
         tick();
       });
     },
-    // deno-lint-ignore require-await
+    // ende-lint-ignore require-await
     async write(p: Uint8Array): Promise<number> {
       const chunk = decoder.decode(p);
       advanceFromWrite(chunk);
@@ -121,16 +121,16 @@ function makeScriptedSocket(steps: ScriptStep[]): FakeSocketResult {
 
 function makeConnectImpl(socket: FakeSocketResult): SmtpConnectImpl {
   return {
-    // deno-lint-ignore require-await
+    // ende-lint-ignore require-await
     connect: async () => socket.conn,
-    // deno-lint-ignore require-await
+    // ende-lint-ignore require-await
     startTls: async conn => conn // skip actual TLS layering in tests
   };
 }
 
 // ── tests ──────────────────────────────────────────────────────────────
 
-Deno.test("SmtpClient - happy path: EHLO, MAIL, RCPT, DATA, QUIT", async () => {
+Ende.test("SmtpClient - happy path: EHLO, MAIL, RCPT, DATA, QUIT", async () => {
   const socket = makeScriptedSocket([
     { expect: "", reply: ["220 smtp.test ESMTP ready"] },
     { expect: "EHLO ", reply: ["250-smtp.test", "250 SIZE 10240000"] },
@@ -164,7 +164,7 @@ Deno.test("SmtpClient - happy path: EHLO, MAIL, RCPT, DATA, QUIT", async () => {
   assert(wire.includes("RCPT TO:<to@test>"));
 });
 
-Deno.test("SmtpClient - AUTH PLAIN happy path", async () => {
+Ende.test("SmtpClient - AUTH PLAIN happy path", async () => {
   const socket = makeScriptedSocket([
     { expect: "", reply: ["220 smtp.test ESMTP"] },
     { expect: "EHLO ", reply: ["250-smtp.test", "250 AUTH PLAIN LOGIN"] },
@@ -200,7 +200,7 @@ Deno.test("SmtpClient - AUTH PLAIN happy path", async () => {
   assertEquals(decoded, "\u0000alice\u0000secret");
 });
 
-Deno.test("SmtpClient - AUTH LOGIN fallback when PLAIN not advertised", async () => {
+Ende.test("SmtpClient - AUTH LOGIN fallback when PLAIN not advertised", async () => {
   const socket = makeScriptedSocket([
     { expect: "", reply: ["220 smtp.test"] },
     { expect: "EHLO ", reply: ["250-smtp.test", "250 AUTH LOGIN"] },
@@ -238,7 +238,7 @@ Deno.test("SmtpClient - AUTH LOGIN fallback when PLAIN not advertised", async ()
   assert(wire.includes("c2VjcmV0\r\n"));
 });
 
-Deno.test("SmtpClient - skips STARTTLS when secure:true (already TLS)", async () => {
+Ende.test("SmtpClient - skips STARTTLS when secure:true (already TLS)", async () => {
   const socket = makeScriptedSocket([
     { expect: "", reply: ["220 smtp.test"] },
     { expect: "EHLO ", reply: ["250-smtp.test", "250 STARTTLS"] },
@@ -268,7 +268,7 @@ Deno.test("SmtpClient - skips STARTTLS when secure:true (already TLS)", async ()
   assert(!wire.includes("STARTTLS"));
 });
 
-Deno.test("SmtpClient - multi-recipient: some accepted, one rejected", async () => {
+Ende.test("SmtpClient - multi-recipient: some accepted, one rejected", async () => {
   const socket = makeScriptedSocket([
     { expect: "", reply: ["220 smtp.test"] },
     { expect: "EHLO ", reply: ["250 smtp.test"] },
@@ -300,7 +300,7 @@ Deno.test("SmtpClient - multi-recipient: some accepted, one rejected", async () 
   assertEquals(outcome.rejected, ["bogus@x"]);
 });
 
-Deno.test("SmtpClient - all RCPTs rejected: skips DATA, returns rejected", async () => {
+Ende.test("SmtpClient - all RCPTs rejected: skips DATA, returns rejected", async () => {
   const socket = makeScriptedSocket([
     { expect: "", reply: ["220 smtp.test"] },
     { expect: "EHLO ", reply: ["250 smtp.test"] },
@@ -333,7 +333,7 @@ Deno.test("SmtpClient - all RCPTs rejected: skips DATA, returns rejected", async
   );
 });
 
-Deno.test("SmtpClient - server hangs up mid-DATA: throws meaningful error", async () => {
+Ende.test("SmtpClient - server hangs up mid-DATA: throws meaningful error", async () => {
   // Hang up means read() returns null. We script up to DATA then make
   // the next read return EOF.
   const decoder = new TextDecoder();
@@ -364,7 +364,7 @@ Deno.test("SmtpClient - server hangs up mid-DATA: throws meaningful error", asyn
         tick();
       });
     },
-    // deno-lint-ignore require-await
+    // ende-lint-ignore require-await
     async write(p: Uint8Array): Promise<number> {
       writeBuffer += decoder.decode(p);
       while (writeBuffer.includes("\r\n")) {
@@ -393,9 +393,9 @@ Deno.test("SmtpClient - server hangs up mid-DATA: throws meaningful error", asyn
 
   const client = new SmtpClient({
     connectImpl: {
-      // deno-lint-ignore require-await
+      // ende-lint-ignore require-await
       connect: async () => conn,
-      // deno-lint-ignore require-await
+      // ende-lint-ignore require-await
       startTls: async c => c
     },
     host: "smtp.test",
@@ -423,7 +423,7 @@ function appendBytes(a: Uint8Array, b: Uint8Array): Uint8Array {
   return out;
 }
 
-Deno.test("SmtpClient - dot-stuffing escapes lines starting with .", async () => {
+Ende.test("SmtpClient - dot-stuffing escapes lines starting with .", async () => {
   // Capture the bytes the client sends during DATA.
   const decoder = new TextDecoder();
   const encoder = new TextEncoder();
@@ -448,7 +448,7 @@ Deno.test("SmtpClient - dot-stuffing escapes lines starting with .", async () =>
         tick();
       });
     },
-    // deno-lint-ignore require-await
+    // ende-lint-ignore require-await
     async write(p: Uint8Array): Promise<number> {
       const chunk = decoder.decode(p);
       allWrites.push(chunk);
@@ -483,9 +483,9 @@ Deno.test("SmtpClient - dot-stuffing escapes lines starting with .", async () =>
 
   const client = new SmtpClient({
     connectImpl: {
-      // deno-lint-ignore require-await
+      // ende-lint-ignore require-await
       connect: async () => conn,
-      // deno-lint-ignore require-await
+      // ende-lint-ignore require-await
       startTls: async c => c
     },
     host: "smtp.test",

@@ -11,7 +11,7 @@
  * - isHealthy() returns correct state
  */
 
-import { assertEquals, assertExists } from "@std/assert";
+import { assertEquals, assertExists } from "@ende/assert";
 import { ConnectionPool } from "./connection-pool.ts";
 import { DatabaseConnection } from "./database.ts";
 
@@ -28,7 +28,7 @@ function mockConnect(): () => void {
 
 // --- Default config tests ---
 
-Deno.test(
+Ende.test(
   "ConnectionPool hardening - default minConnections is 2",
   async () => {
     const pool = new ConnectionPool({
@@ -40,7 +40,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "ConnectionPool hardening - default validateOnAcquire is true",
   async () => {
     // Create pool with defaults, then acquire. Validation should be called.
@@ -79,7 +79,7 @@ Deno.test(
 
 // --- Leak detection tests ---
 
-Deno.test(
+Ende.test(
   "ConnectionPool hardening - leak detection warns after timeout",
   async () => {
     const warnings: string[] = [];
@@ -124,7 +124,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "ConnectionPool hardening - leak detection does not warn if released in time",
   async () => {
     const warnings: string[] = [];
@@ -170,7 +170,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "ConnectionPool hardening - leak detection disabled when timeout is 0",
   async () => {
     const warnings: string[] = [];
@@ -216,7 +216,7 @@ Deno.test(
 
 // --- Exponential backoff tests ---
 
-Deno.test(
+Ende.test(
   "ConnectionPool hardening - exponential backoff timing",
   async () => {
     const delays: number[] = [];
@@ -298,7 +298,7 @@ Deno.test(
 
 // --- isHealthy() tests ---
 
-Deno.test(
+Ende.test(
   "ConnectionPool hardening - isHealthy returns true for healthy pool",
   async () => {
     const pool = new ConnectionPool({
@@ -320,7 +320,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "ConnectionPool hardening - isHealthy returns false for closed pool",
   async () => {
     const pool = new ConnectionPool({
@@ -345,7 +345,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "ConnectionPool hardening - isHealthy returns true when connections available",
   async () => {
     const pool = new ConnectionPool({
@@ -372,7 +372,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "ConnectionPool hardening - isHealthy returns false when saturated with waiters",
   async () => {
     const pool = new ConnectionPool({

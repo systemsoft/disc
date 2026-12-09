@@ -953,7 +953,7 @@ export class MigrationTracker {
     // Web Crypto's subtle.digest is async but every caller of this method
     // is already async — we use digestSync-compatible pattern via a Uint8Array
     // fallback only if needed. Deno supports crypto.subtle synchronously here.
-    // deno-lint-ignore no-explicit-any
+    // ende-lint-ignore no-explicit-any
     const cryptoLike = crypto as any;
     if (typeof cryptoLike.subtle?.digestSync === "function") {
       const buf = cryptoLike.subtle.digestSync("SHA-256", bytes);

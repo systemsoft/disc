@@ -11,11 +11,11 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 
 /*** RUNTIME ------------------------------------------ ***/
 
-Deno.test("CLI api: every documented command is an exported function", async () => {
+Ende.test("CLI api: every documented command is an exported function", async () => {
   const api = await import("./api.ts");
 
   const expected = [
@@ -35,7 +35,7 @@ Deno.test("CLI api: every documented command is an exported function", async () 
   }
 });
 
-Deno.test("CLI api: surface is reachable via top-level CLI namespace", async () => {
+Ende.test("CLI api: surface is reachable via top-level CLI namespace", async () => {
   const mod = await import("../mod.ts");
   assert(typeof mod.CLI === "object" && mod.CLI !== null, "mod.ts must re-export CLI namespace (Gel #5911)");
 
@@ -45,10 +45,10 @@ Deno.test("CLI api: surface is reachable via top-level CLI namespace", async () 
   }
 });
 
-Deno.test("CLI api: typed Options interfaces are re-exported", async () => {
+Ende.test("CLI api: typed Options interfaces are re-exported", async () => {
   /*** Type-only re-exports don’t show up at runtime; this test asserts the file textually
        re-exports each Options interface so a refactor that drops them is caught. ***/
-  const src = await Deno.readTextFile(new URL("./api.ts", import.meta.url));
+  const src = await Ende.readTextFile(new URL("./api.ts", import.meta.url));
 
   for (
     const t of [

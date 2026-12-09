@@ -8,7 +8,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assert, assertEquals, assertRejects } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -21,7 +21,7 @@ import { TestDatabase } from "./test-database.ts";
 
 /*** Request ***/
 
-Deno.test("requestMagicLink — returns a plaintext token for a real user", async () => {
+Ende.test("requestMagicLink — returns a plaintext token for a real user", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -33,7 +33,7 @@ Deno.test("requestMagicLink — returns a plaintext token for a real user", asyn
   }
 });
 
-Deno.test("requestMagicLink — anti-enumeration: unknown email still returns a token (unusable)", async () => {
+Ende.test("requestMagicLink — anti-enumeration: unknown email still returns a token (unusable)", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -48,7 +48,7 @@ Deno.test("requestMagicLink — anti-enumeration: unknown email still returns a 
   }
 });
 
-Deno.test("requestMagicLink — anonymous identities don’t get a magic link", async () => {
+Ende.test("requestMagicLink — anonymous identities don’t get a magic link", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -62,7 +62,7 @@ Deno.test("requestMagicLink — anonymous identities don’t get a magic link", 
   }
 });
 
-Deno.test("requestMagicLink — inactive user gets the same anti-enumeration treatment", async () => {
+Ende.test("requestMagicLink — inactive user gets the same anti-enumeration treatment", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -79,7 +79,7 @@ Deno.test("requestMagicLink — inactive user gets the same anti-enumeration tre
 
 /*** Consume ***/
 
-Deno.test("consumeMagicLink — completes login and returns AuthResponse", async () => {
+Ende.test("consumeMagicLink — completes login and returns AuthResponse", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -97,7 +97,7 @@ Deno.test("consumeMagicLink — completes login and returns AuthResponse", async
   }
 });
 
-Deno.test("consumeMagicLink — single-use: a consumed link cannot be replayed", async () => {
+Ende.test("consumeMagicLink — single-use: a consumed link cannot be replayed", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -112,7 +112,7 @@ Deno.test("consumeMagicLink — single-use: a consumed link cannot be replayed",
   }
 });
 
-Deno.test("consumeMagicLink — rejects unknown token", async () => {
+Ende.test("consumeMagicLink — rejects unknown token", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -125,7 +125,7 @@ Deno.test("consumeMagicLink — rejects unknown token", async () => {
 
 /*** Interaction with TOTP MFA ***/
 
-Deno.test("consumeMagicLink — when user has TOTP, returns MfaChallenge instead of session", async () => {
+Ende.test("consumeMagicLink — when user has TOTP, returns MfaChallenge instead of session", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -154,7 +154,7 @@ Deno.test("consumeMagicLink — when user has TOTP, returns MfaChallenge instead
 
 /*** Implicit signup (gh/geldata#7311) ***/
 
-Deno.test("implicit signup — unknown email + flag on → token redeems and creates user", async () => {
+Ende.test("implicit signup — unknown email + flag on → token redeems and creates user", async () => {
   const { db, provider } = await makeImplicitSignupProvider();
 
   try {
@@ -170,7 +170,7 @@ Deno.test("implicit signup — unknown email + flag on → token redeems and cre
   }
 });
 
-Deno.test("implicit signup — token is single-use even on the signup path", async () => {
+Ende.test("implicit signup — token is single-use even on the signup path", async () => {
   const { db, provider } = await makeImplicitSignupProvider();
 
   try {
@@ -183,7 +183,7 @@ Deno.test("implicit signup — token is single-use even on the signup path", asy
   }
 });
 
-Deno.test("implicit signup — flag off keeps anti-enumeration: unknown email token never redeems", async () => {
+Ende.test("implicit signup — flag off keeps anti-enumeration: unknown email token never redeems", async () => {
   /*** Default behavior — no allowImplicitSignup — must remain unchanged. ***/
   const { db, provider } = await makeProvider();
 
@@ -196,7 +196,7 @@ Deno.test("implicit signup — flag off keeps anti-enumeration: unknown email to
   }
 });
 
-Deno.test("implicit signup — known email follows the standard path even with flag on", async () => {
+Ende.test("implicit signup — known email follows the standard path even with flag on", async () => {
   const { db, provider } = await makeImplicitSignupProvider();
 
   try {

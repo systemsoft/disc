@@ -11,8 +11,8 @@
  * Set DISC_PG_TEST_URL or DISC_PG_AUTO=1 to enable them.
  */
 
-import { assertEquals } from "@std/assert";
-import { Client } from "https://deno.land/x/postgres@v0.19.3/mod.ts";
+import { assertEquals } from "@ende/assert";
+import { Client } from "@db/postgres";
 import {
   canRunPgTests,
   getColumns,
@@ -61,7 +61,7 @@ async function dropTables(dsn: string, ...tableNames: string[]): Promise<void> {
 // Test 1: Full rollback — migrate comprehensive schema then rollback
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "Stage 40 Rollback: migrate then rollback drops all tables and triggers",
   ignore: !RUN_PG,
   fn: async () => {
@@ -155,7 +155,7 @@ Deno.test({
 // Test 2: Incremental migration — base schema then add types
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "Stage 40 Rollback: incremental migration adds new type to existing schema",
   ignore: !RUN_PG,
   fn: async () => {
@@ -258,7 +258,7 @@ Deno.test({
 // Test 3: Modify and re-migrate — add constraint and property
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "Stage 40 Rollback: modify existing type (add property) and re-migrate",
   ignore: !RUN_PG,
   fn: async () => {
@@ -336,7 +336,7 @@ Deno.test({
 // Test 4: Rollback to specific point — apply 3 migrations, rollback to first
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "Stage 40 Rollback: rollback-to specific migration preserves target and earlier",
   ignore: !RUN_PG,
   fn: async () => {

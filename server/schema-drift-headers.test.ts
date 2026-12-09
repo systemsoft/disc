@@ -18,7 +18,7 @@
  *   - the query always still executes and returns data.
  */
 
-import { assertEquals, assertExists } from "@std/assert";
+import { assertEquals, assertExists } from "@ende/assert";
 import type { SchemaDriftProvider } from "./http-base.ts";
 import { HttpServer } from "./http.ts";
 import * as Types from "./types.ts";
@@ -122,7 +122,7 @@ async function postQuery(
   });
 }
 
-Deno.test({
+Ende.test({
   name: "drift headers - no X-Disc-Expected-Schema → version set, mismatch absent, data returned",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -145,7 +145,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "drift headers - expected epoch == current → mismatch none",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -167,7 +167,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "drift headers - unknown expected epoch → mismatch unknown, query still returns data",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -191,7 +191,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "drift headers - compatible/breaking verdicts surface on the mismatch header",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -226,7 +226,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "drift headers - no current epoch → version absent, query still returns data",
   sanitizeResources: false,
   sanitizeOps: false,

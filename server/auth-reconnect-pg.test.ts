@@ -16,7 +16,7 @@
  * Requires a real PostgreSQL (see pg-test-harness); skipped otherwise.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { canRunPgTests, getTestDsn, queryRows } from "../tests/pg-test-harness.ts";
 import { DiscServer } from "./server.ts";
 
@@ -52,7 +52,7 @@ async function waitForServer(port: number, timeoutMs = 10000): Promise<void> {
   throw new Error(`server on port ${port} did not start within ${timeoutMs}ms`);
 }
 
-Deno.test({
+Ende.test({
   name: "DiscServer auth answers from the database after its PostgreSQL backends are terminated",
   ignore: !canRunPgTests(),
   sanitizeOps: false,

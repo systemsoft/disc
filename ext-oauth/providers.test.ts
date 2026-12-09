@@ -5,7 +5,7 @@
  * Tests for OAuth provider factory functions
  */
 
-import { assertEquals, assertRejects } from "@std/assert";
+import { assertEquals, assertRejects } from "@ende/assert";
 import {
   appleProvider,
   createOidcProvider,
@@ -20,12 +20,12 @@ import {
 
 // ── googleProvider ────────────────────────────────────────────────────
 
-Deno.test("googleProvider - returns correct name", () => {
+Ende.test("googleProvider - returns correct name", () => {
   const p = googleProvider("client-id", "client-secret");
   assertEquals(p.name, "google");
 });
 
-Deno.test("googleProvider - returns correct authorize and token URLs", () => {
+Ende.test("googleProvider - returns correct authorize and token URLs", () => {
   const p = googleProvider("cid", "csecret");
   assertEquals(
     p.authorizeUrl,
@@ -38,37 +38,37 @@ Deno.test("googleProvider - returns correct authorize and token URLs", () => {
   );
 });
 
-Deno.test("googleProvider - includes openid email profile scopes", () => {
+Ende.test("googleProvider - includes openid email profile scopes", () => {
   const p = googleProvider("cid", "csecret");
   assertEquals(p.scopes.includes("openid"), true);
   assertEquals(p.scopes.includes("email"), true);
   assertEquals(p.scopes.includes("profile"), true);
 });
 
-Deno.test("googleProvider - passes through clientId and clientSecret", () => {
+Ende.test("googleProvider - passes through clientId and clientSecret", () => {
   const p = googleProvider("my-client-id", "my-client-secret");
   assertEquals(p.clientId, "my-client-id");
   assertEquals(p.clientSecret, "my-client-secret");
 });
 
-Deno.test("googleProvider - sets optional redirectUri when provided", () => {
+Ende.test("googleProvider - sets optional redirectUri when provided", () => {
   const p = googleProvider("cid", "csecret", "https://example.com/callback");
   assertEquals(p.redirectUri, "https://example.com/callback");
 });
 
-Deno.test("googleProvider - redirectUri is undefined when omitted", () => {
+Ende.test("googleProvider - redirectUri is undefined when omitted", () => {
   const p = googleProvider("cid", "csecret");
   assertEquals(p.redirectUri, undefined);
 });
 
 // ── githubProvider ────────────────────────────────────────────────────
 
-Deno.test("githubProvider - returns correct name", () => {
+Ende.test("githubProvider - returns correct name", () => {
   const p = githubProvider("client-id", "client-secret");
   assertEquals(p.name, "github");
 });
 
-Deno.test("githubProvider - returns correct authorize and token URLs", () => {
+Ende.test("githubProvider - returns correct authorize and token URLs", () => {
   const p = githubProvider("cid", "csecret");
   assertEquals(
     p.authorizeUrl,
@@ -81,24 +81,24 @@ Deno.test("githubProvider - returns correct authorize and token URLs", () => {
   assertEquals(p.userInfoUrl, "https://api.github.com/user");
 });
 
-Deno.test("githubProvider - includes user:email scope", () => {
+Ende.test("githubProvider - includes user:email scope", () => {
   const p = githubProvider("cid", "csecret");
   assertEquals(p.scopes.includes("user:email"), true);
 });
 
-Deno.test("githubProvider - sets optional redirectUri when provided", () => {
+Ende.test("githubProvider - sets optional redirectUri when provided", () => {
   const p = githubProvider("cid", "csecret", "https://example.com/callback");
   assertEquals(p.redirectUri, "https://example.com/callback");
 });
 
 // ── appleProvider ─────────────────────────────────────────────────────
 
-Deno.test("appleProvider - returns correct name", () => {
+Ende.test("appleProvider - returns correct name", () => {
   const p = appleProvider("client-id", "client-secret");
   assertEquals(p.name, "apple");
 });
 
-Deno.test("appleProvider - returns correct authorize and token URLs", () => {
+Ende.test("appleProvider - returns correct authorize and token URLs", () => {
   const p = appleProvider("cid", "csecret");
   assertEquals(
     p.authorizeUrl,
@@ -108,50 +108,50 @@ Deno.test("appleProvider - returns correct authorize and token URLs", () => {
   assertEquals(p.userInfoUrl, "https://appleid.apple.com/auth/userinfo");
 });
 
-Deno.test("appleProvider - includes name and email scopes", () => {
+Ende.test("appleProvider - includes name and email scopes", () => {
   const p = appleProvider("cid", "csecret");
   assertEquals(p.scopes.includes("name"), true);
   assertEquals(p.scopes.includes("email"), true);
 });
 
-Deno.test("appleProvider - sets optional redirectUri when provided", () => {
+Ende.test("appleProvider - sets optional redirectUri when provided", () => {
   const p = appleProvider("cid", "csecret", "https://example.com/callback");
   assertEquals(p.redirectUri, "https://example.com/callback");
 });
 
 // ── twitterProvider (gh/geldata#6728) ──────────────────────────────────
 
-Deno.test("twitterProvider - returns correct name", () => {
+Ende.test("twitterProvider - returns correct name", () => {
   const p = twitterProvider("cid", "csecret");
   assertEquals(p.name, "twitter");
 });
 
-Deno.test("twitterProvider - returns correct authorize, token, and userinfo URLs", () => {
+Ende.test("twitterProvider - returns correct authorize, token, and userinfo URLs", () => {
   const p = twitterProvider("cid", "csecret");
   assertEquals(p.authorizeUrl, "https://twitter.com/i/oauth2/authorize");
   assertEquals(p.tokenUrl, "https://api.twitter.com/2/oauth2/token");
   assertEquals(p.userInfoUrl, "https://api.twitter.com/2/users/me");
 });
 
-Deno.test("twitterProvider - includes tweet.read and users.read scopes", () => {
+Ende.test("twitterProvider - includes tweet.read and users.read scopes", () => {
   const p = twitterProvider("cid", "csecret");
   assertEquals(p.scopes.includes("tweet.read"), true);
   assertEquals(p.scopes.includes("users.read"), true);
 });
 
-Deno.test("twitterProvider - sets optional redirectUri when provided", () => {
+Ende.test("twitterProvider - sets optional redirectUri when provided", () => {
   const p = twitterProvider("cid", "csecret", "https://example.com/cb");
   assertEquals(p.redirectUri, "https://example.com/cb");
 });
 
 // ── facebookProvider (gh/geldata#6727) ─────────────────────────────────
 
-Deno.test("facebookProvider - returns correct name", () => {
+Ende.test("facebookProvider - returns correct name", () => {
   const p = facebookProvider("cid", "csecret");
   assertEquals(p.name, "facebook");
 });
 
-Deno.test("facebookProvider - returns correct authorize, token, and userinfo URLs", () => {
+Ende.test("facebookProvider - returns correct authorize, token, and userinfo URLs", () => {
   const p = facebookProvider("cid", "csecret");
   assertEquals(p.authorizeUrl, "https://www.facebook.com/v18.0/dialog/oauth");
   assertEquals(
@@ -164,7 +164,7 @@ Deno.test("facebookProvider - returns correct authorize, token, and userinfo URL
   );
 });
 
-Deno.test("facebookProvider - includes email and public_profile scopes", () => {
+Ende.test("facebookProvider - includes email and public_profile scopes", () => {
   const p = facebookProvider("cid", "csecret");
   assertEquals(p.scopes.includes("email"), true);
   assertEquals(p.scopes.includes("public_profile"), true);
@@ -172,12 +172,12 @@ Deno.test("facebookProvider - includes email and public_profile scopes", () => {
 
 // ── linkedinProvider (gh/geldata#6726) ─────────────────────────────────
 
-Deno.test("linkedinProvider - returns correct name", () => {
+Ende.test("linkedinProvider - returns correct name", () => {
   const p = linkedinProvider("cid", "csecret");
   assertEquals(p.name, "linkedin");
 });
 
-Deno.test("linkedinProvider - returns correct authorize, token, and userinfo URLs", () => {
+Ende.test("linkedinProvider - returns correct authorize, token, and userinfo URLs", () => {
   const p = linkedinProvider("cid", "csecret");
   assertEquals(
     p.authorizeUrl,
@@ -187,14 +187,14 @@ Deno.test("linkedinProvider - returns correct authorize, token, and userinfo URL
   assertEquals(p.userInfoUrl, "https://api.linkedin.com/v2/userinfo");
 });
 
-Deno.test("linkedinProvider - uses OIDC scopes (openid+profile+email)", () => {
+Ende.test("linkedinProvider - uses OIDC scopes (openid+profile+email)", () => {
   const p = linkedinProvider("cid", "csecret");
   assertEquals(p.scopes, ["openid", "profile", "email"]);
 });
 
 // ── keycloakProvider (gh/geldata#7370) ─────────────────────────────────
 
-Deno.test("keycloakProvider - constructs realm-scoped endpoints", () => {
+Ende.test("keycloakProvider - constructs realm-scoped endpoints", () => {
   const p = keycloakProvider({
     baseUrl: "https://kc.example.com",
     realm: "myrealm",
@@ -215,7 +215,7 @@ Deno.test("keycloakProvider - constructs realm-scoped endpoints", () => {
   );
 });
 
-Deno.test("keycloakProvider - default name is keycloak", () => {
+Ende.test("keycloakProvider - default name is keycloak", () => {
   const p = keycloakProvider({
     baseUrl: "https://kc.example.com",
     realm: "myrealm",
@@ -225,7 +225,7 @@ Deno.test("keycloakProvider - default name is keycloak", () => {
   assertEquals(p.name, "keycloak");
 });
 
-Deno.test("keycloakProvider - honors custom name override (multi-realm deployments)", () => {
+Ende.test("keycloakProvider - honors custom name override (multi-realm deployments)", () => {
   const p = keycloakProvider({
     baseUrl: "https://kc.example.com",
     realm: "tenant-a",
@@ -236,7 +236,7 @@ Deno.test("keycloakProvider - honors custom name override (multi-realm deploymen
   assertEquals(p.name, "kc-tenant-a");
 });
 
-Deno.test("keycloakProvider - strips trailing slash from baseUrl", () => {
+Ende.test("keycloakProvider - strips trailing slash from baseUrl", () => {
   const p = keycloakProvider({
     baseUrl: "https://kc.example.com/",
     realm: "r",
@@ -249,7 +249,7 @@ Deno.test("keycloakProvider - strips trailing slash from baseUrl", () => {
   );
 });
 
-Deno.test("keycloakProvider - defaults scopes to openid+email+profile", () => {
+Ende.test("keycloakProvider - defaults scopes to openid+email+profile", () => {
   const p = keycloakProvider({
     baseUrl: "https://kc.example.com",
     realm: "r",
@@ -259,7 +259,7 @@ Deno.test("keycloakProvider - defaults scopes to openid+email+profile", () => {
   assertEquals(p.scopes, ["openid", "email", "profile"]);
 });
 
-Deno.test("keycloakProvider - forwards allowedRedirectUris", () => {
+Ende.test("keycloakProvider - forwards allowedRedirectUris", () => {
   const p = keycloakProvider({
     baseUrl: "https://kc.example.com",
     realm: "r",
@@ -273,7 +273,7 @@ Deno.test("keycloakProvider - forwards allowedRedirectUris", () => {
 // ── genericOidcProvider ───────────────────────────────────────────────
 // gh/geldata#7415, ports geldata/gel#7510
 
-Deno.test("genericOidcProvider - passes through name and endpoints", () => {
+Ende.test("genericOidcProvider - passes through name and endpoints", () => {
   const p = genericOidcProvider({
     authorizeUrl: "https://issuer.example.com/oauth/authorize",
     clientId: "cid",
@@ -291,7 +291,7 @@ Deno.test("genericOidcProvider - passes through name and endpoints", () => {
   assertEquals(p.clientId, "cid");
 });
 
-Deno.test("genericOidcProvider - defaults scopes to openid+email+profile", () => {
+Ende.test("genericOidcProvider - defaults scopes to openid+email+profile", () => {
   const p = genericOidcProvider({
     authorizeUrl: "https://x/a",
     clientId: "cid",
@@ -305,7 +305,7 @@ Deno.test("genericOidcProvider - defaults scopes to openid+email+profile", () =>
   assertEquals(p.scopes, ["openid", "email", "profile"]);
 });
 
-Deno.test("genericOidcProvider - honors caller-supplied scopes", () => {
+Ende.test("genericOidcProvider - honors caller-supplied scopes", () => {
   const p = genericOidcProvider({
     authorizeUrl: "https://x/a",
     clientId: "cid",
@@ -320,7 +320,7 @@ Deno.test("genericOidcProvider - honors caller-supplied scopes", () => {
   assertEquals(p.scopes, ["openid", "groups"]);
 });
 
-Deno.test("genericOidcProvider - forwards allowedRedirectUris and redirectUri", () => {
+Ende.test("genericOidcProvider - forwards allowedRedirectUris and redirectUri", () => {
   const p = genericOidcProvider({
     allowedRedirectUris: ["https://*.example.com/cb"],
     authorizeUrl: "https://x/a",
@@ -349,7 +349,7 @@ function mockFetchJson(
     )) as typeof fetch;
 }
 
-Deno.test("createOidcProvider - resolves endpoints via discovery", async () => {
+Ende.test("createOidcProvider - resolves endpoints via discovery", async () => {
   const f = mockFetchJson({
     authorization_endpoint: "https://issuer.example.com/oauth/authorize",
     issuer: "https://issuer.example.com",
@@ -370,7 +370,7 @@ Deno.test("createOidcProvider - resolves endpoints via discovery", async () => {
   assertEquals(p.userInfoUrl, "https://issuer.example.com/oauth/userinfo");
 });
 
-Deno.test("createOidcProvider - throws when issuer omits userinfo_endpoint", async () => {
+Ende.test("createOidcProvider - throws when issuer omits userinfo_endpoint", async () => {
   const f = mockFetchJson({
     authorization_endpoint: "https://x/a",
     issuer: "https://x",

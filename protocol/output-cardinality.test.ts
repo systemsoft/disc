@@ -13,7 +13,7 @@
  *   optional + multi  → MANY         (0x6d)
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import {
   buildOutputDescriptor,
@@ -111,7 +111,7 @@ function shapeCardinalities(block: Uint8Array): Map<string, number> {
   return out;
 }
 
-Deno.test("output descriptor emits true per-field cardinality", () => {
+Ende.test("output descriptor emits true per-field cardinality", () => {
   const parser = new EdgeQLParser(
     "select Thing { title, nickname, tags, notes }"
   );
@@ -142,7 +142,7 @@ function inferScalarSet(
   };
 }
 
-Deno.test("set literal output shape: element type and Gel union cardinality", () => {
+Ende.test("set literal output shape: element type and Gel union cardinality", () => {
   const cases: [string, string, number][] = [
     ["select {1, 2, 3}", "int64", Cardinality.AT_LEAST_ONE],
     ["select {1, 2.5}", "float64", Cardinality.AT_LEAST_ONE],
@@ -169,7 +169,7 @@ Deno.test("set literal output shape: element type and Gel union cardinality", ()
   ]);
 });
 
-Deno.test("set literal of object queries is described like the object query", () => {
+Ende.test("set literal of object queries is described like the object query", () => {
   const shape = inferOutputShape(
     new EdgeQLParser(
       "select {(select Thing { title }), (select Thing { title })}"
@@ -199,7 +199,7 @@ function inferObject(
   };
 }
 
-Deno.test("with block is described like its body, with aliases resolved", () => {
+Ende.test("with block is described like its body, with aliases resolved", () => {
   const cases: [string, string, string[][]][] = [
     [
       "with t := (select Thing filter .title = <str>$t) select t { title, nickname }",
@@ -233,7 +233,7 @@ Deno.test("with block is described like its body, with aliases resolved", () => 
   }
 });
 
-Deno.test("scalar select reports its own type and result cardinality", () => {
+Ende.test("scalar select reports its own type and result cardinality", () => {
   const cases: [string, string, number][] = [
     ["select 42", "int64", Cardinality.ONE],
     ["select <str>$x", "str", Cardinality.ONE],
@@ -278,7 +278,7 @@ Deno.test("scalar select reports its own type and result cardinality", () => {
   }
 });
 
-Deno.test("std function calls are described by Gel's return type and cardinality", () => {
+Ende.test("std function calls are described by Gel's return type and cardinality", () => {
   const cases: [string, string, number][] = [
     ["select count(Thing)", "int64", Cardinality.ONE],
     ["select count(Thing.posts)", "int64", Cardinality.ONE],
@@ -316,7 +316,7 @@ Deno.test("std function calls are described by Gel's return type and cardinality
   assertEquals(inferObject("select no_such_function(1)").isScalar, undefined);
 });
 
-Deno.test("union, coalesce, if-else, distinct and exists are described by their operands", () => {
+Ende.test("union, coalesce, if-else, distinct and exists are described by their operands", () => {
   const cases: [string, string, number][] = [
     ["select {1} union {2}", "int64", Cardinality.AT_LEAST_ONE],
     ["select 1 union 2.5", "float64", Cardinality.AT_LEAST_ONE],
@@ -345,7 +345,7 @@ Deno.test("union, coalesce, if-else, distinct and exists are described by their 
   });
 });
 
-Deno.test("path selects and for queries are described by what they reach", () => {
+Ende.test("path selects and for queries are described by what they reach", () => {
   const scalars: [string, string, number][] = [
     ["select Thing.title", "str", Cardinality.MANY],
     ["select Thing.posts.title", "str", Cardinality.MANY],
@@ -377,12 +377,12 @@ Deno.test("path selects and for queries are described by what they reach", () =>
   }
 });
 
-Deno.test("user-scalar and enum properties are described by the built-in type they extend", () => {
+Ende.test("user-scalar and enum properties are described by the built-in type they extend", () => {
   assertEquals(inferObject("select Thing { visits, mood }").fields, [["visits", "int64"], ["mood", "str"]]);
   assertEquals(inferScalarSet("select <Count>7"), { cardinality: Cardinality.ONE, isScalar: true, type: "int64" });
 });
 
-Deno.test("mixed numeric set literals take Gel's common type", () => {
+Ende.test("mixed numeric set literals take Gel's common type", () => {
   const cases: [string, string][] = [
     ["select {1, 2n}", "bigint"],
     ["select {2n, 1}", "bigint"],

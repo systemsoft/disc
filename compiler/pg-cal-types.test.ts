@@ -12,7 +12,7 @@
  * Set DISC_PG_TEST_URL or DISC_PG_AUTO=1 to enable them.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import {
   canRunPgTests,
@@ -34,7 +34,7 @@ const RUN_PG = canRunPgTests();
 // Test 1: cal::local_date column DDL and round-trip
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG cal types: cal::local_date maps to date and round-trips",
   ignore: !RUN_PG,
   fn: async () => {
@@ -115,7 +115,7 @@ Deno.test({
 // Test 2: cal::local_time column DDL and round-trip
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG cal types: cal::local_time maps to time without time zone and round-trips",
   ignore: !RUN_PG,
   fn: async () => {
@@ -193,7 +193,7 @@ Deno.test({
 // Test 3: cal::local_datetime column DDL and round-trip
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG cal types: cal::local_datetime maps to timestamp without time zone and round-trips",
   ignore: !RUN_PG,
   fn: async () => {
@@ -276,7 +276,7 @@ Deno.test({
 // Test 4: cal::relative_duration column DDL and round-trip
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG cal types: cal::relative_duration maps to interval and round-trips",
   ignore: !RUN_PG,
   fn: async () => {
@@ -355,7 +355,7 @@ Deno.test({
 // Test 5: cal::date_duration column DDL and round-trip
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG cal types: cal::date_duration maps to interval and round-trips",
   ignore: !RUN_PG,
   fn: async () => {
@@ -434,7 +434,7 @@ Deno.test({
 // Test 6: All five cal types in one type
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG cal types: All five cal types in one type with correct DDL and round-trip",
   ignore: !RUN_PG,
   fn: async () => {

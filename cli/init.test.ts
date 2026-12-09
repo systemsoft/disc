@@ -17,7 +17,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -26,12 +26,12 @@ import { InitCommand } from "./init.ts";
 
 /*** RUNTIME ------------------------------------------ ***/
 
-Deno.test("CLI Init - basic project initialization", async () => {
-  const originalCwd = Deno.cwd();
+Ende.test("CLI Init - basic project initialization", async () => {
+  const originalCwd = Ende.cwd();
   const tempDir = await createTempDir();
 
   try {
-    Deno.chdir(tempDir);
+    Ende.chdir(tempDir);
     const projectName = "test-basic-project";
     const projectDir = await initProject(tempDir, projectName);
 
@@ -56,54 +56,54 @@ Deno.test("CLI Init - basic project initialization", async () => {
     }
 
     /*** Verify schema content (basic template) ***/
-    const schemaContent = await Deno.readTextFile(`${projectDir}/dbschema/default.disc`);
+    const schemaContent = await Ende.readTextFile(`${projectDir}/dbschema/default.disc`);
     assertStringIncludes(schemaContent, "type User");
     assertStringIncludes(schemaContent, "required email: str");
 
     /*** Verify deno.json content ***/
-    const configContent = JSON.parse(await Deno.readTextFile(`${projectDir}/deno.json`));
+    const configContent = JSON.parse(await Ende.readTextFile(`${projectDir}/deno.json`));
     assertEquals(configContent.name, projectName);
     assertEquals(configContent.tasks.serve, "disc serve");
     assertEquals(configContent.tasks.migrate, "disc migrate");
 
     /*** Verify .env content — managed mode does NOT pin DATABASE_URL (the DSN is derived from
          disc.toml at runtime). ***/
-    const envContent = await Deno.readTextFile(`${projectDir}/.env`);
+    const envContent = await Ende.readTextFile(`${projectDir}/.env`);
     assertStringIncludes(envContent, "DISC_PORT=5656");
     assertEquals(/^DATABASE_URL=/m.test(envContent), false, "managed-mode .env must not hardcode DATABASE_URL");
   } finally {
-    Deno.chdir(originalCwd);
+    Ende.chdir(originalCwd);
     await cleanupTempDir(tempDir);
   }
 });
 
-Deno.test("CLI Init - minimal template", async () => {
-  const originalCwd = Deno.cwd();
+Ende.test("CLI Init - minimal template", async () => {
+  const originalCwd = Ende.cwd();
   const tempDir = await createTempDir();
 
   try {
-    Deno.chdir(tempDir);
+    Ende.chdir(tempDir);
     const projectDir = await initProject(tempDir, "minimal-project", { template: "minimal" });
-    const schemaContent = await Deno.readTextFile(`${projectDir}/dbschema/default.disc`);
+    const schemaContent = await Ende.readTextFile(`${projectDir}/dbschema/default.disc`);
 
     /*** Minimal template should have empty module ***/
     assertStringIncludes(schemaContent, "module default");
     assertStringIncludes(schemaContent, "Add your schema definitions here");
     assert(!schemaContent.includes("type User"), "Should not include default types");
   } finally {
-    Deno.chdir(originalCwd);
+    Ende.chdir(originalCwd);
     await cleanupTempDir(tempDir);
   }
 });
 
-Deno.test("CLI Init - full template", async () => {
-  const originalCwd = Deno.cwd();
+Ende.test("CLI Init - full template", async () => {
+  const originalCwd = Ende.cwd();
   const tempDir = await createTempDir();
 
   try {
-    Deno.chdir(tempDir);
+    Ende.chdir(tempDir);
     const projectDir = await initProject(tempDir, "full-project", { template: "full" });
-    const schemaContent = await Deno.readTextFile(`${projectDir}/dbschema/default.disc`);
+    const schemaContent = await Ende.readTextFile(`${projectDir}/dbschema/default.disc`);
 
     /*** Full template should have multiple types ***/
     assertStringIncludes(schemaContent, "type User");
@@ -111,43 +111,43 @@ Deno.test("CLI Init - full template", async () => {
     assertStringIncludes(schemaContent, "multi posts: Post");
     assertStringIncludes(schemaContent, "required author: User");
   } finally {
-    Deno.chdir(originalCwd);
+    Ende.chdir(originalCwd);
     await cleanupTempDir(tempDir);
   }
 });
 
-Deno.test("CLI Init - external --backend-dsn pins DATABASE_URL", async () => {
+Ende.test("CLI Init - external --backend-dsn pins DATABASE_URL", async () => {
   /*** Replaces the legacy "custom database URL" mock test, which asserted a managed-mode
        DATABASE_URL pin that the modern scaffold no longer writes. The remaining behavior worth
        testing is the backend-DSN path: when the user opts into an external Postgres, the scaffold
        DOES write DATABASE_URL with that exact value. ***/
-  const originalCwd = Deno.cwd();
+  const originalCwd = Ende.cwd();
   const tempDir = await createTempDir();
 
   try {
-    Deno.chdir(tempDir);
+    Ende.chdir(tempDir);
     const customDbUrl = "postgresql://custom:5432/custom_db";
     const projectDir = await initProject(tempDir, "custom-db-project", { backendDsn: customDbUrl });
-    const envContent = await Deno.readTextFile(`${projectDir}/.env`);
+    const envContent = await Ende.readTextFile(`${projectDir}/.env`);
     assertStringIncludes(envContent, `DATABASE_URL=${customDbUrl}`);
   } finally {
-    Deno.chdir(originalCwd);
+    Ende.chdir(originalCwd);
     await cleanupTempDir(tempDir);
   }
 });
 
-Deno.test("CLI Init - directory already exists error", async () => {
-  const originalCwd = Deno.cwd();
+Ende.test("CLI Init - directory already exists error", async () => {
+  const originalCwd = Ende.cwd();
   const tempDir = await createTempDir();
 
   try {
-    Deno.chdir(tempDir);
+    Ende.chdir(tempDir);
     const projectName = "existing-project";
     const projectDir = `${tempDir}/${projectName}`;
 
     /*** Create directory first with content so the check fires. ***/
-    await Deno.mkdir(projectDir, { recursive: true });
-    await Deno.writeTextFile(`${projectDir}/existing-file.txt`, "exists");
+    await Ende.mkdir(projectDir, { recursive: true });
+    await Ende.writeTextFile(`${projectDir}/existing-file.txt`, "exists");
     let thrown: unknown;
 
     try {
@@ -163,23 +163,23 @@ Deno.test("CLI Init - directory already exists error", async () => {
     assert(thrown instanceof Error, "execute() must throw on existing dir");
     assertStringIncludes((thrown as Error).message, "already exists");
   } finally {
-    Deno.chdir(originalCwd);
+    Ende.chdir(originalCwd);
     await cleanupTempDir(tempDir);
   }
 });
 
-Deno.test("CLI Init - force overwrite existing directory", async () => {
-  const originalCwd = Deno.cwd();
+Ende.test("CLI Init - force overwrite existing directory", async () => {
+  const originalCwd = Ende.cwd();
   const tempDir = await createTempDir();
 
   try {
-    Deno.chdir(tempDir);
+    Ende.chdir(tempDir);
     const projectName = "force-project";
     const projectDir = `${tempDir}/${projectName}`;
 
     /*** Pre-populate the directory so without --force this would throw. ***/
-    await Deno.mkdir(projectDir, { recursive: true });
-    await Deno.writeTextFile(`${projectDir}/old-file.txt`, "old content");
+    await Ende.mkdir(projectDir, { recursive: true });
+    await Ende.writeTextFile(`${projectDir}/old-file.txt`, "old content");
 
     await new InitCommand().execute({
       directory: tempDir,
@@ -195,19 +195,19 @@ Deno.test("CLI Init - force overwrite existing directory", async () => {
       .catch(() => false);
     assert(schemaExists, "scaffold must overwrite when force=true");
   } finally {
-    Deno.chdir(originalCwd);
+    Ende.chdir(originalCwd);
     await cleanupTempDir(tempDir);
   }
 });
 
-Deno.test("CLI Init - rejects invalid project name", async () => {
+Ende.test("CLI Init - rejects invalid project name", async () => {
   /*** Replaces the prior pure-regex check with an end-to-end run: the real InitCommand throws when
        the name fails its validation. ***/
-  const originalCwd = Deno.cwd();
+  const originalCwd = Ende.cwd();
   const tempDir = await createTempDir();
 
   try {
-    Deno.chdir(tempDir);
+    Ende.chdir(tempDir);
 
     for (const badName of ["My-Project", "disc_app", "-invalid", "invalid-"]) {
       let thrown: unknown;
@@ -225,7 +225,7 @@ Deno.test("CLI Init - rejects invalid project name", async () => {
       assertStringIncludes((thrown as Error).message, "Invalid project name");
     }
 
-    /*** A name with spaces hits Deno.mkdir / path semantics before reaching the regex; covered
+    /*** A name with spaces hits Ende.mkdir / path semantics before reaching the regex; covered
          separately in the bad-name list above. Valid names round-trip without throwing —
          verify one. ***/
     await new InitCommand().execute({
@@ -234,20 +234,20 @@ Deno.test("CLI Init - rejects invalid project name", async () => {
       skipPostgres: true
     });
   } finally {
-    Deno.chdir(originalCwd);
+    Ende.chdir(originalCwd);
     await cleanupTempDir(tempDir);
   }
 });
 
-Deno.test("CLI Init - creates proper README content", async () => {
-  const originalCwd = Deno.cwd();
+Ende.test("CLI Init - creates proper README content", async () => {
+  const originalCwd = Ende.cwd();
   const tempDir = await createTempDir();
 
   try {
-    Deno.chdir(tempDir);
+    Ende.chdir(tempDir);
     const projectName = "readme-test-project";
     const projectDir = await initProject(tempDir, projectName);
-    const readmeContent = await Deno.readTextFile(`${projectDir}/README.md`);
+    const readmeContent = await Ende.readTextFile(`${projectDir}/README.md`);
 
     /*** The modern scaffold drives users to `disc start` (bundled-PG flow) rather than `createdb` —
          see `readme-test` below for the negative assertion. Here we exercise the positive
@@ -258,19 +258,19 @@ Deno.test("CLI Init - creates proper README content", async () => {
     assertStringIncludes(readmeContent, "deno task");
     assertStringIncludes(readmeContent, "ende task");
   } finally {
-    Deno.chdir(originalCwd);
+    Ende.chdir(originalCwd);
     await cleanupTempDir(tempDir);
   }
 });
 
-Deno.test("CLI Init - creates proper gitignore", async () => {
+Ende.test("CLI Init - creates proper gitignore", async () => {
   const tempDir = await createTempDir();
-  const originalCwd = Deno.cwd();
+  const originalCwd = Ende.cwd();
 
   try {
-    Deno.chdir(tempDir);
+    Ende.chdir(tempDir);
     const projectDir = await initProject(tempDir, "gitignore-test");
-    const gitignoreContent = await Deno.readTextFile(`${projectDir}/.gitignore`);
+    const gitignoreContent = await Ende.readTextFile(`${projectDir}/.gitignore`);
 
     /*** Verify common entries are present ***/
     assertStringIncludes(gitignoreContent, "node_modules/");
@@ -280,17 +280,17 @@ Deno.test("CLI Init - creates proper gitignore", async () => {
     assertStringIncludes(gitignoreContent, ".DS_Store");
     assertStringIncludes(gitignoreContent, ".deno/");
   } finally {
-    Deno.chdir(originalCwd);
+    Ende.chdir(originalCwd);
     await cleanupTempDir(tempDir);
   }
 });
 
-Deno.test("CLI Init - throws on PG setup failure, keeps scaffold resumable", async () => {
-  const originalCwd = Deno.cwd();
+Ende.test("CLI Init - throws on PG setup failure, keeps scaffold resumable", async () => {
+  const originalCwd = Ende.cwd();
   const tempDir = await createTempDir();
 
   try {
-    Deno.chdir(tempDir);
+    Ende.chdir(tempDir);
     const projectName = "pg-fail-test";
 
     /*** Inject a PostgresManager that always fails — exercising the path that previously printed
@@ -326,17 +326,17 @@ Deno.test("CLI Init - throws on PG setup failure, keeps scaffold resumable", asy
       "disc.toml must be written before PG setup so the project is resumable"
     );
   } finally {
-    Deno.chdir(originalCwd);
+    Ende.chdir(originalCwd);
     await cleanupTempDir(tempDir);
   }
 });
 
-Deno.test("CLI Init - disc.toml written inside project dir, not CWD", async () => {
-  const originalCwd = Deno.cwd();
+Ende.test("CLI Init - disc.toml written inside project dir, not CWD", async () => {
+  const originalCwd = Ende.cwd();
   const tempDir = await createTempDir();
 
   try {
-    Deno.chdir(tempDir);
+    Ende.chdir(tempDir);
     const projectName = "toml-location-test";
 
     await new InitCommand().execute({
@@ -346,7 +346,7 @@ Deno.test("CLI Init - disc.toml written inside project dir, not CWD", async () =
     });
 
     const projectDir = `${tempDir}/${projectName}`;
-    const inProject = await Deno.stat(`${projectDir}/disc.toml`).then(() => true).catch(() => false);
+    const inProject = await Ende.stat(`${projectDir}/disc.toml`).then(() => true).catch(() => false);
 
     const inCwd = await Deno
       .stat(`${tempDir}/disc.toml`)
@@ -356,17 +356,17 @@ Deno.test("CLI Init - disc.toml written inside project dir, not CWD", async () =
     assert(inProject, "disc.toml must be at projectDir/disc.toml");
     assert(!inCwd, "disc.toml must NOT leak to CWD (would be shared by sibling projects)");
   } finally {
-    Deno.chdir(originalCwd);
+    Ende.chdir(originalCwd);
     await cleanupTempDir(tempDir);
   }
 });
 
-Deno.test("CLI Init - disc.toml has correct managed instance config", async () => {
-  const originalCwd = Deno.cwd();
+Ende.test("CLI Init - disc.toml has correct managed instance config", async () => {
+  const originalCwd = Ende.cwd();
   const tempDir = await createTempDir();
 
   try {
-    Deno.chdir(tempDir);
+    Ende.chdir(tempDir);
     const projectName = "toml-managed-test";
 
     await new InitCommand().execute({
@@ -375,22 +375,22 @@ Deno.test("CLI Init - disc.toml has correct managed instance config", async () =
       skipPostgres: true
     });
 
-    const tomlContent = await Deno.readTextFile(`${tempDir}/${projectName}/disc.toml`);
+    const tomlContent = await Ende.readTextFile(`${tempDir}/${projectName}/disc.toml`);
     assertStringIncludes(tomlContent, `name = "${projectName}"`);
     assertStringIncludes(tomlContent, `managed = true`);
     assertStringIncludes(tomlContent, `instance_name = "${projectName}"`);
   } finally {
-    Deno.chdir(originalCwd);
+    Ende.chdir(originalCwd);
     await cleanupTempDir(tempDir);
   }
 });
 
-Deno.test("CLI Init - disc.toml reflects backend DSN", async () => {
-  const originalCwd = Deno.cwd();
+Ende.test("CLI Init - disc.toml reflects backend DSN", async () => {
+  const originalCwd = Ende.cwd();
   const tempDir = await createTempDir();
 
   try {
-    Deno.chdir(tempDir);
+    Ende.chdir(tempDir);
     const projectName = "toml-backend-test";
     const backendDsn = "postgresql://prod:secret@db.example.com:5432/app";
 
@@ -400,21 +400,21 @@ Deno.test("CLI Init - disc.toml reflects backend DSN", async () => {
       name: projectName
     });
 
-    const tomlContent = await Deno.readTextFile(`${tempDir}/${projectName}/disc.toml`);
+    const tomlContent = await Ende.readTextFile(`${tempDir}/${projectName}/disc.toml`);
     assertStringIncludes(tomlContent, `managed = false`);
     assertStringIncludes(tomlContent, `backend_dsn = "${backendDsn}"`);
   } finally {
-    Deno.chdir(originalCwd);
+    Ende.chdir(originalCwd);
     await cleanupTempDir(tempDir);
   }
 });
 
-Deno.test("CLI Init - deno.json scaffold omits unpublished JSR ref", async () => {
-  const originalCwd = Deno.cwd();
+Ende.test("CLI Init - deno.json scaffold omits unpublished JSR ref", async () => {
+  const originalCwd = Ende.cwd();
   const tempDir = await createTempDir();
 
   try {
-    Deno.chdir(tempDir);
+    Ende.chdir(tempDir);
     const projectName = "deno-config-test";
 
     await new InitCommand().execute({
@@ -423,23 +423,23 @@ Deno.test("CLI Init - deno.json scaffold omits unpublished JSR ref", async () =>
       skipPostgres: true
     });
 
-    const denoJson = JSON.parse(await Deno.readTextFile(`${tempDir}/${projectName}/deno.json`));
+    const denoJson = JSON.parse(await Ende.readTextFile(`${tempDir}/${projectName}/deno.json`));
     /*** Until @disc/db is published on JSR, the scaffold must not reference it — a generated
          project that cannot resolve its imports is worse than a scaffold with no
          default imports. ***/
     assertEquals(denoJson.imports?.["@disc/db"], undefined, "Scaffold must not reference unpublished @disc/db via jsr:");
   } finally {
-    Deno.chdir(originalCwd);
+    Ende.chdir(originalCwd);
     await cleanupTempDir(tempDir);
   }
 });
 
-Deno.test("CLI Init - README does not reference manual createdb", async () => {
-  const originalCwd = Deno.cwd();
+Ende.test("CLI Init - README does not reference manual createdb", async () => {
+  const originalCwd = Ende.cwd();
   const tempDir = await createTempDir();
 
   try {
-    Deno.chdir(tempDir);
+    Ende.chdir(tempDir);
     const projectName = "readme-test";
 
     await new InitCommand().execute({
@@ -448,23 +448,23 @@ Deno.test("CLI Init - README does not reference manual createdb", async () => {
       skipPostgres: true
     });
 
-    const readme = await Deno.readTextFile(`${tempDir}/${projectName}/README.md`);
+    const readme = await Ende.readTextFile(`${tempDir}/${projectName}/README.md`);
     /*** Scaffold used to tell users to `createdb foo_dev` — contradicts the bundled-PG
          value proposition. ***/
     assertEquals(readme.includes("createdb"), false, "README must not instruct manual createdb in the bundled-PG flow");
     assertStringIncludes(readme, "disc start");
   } finally {
-    Deno.chdir(originalCwd);
+    Ende.chdir(originalCwd);
     await cleanupTempDir(tempDir);
   }
 });
 
-Deno.test("CLI Init - .env for managed PG omits TCP DATABASE_URL", async () => {
-  const originalCwd = Deno.cwd();
+Ende.test("CLI Init - .env for managed PG omits TCP DATABASE_URL", async () => {
+  const originalCwd = Ende.cwd();
   const tempDir = await createTempDir();
 
   try {
-    Deno.chdir(tempDir);
+    Ende.chdir(tempDir);
     const projectName = "env-managed-test";
 
     await new InitCommand().execute({
@@ -473,23 +473,23 @@ Deno.test("CLI Init - .env for managed PG omits TCP DATABASE_URL", async () => {
       skipPostgres: true
     });
 
-    const env = await Deno.readTextFile(`${tempDir}/${projectName}/.env`);
+    const env = await Ende.readTextFile(`${tempDir}/${projectName}/.env`);
     /*** Previous scaffold wrote DATABASE_URL=postgresql://localhost:5432/disc_dev which
          contradicted the socket-only bundled PG. For managed mode the DSN is derived from
          disc.toml, so .env should not pin a specific URL. ***/
     assertEquals(/^DATABASE_URL=/m.test(env), false, ".env must not hardcode DATABASE_URL in managed mode");
   } finally {
-    Deno.chdir(originalCwd);
+    Ende.chdir(originalCwd);
     await cleanupTempDir(tempDir);
   }
 });
 
-Deno.test("CLI Init - schema at canonical dbschema/default.disc path", async () => {
-  const originalCwd = Deno.cwd();
+Ende.test("CLI Init - schema at canonical dbschema/default.disc path", async () => {
+  const originalCwd = Ende.cwd();
   const tempDir = await createTempDir();
 
   try {
-    Deno.chdir(tempDir);
+    Ende.chdir(tempDir);
     const projectName = "schema-path-test";
 
     await new InitCommand().execute({
@@ -515,10 +515,10 @@ Deno.test("CLI Init - schema at canonical dbschema/default.disc path", async () 
 
     assert(!legacyExists, "Legacy schema.disc path should not be created");
 
-    const schemaContent = await Deno.readTextFile(`${projectDir}/dbschema/default.disc`);
+    const schemaContent = await Ende.readTextFile(`${projectDir}/dbschema/default.disc`);
     assertStringIncludes(schemaContent, "type User");
   } finally {
-    Deno.chdir(originalCwd);
+    Ende.chdir(originalCwd);
     await cleanupTempDir(tempDir);
   }
 });

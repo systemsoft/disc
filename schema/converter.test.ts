@@ -5,12 +5,12 @@
  * Tests for SDL to Schema AST Converter
  */
 
-import { assertEquals, assertExists } from "@std/assert";
+import { assertEquals, assertExists } from "@ende/assert";
 import * as SDLAST from "./ast.ts";
 import { normalizeModules, normalizeObjectPropertiesToLinks, SDLConverter } from "./converter.ts";
 import { SDLParser } from "./parser.ts";
 
-Deno.test("SDL Converter - Convert Simple Type", () => {
+Ende.test("SDL Converter - Convert Simple Type", () => {
   const source = `
     type User {
       required name: str;
@@ -34,14 +34,14 @@ Deno.test("SDL Converter - Convert Simple Type", () => {
   assertEquals(type.members.length, 2);
 });
 
-Deno.test("SDL Converter - Convert Module with Types", () => {
+Ende.test("SDL Converter - Convert Module with Types", () => {
   const source = `
     module default {
       type User {
         required name: str;
         required email: str;
       };
-      
+
       type Post {
         required title: str;
         required author: User;
@@ -66,7 +66,7 @@ Deno.test("SDL Converter - Convert Module with Types", () => {
   assertEquals(post.name.value, "Post");
 });
 
-Deno.test("SDL Converter - Convert Type with Constraints", () => {
+Ende.test("SDL Converter - Convert Type with Constraints", () => {
   const source = `
     type User {
       required email: str {
@@ -89,7 +89,7 @@ Deno.test("SDL Converter - Convert Type with Constraints", () => {
   assertEquals(emailProp.constraints[0].name?.value, "exclusive");
 });
 
-Deno.test("SDL Converter - Convert Type with Links", () => {
+Ende.test("SDL Converter - Convert Type with Links", () => {
   const source = `
     type Post {
       required title: str;
@@ -117,7 +117,7 @@ Deno.test("SDL Converter - Convert Type with Links", () => {
   assertEquals(tagsLink.multi, true);
 });
 
-Deno.test("SDL Converter - Convert Type with Default Values", () => {
+Ende.test("SDL Converter - Convert Type with Default Values", () => {
   const source = `
     type User {
       createdAt: datetime {
@@ -139,12 +139,12 @@ Deno.test("SDL Converter - Convert Type with Default Values", () => {
   assertEquals(createdAt.default.kind, "FunctionCall");
 });
 
-Deno.test("SDL Converter - Convert Type Extension", () => {
+Ende.test("SDL Converter - Convert Type Extension", () => {
   const source = `
     abstract type Timestamped {
       required createdAt: datetime;
     }
-    
+
     type User extending Timestamped {
       required name: str;
     }
@@ -166,7 +166,7 @@ Deno.test("SDL Converter - Convert Type Extension", () => {
   assertEquals(user.extending[0].name.parts[0], "Timestamped");
 });
 
-Deno.test("SDL Converter - Convert Scalar Type", () => {
+Ende.test("SDL Converter - Convert Scalar Type", () => {
   const source = `
     scalar type Email extending str {
       constraint regexp(r'^[^@]+@[^@]+\\.[^@]+$');
@@ -187,14 +187,14 @@ Deno.test("SDL Converter - Convert Scalar Type", () => {
   assertExists(scalar.constraints);
 });
 
-Deno.test("SDL Converter - Convert Multiple Modules", () => {
+Ende.test("SDL Converter - Convert Multiple Modules", () => {
   const source = `
     module users {
       type User {
         required name: str;
       };
     }
-    
+
     module posts {
       type Post {
         required title: str;
@@ -213,7 +213,7 @@ Deno.test("SDL Converter - Convert Multiple Modules", () => {
   assertEquals(modules[1].name, "posts");
 });
 
-Deno.test("SDL Converter - Convert Computed Properties", () => {
+Ende.test("SDL Converter - Convert Computed Properties", () => {
   const source = `
     type User {
       required first_name: str;
@@ -236,7 +236,7 @@ Deno.test("SDL Converter - Convert Computed Properties", () => {
   assertEquals(fullName.computed.kind, "BinaryOp");
 });
 
-Deno.test("SDL Converter - Convert Access Policies", () => {
+Ende.test("SDL Converter - Convert Access Policies", () => {
   const source = `
     type Document {
       required title: str;
@@ -260,7 +260,7 @@ Deno.test("SDL Converter - Convert Access Policies", () => {
   assertEquals(policy.name.value, "owner_only");
 });
 
-Deno.test("normalizeObjectPropertiesToLinks - colon-form object target becomes a LinkDeclaration", () => {
+Ende.test("normalizeObjectPropertiesToLinks - colon-form object target becomes a LinkDeclaration", () => {
   const source = `
     type User {
       required email: str;
@@ -302,7 +302,7 @@ Deno.test("normalizeObjectPropertiesToLinks - colon-form object target becomes a
   assertEquals(title.kind, "PropertyDeclaration");
 });
 
-Deno.test("normalizeObjectPropertiesToLinks - computed object properties pass through", () => {
+Ende.test("normalizeObjectPropertiesToLinks - computed object properties pass through", () => {
   const source = `
     type User {
       required email: str;
@@ -331,7 +331,7 @@ Deno.test("normalizeObjectPropertiesToLinks - computed object properties pass th
   assertEquals(latest!.kind === "LinkDeclaration", false);
 });
 
-Deno.test("normalizeModules - colon-form link and explicit link keyword normalize identically", () => {
+Ende.test("normalizeModules - colon-form link and explicit link keyword normalize identically", () => {
   const colonForm = `
     type User { required email: str; }
     type Post { required author: User; }
@@ -366,7 +366,7 @@ Deno.test("normalizeModules - colon-form link and explicit link keyword normaliz
   assertEquals(colonLink.target.name.parts, keywordLink.target.name.parts);
 });
 
-Deno.test("normalizeModules - colon-form link with a block normalizes like the link keyword form", () => {
+Ende.test("normalizeModules - colon-form link with a block normalizes like the link keyword form", () => {
   const block = `{
         on target delete delete source;
         on source delete delete target;

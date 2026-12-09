@@ -12,8 +12,8 @@
  * Requires PostgreSQL binaries: set DISC_PG_AUTO=1.
  */
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
-import { join } from "@std/path";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
+import { join } from "@ende/path";
 import { PostgresManager } from "../postgres/manager.ts";
 import { canRunPgTests, findPgBinDir } from "../tests/pg-test-harness.ts";
 import { ConsoleCapture } from "../tests/test-utils.ts";
@@ -21,31 +21,31 @@ import { CLICommands } from "./commands.ts";
 
 const PROJECT = "restart-probe";
 
-Deno.test({
+Ende.test({
   name: "PG: disc restart restarts the project's on-disk instance",
   ignore: !canRunPgTests() || findPgBinDir() === undefined,
   fn: async () => {
     const binDir = findPgBinDir()!;
     /*** Under /tmp to keep the Unix socket path short. ***/
-    const root = await Deno.makeTempDir({ dir: "/tmp", prefix: "disc-rs-" });
+    const root = await Ende.makeTempDir({ dir: "/tmp", prefix: "disc-rs-" });
     const discHome = join(root, "home");
     const projectDir = join(root, "project");
     const pgBinaryDir = join(root, "pg");
-    const previous = { binaryDir: Deno.env.get("DISC_PG_BINARY_DIR"), discHome: Deno.env.get("DISC_HOME") };
-    const cwd = Deno.cwd();
+    const previous = { binaryDir: Ende.env.get("DISC_PG_BINARY_DIR"), discHome: Ende.env.get("DISC_HOME") };
+    const cwd = Ende.cwd();
     const capture = new ConsoleCapture();
     let manager: PostgresManager | undefined;
 
     try {
       /*** Point the binary cache at the local PostgreSQL so recovering the instance from disk
            doesn't download one. ***/
-      await Deno.mkdir(join(pgBinaryDir, "18.4"), { recursive: true });
-      await Deno.symlink(binDir, join(pgBinaryDir, "18.4", "bin"));
-      Deno.env.set("DISC_PG_BINARY_DIR", pgBinaryDir);
-      Deno.env.set("DISC_HOME", discHome);
+      await Ende.mkdir(join(pgBinaryDir, "18.4"), { recursive: true });
+      await Ende.symlink(binDir, join(pgBinaryDir, "18.4", "bin"));
+      Ende.env.set("DISC_PG_BINARY_DIR", pgBinaryDir);
+      Ende.env.set("DISC_HOME", discHome);
 
-      await Deno.mkdir(projectDir, { recursive: true });
-      await Deno.writeTextFile(join(projectDir, "disc.toml"), `name = "${PROJECT}"\n`);
+      await Ende.mkdir(projectDir, { recursive: true });
+      await Ende.writeTextFile(join(projectDir, "disc.toml"), `name = "${PROJECT}"\n`);
 
       /*** Create and start the instance in a separate manager, as an earlier `disc init` /
            `disc start` process would. ***/
@@ -53,7 +53,7 @@ Deno.test({
       await manager.createInstance(PROJECT, { pgBinDir: binDir });
       await manager.startInstance(PROJECT, false);
 
-      Deno.chdir(projectDir);
+      Ende.chdir(projectDir);
       capture.start();
       await new CLICommands().restart({ _: ["restart"] });
       capture.stop();
@@ -66,19 +66,19 @@ Deno.test({
       assertEquals(status?.running, true, "the instance is running after restart");
     } finally {
       capture.stop();
-      Deno.chdir(cwd);
+      Ende.chdir(cwd);
 
       if (manager)
         await manager.stopInstance(PROJECT).catch(() => {});
 
       for (const [key, value] of [["DISC_PG_BINARY_DIR", previous.binaryDir], ["DISC_HOME", previous.discHome]] as const) {
         if (value === undefined)
-          Deno.env.delete(key);
+          Ende.env.delete(key);
         else
-          Deno.env.set(key, value);
+          Ende.env.set(key, value);
       }
 
-      await Deno.remove(root, { recursive: true }).catch(() => {});
+      await Ende.remove(root, { recursive: true }).catch(() => {});
     }
   }
 });

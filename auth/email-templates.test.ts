@@ -11,7 +11,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -24,7 +24,7 @@ import {
 
 /*** RUNTIME ------------------------------------------ ***/
 
-Deno.test("renderVerificationEmail - returns subject, text, html", () => {
+Ende.test("renderVerificationEmail - returns subject, text, html", () => {
   const rendered = renderVerificationEmail({
     baseUrl: "https://app.example.com",
     recipient: "alice@example.com",
@@ -36,7 +36,7 @@ Deno.test("renderVerificationEmail - returns subject, text, html", () => {
   assert(rendered.html.length > 0);
 });
 
-Deno.test("renderVerificationEmail - link contains token and is on baseUrl", () => {
+Ende.test("renderVerificationEmail - link contains token and is on baseUrl", () => {
   const rendered = renderVerificationEmail({
     baseUrl: "https://app.example.com",
     recipient: "alice@example.com",
@@ -48,7 +48,7 @@ Deno.test("renderVerificationEmail - link contains token and is on baseUrl", () 
   assertStringIncludes(rendered.html, expectedLink);
 });
 
-Deno.test("renderVerificationEmail - subject does not leak the token", () => {
+Ende.test("renderVerificationEmail - subject does not leak the token", () => {
   const rendered = renderVerificationEmail({
     baseUrl: "https://app.example.com",
     recipient: "alice@example.com",
@@ -58,7 +58,7 @@ Deno.test("renderVerificationEmail - subject does not leak the token", () => {
   assertEquals(rendered.subject.includes("tok-verify-abc"), false);
 });
 
-Deno.test("renderPasswordResetEmail - returns subject, text, html", () => {
+Ende.test("renderPasswordResetEmail - returns subject, text, html", () => {
   const rendered = renderPasswordResetEmail({
     baseUrl: "https://app.example.com",
     recipient: "bob@example.com",
@@ -70,7 +70,7 @@ Deno.test("renderPasswordResetEmail - returns subject, text, html", () => {
   assert(rendered.html.length > 0);
 });
 
-Deno.test("renderPasswordResetEmail - link contains token", () => {
+Ende.test("renderPasswordResetEmail - link contains token", () => {
   const rendered = renderPasswordResetEmail({
     baseUrl: "https://app.example.com",
     recipient: "bob@example.com",
@@ -82,7 +82,7 @@ Deno.test("renderPasswordResetEmail - link contains token", () => {
   assertStringIncludes(rendered.html, expectedLink);
 });
 
-Deno.test("renderPasswordResetEmail - subject does not leak the token", () => {
+Ende.test("renderPasswordResetEmail - subject does not leak the token", () => {
   const rendered = renderPasswordResetEmail({
     baseUrl: "https://app.example.com",
     recipient: "bob@example.com",
@@ -92,7 +92,7 @@ Deno.test("renderPasswordResetEmail - subject does not leak the token", () => {
   assertEquals(rendered.subject.includes("tok-reset-xyz"), false);
 });
 
-Deno.test("renderMagicLinkEmail - returns subject, text, html", () => {
+Ende.test("renderMagicLinkEmail - returns subject, text, html", () => {
   const rendered = renderMagicLinkEmail({
     baseUrl: "https://app.example.com",
     magicLinkToken: "tok-magic-123",
@@ -104,7 +104,7 @@ Deno.test("renderMagicLinkEmail - returns subject, text, html", () => {
   assert(rendered.html.length > 0);
 });
 
-Deno.test("renderMagicLinkEmail - link contains token", () => {
+Ende.test("renderMagicLinkEmail - link contains token", () => {
   const rendered = renderMagicLinkEmail({
     baseUrl: "https://app.example.com",
     magicLinkToken: "tok-magic-123",
@@ -116,7 +116,7 @@ Deno.test("renderMagicLinkEmail - link contains token", () => {
   assertStringIncludes(rendered.html, expectedLink);
 });
 
-Deno.test("renderMagicLinkEmail - subject does not leak the token", () => {
+Ende.test("renderMagicLinkEmail - subject does not leak the token", () => {
   const rendered = renderMagicLinkEmail({
     baseUrl: "https://app.example.com",
     magicLinkToken: "tok-magic-123",
@@ -126,7 +126,7 @@ Deno.test("renderMagicLinkEmail - subject does not leak the token", () => {
   assertEquals(rendered.subject.includes("tok-magic-123"), false);
 });
 
-Deno.test("templates - trailing slash on baseUrl is normalized", () => {
+Ende.test("templates - trailing slash on baseUrl is normalized", () => {
   const a = renderVerificationEmail({
     baseUrl: "https://app.example.com/",
     recipient: "x@y",
@@ -144,7 +144,7 @@ Deno.test("templates - trailing slash on baseUrl is normalized", () => {
   assertStringIncludes(b.text, "https://app.example.com/auth/verify?token=t");
 });
 
-Deno.test("templates - tokens with URL-special chars are encoded", () => {
+Ende.test("templates - tokens with URL-special chars are encoded", () => {
   const rendered = renderMagicLinkEmail({
     baseUrl: "https://app.example.com",
     magicLinkToken: "abc/def+ghi=",
@@ -154,7 +154,7 @@ Deno.test("templates - tokens with URL-special chars are encoded", () => {
   assertStringIncludes(rendered.text, "abc%2Fdef%2Bghi%3D");
 });
 
-Deno.test("templates - HTML escapes recipient address with special chars", () => {
+Ende.test("templates - HTML escapes recipient address with special chars", () => {
   const rendered = renderVerificationEmail({
     baseUrl: "https://app.example.com",
     recipient: "<script>alert(1)</script>",
@@ -166,7 +166,7 @@ Deno.test("templates - HTML escapes recipient address with special chars", () =>
   assertEquals(rendered.html.includes("<script>alert(1)</script>"), false);
 });
 
-Deno.test("renderMagicCodeEmail - returns subject, text, html with code in body", () => {
+Ende.test("renderMagicCodeEmail - returns subject, text, html with code in body", () => {
   const rendered = renderMagicCodeEmail({
     code: "482917",
     recipient: "carol@example.com"
@@ -179,7 +179,7 @@ Deno.test("renderMagicCodeEmail - returns subject, text, html with code in body"
   assertStringIncludes(rendered.html, "482917");
 });
 
-Deno.test("renderMagicCodeEmail - subject does not leak the code", () => {
+Ende.test("renderMagicCodeEmail - subject does not leak the code", () => {
   const rendered = renderMagicCodeEmail({
     code: "482917",
     recipient: "carol@example.com"
@@ -188,7 +188,7 @@ Deno.test("renderMagicCodeEmail - subject does not leak the code", () => {
   assertEquals(rendered.subject.includes("482917"), false);
 });
 
-Deno.test("renderMagicCodeEmail - mentions the 10-minute TTL", () => {
+Ende.test("renderMagicCodeEmail - mentions the 10-minute TTL", () => {
   const rendered = renderMagicCodeEmail({
     code: "482917",
     recipient: "carol@example.com"
@@ -203,7 +203,7 @@ Deno.test("renderMagicCodeEmail - mentions the 10-minute TTL", () => {
      background — when the brand color was the only thing providing contrast against white text,
      the result was invisible. Each button-bearing template now wraps the link/badge in a
      single-cell `<table>` carrying the background via the legacy `bgcolor` attribute. ***/
-Deno.test("renderVerificationEmail - CTA uses bulletproof table markup", () => {
+Ende.test("renderVerificationEmail - CTA uses bulletproof table markup", () => {
   const rendered = renderVerificationEmail({
     baseUrl: "https://app.example.com",
     recipient: "alice@example.com",
@@ -215,7 +215,7 @@ Deno.test("renderVerificationEmail - CTA uses bulletproof table markup", () => {
   assertStringIncludes(rendered.html, "mso-padding-alt:");
 });
 
-Deno.test("renderPasswordResetEmail - CTA uses bulletproof table markup", () => {
+Ende.test("renderPasswordResetEmail - CTA uses bulletproof table markup", () => {
   const rendered = renderPasswordResetEmail({
     baseUrl: "https://app.example.com",
     recipient: "bob@example.com",
@@ -227,7 +227,7 @@ Deno.test("renderPasswordResetEmail - CTA uses bulletproof table markup", () => 
   assertStringIncludes(rendered.html, "mso-padding-alt:");
 });
 
-Deno.test("renderMagicLinkEmail - CTA uses bulletproof table markup", () => {
+Ende.test("renderMagicLinkEmail - CTA uses bulletproof table markup", () => {
   const rendered = renderMagicLinkEmail({
     baseUrl: "https://app.example.com",
     magicLinkToken: "tok-magic-123",
@@ -239,7 +239,7 @@ Deno.test("renderMagicLinkEmail - CTA uses bulletproof table markup", () => {
   assertStringIncludes(rendered.html, "mso-padding-alt:");
 });
 
-Deno.test("renderMagicCodeEmail - code badge uses bulletproof table markup", () => {
+Ende.test("renderMagicCodeEmail - code badge uses bulletproof table markup", () => {
   const rendered = renderMagicCodeEmail({
     code: "482917",
     recipient: "carol@example.com"
@@ -250,7 +250,7 @@ Deno.test("renderMagicCodeEmail - code badge uses bulletproof table markup", () 
   assertStringIncludes(rendered.html, "mso-padding-alt:");
 });
 
-Deno.test("buttonHtml - brandColor flows through to bgcolor attribute", () => {
+Ende.test("buttonHtml - brandColor flows through to bgcolor attribute", () => {
   const rendered = renderVerificationEmail({
     baseUrl: "https://app.example.com",
     branding: { appName: "Acme", brandColor: "#ff0066" },

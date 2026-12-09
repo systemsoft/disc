@@ -211,7 +211,7 @@ export class TestDatabase implements DatabaseInterface {
       }
 
       /*** Loose equality for string/number coercion ***/
-      // deno-lint-ignore eqeqeq
+      // ende-lint-ignore eqeqeq
       return rowVal == expectedValue;
     }
 

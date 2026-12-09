@@ -57,7 +57,7 @@ export class DataMigrationRunner {
     const discovered: DiscoveredDataMigration[] = [];
 
     try {
-      for await (const entry of Deno.readDir(dir)) {
+      for await (const entry of Ende.readDir(dir)) {
         if (!entry.isFile) {
           continue;
         }
@@ -78,7 +78,7 @@ export class DataMigrationRunner {
         const filePath = `${dir}/${entry.name}`;
 
         try {
-          const fileUrl = new URL(`file://${Deno.realPathSync(filePath)}`);
+          const fileUrl = new URL(`file://${Ende.realPathSync(filePath)}`);
           const mod = await import(fileUrl.href);
           const migration: DataMigration = mod.default;
 
@@ -104,7 +104,7 @@ export class DataMigrationRunner {
         }
       }
     } catch (error) {
-      if (error instanceof Deno.errors.NotFound) {
+      if (error instanceof Ende.errors.NotFound) {
         // Directory doesn't exist — no data migrations to discover
         return [];
       }

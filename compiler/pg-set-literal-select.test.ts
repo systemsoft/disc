@@ -12,7 +12,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import type { ConnectionPool } from "../lib/connection-pool.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { canRunPgTests, getTestDsn, makePool } from "../tests/pg-test-harness.ts";
@@ -76,7 +76,7 @@ async function values(pool: ConnectionPool, schema: Schema, edgeql: string, para
   });
 }
 
-Deno.test({
+Ende.test({
   name: "PG set literal: select of scalar elements is one row per element, in order, duplicates kept",
   ignore: !RUN_PG,
   fn: () =>
@@ -93,7 +93,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG set literal: select of parameters answers each parameter",
   ignore: !RUN_PG,
   fn: () =>
@@ -103,7 +103,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG set literal: limit, offset and distinct apply to the whole set",
   ignore: !RUN_PG,
   fn: () =>
@@ -115,7 +115,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG set literal: elements that are object queries contribute all of their rows",
   ignore: !RUN_PG,
   fn: () =>
@@ -133,7 +133,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG set literal: aggregates, with-bindings, for and in over set literals",
   ignore: !RUN_PG,
   fn: () =>

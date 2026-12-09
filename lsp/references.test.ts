@@ -5,7 +5,7 @@
  * Find-references provider tests (#7411 + #655 — Phase 4)
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import type { Position } from "./protocol.ts";
 import { provideReferences } from "./references.ts";
 
@@ -30,7 +30,7 @@ function findPos(haystack: string, needle: string, occurrence = 0): Position {
   return { line, character };
 }
 
-Deno.test("provideReferences - returns the declaration when cursor is on it", () => {
+Ende.test("provideReferences - returns the declaration when cursor is on it", () => {
   const text = `module default {
   type User {
     required name: str;
@@ -45,7 +45,7 @@ Deno.test("provideReferences - returns the declaration when cursor is on it", ()
   assertEquals(refs[0].uri, "file:///t.disc");
 });
 
-Deno.test("provideReferences - returns all uses of a type name", () => {
+Ende.test("provideReferences - returns all uses of a type name", () => {
   const text = `module default {
   type User {
     required name: str;
@@ -67,7 +67,7 @@ Deno.test("provideReferences - returns all uses of a type name", () => {
   assertEquals(refs.length, 3);
 });
 
-Deno.test("provideReferences - includeDeclaration:false omits the declaration", () => {
+Ende.test("provideReferences - includeDeclaration:false omits the declaration", () => {
   const text = `module default {
   type User {
     required name: str;
@@ -85,7 +85,7 @@ Deno.test("provideReferences - includeDeclaration:false omits the declaration", 
   assertEquals(refs.length, 1);
 });
 
-Deno.test("provideReferences - cursor on a reference site finds the same set", () => {
+Ende.test("provideReferences - cursor on a reference site finds the same set", () => {
   const text = `module default {
   type User {
     required name: str;
@@ -103,7 +103,7 @@ Deno.test("provideReferences - cursor on a reference site finds the same set", (
   assertEquals(refs.length, 2);
 });
 
-Deno.test("provideReferences - whitespace cursor returns []", () => {
+Ende.test("provideReferences - whitespace cursor returns []", () => {
   const text = `module default {
 
 }`;
@@ -115,7 +115,7 @@ Deno.test("provideReferences - whitespace cursor returns []", () => {
   assertEquals(refs.length, 0);
 });
 
-Deno.test("provideReferences - unknown identifier returns []", () => {
+Ende.test("provideReferences - unknown identifier returns []", () => {
   const text = `module default {
   type User { required name: str; };
 }`;
@@ -137,7 +137,7 @@ Deno.test("provideReferences - unknown identifier returns []", () => {
 // hover/completion/definition.
 // =====================================================================
 
-Deno.test("provideReferences - cross-file: declaration in one file, uses in another", () => {
+Ende.test("provideReferences - cross-file: declaration in one file, uses in another", () => {
   const aText = `module default {
   type User {
     required name: str;
@@ -172,7 +172,7 @@ Deno.test("provideReferences - cross-file: declaration in one file, uses in anot
   assertEquals(aRefs.length, 1);
 });
 
-Deno.test("provideReferences - cross-file: cursor on a use site finds declaration + all uses", () => {
+Ende.test("provideReferences - cross-file: cursor on a use site finds declaration + all uses", () => {
   const aText = `module default {
   type User {
     required name: str;
@@ -206,7 +206,7 @@ Deno.test("provideReferences - cross-file: cursor on a use site finds declaratio
   );
 });
 
-Deno.test("provideReferences - cross-file: includeDeclaration:false omits the declaration even across files", () => {
+Ende.test("provideReferences - cross-file: includeDeclaration:false omits the declaration even across files", () => {
   const aText = `module default {
   type User {
     required name: str;
@@ -232,7 +232,7 @@ Deno.test("provideReferences - cross-file: includeDeclaration:false omits the de
   assertEquals(refs[0].uri, "file:///b.disc");
 });
 
-Deno.test("provideReferences - cross-file: empty context falls back to single-file behavior", () => {
+Ende.test("provideReferences - cross-file: empty context falls back to single-file behavior", () => {
   const text = `module default {
   type User {
     required name: str;
@@ -254,7 +254,7 @@ Deno.test("provideReferences - cross-file: empty context falls back to single-fi
   }
 });
 
-Deno.test("provideReferences - cross-file: undefined context behaves like single-file (back-compat)", () => {
+Ende.test("provideReferences - cross-file: undefined context behaves like single-file (back-compat)", () => {
   const text = `module default {
   type User {
     required name: str;

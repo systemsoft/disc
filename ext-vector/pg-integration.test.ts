@@ -12,7 +12,7 @@
  * Set DISC_PG_TEST_URL or DISC_PG_AUTO=1 to enable these tests.
  */
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import {
   canRunPgTests,
@@ -44,7 +44,7 @@ async function hasPgvector(pool: ConnectionPool): Promise<boolean> {
 // Test 1: Check if pgvector is available
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "Vector PG - check if pgvector extension is available",
   ignore: !RUN_PG,
   fn: async () => {
@@ -72,7 +72,7 @@ Deno.test({
 // Test 2: Create table with vector column and insert data
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "Vector PG - create table with vector(3) column and insert data",
   ignore: !RUN_PG,
   fn: async () => {
@@ -119,7 +119,7 @@ Deno.test({
 // Test 3: Cosine distance operator <=>
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "Vector PG - cosine distance operator <=> returns numeric result",
   ignore: !RUN_PG,
   fn: async () => {
@@ -169,7 +169,7 @@ Deno.test({
 // Test 4: L2 distance operator <->
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "Vector PG - L2 distance operator <-> returns correct ordering",
   ignore: !RUN_PG,
   fn: async () => {
@@ -220,7 +220,7 @@ Deno.test({
 // Test 5: Inner product operator <#>
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "Vector PG - inner product operator <#> returns numeric result",
   ignore: !RUN_PG,
   fn: async () => {
@@ -268,7 +268,7 @@ Deno.test({
 // Test 6: IVFFlat index creation on vector column
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "Vector PG - IVFFlat index creation on vector column",
   ignore: !RUN_PG,
   fn: async () => {

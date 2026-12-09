@@ -18,7 +18,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assertEquals, assertThrows } from "@std/assert";
+import { assertEquals, assertThrows } from "@ende/assert";
 import type { ConnectionPool } from "../lib/connection-pool.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { canRunPgTests, getTestDsn, makePool } from "../tests/pg-test-harness.ts";
@@ -104,7 +104,7 @@ function itemNames(pool: ConnectionPool): Promise<unknown[]> {
   return column(pool, "SELECT name FROM nm_item");
 }
 
-Deno.test({
+Ende.test({
   name: "PG nested mutations: an insert in a single link assignment of an insert",
   ignore: !RUN_PG,
   fn: () =>
@@ -122,7 +122,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG nested mutations: inserts in a multi link assignment of an insert",
   ignore: !RUN_PG,
   fn: () =>
@@ -147,7 +147,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG nested mutations: an insert in a single link assignment of an update runs per updated object",
   ignore: !RUN_PG,
   fn: () =>
@@ -168,7 +168,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG nested mutations: inserts in a multi link assignment of an update run per updated object",
   ignore: !RUN_PG,
   fn: () =>
@@ -188,7 +188,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG nested mutations: a nested insert of an update links its own multi link, per updated object",
   ignore: !RUN_PG,
   fn: () =>
@@ -210,7 +210,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG nested mutations: an insert nested in a for body runs per iteration",
   ignore: !RUN_PG,
   fn: () =>
@@ -232,7 +232,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG nested mutations: an upsert inserts the nested objects of the branch that runs",
   ignore: !RUN_PG,
   fn: () =>
@@ -255,7 +255,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG nested mutations: a nested insert under a with binding or a select returns the outer object",
   ignore: !RUN_PG,
   fn: () =>
@@ -268,7 +268,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG nested mutations: several multi-link writes in one statement",
   ignore: !RUN_PG,
   fn: () =>
@@ -300,7 +300,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG nested mutations: unsupported nesting fails to compile instead of emitting invalid SQL",
   ignore: !RUN_PG,
   fn: () =>

@@ -24,7 +24,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 import { objectTypeId } from "../lib/type-ids.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { BinaryProtocolServer } from "../protocol/binary-server.ts";
@@ -55,7 +55,7 @@ function masked(value: unknown): unknown {
     return ID.test(value) ? "<id>" : value;
   }
   if (Array.isArray(value)) {
-    return value.map(masked).sort((a, b) => Deno.inspect(a).localeCompare(Deno.inspect(b)));
+    return value.map(masked).sort((a, b) => Ende.inspect(a).localeCompare(Ende.inspect(b)));
   }
   if (value && typeof value === "object") {
     return Object.fromEntries(Object.entries(value).map(([key, inner]) => [key, masked(inner)]));
@@ -63,7 +63,7 @@ function masked(value: unknown): unknown {
   return value;
 }
 
-Deno.test({
+Ende.test({
   name: "PG nested shapes, group, bare mutations and JSON output over the binary protocol",
   ignore: !canRunPgTests(),
   sanitizeOps: false,
@@ -103,7 +103,7 @@ Deno.test({
     }
     const server = new BinaryProtocolServer({ executor: handler.executeBinaryQuery.bind(handler), hostname: "127.0.0.1", port: 0, schema });
     server.start();
-    const conn = await Deno.connect({ hostname: "127.0.0.1", port: server.port });
+    const conn = await Ende.connect({ hostname: "127.0.0.1", port: server.port });
     const client = new Client(conn);
     await client.connect();
     const query = async (text: string, options?: QueryOptions): Promise<Answer> => {

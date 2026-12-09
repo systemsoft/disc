@@ -9,7 +9,7 @@
  * behaviour: pg-nested-mutations.test.ts.
  */
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { SQLCodeGenerator } from "./codegen.ts";
@@ -55,7 +55,7 @@ function cteNames(sql: string): string[] {
   return [...sql.matchAll(/(?:WITH|\),) (\w+) AS \(/g)].map(match => match[1]);
 }
 
-Deno.test("nested mutations - an insert in a link assignment is a CTE reading the ids the outer insert stores", async () => {
+Ende.test("nested mutations - an insert in a link assignment is a CTE reading the ids the outer insert stores", async () => {
   const { sql = "" } = await compile("insert Cart { label := 'o', item := (insert Item { name := 'x' }) }");
   assertEquals(cteNames(sql), ["nested_ids", "ins", "nested"]);
   assertStringIncludes(sql, "nested_ids AS ( SELECT disc_uuidv7() AS __nested_0 )");
@@ -65,14 +65,14 @@ Deno.test("nested mutations - an insert in a link assignment is a CTE reading th
   assert(!/FROM \( INSERT/.test(sql), sql);
 });
 
-Deno.test("nested mutations - an update's nested insert runs once per updated row", async () => {
+Ende.test("nested mutations - an update's nested insert runs once per updated row", async () => {
   const { sql = "" } = await compile("update Cart set { item := (insert Item { name := .label }) }");
   assertEquals(cteNames(sql), ["upd", "nested_rows", "nested"]);
   assertStringIncludes(sql, "SET item_id = disc_uuidv7()");
   assertStringIncludes(sql, "INSERT INTO item (id, name) SELECT cart.item_id, cart.label FROM nested_rows AS cart");
 });
 
-Deno.test("nested mutations - the CTEs of several multi-link writes get distinct names at the top level", async () => {
+Ende.test("nested mutations - the CTEs of several multi-link writes get distinct names at the top level", async () => {
   const twoUpdates = await compile(
     "with a := (update Cart filter .label = 'a' set { items += (select Item) }), b := (update Cart filter .label = 'b' set { items += (select Item) }) select {a, b}"
   );
@@ -95,7 +95,7 @@ Deno.test("nested mutations - the CTEs of several multi-link writes get distinct
   }
 });
 
-Deno.test("nested mutations - a mutation inside an expression is a compile error", async () => {
+Ende.test("nested mutations - a mutation inside an expression is a compile error", async () => {
   const { error = "" } = await compile("insert Cart { label := 'o', item := (update Item filter .name = 'x' set { name := 'y' }) }");
   assertStringIncludes(error, "Cannot run an update of 'item' inside an expression");
 
@@ -103,7 +103,7 @@ Deno.test("nested mutations - a mutation inside an expression is a compile error
   assertStringIncludes(nestedUpsert.error ?? "", "cannot have `unless conflict`");
 });
 
-Deno.test("nested mutations - a shape over a mutation reads its links through the statement's CTEs; other SQL is unchanged", async () => {
+Ende.test("nested mutations - a shape over a mutation reads its links through the statement's CTEs; other SQL is unchanged", async () => {
   // A shape over the insert: the junction as the statement leaves it, and the
   // target table with the object the nested insert adds.
   const { sql = "" } = await compile(

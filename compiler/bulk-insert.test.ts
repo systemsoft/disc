@@ -14,7 +14,7 @@
  * in the consumer's contract, against the same fixture.
  */
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
 import type { AccessContext } from "../access/types.ts";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
@@ -84,7 +84,7 @@ interface Compiled {
 
 /*** Access control is off when `context` is omitted, on otherwise (policies registered as the server does). ***/
 async function compile(edgeql: string, context?: AccessContext, sdl?: string): Promise<Compiled> {
-  const schema = await schemaOf(sdl ?? await Deno.readTextFile(FIXTURE_URL));
+  const schema = await schemaOf(sdl ?? await Ende.readTextFile(FIXTURE_URL));
   const compiler = context ?
     new EdgeQLCompiler(schema, {
       accessConfig: { defaultAllow: true, enableAudit: false, enableRLS: true, mode: "permissive" },
@@ -116,7 +116,7 @@ const ITEM = "for_iter.val";
 const PROGRAM =
   "disc_object_cast(CAST($2 AS uuid), EXISTS ( SELECT program_2.id FROM program AS program_2 WHERE program_2.id = CAST($2 AS uuid) ), 'default::Program')";
 
-Deno.test("bulk insert: Q4 is one INSERT … SELECT over the JSON array", async () => {
+Ende.test("bulk insert: Q4 is one INSERT … SELECT over the JSON array", async () => {
   const { sql } = await compile(Q4);
 
   assertEquals(
@@ -129,7 +129,7 @@ Deno.test("bulk insert: Q4 is one INSERT … SELECT over the JSON array", async 
   );
 });
 
-Deno.test("bulk insert: Q4 is a single statement and never ships content back", async () => {
+Ende.test("bulk insert: Q4 is a single statement and never ships content back", async () => {
   const { sql } = await compile(Q4);
 
   assertEquals(sql!.split("INSERT INTO").length - 1, 1);
@@ -138,7 +138,7 @@ Deno.test("bulk insert: Q4 is a single statement and never ships content back", 
   assert(sql!.endsWith("RETURNING id"), sql);
 });
 
-Deno.test("bulk insert: Q5 rebuilds parents in order", async () => {
+Ende.test("bulk insert: Q5 rebuilds parents in order", async () => {
   const { sql } = await compile(Q5);
   const parents = `disc_json_index(${ITEM}, 'parents')`;
 
@@ -154,21 +154,21 @@ Deno.test("bulk insert: Q5 rebuilds parents in order", async () => {
   );
 });
 
-Deno.test("bulk insert: the rows parameter is bound as jsonb", async () => {
+Ende.test("bulk insert: the rows parameter is bound as jsonb", async () => {
   const { parameterTypes } = await compile(Q4);
 
   assertEquals(parameterTypes?.get(1), "jsonb");
   assertEquals(parameterTypes?.get(2), "uuid");
 });
 
-Deno.test("bulk insert: the response is the row set of inserted ids", () => {
+Ende.test("bulk insert: the response is the row set of inserted ids", () => {
   assertEquals(describeResult(new EdgeQLParser(Q4).parse()), { kind: "rows" });
   assertEquals(describeResult(new EdgeQLParser("for x in json_array_unpack(<json>$j) union (insert Program { name := <str>x })").parse()), {
     kind: "rows"
   });
 });
 
-Deno.test("bulk insert: a set-literal for-insert keeps its bare-insert response, rows mapped through the type", () => {
+Ende.test("bulk insert: a set-literal for-insert keeps its bare-insert response, rows mapped through the type", () => {
   assertEquals(describeResult(new EdgeQLParser("for x in {'a', 'b'} union (insert Program { name := x })").parse()), {
     kind: "mutation",
     mutatedType: "Program",
@@ -176,7 +176,7 @@ Deno.test("bulk insert: a set-literal for-insert keeps its bare-insert response,
   });
 });
 
-Deno.test("bulk insert: a Program selected once in the with block is visible in the body", async () => {
+Ende.test("bulk insert: a Program selected once in the with block is visible in the body", async () => {
   const { sql } = await compile(
     "with rows := <json>$rows, prog := (select Program filter .id = <uuid>$p) " +
       "for item in json_array_unpack(rows) union (insert GitRef { program := prog, name := <str>item['name'], target := <str>item['target'] })"
@@ -187,13 +187,13 @@ Deno.test("bulk insert: a Program selected once in the with block is visible in 
   assertStringIncludes(sql!, "FROM JSONB_ARRAY_ELEMENTS(CAST($1 AS jsonb)) AS for_iter(val)");
 });
 
-Deno.test("bulk insert: array_unpack iterates a typed array", async () => {
+Ende.test("bulk insert: array_unpack iterates a typed array", async () => {
   const { sql } = await compile("for n in array_unpack(<array<str>>$names) union (insert Program { name := n })");
 
   assertEquals(sql, "INSERT INTO program (name) SELECT for_iter.val FROM UNNEST(CAST($1 AS text[])) AS for_iter(val) RETURNING id");
 });
 
-Deno.test("bulk insert: std::-qualified and range_unpack iterators are accepted", async () => {
+Ende.test("bulk insert: std::-qualified and range_unpack iterators are accepted", async () => {
   assertStringIncludes(
     (await compile("for x in std::json_array_unpack(<json>$j) union (insert Program { name := <str>x })")).sql!,
     "FROM JSONB_ARRAY_ELEMENTS("
@@ -205,7 +205,7 @@ Deno.test("bulk insert: std::-qualified and range_unpack iterators are accepted"
   );
 });
 
-Deno.test("bulk insert: a subquery iterator with an insert body is INSERT … SELECT too, not an INSERT inside LATERAL", async () => {
+Ende.test("bulk insert: a subquery iterator with an insert body is INSERT … SELECT too, not an INSERT inside LATERAL", async () => {
   const { sql } = await compile("for x in (select json_array_unpack(<json>$j)) union (insert Program { name := <str>x })");
 
   assert(!sql!.includes("LATERAL"), sql);
@@ -213,26 +213,26 @@ Deno.test("bulk insert: a subquery iterator with an insert body is INSERT … SE
   assertStringIncludes(sql!, ") AS for_iter(val) RETURNING id");
 });
 
-Deno.test("bulk insert: a select body over a function iterator reads from it laterally", async () => {
+Ende.test("bulk insert: a select body over a function iterator reads from it laterally", async () => {
   const { sql } = await compile("for x in json_array_unpack(<json>$j) union (select <str>x['name'])");
 
   assertStringIncludes(sql!, "FROM JSONB_ARRAY_ELEMENTS(CAST($1 AS jsonb)) AS for_iter(val), LATERAL (");
   assertStringIncludes(sql!, "(disc_json_index(for_iter.val, 'name')) #>> '{}'");
 });
 
-Deno.test("bulk insert: update and delete bodies are rejected, not emitted as invalid SQL", async () => {
+Ende.test("bulk insert: update and delete bodies are rejected, not emitted as invalid SQL", async () => {
   const { error } = await compile("for x in json_array_unpack(<json>$j) union (delete Program filter .name = <str>x)");
 
   assertStringIncludes(error ?? "", "insert or select");
 });
 
-Deno.test("bulk insert: an iterator that is not set-returning is rejected", async () => {
+Ende.test("bulk insert: an iterator that is not set-returning is rejected", async () => {
   const { error } = await compile("for x in len('abc') union (insert Program { name := <str>x })");
 
   assertStringIncludes(error ?? "", "json_array_unpack");
 });
 
-Deno.test("bulk insert: a multi-link assignment is rejected", async () => {
+Ende.test("bulk insert: a multi-link assignment is rejected", async () => {
   const sdl = "module default { type Tag { required name: str; } type Post { required title: str; multi tags: Tag; } }";
   const { error } = await compile(
     "for item in json_array_unpack(<json>$j) union (insert Post { title := <str>item['t'], tags := (select Tag filter .name = 'x') })",
@@ -243,7 +243,7 @@ Deno.test("bulk insert: a multi-link assignment is rejected", async () => {
   assertStringIncludes(error ?? "", "multi link");
 });
 
-Deno.test("bulk insert: the documented batch example compiles", async () => {
+Ende.test("bulk insert: the documented batch example compiles", async () => {
   const { error, sql } = await compile(DOCS_BATCH_EXAMPLE, undefined, DOCS_SDL);
 
   assertEquals(error, undefined);
@@ -257,7 +257,7 @@ Deno.test("bulk insert: the documented batch example compiles", async () => {
 
 // ── Policies (S10, against the INSERT … SELECT emission) ─────────────────
 
-Deno.test("bulk insert policy: an allowed type compiles to the same statement for an ordinary user", async () => {
+Ende.test("bulk insert policy: an allowed type compiles to the same statement for an ordinary user", async () => {
   const open = await compile(Q4);
   const asUser = await compile(Q4, { userId: USER_ID });
 
@@ -265,7 +265,7 @@ Deno.test("bulk insert policy: an allowed type compiles to the same statement fo
   assertEquals(asUser.sql, open.sql);
 });
 
-Deno.test("bulk insert policy: a using (false) type fails each object an ordinary user inserts", async () => {
+Ende.test("bulk insert policy: a using (false) type fails each object an ordinary user inserts", async () => {
   const { error, sql } = await compile(Q4_LOCKED, { userId: USER_ID });
 
   // As in Gel: checked at run time, so an empty array inserts nothing and succeeds.
@@ -273,7 +273,7 @@ Deno.test("bulk insert policy: a using (false) type fails each object an ordinar
   assertStringIncludes(sql!, "disc_access_check(COALESCE((FALSE), FALSE), E'access policy violation on insert of default::Locked')");
 });
 
-Deno.test("bulk insert policy: a bypass caller is not denied", async () => {
+Ende.test("bulk insert policy: a bypass caller is not denied", async () => {
   const { error, sql } = await compile(Q4_LOCKED, { bypass: true, userId: USER_ID });
 
   assertEquals(error, undefined);

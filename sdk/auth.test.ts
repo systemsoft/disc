@@ -1,7 +1,7 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-import { assertEquals, assertInstanceOf, assertRejects } from "@std/assert";
+import { assertEquals, assertInstanceOf, assertRejects } from "@ende/assert";
 
 import { AuthManager } from "./auth.ts";
 import { DiscClient } from "./client.ts";
@@ -75,7 +75,7 @@ function buildAuthResponse(token?: string): AuthResponse {
 
 // --- Tests ---
 
-Deno.test("auth - register returns AuthResponse and stores token", async () => {
+Ende.test("auth - register returns AuthResponse and stores token", async () => {
   const authResponse = buildAuthResponse();
   const restore = mockFetch(url => {
     if (url.endsWith("/auth/register")) {
@@ -97,7 +97,7 @@ Deno.test("auth - register returns AuthResponse and stores token", async () => {
   }
 });
 
-Deno.test("auth - login returns AuthResponse and stores token", async () => {
+Ende.test("auth - login returns AuthResponse and stores token", async () => {
   const authResponse = buildAuthResponse();
   const restore = mockFetch(url => {
     if (url.endsWith("/auth/login")) {
@@ -119,7 +119,7 @@ Deno.test("auth - login returns AuthResponse and stores token", async () => {
   }
 });
 
-Deno.test("auth - login posts credentials to /auth/login", async () => {
+Ende.test("auth - login posts credentials to /auth/login", async () => {
   let capturedBody: Record<string, unknown> = {};
   const restore = mockFetch((url, init) => {
     if (url.endsWith("/auth/login")) {
@@ -139,7 +139,7 @@ Deno.test("auth - login posts credentials to /auth/login", async () => {
   }
 });
 
-Deno.test("auth - logout clears token and user state", async () => {
+Ende.test("auth - logout clears token and user state", async () => {
   const restore = mockFetch(url => {
     if (url.endsWith("/auth/login")) {
       return new Response(JSON.stringify(buildAuthResponse()));
@@ -163,7 +163,7 @@ Deno.test("auth - logout clears token and user state", async () => {
   }
 });
 
-Deno.test("auth - refreshTokens posts refresh token and updates client token", async () => {
+Ende.test("auth - refreshTokens posts refresh token and updates client token", async () => {
   const newToken = buildJwt(Math.floor(Date.now() / 1000) + 7200);
   const newTokens: AuthTokens = {
     token: newToken,
@@ -195,7 +195,7 @@ Deno.test("auth - refreshTokens posts refresh token and updates client token", a
   }
 });
 
-Deno.test("auth - refreshTokens throws DiscAuthError when no refresh token", async () => {
+Ende.test("auth - refreshTokens throws DiscAuthError when no refresh token", async () => {
   const restore = mockFetch(() => new Response("not found", { status: 404 }));
   try {
     const client = new DiscClient();
@@ -210,7 +210,7 @@ Deno.test("auth - refreshTokens throws DiscAuthError when no refresh token", asy
   }
 });
 
-Deno.test("auth - getProfile returns user and updates cache", async () => {
+Ende.test("auth - getProfile returns user and updates cache", async () => {
   const restore = mockFetch(url => {
     if (url.endsWith("/auth/login")) {
       return new Response(JSON.stringify(buildAuthResponse()));
@@ -234,7 +234,7 @@ Deno.test("auth - getProfile returns user and updates cache", async () => {
   }
 });
 
-Deno.test("auth - getProfile throws DiscAuthError when not authenticated", async () => {
+Ende.test("auth - getProfile throws DiscAuthError when not authenticated", async () => {
   const restore = mockFetch(() => new Response("not found", { status: 404 }));
   try {
     const client = new DiscClient();
@@ -249,7 +249,7 @@ Deno.test("auth - getProfile throws DiscAuthError when not authenticated", async
   }
 });
 
-Deno.test("auth - updatePassword posts old and new password", async () => {
+Ende.test("auth - updatePassword posts old and new password", async () => {
   let capturedBody: Record<string, unknown> = {};
   const restore = mockFetch((url, init) => {
     if (url.endsWith("/auth/login")) {
@@ -273,7 +273,7 @@ Deno.test("auth - updatePassword posts old and new password", async () => {
   }
 });
 
-Deno.test("auth - updatePassword throws DiscAuthError when not authenticated", async () => {
+Ende.test("auth - updatePassword throws DiscAuthError when not authenticated", async () => {
   const restore = mockFetch(() => new Response("not found", { status: 404 }));
   try {
     const client = new DiscClient();
@@ -288,13 +288,13 @@ Deno.test("auth - updatePassword throws DiscAuthError when not authenticated", a
   }
 });
 
-Deno.test("auth - isAuthenticated is false before login", () => {
+Ende.test("auth - isAuthenticated is false before login", () => {
   const client = new DiscClient();
   const auth = new AuthManager(client, { autoRefresh: false });
   assertEquals(auth.isAuthenticated(), false);
 });
 
-Deno.test("auth - isAuthenticated is true after login", async () => {
+Ende.test("auth - isAuthenticated is true after login", async () => {
   const restore = mockFetch(url => {
     if (url.endsWith("/auth/login")) {
       return new Response(JSON.stringify(buildAuthResponse()));
@@ -311,7 +311,7 @@ Deno.test("auth - isAuthenticated is true after login", async () => {
   }
 });
 
-Deno.test("auth - isAuthenticated is false after logout", async () => {
+Ende.test("auth - isAuthenticated is false after logout", async () => {
   const restore = mockFetch(url => {
     if (url.endsWith("/auth/login")) {
       return new Response(JSON.stringify(buildAuthResponse()));
@@ -332,13 +332,13 @@ Deno.test("auth - isAuthenticated is false after logout", async () => {
   }
 });
 
-Deno.test("auth - getUser returns null before login", () => {
+Ende.test("auth - getUser returns null before login", () => {
   const client = new DiscClient();
   const auth = new AuthManager(client, { autoRefresh: false });
   assertEquals(auth.getUser(), null);
 });
 
-Deno.test("auth - getUser returns cached user after login", async () => {
+Ende.test("auth - getUser returns cached user after login", async () => {
   const restore = mockFetch(url => {
     if (url.endsWith("/auth/login")) {
       return new Response(JSON.stringify(buildAuthResponse()));
@@ -357,7 +357,7 @@ Deno.test("auth - getUser returns cached user after login", async () => {
   }
 });
 
-Deno.test("auth - auto-refresh schedules a timer after login", async () => {
+Ende.test("auth - auto-refresh schedules a timer after login", async () => {
   // Use a token that expires far in the future so the timer fires after the test
   const futureToken = buildJwt(Math.floor(Date.now() / 1000) + 3600);
   const authResponse = buildAuthResponse(futureToken);
@@ -384,7 +384,7 @@ Deno.test("auth - auto-refresh schedules a timer after login", async () => {
   }
 });
 
-Deno.test("auth - dispose clears refresh timer without error", async () => {
+Ende.test("auth - dispose clears refresh timer without error", async () => {
   const futureToken = buildJwt(Math.floor(Date.now() / 1000) + 3600);
   const authResponse = buildAuthResponse(futureToken);
 
@@ -414,7 +414,7 @@ Deno.test("auth - dispose clears refresh timer without error", async () => {
   }
 });
 
-Deno.test("auth - login with bad credentials throws DiscAuthError", async () => {
+Ende.test("auth - login with bad credentials throws DiscAuthError", async () => {
   const restore = mockFetch(url => {
     if (url.endsWith("/auth/login")) {
       return new Response("Invalid credentials", { status: 401 });
@@ -439,7 +439,7 @@ Deno.test("auth - login with bad credentials throws DiscAuthError", async () => 
   }
 });
 
-Deno.test("auth - register with existing email throws DiscAuthError", async () => {
+Ende.test("auth - register with existing email throws DiscAuthError", async () => {
   const restore = mockFetch(url => {
     if (url.endsWith("/auth/register")) {
       return new Response("Email already in use", { status: 409 });

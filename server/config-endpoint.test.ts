@@ -5,7 +5,7 @@
  * Tests for `/config` REST endpoint (#5988 + #6444 — Phase 3 + 4 + 5)
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { handleGetConfig, handleSetConfig } from "./config-endpoint.ts";
 import type {
   ConfigRouteContext,
@@ -22,7 +22,7 @@ function makeCtx(
   };
 }
 
-Deno.test("GET /config - returns 200 with key registry", async () => {
+Ende.test("GET /config - returns 200 with key registry", async () => {
   const response = await handleGetConfig(makeCtx());
   assertEquals(response.status, 200);
 
@@ -31,7 +31,7 @@ Deno.test("GET /config - returns 200 with key registry", async () => {
   assertEquals(body.keys.length > 0, true);
 });
 
-Deno.test("GET /config - each key has metadata fields", async () => {
+Ende.test("GET /config - each key has metadata fields", async () => {
   const response = await handleGetConfig(makeCtx());
   const body = JSON.parse(await response.text());
 
@@ -44,7 +44,7 @@ Deno.test("GET /config - each key has metadata fields", async () => {
   }
 });
 
-Deno.test("GET /config - includes work_mem and other prior CONFIGURE keys", async () => {
+Ende.test("GET /config - includes work_mem and other prior CONFIGURE keys", async () => {
   const response = await handleGetConfig(makeCtx());
   const body = JSON.parse(await response.text());
 
@@ -56,12 +56,12 @@ Deno.test("GET /config - includes work_mem and other prior CONFIGURE keys", asyn
   assertEquals(names.has("query_execution_timeout"), true);
 });
 
-Deno.test("GET /config - returns JSON content-type", async () => {
+Ende.test("GET /config - returns JSON content-type", async () => {
   const response = await handleGetConfig(makeCtx());
   assertEquals(response.headers.get("Content-Type"), "application/json");
 });
 
-Deno.test("GET /config - currentValue is null when no fetcher (dry-run)", async () => {
+Ende.test("GET /config - currentValue is null when no fetcher (dry-run)", async () => {
   const response = await handleGetConfig(makeCtx());
   const body = JSON.parse(await response.text());
 
@@ -70,7 +70,7 @@ Deno.test("GET /config - currentValue is null when no fetcher (dry-run)", async 
   }
 });
 
-Deno.test("GET /config - fetcher value is surfaced by pgName", async () => {
+Ende.test("GET /config - fetcher value is surfaced by pgName", async () => {
   const fetchCurrentValues = (pgNames: string[]) => {
     const m = new Map<string, string | null>();
     // work_mem maps pgName === "work_mem"
@@ -85,7 +85,7 @@ Deno.test("GET /config - fetcher value is surfaced by pgName", async () => {
   assertEquals(workMem.currentValue, "4MB");
 });
 
-Deno.test("GET /config - aliased pgName (query_execution_timeout → statement_timeout)", async () => {
+Ende.test("GET /config - aliased pgName (query_execution_timeout → statement_timeout)", async () => {
   const fetchCurrentValues = (_pgNames: string[]) => Promise.resolve(new Map([["statement_timeout", "30s"]]));
 
   const response = await handleGetConfig(makeCtx({ fetchCurrentValues }));
@@ -94,7 +94,7 @@ Deno.test("GET /config - aliased pgName (query_execution_timeout → statement_t
   assertEquals(key.currentValue, "30s");
 });
 
-Deno.test("GET /config - secret values are masked to null even when fetched", async () => {
+Ende.test("GET /config - secret values are masked to null even when fetched", async () => {
   // Append a synthetic secret key so we exercise the fail-closed path
   // without shipping a real secret. CONFIG_REGISTRY is mutable by contract.
   const SECRET_NAME = "__test_secret_key";
@@ -123,7 +123,7 @@ Deno.test("GET /config - secret values are masked to null even when fetched", as
   }
 });
 
-Deno.test("GET /config - fetcher rejection degrades to null values, not 500", async () => {
+Ende.test("GET /config - fetcher rejection degrades to null values, not 500", async () => {
   const fetchCurrentValues = (_pgNames: string[]) => Promise.reject(new Error("pool exploded"));
 
   const response = await handleGetConfig(makeCtx({ fetchCurrentValues }));
@@ -149,7 +149,7 @@ const neverCalled: ConfigWriteRouteContext["setValue"] = () => {
   throw new Error("setValue should not be called");
 };
 
-Deno.test("POST /config - persists a known key and returns the live value", async () => {
+Ende.test("POST /config - persists a known key and returns the live value", async () => {
   let receivedPgName: string | undefined;
   let receivedValue: string | undefined;
   const setValue = (pgName: string, value: string) => {
@@ -172,7 +172,7 @@ Deno.test("POST /config - persists a known key and returns the live value", asyn
   assertEquals(receivedValue, "8MB");
 });
 
-Deno.test("POST /config - resolves aliased pgName for the writer", async () => {
+Ende.test("POST /config - resolves aliased pgName for the writer", async () => {
   let receivedPgName: string | undefined;
   const setValue = (pgName: string, _value: string) => {
     receivedPgName = pgName;
@@ -187,7 +187,7 @@ Deno.test("POST /config - resolves aliased pgName for the writer", async () => {
   assertEquals(receivedPgName, "statement_timeout");
 });
 
-Deno.test("POST /config - surfaces pendingRestart from the writer", async () => {
+Ende.test("POST /config - surfaces pendingRestart from the writer", async () => {
   const setValue = () => Promise.resolve({ value: "128MB", pendingRestart: true });
 
   const response = await handleSetConfig(
@@ -198,7 +198,7 @@ Deno.test("POST /config - surfaces pendingRestart from the writer", async () => 
   assertEquals(body.pendingRestart, true);
 });
 
-Deno.test("POST /config - rejects unknown key with 400 (writer untouched)", async () => {
+Ende.test("POST /config - rejects unknown key with 400 (writer untouched)", async () => {
   const response = await handleSetConfig(
     { name: "not_a_real_key", value: "x" },
     makeWriteCtx(neverCalled)
@@ -206,7 +206,7 @@ Deno.test("POST /config - rejects unknown key with 400 (writer untouched)", asyn
   assertEquals(response.status, 400);
 });
 
-Deno.test("POST /config - refuses secret key with 403 (writer untouched)", async () => {
+Ende.test("POST /config - refuses secret key with 403 (writer untouched)", async () => {
   const SECRET_NAME = "__test_secret_write";
   CONFIG_REGISTRY.push({
     name: SECRET_NAME,
@@ -230,7 +230,7 @@ Deno.test("POST /config - refuses secret key with 403 (writer untouched)", async
   }
 });
 
-Deno.test("POST /config - missing fields are 400", async () => {
+Ende.test("POST /config - missing fields are 400", async () => {
   const cases: unknown[] = [
     {},
     { name: "work_mem" },
@@ -245,7 +245,7 @@ Deno.test("POST /config - missing fields are 400", async () => {
   }
 });
 
-Deno.test("POST /config - over-long value is 400 (writer untouched)", async () => {
+Ende.test("POST /config - over-long value is 400 (writer untouched)", async () => {
   const response = await handleSetConfig(
     { name: "work_mem", value: "x".repeat(2000) },
     makeWriteCtx(neverCalled)
@@ -253,7 +253,7 @@ Deno.test("POST /config - over-long value is 400 (writer untouched)", async () =
   assertEquals(response.status, 400);
 });
 
-Deno.test("POST /config - writer rejection (bad value) surfaces as 400", async () => {
+Ende.test("POST /config - writer rejection (bad value) surfaces as 400", async () => {
   const setValue = () => Promise.reject(new Error("invalid value for parameter \"work_mem\""));
 
   const response = await handleSetConfig(

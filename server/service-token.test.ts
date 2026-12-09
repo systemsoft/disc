@@ -15,8 +15,8 @@
  * HTTP layer builds; a dry-run `EdgeQLProtocolHandler` shows the SQL.
  */
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
-import { encodeBase64 } from "@std/encoding";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
+import { encodeBase64 } from "@ende/encoding";
 import { AuthMiddleware } from "../auth/middleware.ts";
 import { AuthProvider } from "../auth/provider.ts";
 import { TestDatabase } from "../auth/test-database.ts";
@@ -134,7 +134,7 @@ interface TestServer {
 function withTestServer(
   handler: ProtocolHandler,
   options: {
-    // deno-lint-ignore no-explicit-any
+    // ende-lint-ignore no-explicit-any
     authMiddleware?: any;
     config?: Partial<ServerConfig>;
     schemaProvider?: import("./schema-endpoint.ts").SchemaProvider;
@@ -147,10 +147,10 @@ function withTestServer(
     schemaProvider: options.schemaProvider
   });
 
-  const listener = Deno.serve(
+  const listener = Ende.serve(
     { hostname: "127.0.0.1", onListen() {}, port: 0 },
-    (request: Request, info: Deno.ServeHandlerInfo) =>
-      // deno-lint-ignore no-explicit-any
+    (request: Request, info: Ende.ServeHandlerInfo) =>
+      // ende-lint-ignore no-explicit-any
       (server as any).handleRequest(request, info)
   );
 
@@ -192,7 +192,7 @@ function assertNotServiceCaller(context: QueryContext): void {
 
 /*** Match ---------------------------------------------- ***/
 
-Deno.test("service token: a matching bearer on /query is the service caller with policies bypassed", async () => {
+Ende.test("service token: a matching bearer on /query is the service caller with policies bypassed", async () => {
   const { contexts, handler } = createRecordingHandler();
   const { cleanup, port } = withTestServer(handler, { config: { serviceToken: SERVICE_TOKEN } });
   try {
@@ -205,7 +205,7 @@ Deno.test("service token: a matching bearer on /query is the service caller with
   }
 });
 
-Deno.test("service token: the service reads a type closed to everyone (dry-run SQL has no policy filter)", async () => {
+Ende.test("service token: the service reads a type closed to everyone (dry-run SQL has no policy filter)", async () => {
   const handler = await createDryRunHandler();
   const { cleanup, port } = withTestServer(handler, { config: { serviceToken: SERVICE_TOKEN } });
   try {
@@ -222,7 +222,7 @@ Deno.test("service token: the service reads a type closed to everyone (dry-run S
   }
 });
 
-Deno.test("service token: the service may insert into a type closed to everyone", async () => {
+Ende.test("service token: the service may insert into a type closed to everyone", async () => {
   const handler = await createDryRunHandler();
   const { cleanup, port } = withTestServer(handler, { config: { serviceToken: SERVICE_TOKEN } });
   try {
@@ -238,7 +238,7 @@ Deno.test("service token: the service may insert into a type closed to everyone"
   }
 });
 
-Deno.test("service token: works with auth disabled (no auth middleware, requireAuth off)", async () => {
+Ende.test("service token: works with auth disabled (no auth middleware, requireAuth off)", async () => {
   const { contexts, handler } = createRecordingHandler();
   const { cleanup, port } = withTestServer(handler, { config: { serviceToken: SERVICE_TOKEN } });
   try {
@@ -249,7 +249,7 @@ Deno.test("service token: works with auth disabled (no auth middleware, requireA
   }
 });
 
-Deno.test("service token: works with requireAuth on and NO auth middleware (no 503 for the service)", async () => {
+Ende.test("service token: works with requireAuth on and NO auth middleware (no 503 for the service)", async () => {
   const { contexts, handler } = createRecordingHandler();
   const { cleanup, port } = withTestServer(handler, { config: { requireAuth: true, serviceToken: SERVICE_TOKEN } });
   try {
@@ -267,7 +267,7 @@ Deno.test("service token: works with requireAuth on and NO auth middleware (no 5
   }
 });
 
-Deno.test("service token: works with requireAuth on and an auth middleware; other bearers still need a JWT", async () => {
+Ende.test("service token: works with requireAuth on and an auth middleware; other bearers still need a JWT", async () => {
   const { contexts, handler } = createRecordingHandler();
   const { cleanup, port } = withTestServer(handler, {
     authMiddleware: createFakeAuthMiddleware({ "user-token": { userId: "user_1" } }),
@@ -290,7 +290,7 @@ Deno.test("service token: works with requireAuth on and an auth middleware; othe
 
 /*** Mismatch and inert configurations ------------------ ***/
 
-Deno.test("service token: a wrong bearer falls through to JWT verification (a user JWT is a bearer token too)", async () => {
+Ende.test("service token: a wrong bearer falls through to JWT verification (a user JWT is a bearer token too)", async () => {
   const auth = await createRealAuth();
   const { contexts, handler } = createRecordingHandler();
   const { cleanup, port } = withTestServer(handler, { authMiddleware: auth.middleware, config: { serviceToken: SERVICE_TOKEN } });
@@ -308,7 +308,7 @@ Deno.test("service token: a wrong bearer falls through to JWT verification (a us
   }
 });
 
-Deno.test("service token: a valid user cookie plus a wrong bearer never yields service rights", async () => {
+Ende.test("service token: a valid user cookie plus a wrong bearer never yields service rights", async () => {
   const auth = await createRealAuth();
   const { contexts, handler } = createRecordingHandler();
   const { cleanup, port } = withTestServer(handler, { authMiddleware: auth.middleware, config: { serviceToken: SERVICE_TOKEN } });
@@ -324,7 +324,7 @@ Deno.test("service token: a valid user cookie plus a wrong bearer never yields s
   }
 });
 
-Deno.test("service token: the token is only read from the Authorization header, never cookie, URL or body", async () => {
+Ende.test("service token: the token is only read from the Authorization header, never cookie, URL or body", async () => {
   const { contexts, handler } = createRecordingHandler();
   const { cleanup, port } = withTestServer(handler, { config: { serviceToken: SERVICE_TOKEN } });
   try {
@@ -342,7 +342,7 @@ Deno.test("service token: the token is only read from the Authorization header, 
   }
 });
 
-Deno.test("service token: with no token configured the feature is inert (empty bearer never matches)", async () => {
+Ende.test("service token: with no token configured the feature is inert (empty bearer never matches)", async () => {
   const { contexts, handler } = createRecordingHandler();
   const unset = withTestServer(handler);
   const empty = withTestServer(handler, { config: { serviceToken: "" } });
@@ -365,7 +365,7 @@ Deno.test("service token: with no token configured the feature is inert (empty b
 
 /*** Scope: only /query and /transaction/* ----------------- ***/
 
-Deno.test("service token: REST routes do not honor it", async () => {
+Ende.test("service token: REST routes do not honor it", async () => {
   const manager = new SchemaManager({ dryRun: true });
   await manager.initialize();
   const parsed = manager.parseSDL(SDL);
@@ -384,7 +384,7 @@ Deno.test("service token: REST routes do not honor it", async () => {
   }
 });
 
-Deno.test("service token: with requireAuth on, REST and other routes still reject the service bearer", async () => {
+Ende.test("service token: with requireAuth on, REST and other routes still reject the service bearer", async () => {
   const { contexts, handler } = createRecordingHandler();
   const { cleanup, port } = withTestServer(handler, {
     authMiddleware: createFakeAuthMiddleware({}),
@@ -402,7 +402,7 @@ Deno.test("service token: with requireAuth on, REST and other routes still rejec
   }
 });
 
-Deno.test("service token: a WebSocket query carrying the bearer on the upgrade is not the service", async () => {
+Ende.test("service token: a WebSocket query carrying the bearer on the upgrade is not the service", async () => {
   const { contexts, handler } = createRecordingHandler();
   const { cleanup, port } = withTestServer(handler, { config: { serviceToken: SERVICE_TOKEN } });
   try {
@@ -415,7 +415,7 @@ Deno.test("service token: a WebSocket query carrying the bearer on the upgrade i
   }
 });
 
-Deno.test("service token: the binary listener and the protocol handler know nothing about it", async () => {
+Ende.test("service token: the binary listener and the protocol handler know nothing about it", async () => {
   // The binary path (`executeBinaryQuery`) compiles as an anonymous caller
   // (server/binary-query-context.test.ts). Pin that neither it nor anything
   // under protocol/ can read the token: the only consumer is the HTTP layer.
@@ -427,14 +427,14 @@ Deno.test("service token: the binary listener and the protocol handler know noth
     "../protocol/binary-server.ts"
   ];
   for (const source of sources) {
-    const text = await Deno.readTextFile(new URL(source, import.meta.url));
+    const text = await Ende.readTextFile(new URL(source, import.meta.url));
     assert(!text.includes("serviceToken"), `${source} must not reference the service token`);
   }
 });
 
 /*** Transactions ------------------------------------------ ***/
 
-Deno.test("service token: the service owns its transactions and users cannot touch them (and vice versa)", async () => {
+Ende.test("service token: the service owns its transactions and users cannot touch them (and vice versa)", async () => {
   const { contexts, handler } = createRecordingHandler();
   const { cleanup, port, server } = withTestServer(handler, {
     authMiddleware: createFakeAuthMiddleware({ "user-token": { userId: "user_1" } }),
@@ -452,7 +452,7 @@ Deno.test("service token: the service owns its transactions and users cannot tou
   };
   try {
     const serviceTx = await begin(bearer(SERVICE_TOKEN));
-    // deno-lint-ignore no-explicit-any
+    // ende-lint-ignore no-explicit-any
     assertEquals((server as any).transaction_manager.getTransaction(serviceTx).ownerUserId, "service");
 
     // The service queries inside and commits its own transaction.
@@ -480,7 +480,7 @@ Deno.test("service token: the service owns its transactions and users cannot tou
 
 /*** Observability and leakage ----------------------------- ***/
 
-Deno.test("service token: /stats counts policy-bypassed queries and never shows the token", async () => {
+Ende.test("service token: /stats counts policy-bypassed queries and never shows the token", async () => {
   const { handler } = createRecordingHandler();
   const { cleanup, port } = withTestServer(handler, {
     authMiddleware: createFakeAuthMiddleware({ "admin-token": { roles: ["admin"], userId: "admin_1" }, "user-token": { userId: "user_1" } }),
@@ -511,7 +511,7 @@ Deno.test("service token: /stats counts policy-bypassed queries and never shows 
 
 /*** Header-bypass role alignment -------------------------- ***/
 
-Deno.test("header bypass: X-Disc-Apply-Access-Policies is honored for admin and superuser, dropped for others", async () => {
+Ende.test("header bypass: X-Disc-Apply-Access-Policies is honored for admin and superuser, dropped for others", async () => {
   const { contexts, handler } = createRecordingHandler();
   const { cleanup, port } = withTestServer(handler, {
     authMiddleware: createFakeAuthMiddleware({
@@ -532,7 +532,7 @@ Deno.test("header bypass: X-Disc-Apply-Access-Policies is honored for admin and 
   }
 });
 
-Deno.test("header bypass: X-Disc-Disable-Policies uses the same admin-or-superuser gate", async () => {
+Ende.test("header bypass: X-Disc-Disable-Policies uses the same admin-or-superuser gate", async () => {
   const { contexts, handler } = createRecordingHandler();
   const { cleanup, port } = withTestServer(handler, {
     authMiddleware: createFakeAuthMiddleware({
@@ -560,7 +560,7 @@ Deno.test("header bypass: X-Disc-Disable-Policies uses the same admin-or-superus
  * one reply frame. Enough of RFC 6455 for a single small exchange.
  */
 async function rawWebSocketQuery(port: number, token: string, message: unknown): Promise<{ type: string; }> {
-  const conn = await Deno.connect({ hostname: "127.0.0.1", port });
+  const conn = await Ende.connect({ hostname: "127.0.0.1", port });
   const encoder = new TextEncoder();
   const decoder = new TextDecoder();
   try {

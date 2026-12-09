@@ -15,7 +15,7 @@
  * Set DISC_PG_TEST_URL or DISC_PG_AUTO=1 to enable them.
  */
 
-import { assertEquals, assertExists } from "@std/assert";
+import { assertEquals, assertExists } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import {
@@ -83,7 +83,7 @@ const MULTI_PARENT_SDL = `
   };
 `;
 
-Deno.test({
+Ende.test({
   name: "PG Multiple Inheritance: Multi-parent property inheritance — INSERT and SELECT",
   ignore: !RUN_PG,
   fn: async () => {
@@ -165,7 +165,7 @@ const DIAMOND_SDL = `
   };
 `;
 
-Deno.test({
+Ende.test({
   name: "PG Multiple Inheritance: Diamond inheritance — no duplicate columns for shared ancestor",
   ignore: !RUN_PG,
   fn: async () => {
@@ -239,7 +239,7 @@ Deno.test({
 // Test 3: Multi-parent type filter (polymorphic query)
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Multiple Inheritance: Multi-parent type filter — SELECT abstract parent returns child rows",
   ignore: !RUN_PG,
   fn: async () => {
@@ -335,7 +335,7 @@ const MULTI_CHILDREN_SDL = `
   };
 `;
 
-Deno.test({
+Ende.test({
   name: "PG Multiple Inheritance: Multiple children extending same multiple parents",
   ignore: !RUN_PG,
   fn: async () => {

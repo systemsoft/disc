@@ -5,7 +5,7 @@
  * Tests for VectorExtension
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import type { ExtensionContext } from "../extensions/types.ts";
 import { VectorExtension } from "./extension.ts";
 
@@ -40,26 +40,26 @@ function makeContext(): ExtensionContext {
 
 // ── Metadata ───────────────────────────────────────────────────────────
 
-Deno.test("VectorExtension - metadata has correct name", () => {
+Ende.test("VectorExtension - metadata has correct name", () => {
   const ext = new VectorExtension();
   assertEquals(ext.metadata.name, "vector");
 });
 
-Deno.test("VectorExtension - metadata has correct version", () => {
+Ende.test("VectorExtension - metadata has correct version", () => {
   const ext = new VectorExtension();
   assertEquals(ext.metadata.version, "1.0.0");
 });
 
 // ── Constructor / config ───────────────────────────────────────────────
 
-Deno.test("VectorExtension - default config uses 1536 dimensions and hnsw index type", async () => {
+Ende.test("VectorExtension - default config uses 1536 dimensions and hnsw index type", async () => {
   const ext = new VectorExtension();
   await ext.initialize(makeContext());
   const health = await ext.healthCheck();
   assertEquals(health.details, "pgvector enabled (1536d, hnsw)");
 });
 
-Deno.test("VectorExtension - custom config values are applied", async () => {
+Ende.test("VectorExtension - custom config values are applied", async () => {
   const ext = new VectorExtension({
     defaultDimensions: 768,
     indexType: "ivfflat"
@@ -71,13 +71,13 @@ Deno.test("VectorExtension - custom config values are applied", async () => {
 
 // ── getFunctions ───────────────────────────────────────────────────────
 
-Deno.test("VectorExtension - getFunctions returns 4 functions", () => {
+Ende.test("VectorExtension - getFunctions returns 4 functions", () => {
   const ext = new VectorExtension();
   const fns = ext.getFunctions();
   assertEquals(fns.length, 4);
 });
 
-Deno.test("VectorExtension - getFunctions includes all expected function names", () => {
+Ende.test("VectorExtension - getFunctions includes all expected function names", () => {
   const ext = new VectorExtension();
   const names = ext.getFunctions().map(f => f.name);
   assertEquals(names.includes("cosine_similarity"), true);
@@ -86,7 +86,7 @@ Deno.test("VectorExtension - getFunctions includes all expected function names",
   assertEquals(names.includes("to_vector"), true);
 });
 
-Deno.test("VectorExtension - cosine_similarity function has correct shape", () => {
+Ende.test("VectorExtension - cosine_similarity function has correct shape", () => {
   const ext = new VectorExtension();
   const fn = ext.getFunctions().find(f => f.name === "cosine_similarity");
   assertEquals(fn !== undefined, true);
@@ -99,7 +99,7 @@ Deno.test("VectorExtension - cosine_similarity function has correct shape", () =
 
 // ── getTypes ───────────────────────────────────────────────────────────
 
-Deno.test("VectorExtension - getTypes returns vector scalar type", () => {
+Ende.test("VectorExtension - getTypes returns vector scalar type", () => {
   const ext = new VectorExtension();
   const types = ext.getTypes();
   assertEquals(types.length, 1);
@@ -109,7 +109,7 @@ Deno.test("VectorExtension - getTypes returns vector scalar type", () => {
 
 // ── getDatabaseSetup ───────────────────────────────────────────────────
 
-Deno.test("VectorExtension - getDatabaseSetup returns CREATE EXTENSION IF NOT EXISTS vector", () => {
+Ende.test("VectorExtension - getDatabaseSetup returns CREATE EXTENSION IF NOT EXISTS vector", () => {
   const ext = new VectorExtension();
   const setup = ext.getDatabaseSetup();
   assertEquals(setup.setupSql.length, 1);
@@ -118,14 +118,14 @@ Deno.test("VectorExtension - getDatabaseSetup returns CREATE EXTENSION IF NOT EX
 
 // ── getCompilerHooks ───────────────────────────────────────────────────
 
-Deno.test("VectorExtension - getCompilerHooks returns vector-operators hook", () => {
+Ende.test("VectorExtension - getCompilerHooks returns vector-operators hook", () => {
   const ext = new VectorExtension();
   const hooks = ext.getCompilerHooks();
   assertEquals(hooks.length, 1);
   assertEquals(hooks[0].name, "vector-operators");
 });
 
-Deno.test("VectorExtension - compiler hook transforms cosine_similarity correctly", () => {
+Ende.test("VectorExtension - compiler hook transforms cosine_similarity correctly", () => {
   const ext = new VectorExtension();
   const hook = ext.getCompilerHooks()[0];
   const result = hook.transformFunctionCall?.(
@@ -135,7 +135,7 @@ Deno.test("VectorExtension - compiler hook transforms cosine_similarity correctl
   assertEquals(result, "1 - (embedding <=> query_vec)");
 });
 
-Deno.test("VectorExtension - compiler hook transforms l2_distance correctly", () => {
+Ende.test("VectorExtension - compiler hook transforms l2_distance correctly", () => {
   const ext = new VectorExtension();
   const hook = ext.getCompilerHooks()[0];
   const result = hook.transformFunctionCall?.(
@@ -145,7 +145,7 @@ Deno.test("VectorExtension - compiler hook transforms l2_distance correctly", ()
   assertEquals(result, "v1 <-> v2");
 });
 
-Deno.test("VectorExtension - compiler hook transforms inner_product correctly", () => {
+Ende.test("VectorExtension - compiler hook transforms inner_product correctly", () => {
   const ext = new VectorExtension();
   const hook = ext.getCompilerHooks()[0];
   const result = hook.transformFunctionCall?.(
@@ -155,14 +155,14 @@ Deno.test("VectorExtension - compiler hook transforms inner_product correctly", 
   assertEquals(result, "v1 <#> v2");
 });
 
-Deno.test("VectorExtension - compiler hook transforms to_vector correctly", () => {
+Ende.test("VectorExtension - compiler hook transforms to_vector correctly", () => {
   const ext = new VectorExtension();
   const hook = ext.getCompilerHooks()[0];
   const result = hook.transformFunctionCall?.("to_vector", ["my_array"]);
   assertEquals(result, "my_array::vector");
 });
 
-Deno.test("VectorExtension - compiler hook returns undefined for unknown function", () => {
+Ende.test("VectorExtension - compiler hook returns undefined for unknown function", () => {
   const ext = new VectorExtension();
   const hook = ext.getCompilerHooks()[0];
   const result = hook.transformFunctionCall?.("unknown_fn", ["x"]);
@@ -171,14 +171,14 @@ Deno.test("VectorExtension - compiler hook returns undefined for unknown functio
 
 // ── healthCheck ────────────────────────────────────────────────────────
 
-Deno.test("VectorExtension - healthCheck reports unhealthy before initialize", async () => {
+Ende.test("VectorExtension - healthCheck reports unhealthy before initialize", async () => {
   const ext = new VectorExtension();
   const health = await ext.healthCheck();
   assertEquals(health.healthy, false);
   assertEquals(health.details, undefined);
 });
 
-Deno.test("VectorExtension - healthCheck reports healthy after initialize", async () => {
+Ende.test("VectorExtension - healthCheck reports healthy after initialize", async () => {
   const ext = new VectorExtension();
   await ext.initialize(makeContext());
   const health = await ext.healthCheck();

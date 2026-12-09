@@ -16,8 +16,8 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
-import { join } from "@std/path";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
+import { join } from "@ende/path";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -101,7 +101,7 @@ function content(files: { content: string; path: string; }[], suffix: string): s
   return file.content;
 }
 
-Deno.test("computed results - a non-path computed is typed by its expression, with Gel's cardinality", () => {
+Ende.test("computed results - a non-path computed is typed by its expression, with Gel's cardinality", () => {
   const person = schema().types.get("Person")!;
   const typeOf = (name: string) => {
     const property = person.properties.get(name)!;
@@ -130,7 +130,7 @@ Deno.test("computed results - a non-path computed is typed by its expression, wi
   assertEquals(typeOf("not_ann"), "required single bool");
 });
 
-Deno.test("computed results - TypeScript declares each computed's type and cardinality", () => {
+Ende.test("computed results - TypeScript declares each computed's type and cardinality", () => {
   const types = content(emitTypeScript(schemaToIR(schema()), config()), "interfaces.ts");
 
   assertStringIncludes(types, " n_posts: bigint;\n");
@@ -148,7 +148,7 @@ Deno.test("computed results - TypeScript declares each computed's type and cardi
   assertStringIncludes(types, " name_pair: string[];\n");
 });
 
-Deno.test("computed results - the query builders revive a typed computed as a stored property", () => {
+Ende.test("computed results - the query builders revive a typed computed as a stored property", () => {
   const queries = content(emitTypeScript(schemaToIR(schema()), config()), "queries.ts");
 
   assertStringIncludes(queries, `n_posts: "<int64>"`);
@@ -156,7 +156,7 @@ Deno.test("computed results - the query builders revive a typed computed as a st
   assertStringIncludes(queries, `multi: ["tags", "up", "name_parts", "names"]`);
 });
 
-Deno.test("computed results - Rust and Go declare each computed's type", () => {
+Ende.test("computed results - Rust and Go declare each computed's type", () => {
   const ir = schemaToIR(schema());
   const lib = emitRust(ir, config()).map(f => f.content).join("\n");
   assertStringIncludes(lib, "pub n_posts: i64,");
@@ -171,7 +171,7 @@ Deno.test("computed results - Rust and Go declare each computed's type", () => {
   assertStringIncludes(models, "\tTagsUp []string `json:\"tags_up\"`");
 });
 
-Deno.test("computed results - `single` on a computed that may yield several is a schema error, as in Gel", () => {
+Ende.test("computed results - `single` on a computed that may yield several is a schema error, as in Gel", () => {
   const mgr = new SchemaManager({ dryRun: true });
   const check = (pointer: string) =>
     mgr.parseSDL(
@@ -216,7 +216,7 @@ Deno.test("computed results - `single` on a computed that may yield several is a
   }
 });
 
-Deno.test("computed results - the generated client types a computed by its expression, and a link's select takes limit / offset", async () => {
+Ende.test("computed results - the generated client types a computed by its expression, and a link's select takes limit / offset", async () => {
   const tempDir = await createTempDir();
 
   try {
@@ -225,13 +225,13 @@ Deno.test("computed results - the generated client types a computed by its expre
 
     const sdkDir = new URL("../sdk/", import.meta.url);
     const targetDir = join(tempDir, "disc-client", "sdk");
-    await Deno.mkdir(targetDir, { recursive: true });
-    for await (const entry of Deno.readDir(sdkDir)) {
+    await Ende.mkdir(targetDir, { recursive: true });
+    for await (const entry of Ende.readDir(sdkDir)) {
       if (entry.isFile && entry.name.endsWith(".ts") && !entry.name.endsWith(".test.ts"))
-        await Deno.copyFile(new URL(entry.name, sdkDir), join(targetDir, entry.name));
+        await Ende.copyFile(new URL(entry.name, sdkDir), join(targetDir, entry.name));
     }
 
-    await Deno.writeTextFile(
+    await Ende.writeTextFile(
       join(tempDir, "consumer.ts"),
       `import type { $default } from "./disc-client/index.ts";
 
@@ -263,7 +263,7 @@ export const badLimit: $default.PersonFilter = { select: { first_post: { limit: 
 `
     );
 
-    const out = await new Deno.Command(Deno.execPath(), { args: ["check", "--no-config", "consumer.ts"], cwd: tempDir, stderr: "piped", stdout: "piped" })
+    const out = await new Ende.Command(Ende.execPath(), { args: ["check", "--no-config", "consumer.ts"], cwd: tempDir, stderr: "piped", stdout: "piped" })
       .output();
     const output = new TextDecoder().decode(out.stdout) + new TextDecoder().decode(out.stderr);
     assert(out.success, `consumer should type-check against the generated client; output:\n${output}`);

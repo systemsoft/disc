@@ -11,7 +11,7 @@
  * Set DISC_PG_TEST_URL or DISC_PG_AUTO=1 to enable these tests.
  */
 
-import { assertEquals, assertRejects } from "@std/assert";
+import { assertEquals, assertRejects } from "@ende/assert";
 import type { ExtensionContext } from "../extensions/types.ts";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import {
@@ -60,7 +60,7 @@ function makeContext(pool: ConnectionPool): ExtensionContext {
 // Test 1: Create PL/pgSQL function and call it via pool.query()
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "Custom Functions PG - create PL/pgSQL function and call it",
   ignore: !RUN_PG,
   fn: async () => {
@@ -118,7 +118,7 @@ Deno.test({
 // Test 2: Create function with multiple args and verify result
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "Custom Functions PG - create function with multiple args",
   ignore: !RUN_PG,
   fn: async () => {
@@ -194,7 +194,7 @@ Deno.test({
 // Test 3: Drop function via teardownSql — verify it no longer exists
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "Custom Functions PG - drop function removes it from PostgreSQL",
   ignore: !RUN_PG,
   fn: async () => {
@@ -254,7 +254,7 @@ Deno.test({
 // Test 4: Extension lifecycle with real pool — initialize() creates function
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "Custom Functions PG - full extension initialize() creates function in PG",
   ignore: !RUN_PG,
   fn: async () => {

@@ -8,7 +8,7 @@
  * `pg-access-policy-reads.test.ts`.
  */
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
 import type { AccessContext } from "../access/mod.ts";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
@@ -89,13 +89,13 @@ const UNNARROWED = [
   "select exists (select User filter .name = 'a')"
 ];
 
-Deno.test("access policy reads - a query reading no narrowed type compiles as with access control off", async () => {
+Ende.test("access policy reads - a query reading no narrowed type compiles as with access control off", async () => {
   for (const edgeql of UNNARROWED) {
     assertEquals(await sqlOf(edgeql, { userId: USER }), await sqlOf(edgeql, "off"), edgeql);
   }
 });
 
-Deno.test("access policy reads - a bypass caller's SQL is unfiltered wherever the narrowed type is read", async () => {
+Ende.test("access policy reads - a bypass caller's SQL is unfiltered wherever the narrowed type is read", async () => {
   for (
     const edgeql of [
       ...UNNARROWED,
@@ -110,7 +110,7 @@ Deno.test("access policy reads - a bypass caller's SQL is unfiltered wherever th
   }
 });
 
-Deno.test("access policy reads - each read of a narrowed table is wrapped once, the top-level select included", async () => {
+Ende.test("access policy reads - each read of a narrowed table is wrapped once, the top-level select included", async () => {
   const sql = await sqlOf("select Post { title }", { userId: USER });
   assertEquals(
     sql,
@@ -123,7 +123,7 @@ Deno.test("access policy reads - each read of a narrowed table is wrapped once, 
   assert(!path.includes("SELECT * FROM ( SELECT *"), path);
 });
 
-Deno.test("access policy reads - a with binding named like a narrowed table reads the binding in the body", async () => {
+Ende.test("access policy reads - a with binding named like a narrowed table reads the binding in the body", async () => {
   const sql = await sqlOf("with post := (select Post filter .title = 'x') select post { title }", { userId: USER });
   // The binding's own query reads the table, narrowed; the body reads the CTE.
   assertStringIncludes(

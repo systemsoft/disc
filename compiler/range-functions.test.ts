@@ -19,7 +19,7 @@
  *   multirange(r)                 → int4multirange(r)
  */
 
-import { assertEquals, assertExists, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertExists, assertStringIncludes } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { getBuiltinFunctions } from "./builtin-functions.ts";
 import { SQLCodeGenerator } from "./codegen.ts";
@@ -50,7 +50,7 @@ function compileEdgeQL(source: string): string {
 // 1. range() constructor — integer literals
 // ---------------------------------------------------------------------------
 
-Deno.test("Range functions — range(1, 10) compiles to int4range", () => {
+Ende.test("Range functions — range(1, 10) compiles to int4range", () => {
   const sql = compileEdgeQL(`SELECT range(1, 10)`);
   assertStringIncludes(sql, "int4range");
   assertStringIncludes(sql, "1");
@@ -61,7 +61,7 @@ Deno.test("Range functions — range(1, 10) compiles to int4range", () => {
 // 2. range_get_lower → LOWER
 // ---------------------------------------------------------------------------
 
-Deno.test("Range functions — range_get_lower compiles to LOWER", () => {
+Ende.test("Range functions — range_get_lower compiles to LOWER", () => {
   const sql = compileEdgeQL(`SELECT range_get_lower(range(1, 10))`);
   assertStringIncludes(sql, "LOWER");
 });
@@ -70,7 +70,7 @@ Deno.test("Range functions — range_get_lower compiles to LOWER", () => {
 // 3. range_get_upper → UPPER
 // ---------------------------------------------------------------------------
 
-Deno.test("Range functions — range_get_upper compiles to UPPER", () => {
+Ende.test("Range functions — range_get_upper compiles to UPPER", () => {
   const sql = compileEdgeQL(`SELECT range_get_upper(range(1, 10))`);
   assertStringIncludes(sql, "UPPER");
 });
@@ -79,7 +79,7 @@ Deno.test("Range functions — range_get_upper compiles to UPPER", () => {
 // 4. range_is_empty → ISEMPTY
 // ---------------------------------------------------------------------------
 
-Deno.test("Range functions — range_is_empty compiles to ISEMPTY", () => {
+Ende.test("Range functions — range_is_empty compiles to ISEMPTY", () => {
   const sql = compileEdgeQL(`SELECT range_is_empty(range(1, 10))`);
   assertStringIncludes(sql, "ISEMPTY");
 });
@@ -88,7 +88,7 @@ Deno.test("Range functions — range_is_empty compiles to ISEMPTY", () => {
 // 5. range_unpack → generate_series (PostgreSQL has no unnest(range))
 // ---------------------------------------------------------------------------
 
-Deno.test("Range functions — range_unpack compiles to generate_series over the bounds", () => {
+Ende.test("Range functions — range_unpack compiles to generate_series over the bounds", () => {
   const sql = compileEdgeQL(`SELECT range_unpack(range(1, 5))`);
   assertStringIncludes(sql, "generate_series(lower(int4range(1, 5)), upper(int4range(1, 5)) - 1)");
 });
@@ -97,7 +97,7 @@ Deno.test("Range functions — range_unpack compiles to generate_series over the
 // 6. range_is_inclusive_lower → LOWER_INC
 // ---------------------------------------------------------------------------
 
-Deno.test("Range functions — range_is_inclusive_lower compiles to LOWER_INC", () => {
+Ende.test("Range functions — range_is_inclusive_lower compiles to LOWER_INC", () => {
   const sql = compileEdgeQL(`SELECT range_is_inclusive_lower(range(1, 10))`);
   assertStringIncludes(sql, "LOWER_INC");
 });
@@ -106,7 +106,7 @@ Deno.test("Range functions — range_is_inclusive_lower compiles to LOWER_INC", 
 // 7. range_is_inclusive_upper → UPPER_INC
 // ---------------------------------------------------------------------------
 
-Deno.test("Range functions — range_is_inclusive_upper compiles to UPPER_INC", () => {
+Ende.test("Range functions — range_is_inclusive_upper compiles to UPPER_INC", () => {
   const sql = compileEdgeQL(`SELECT range_is_inclusive_upper(range(1, 10))`);
   assertStringIncludes(sql, "UPPER_INC");
 });
@@ -115,7 +115,7 @@ Deno.test("Range functions — range_is_inclusive_upper compiles to UPPER_INC", 
 // 8. contains(range_val, elem) → @> operator
 // ---------------------------------------------------------------------------
 
-Deno.test("Range functions — contains(range(...), elem) compiles to @> operator", () => {
+Ende.test("Range functions — contains(range(...), elem) compiles to @> operator", () => {
   const sql = compileEdgeQL(`SELECT contains(range(1, 10), 5)`);
   assertStringIncludes(sql, "@>");
 });
@@ -124,7 +124,7 @@ Deno.test("Range functions — contains(range(...), elem) compiles to @> operato
 // 9. overlaps(r1, r2) → && operator
 // ---------------------------------------------------------------------------
 
-Deno.test("Range functions — overlaps compiles to && operator", () => {
+Ende.test("Range functions — overlaps compiles to && operator", () => {
   const sql = compileEdgeQL(`SELECT overlaps(range(1, 5), range(3, 8))`);
   assertStringIncludes(sql, "&&");
 });
@@ -133,7 +133,7 @@ Deno.test("Range functions — overlaps compiles to && operator", () => {
 // 10. multirange(r) → int4multirange constructor
 // ---------------------------------------------------------------------------
 
-Deno.test("Range functions — multirange compiles to int4multirange", () => {
+Ende.test("Range functions — multirange compiles to int4multirange", () => {
   const sql = compileEdgeQL(`SELECT multirange(range(1, 10))`);
   assertStringIncludes(sql, "int4multirange");
 });
@@ -142,7 +142,7 @@ Deno.test("Range functions — multirange compiles to int4multirange", () => {
 // 11. Range function in a FILTER clause
 // ---------------------------------------------------------------------------
 
-Deno.test("Range functions — range_is_empty in a FILTER clause", () => {
+Ende.test("Range functions — range_is_empty in a FILTER clause", () => {
   const sql = compileEdgeQL(
     `SELECT User { name } FILTER NOT range_is_empty(range(1, 10))`
   );
@@ -154,7 +154,7 @@ Deno.test("Range functions — range_is_empty in a FILTER clause", () => {
 // 12. String contains still works (no regression)
 // ---------------------------------------------------------------------------
 
-Deno.test("Range functions — string contains still compiles to STRPOS", () => {
+Ende.test("Range functions — string contains still compiles to STRPOS", () => {
   const sql = compileEdgeQL(`SELECT contains('hello world', 'world')`);
   assertStringIncludes(sql, "STRPOS");
   // Should NOT contain @> for string contains
@@ -165,7 +165,7 @@ Deno.test("Range functions — string contains still compiles to STRPOS", () => 
 // 13. Function registration checks
 // ---------------------------------------------------------------------------
 
-Deno.test("Range functions — all range functions are registered", () => {
+Ende.test("Range functions — all range functions are registered", () => {
   const fns = getBuiltinFunctions();
 
   const rangeFn = fns.get("range");
@@ -209,7 +209,7 @@ Deno.test("Range functions — all range functions are registered", () => {
 // 14. range() with float literals → numrange
 // ---------------------------------------------------------------------------
 
-Deno.test("Range functions — range(1.0, 10.0) compiles to numrange", () => {
+Ende.test("Range functions — range(1.0, 10.0) compiles to numrange", () => {
   const sql = compileEdgeQL(`SELECT range(1.0, 10.0)`);
   assertStringIncludes(sql, "numrange");
 });

@@ -10,7 +10,7 @@
  * `deno test`, like the other `ui-*` tests.
  */
 
-import { assert, assertEquals, assertInstanceOf } from "@std/assert";
+import { assert, assertEquals, assertInstanceOf } from "@ende/assert";
 import { DiscAPIClient } from "../ui/src/lib/api/client.ts";
 import { ExactNumber, exactNumberValue, parseExactJson } from "../ui/src/lib/exact-json.ts";
 
@@ -18,7 +18,7 @@ const BIG = "12345678901234567890";
 const DEC = "0.1000000000000000055511151231257827";
 const I64 = "9007199254740993";
 
-Deno.test("parseExactJson: numbers a JS number would misprint keep their source text", () => {
+Ende.test("parseExactJson: numbers a JS number would misprint keep their source text", () => {
   const parsed = parseExactJson(`{"big":${BIG},"dec":${DEC},"i64":${I64},"bigs":[${BIG},1],"scale":1.50}`) as Record<string, unknown>;
 
   for (const [key, text] of [["big", BIG], ["dec", DEC], ["i64", I64], ["scale", "1.50"]]) {
@@ -29,22 +29,22 @@ Deno.test("parseExactJson: numbers a JS number would misprint keep their source 
   assertEquals((parsed.bigs as unknown[])[1], 1, "a number that prints back unchanged stays a number");
 });
 
-Deno.test("parseExactJson: plain numbers and strings are untouched", () => {
+Ende.test("parseExactJson: plain numbers and strings are untouched", () => {
   assertEquals(parseExactJson(`{"a":42,"b":0.5,"c":-3,"d":"${BIG}"}`), { a: 42, b: 0.5, c: -3, d: BIG });
 });
 
-Deno.test("ExactNumber: JSON.stringify writes the digits back as a JSON number", () => {
+Ende.test("ExactNumber: JSON.stringify writes the digits back as a JSON number", () => {
   const parsed = parseExactJson(`[{"big":${BIG},"dec":${DEC},"n":7}]`);
   assertEquals(JSON.stringify(parsed), `[{"big":${BIG},"dec":${DEC},"n":7}]`);
   assertEquals(JSON.stringify(parsed, null, 2).includes(`"big": ${BIG}`), true);
 });
 
-Deno.test("ExactNumber: no own enumerable keys, so it renders as a value, not an object", () => {
+Ende.test("ExactNumber: no own enumerable keys, so it renders as a value, not an object", () => {
   assertEquals(Object.keys(new ExactNumber(BIG)), []);
   assertEquals(`${new ExactNumber(DEC)}`, DEC);
 });
 
-Deno.test("exactNumberValue: a JS number when it holds the text exactly, else an ExactNumber", () => {
+Ende.test("exactNumberValue: a JS number when it holds the text exactly, else an ExactNumber", () => {
   assertEquals(exactNumberValue("42"), 42);
   assertEquals(exactNumberValue("0.5"), 0.5);
   const big = exactNumberValue(BIG);
@@ -52,7 +52,7 @@ Deno.test("exactNumberValue: a JS number when it holds the text exactly, else an
   assertEquals(JSON.stringify({ b: big }), `{"b":${BIG}}`);
 });
 
-Deno.test("DiscAPIClient.executeQuery: reads /query results exactly and sends ExactNumber variables as JSON numbers", async () => {
+Ende.test("DiscAPIClient.executeQuery: reads /query results exactly and sends ExactNumber variables as JSON numbers", async () => {
   const originalFetch = globalThis.fetch;
   let sentBody = "";
 

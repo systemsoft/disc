@@ -12,8 +12,8 @@
  * Set DISC_PG_TEST_URL or DISC_PG_AUTO=1 to enable them.
  */
 
-import { assertEquals, assertExists, assertNotEquals } from "@std/assert";
-import { Client } from "https://deno.land/x/postgres@v0.19.3/mod.ts";
+import { assertEquals, assertExists, assertNotEquals } from "@ende/assert";
+import { Client } from "@db/postgres";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { canRunPgTests, getTestDsn, parseDsn } from "../tests/pg-test-harness.ts";
 import { TransactionManager } from "./connection.ts";
@@ -111,7 +111,7 @@ function makeContext(): Types.QueryContext {
 // A. ConnectionPool -- direct SQL execution
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Integration: ConnectionPool -- SELECT returns real rows",
   ignore: !RUN_PG,
   fn: async () => {
@@ -142,7 +142,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Integration: ConnectionPool -- INSERT creates a row",
   ignore: !RUN_PG,
   fn: async () => {
@@ -178,7 +178,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Integration: ConnectionPool -- UPDATE modifies rows",
   ignore: !RUN_PG,
   fn: async () => {
@@ -213,7 +213,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Integration: ConnectionPool -- DELETE removes rows",
   ignore: !RUN_PG,
   fn: async () => {
@@ -251,7 +251,7 @@ Deno.test({
 // B. Transaction management -- COMMIT and ROLLBACK
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Integration: Transaction BEGIN + COMMIT persists data",
   ignore: !RUN_PG,
   fn: async () => {
@@ -300,7 +300,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Integration: Transaction BEGIN + ROLLBACK discards data",
   ignore: !RUN_PG,
   fn: async () => {
@@ -356,7 +356,7 @@ Deno.test({
 // C. ConnectionPool.transaction() convenience method
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Integration: ConnectionPool.transaction() commits on success",
   ignore: !RUN_PG,
   fn: async () => {
@@ -394,7 +394,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Integration: ConnectionPool.transaction() rolls back on error",
   ignore: !RUN_PG,
   fn: async () => {
@@ -441,7 +441,7 @@ Deno.test({
 // D. SimpleEdgeQLProtocolHandler -- pool-backed execution
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Integration: SimpleEdgeQLProtocolHandler -- pool wiring with SELECT",
   ignore: !RUN_PG,
   fn: async () => {
@@ -474,7 +474,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Integration: SimpleEdgeQLProtocolHandler -- validates requests with real pool",
   ignore: !RUN_PG,
   fn: async () => {
@@ -511,7 +511,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Integration: SimpleEdgeQLProtocolHandler -- dryRun returns SQL info",
   ignore: !RUN_PG,
   fn: async () => {
@@ -549,7 +549,7 @@ Deno.test({
 // E. EdgeQLProtocolHandler -- compiler-backed execution
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Integration: EdgeQLProtocolHandler -- dry-run compiles EdgeQL to SQL",
   ignore: !RUN_PG,
   fn: async () => {
@@ -586,7 +586,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Integration: EdgeQLProtocolHandler -- pool-backed SELECT with real PG",
   ignore: !RUN_PG,
   fn: async () => {
@@ -619,7 +619,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Integration: EdgeQLProtocolHandler -- validates requests correctly",
   ignore: !RUN_PG,
   fn: async () => {
@@ -654,7 +654,7 @@ Deno.test({
 // F. Full CRUD lifecycle through ConnectionPool
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Integration: Full CRUD lifecycle through ConnectionPool",
   ignore: !RUN_PG,
   fn: async () => {
@@ -749,7 +749,7 @@ Deno.test({
 // G. Pool statistics tracking
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Integration: ConnectionPool statistics track real operations",
   ignore: !RUN_PG,
   fn: async () => {

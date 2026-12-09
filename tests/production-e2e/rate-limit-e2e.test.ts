@@ -1,7 +1,7 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { HttpServer } from "../../server/http.ts";
 import type {
   ProtocolHandler,
@@ -46,7 +46,7 @@ function withTestServer(
   const config = createTestConfig(configOverrides);
   const server = new HttpServer({ config, protocolHandler: handler });
   const abortController = new AbortController();
-  const testServer = Deno.serve(
+  const testServer = Ende.serve(
     {
       hostname: "127.0.0.1",
       port: 0,
@@ -64,7 +64,7 @@ function withTestServer(
   return { port, cleanup, server, testServer, abortController };
 }
 
-Deno.test("Production E2E: Requests within burst all return 200", async () => {
+Ende.test("Production E2E: Requests within burst all return 200", async () => {
   const handler = createBasicProtocolHandler();
   const { port, cleanup } = withTestServer(handler, {
     rateLimitRpm: 60,
@@ -82,7 +82,7 @@ Deno.test("Production E2E: Requests within burst all return 200", async () => {
   }
 });
 
-Deno.test("Production E2E: Requests over burst return 429", async () => {
+Ende.test("Production E2E: Requests over burst return 429", async () => {
   const handler = createBasicProtocolHandler();
   const { port, cleanup } = withTestServer(handler, {
     rateLimitRpm: 60,
@@ -104,7 +104,7 @@ Deno.test("Production E2E: Requests over burst return 429", async () => {
   }
 });
 
-Deno.test("Production E2E: 429 includes Retry-After header", async () => {
+Ende.test("Production E2E: 429 includes Retry-After header", async () => {
   const handler = createBasicProtocolHandler();
   const { port, cleanup } = withTestServer(handler, {
     rateLimitRpm: 60,
@@ -126,7 +126,7 @@ Deno.test("Production E2E: 429 includes Retry-After header", async () => {
   }
 });
 
-Deno.test("Production E2E: 429 body has error message", async () => {
+Ende.test("Production E2E: 429 body has error message", async () => {
   const handler = createBasicProtocolHandler();
   const { port, cleanup } = withTestServer(handler, {
     rateLimitRpm: 60,
@@ -148,7 +148,7 @@ Deno.test("Production E2E: 429 body has error message", async () => {
   }
 });
 
-Deno.test("Production E2E: Rate limit stats reflected in /stats", async () => {
+Ende.test("Production E2E: Rate limit stats reflected in /stats", async () => {
   const handler = createBasicProtocolHandler();
   const { port, cleanup } = withTestServer(handler, {
     rateLimitRpm: 60,
@@ -178,7 +178,7 @@ Deno.test("Production E2E: Rate limit stats reflected in /stats", async () => {
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Production E2E: No rate limiter when rateLimitRpm is 0",
   sanitizeResources: false,
   fn: async () => {

@@ -9,7 +9,7 @@
  * confirmed in Stage 43.
  */
 
-import { assertEquals, assertExists, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertExists, assertStringIncludes } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { getBuiltinFunctions } from "./builtin-functions.ts";
 import { SQLCodeGenerator } from "./codegen.ts";
@@ -40,7 +40,7 @@ function compileEdgeQL(source: string): string {
 // 1. Bytes functions (new in Stage 43)
 // ---------------------------------------------------------------------------
 
-Deno.test("Stage 43 — bytes_get_bit is registered with GET_BIT sqlName", () => {
+Ende.test("Stage 43 — bytes_get_bit is registered with GET_BIT sqlName", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("bytes_get_bit");
   assertExists(fn, "bytes_get_bit should be registered");
@@ -49,7 +49,7 @@ Deno.test("Stage 43 — bytes_get_bit is registered with GET_BIT sqlName", () =>
   assertEquals(fn.args.length, 2);
 });
 
-Deno.test("Stage 43 — bytes_to_str is registered with CONVERT_FROM sqlName", () => {
+Ende.test("Stage 43 — bytes_to_str is registered with CONVERT_FROM sqlName", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("bytes_to_str");
   assertExists(fn, "bytes_to_str should be registered");
@@ -62,7 +62,7 @@ Deno.test("Stage 43 — bytes_to_str is registered with CONVERT_FROM sqlName", (
 // 2. UUID functions
 // ---------------------------------------------------------------------------
 
-Deno.test("Stage 43 — uuid_generate_v1mc is registered and maps to GEN_RANDOM_UUID", () => {
+Ende.test("Stage 43 — uuid_generate_v1mc is registered and maps to GEN_RANDOM_UUID", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("uuid_generate_v1mc");
   assertExists(fn, "uuid_generate_v1mc should be registered");
@@ -71,7 +71,7 @@ Deno.test("Stage 43 — uuid_generate_v1mc is registered and maps to GEN_RANDOM_
   assertEquals(fn.args.length, 0);
 });
 
-Deno.test("Stage 43 — uuid_generate_v4 compiles to GEN_RANDOM_UUID", () => {
+Ende.test("Stage 43 — uuid_generate_v4 compiles to GEN_RANDOM_UUID", () => {
   const sql = compileEdgeQL("SELECT uuid_generate_v4()");
   assertStringIncludes(sql, "GEN_RANDOM_UUID");
 });
@@ -80,22 +80,22 @@ Deno.test("Stage 43 — uuid_generate_v4 compiles to GEN_RANDOM_UUID", () => {
 // 3. String functions (confirm existing registrations)
 // ---------------------------------------------------------------------------
 
-Deno.test("Stage 43 — str_lower compiles to LOWER", () => {
+Ende.test("Stage 43 — str_lower compiles to LOWER", () => {
   const sql = compileEdgeQL("SELECT str_lower('HELLO')");
   assertStringIncludes(sql, "LOWER");
 });
 
-Deno.test("Stage 43 — str_upper compiles to UPPER", () => {
+Ende.test("Stage 43 — str_upper compiles to UPPER", () => {
   const sql = compileEdgeQL("SELECT str_upper('hello')");
   assertStringIncludes(sql, "UPPER");
 });
 
-Deno.test("Stage 43 — str_title compiles to INITCAP", () => {
+Ende.test("Stage 43 — str_title compiles to INITCAP", () => {
   const sql = compileEdgeQL("SELECT str_title('hello world')");
   assertStringIncludes(sql, "INITCAP");
 });
 
-Deno.test("Stage 43 — str_split compiles to STRING_TO_ARRAY", () => {
+Ende.test("Stage 43 — str_split compiles to STRING_TO_ARRAY", () => {
   const sql = compileEdgeQL("SELECT str_split('a,b,c', ',')");
   assertStringIncludes(sql, "STRING_TO_ARRAY");
 });
@@ -104,7 +104,7 @@ Deno.test("Stage 43 — str_split compiles to STRING_TO_ARRAY", () => {
 // 4. Regex functions (confirm existing compilation)
 // ---------------------------------------------------------------------------
 
-Deno.test("Stage 43 — re_match compiles to REGEXP_MATCH with swapped args", () => {
+Ende.test("Stage 43 — re_match compiles to REGEXP_MATCH with swapped args", () => {
   const sql = compileEdgeQL("SELECT re_match('[0-9]+', 'abc123')");
   assertStringIncludes(sql, "REGEXP_MATCH");
   // Verify arg order: string before pattern
@@ -118,13 +118,13 @@ Deno.test("Stage 43 — re_match compiles to REGEXP_MATCH with swapped args", ()
   );
 });
 
-Deno.test("Stage 43 — re_match_all compiles to REGEXP_MATCHES with 'g' flag", () => {
+Ende.test("Stage 43 — re_match_all compiles to REGEXP_MATCHES with 'g' flag", () => {
   const sql = compileEdgeQL("SELECT re_match_all('[0-9]+', 'a1b2c3')");
   assertStringIncludes(sql, "REGEXP_MATCHES");
   assertStringIncludes(sql, "'g'");
 });
 
-Deno.test("Stage 43 — re_replace compiles to REGEXP_REPLACE with reordered args", () => {
+Ende.test("Stage 43 — re_replace compiles to REGEXP_REPLACE with reordered args", () => {
   const sql = compileEdgeQL("SELECT re_replace('[0-9]', 'X', 'a1b2')");
   assertStringIncludes(sql, "REGEXP_REPLACE");
   // PG order: string, pattern, replacement
@@ -138,7 +138,7 @@ Deno.test("Stage 43 — re_replace compiles to REGEXP_REPLACE with reordered arg
   );
 });
 
-Deno.test("Stage 43 — re_test compiles to ~ operator", () => {
+Ende.test("Stage 43 — re_test compiles to ~ operator", () => {
   const sql = compileEdgeQL("SELECT re_test('^hello', 'hello world')");
   assertStringIncludes(sql, "~");
 });
@@ -147,24 +147,24 @@ Deno.test("Stage 43 — re_test compiles to ~ operator", () => {
 // 5. Math functions
 // ---------------------------------------------------------------------------
 
-Deno.test("Stage 43 — math_log10 compiles to LOG(10, val)", () => {
+Ende.test("Stage 43 — math_log10 compiles to LOG(10, val)", () => {
   const sql = compileEdgeQL("SELECT math::log10(100)");
   assertStringIncludes(sql, "LOG");
   assertStringIncludes(sql, "10");
 });
 
-Deno.test("Stage 43 — math_log2 compiles to LOG(2, val)", () => {
+Ende.test("Stage 43 — math_log2 compiles to LOG(2, val)", () => {
   const sql = compileEdgeQL("SELECT math::log2(8)");
   assertStringIncludes(sql, "LOG");
   assertStringIncludes(sql, "2");
 });
 
-Deno.test("Stage 43 — math_sqrt compiles to SQRT", () => {
+Ende.test("Stage 43 — math_sqrt compiles to SQRT", () => {
   const sql = compileEdgeQL("SELECT math::sqrt(25)");
   assertStringIncludes(sql, "SQRT");
 });
 
-Deno.test("Stage 43 — math_power is registered with POWER sqlName", () => {
+Ende.test("Stage 43 — math_power is registered with POWER sqlName", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("math_power");
   assertExists(fn, "math_power should be registered");
@@ -173,12 +173,12 @@ Deno.test("Stage 43 — math_power is registered with POWER sqlName", () => {
   assertEquals(fn.args.length, 2);
 });
 
-Deno.test("Stage 43 — math::pow compiles to POWER", () => {
+Ende.test("Stage 43 — math::pow compiles to POWER", () => {
   const sql = compileEdgeQL("SELECT math::pow(2, 8)");
   assertStringIncludes(sql, "POWER");
 });
 
-Deno.test("Stage 43 — math_mean is registered as AVG with windowCompatible", () => {
+Ende.test("Stage 43 — math_mean is registered as AVG with windowCompatible", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("math_mean");
   assertExists(fn, "math_mean should be registered");
@@ -190,12 +190,12 @@ Deno.test("Stage 43 — math_mean is registered as AVG with windowCompatible", (
 // 6. Datetime functions
 // ---------------------------------------------------------------------------
 
-Deno.test("Stage 43 — datetime_of_transaction compiles to TRANSACTION_TIMESTAMP", () => {
+Ende.test("Stage 43 — datetime_of_transaction compiles to TRANSACTION_TIMESTAMP", () => {
   const sql = compileEdgeQL("SELECT datetime_of_transaction()");
   assertStringIncludes(sql, "TRANSACTION_TIMESTAMP");
 });
 
-Deno.test("Stage 43 — datetime_of_statement compiles to STATEMENT_TIMESTAMP", () => {
+Ende.test("Stage 43 — datetime_of_statement compiles to STATEMENT_TIMESTAMP", () => {
   const sql = compileEdgeQL("SELECT datetime_of_statement()");
   assertStringIncludes(sql, "STATEMENT_TIMESTAMP");
 });
@@ -204,17 +204,17 @@ Deno.test("Stage 43 — datetime_of_statement compiles to STATEMENT_TIMESTAMP", 
 // 7. JSON functions (confirm existing registrations)
 // ---------------------------------------------------------------------------
 
-Deno.test("Stage 43 — json_typeof compiles to JSONB_TYPEOF", () => {
+Ende.test("Stage 43 — json_typeof compiles to JSONB_TYPEOF", () => {
   const sql = compileEdgeQL("SELECT json_typeof(to_json(42))");
   assertStringIncludes(sql, "JSONB_TYPEOF");
 });
 
-Deno.test("Stage 43 — json_array_unpack compiles to JSONB_ARRAY_ELEMENTS", () => {
+Ende.test("Stage 43 — json_array_unpack compiles to JSONB_ARRAY_ELEMENTS", () => {
   const sql = compileEdgeQL("SELECT json_array_unpack(to_json('[1,2]'))");
   assertStringIncludes(sql, "JSONB_ARRAY_ELEMENTS");
 });
 
-Deno.test("Stage 43 — json_object_unpack compiles to JSONB_EACH", () => {
+Ende.test("Stage 43 — json_object_unpack compiles to JSONB_EACH", () => {
   const sql = compileEdgeQL("SELECT json_object_unpack(to_json('{\"a\":1}'))");
   assertStringIncludes(sql, "JSONB_EACH");
 });
@@ -223,7 +223,7 @@ Deno.test("Stage 43 — json_object_unpack compiles to JSONB_EACH", () => {
 // 8. Sequence functions (confirm existing registrations)
 // ---------------------------------------------------------------------------
 
-Deno.test("Stage 43 — sequence_next compiles to NEXTVAL", () => {
+Ende.test("Stage 43 — sequence_next compiles to NEXTVAL", () => {
   const sql = compileEdgeQL("SELECT sequence_next('my_seq')");
   assertStringIncludes(sql, "NEXTVAL");
 });
@@ -232,7 +232,7 @@ Deno.test("Stage 43 — sequence_next compiles to NEXTVAL", () => {
 // 9. to_json (confirm existing registration)
 // ---------------------------------------------------------------------------
 
-Deno.test("Stage 43 — to_json parses its JSON text (a cast to jsonb)", () => {
+Ende.test("Stage 43 — to_json parses its JSON text (a cast to jsonb)", () => {
   const sql = compileEdgeQL("SELECT to_json('hello')");
   assertStringIncludes(sql, "CAST('hello' AS jsonb)");
 });
@@ -241,7 +241,7 @@ Deno.test("Stage 43 — to_json parses its JSON text (a cast to jsonb)", () => {
 // 10. Registration completeness check
 // ---------------------------------------------------------------------------
 
-Deno.test("Stage 43 — all Stage 43 functions are registered in the built-in map", () => {
+Ende.test("Stage 43 — all Stage 43 functions are registered in the built-in map", () => {
   const fns = getBuiltinFunctions();
   const expected = [
     "bytes_get_bit",

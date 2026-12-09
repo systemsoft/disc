@@ -11,7 +11,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { canRunPgTests, getTestDsn, makePool } from "../tests/pg-test-harness.ts";
 import { EdgeQLProtocolHandler } from "./edgeql-protocol.ts";
@@ -86,7 +86,7 @@ async function withGroups(body: (group: (query: string) => Promise<Group[]>) => 
   }
 }
 
-Deno.test({
+Ende.test({
   name: "PG group: `group T by .k` returns Gel's key, grouping and elements",
   ignore: !RUN_PG,
   fn: async () => {
@@ -102,7 +102,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG group: a shape is the elements' shape",
   ignore: !RUN_PG,
   fn: async () => {
@@ -115,7 +115,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG group: `using` binds keys by name; `grouping` lists the keys in `by` order",
   ignore: !RUN_PG,
   fn: async () => {

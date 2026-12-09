@@ -4,8 +4,8 @@
 import {
   assert,
   assertEquals
-} from "@std/assert";
-import { encodeBase64 } from "@std/encoding/base64";
+} from "@ende/assert";
+import { encodeBase64 } from "@ende/encoding/base64";
 import {
   encodeBytes,
   jsonReplacer,
@@ -20,59 +20,59 @@ import type { TypeInfo } from "./filter-compiler.ts";
 
 // ── parseDateTime ────────────────────────────────────────────────────
 
-Deno.test("parseDateTime - ISO-8601 with Z", () => {
+Ende.test("parseDateTime - ISO-8601 with Z", () => {
   const d = parseDateTime("2026-05-05T12:34:56Z");
   assert(d instanceof Date);
   assertEquals(d.toISOString(), "2026-05-05T12:34:56.000Z");
 });
 
-Deno.test("parseDateTime - ISO-8601 with offset", () => {
+Ende.test("parseDateTime - ISO-8601 with offset", () => {
   const d = parseDateTime("2026-05-05T12:34:56+02:00");
   assert(d instanceof Date);
   assertEquals(d.getTime(), Date.parse("2026-05-05T12:34:56+02:00"));
 });
 
-Deno.test("parseDateTime - ISO-8601 with fractional seconds", () => {
+Ende.test("parseDateTime - ISO-8601 with fractional seconds", () => {
   const d = parseDateTime("2026-05-05T12:34:56.789Z");
   assert(d instanceof Date);
   assertEquals(d.toISOString(), "2026-05-05T12:34:56.789Z");
 });
 
-Deno.test("parseDateTime - rejects date-only string", () => {
+Ende.test("parseDateTime - rejects date-only string", () => {
   assertEquals(parseDateTime("2026-05-05"), undefined);
 });
 
-Deno.test("parseDateTime - rejects garbage", () => {
+Ende.test("parseDateTime - rejects garbage", () => {
   assertEquals(parseDateTime("not a date"), undefined);
   assertEquals(parseDateTime(""), undefined);
 });
 
 // ── parseInt64 ───────────────────────────────────────────────────────
 
-Deno.test("parseInt64 - small positive", () => {
+Ende.test("parseInt64 - small positive", () => {
   assertEquals(parseInt64("42"), 42n);
 });
 
-Deno.test("parseInt64 - negative", () => {
+Ende.test("parseInt64 - negative", () => {
   assertEquals(parseInt64("-9999999999999999"), -9999999999999999n);
 });
 
-Deno.test("parseInt64 - beyond safe integer", () => {
+Ende.test("parseInt64 - beyond safe integer", () => {
   assertEquals(parseInt64("9223372036854775807"), 9223372036854775807n);
 });
 
-Deno.test("parseInt64 - rejects decimal", () => {
+Ende.test("parseInt64 - rejects decimal", () => {
   assertEquals(parseInt64("1.5"), undefined);
 });
 
-Deno.test("parseInt64 - rejects garbage", () => {
+Ende.test("parseInt64 - rejects garbage", () => {
   assertEquals(parseInt64("abc"), undefined);
   assertEquals(parseInt64(""), undefined);
 });
 
 // ── parseBytes / encodeBytes ─────────────────────────────────────────
 
-Deno.test("parseBytes / encodeBytes - round-trip", () => {
+Ende.test("parseBytes / encodeBytes - round-trip", () => {
   const original = new Uint8Array([0, 1, 2, 254, 255]);
   const encoded = encodeBytes(original);
   const decoded = parseBytes(encoded);
@@ -83,27 +83,27 @@ Deno.test("parseBytes / encodeBytes - round-trip", () => {
   }
 });
 
-Deno.test("parseBytes - rejects malformed base64", () => {
+Ende.test("parseBytes - rejects malformed base64", () => {
   // atob accepts a lot, but truly invalid input throws.
   assertEquals(parseBytes("!!!not-base64!!!"), undefined);
 });
 
-Deno.test("parseBytes - accepts PostgreSQL hex (\\x…), the pre-base64 wire form", () => {
+Ende.test("parseBytes - accepts PostgreSQL hex (\\x…), the pre-base64 wire form", () => {
   assertEquals(parseBytes("\\x1f8b00ff"), new Uint8Array([0x1f, 0x8b, 0x00, 0xff]));
   assertEquals(parseBytes("\\x1F8B"), new Uint8Array([0x1f, 0x8b]));
   assertEquals(parseBytes("\\x"), new Uint8Array(0));
 });
 
-Deno.test("parseBytes - rejects malformed hex", () => {
+Ende.test("parseBytes - rejects malformed hex", () => {
   assertEquals(parseBytes("\\x1f8"), undefined);
   assertEquals(parseBytes("\\xzz"), undefined);
 });
 
-Deno.test("parseBytes - empty string is zero bytes", () => {
+Ende.test("parseBytes - empty string is zero bytes", () => {
   assertEquals(parseBytes(""), new Uint8Array(0));
 });
 
-Deno.test("encodeBytes - 8 MiB encodes in chunks and matches the reference encoder", () => {
+Ende.test("encodeBytes - 8 MiB encodes in chunks and matches the reference encoder", () => {
   const big = new Uint8Array(8 * 1024 * 1024);
   for (let i = 0; i < big.length; i++) {
     big[i] = (i * 31 + (i >> 8)) & 0xff;
@@ -116,7 +116,7 @@ Deno.test("encodeBytes - 8 MiB encodes in chunks and matches the reference encod
   assert(elapsed < 5000, `8 MiB took ${elapsed} ms`);
 });
 
-Deno.test("encodeBytes - lengths around the chunk boundary carry no inner padding", () => {
+Ende.test("encodeBytes - lengths around the chunk boundary carry no inner padding", () => {
   for (const length of [0, 1, 2, 3, 32765, 32766, 32767, 65532, 65533]) {
     const bytes = Uint8Array.from({ length }, (_, i) => i & 0xff);
     assertEquals(encodeBytes(bytes), encodeBase64(bytes), `length ${length}`);
@@ -125,12 +125,12 @@ Deno.test("encodeBytes - lengths around the chunk boundary carry no inner paddin
 
 // ── jsonReplacer ─────────────────────────────────────────────────────
 
-Deno.test("jsonReplacer - Uint8Array at the top level of the variables", () => {
+Ende.test("jsonReplacer - Uint8Array at the top level of the variables", () => {
   const body = JSON.stringify({ content: new Uint8Array([0x1f, 0x8b, 0x00, 0xff]) }, jsonReplacer);
   assertEquals(body, "{\"content\":\"H4sA/w==\"}");
 });
 
-Deno.test("jsonReplacer - nested Uint8Array and arrays of them", () => {
+Ende.test("jsonReplacer - nested Uint8Array and arrays of them", () => {
   const body = JSON.stringify({
     rows: [{ content: new Uint8Array([1]) }, { content: new Uint8Array(0) }],
     chunks: [new Uint8Array([1, 2]), new Uint8Array([3])]
@@ -146,23 +146,23 @@ class NodeBufferLike extends Uint8Array {
   }
 }
 
-Deno.test("jsonReplacer - a Node Buffer (whose toJSON runs first) is encoded like any Uint8Array", () => {
+Ende.test("jsonReplacer - a Node Buffer (whose toJSON runs first) is encoded like any Uint8Array", () => {
   const body = JSON.stringify({ content: NodeBufferLike.from([0x1f, 0x8b, 0x00, 0xff]), list: [NodeBufferLike.from([1])] }, jsonReplacer);
   assertEquals(JSON.parse(body), { content: "H4sA/w==", list: ["AQ=="] });
 });
 
-Deno.test("jsonReplacer - a plain object that merely looks like Buffer.toJSON() is left alone", () => {
+Ende.test("jsonReplacer - a plain object that merely looks like Buffer.toJSON() is left alone", () => {
   const lookalike = { data: [1, 2], type: "Buffer" };
   assertEquals(JSON.parse(JSON.stringify({ v: lookalike }, jsonReplacer)), { v: lookalike });
 });
 
-Deno.test("jsonReplacer - bigint still goes out as a numeric string", () => {
+Ende.test("jsonReplacer - bigint still goes out as a numeric string", () => {
   assertEquals(JSON.stringify({ n: 9007199254740993n }, jsonReplacer), "{\"n\":\"9007199254740993\"}");
 });
 
 // ── parseResponseJson ────────────────────────────────────────────────
 
-Deno.test("parseResponseJson - a number a double cannot hold keeps its digits as a string", () => {
+Ende.test("parseResponseJson - a number a double cannot hold keeps its digits as a string", () => {
   assertEquals(
     parseResponseJson(
       `{"data":[{"big":12345678901234567890,"dec":0.1000000000000000055511151231257827,"i64":9007199254740993,"list":[-12345678901234567890]}]}`
@@ -171,7 +171,7 @@ Deno.test("parseResponseJson - a number a double cannot hold keeps its digits as
   );
 });
 
-Deno.test("parseResponseJson - exact numbers stay numbers", () => {
+Ende.test("parseResponseJson - exact numbers stay numbers", () => {
   assertEquals(parseResponseJson(`{"a":1,"b":0.5,"c":1.50,"d":-9007199254740991,"e":1e-7,"f":"x"}`), {
     a: 1,
     b: 0.5,
@@ -182,7 +182,7 @@ Deno.test("parseResponseJson - exact numbers stay numbers", () => {
   });
 });
 
-Deno.test("parseResponseJson - a large integer revives to the same bigint", () => {
+Ende.test("parseResponseJson - a large integer revives to the same bigint", () => {
   assertEquals(reviveResponse(parseResponseJson(`[{"big":12345678901234567890,"small":42}]`)), [{ big: 12345678901234567890n, small: 42 }]);
 });
 
@@ -199,25 +199,25 @@ function wire(value: unknown): unknown {
   return value;
 }
 
-Deno.test("reviveTyped - <bytes> fields become Uint8Array, everything else is untouched", () => {
+Ende.test("reviveTyped - <bytes> fields become Uint8Array, everything else is untouched", () => {
   const out = reviveTyped(wire([{ content: "H4sA/w==", object_id: "AQID", size: 4 }]), OBJECT_INFO) as Array<Record<string, unknown>>;
   assertEquals(out[0].content, new Uint8Array([0x1f, 0x8b, 0x00, 0xff]));
   assertEquals(out[0].object_id, "AQID");
   assertEquals(out[0].size, 4);
 });
 
-Deno.test("reviveTyped - a single object, null bytes, an absent field", () => {
+Ende.test("reviveTyped - a single object, null bytes, an absent field", () => {
   assertEquals(reviveTyped({ content: null, object_id: "x" }, OBJECT_INFO), { content: null, object_id: "x" });
   assertEquals(reviveTyped({ object_id: "x" }, OBJECT_INFO), { object_id: "x" });
   assertEquals(reviveTyped(null, OBJECT_INFO), null);
 });
 
-Deno.test("reviveTyped - <array<bytes>> is revived element-wise", () => {
+Ende.test("reviveTyped - <array<bytes>> is revived element-wise", () => {
   const out = reviveTyped(wire({ chunks: ["AQI=", null, ""] }), OBJECT_INFO) as { chunks: unknown[]; };
   assertEquals(out.chunks, [new Uint8Array([1, 2]), null, new Uint8Array(0)]);
 });
 
-Deno.test("reviveTyped - recurses through links, as a one-element array or a plain object", () => {
+Ende.test("reviveTyped - recurses through links, as a one-element array or a plain object", () => {
   const wrapped = reviveTyped(wire({ parent: [{ content: "AQ==", parent: [{ content: "Ag==" }] }] }), OBJECT_INFO) as {
     parent: Array<{ content: Uint8Array; parent: Array<{ content: Uint8Array; }>; }>;
   };
@@ -232,7 +232,7 @@ Deno.test("reviveTyped - recurses through links, as a one-element array or a pla
   assertEquals(plain.program.name, "AQ==");
 });
 
-Deno.test("reviveTyped - a link without a shape (a mutation's row, `select { link }`) stays its id, or ids", () => {
+Ende.test("reviveTyped - a link without a shape (a mutation's row, `select { link }`) stays its id, or ids", () => {
   const id = "01a0e3de-6243-78a8-8af4-e7204578957b";
   assertEquals(reviveTyped(wire({ content: "AQ==", parent: id }), OBJECT_INFO), { content: new Uint8Array([1]), parent: id });
   assertEquals(reviveTyped(wire({ parent: null }), OBJECT_INFO), { parent: null });
@@ -244,20 +244,20 @@ const PRECISE_INFO: TypeInfo = {
   links: {}
 };
 
-Deno.test("reviveTyped - <bigint> fields become bigint, from a number or a numeric string", () => {
+Ende.test("reviveTyped - <bigint> fields become bigint, from a number or a numeric string", () => {
   assertEquals(reviveTyped(wire({ big: 7 }), PRECISE_INFO), { big: 7n });
   assertEquals(reviveTyped(wire({ big: "12345678901234567890" }), PRECISE_INFO), { big: 12345678901234567890n });
   assertEquals(reviveTyped(wire({ big: null }), PRECISE_INFO), { big: null });
   assertEquals(reviveTyped(wire({ bigs: ["12345678901234567890", 1, null] }), PRECISE_INFO), { bigs: [12345678901234567890n, 1n, null] });
 });
 
-Deno.test("reviveTyped - <decimal> fields become strings with every digit", () => {
+Ende.test("reviveTyped - <decimal> fields become strings with every digit", () => {
   assertEquals(reviveTyped(wire({ dec: 0.5 }), PRECISE_INFO), { dec: "0.5" });
   assertEquals(reviveTyped(wire({ dec: "0.1000000000000000055511151231257827" }), PRECISE_INFO), { dec: "0.1000000000000000055511151231257827" });
   assertEquals(reviveTyped(wire({ decs: [1.25, "-7", null] }), PRECISE_INFO), { decs: ["1.25", "-7", null] });
 });
 
-Deno.test("reviveTyped - <int64> fields become bigint, as codegen declares them", () => {
+Ende.test("reviveTyped - <int64> fields become bigint, as codegen declares them", () => {
   assertEquals(reviveTyped(wire({ size: 4 }), PRECISE_INFO), { size: 4n });
   assertEquals(reviveTyped(wire({ size: "9007199254740993" }), PRECISE_INFO), { size: 9007199254740993n });
   assertEquals(reviveTyped(wire({ size: null }), PRECISE_INFO), { size: null });
@@ -266,7 +266,7 @@ Deno.test("reviveTyped - <int64> fields become bigint, as codegen declares them"
   assertEquals(reviveTyped(wire({ size: [2, 3] }), PRECISE_INFO), { size: [2n, 3n] });
 });
 
-Deno.test("reviveTyped - int64 fields of linked objects and link properties become bigint", () => {
+Ende.test("reviveTyped - int64 fields of linked objects and link properties become bigint", () => {
   const tag: TypeInfo = { casts: { name: "<str>", rank: "<int64>" }, links: {} };
   const item: TypeInfo = {
     casts: { label: "<str>" },
@@ -299,7 +299,7 @@ const TEMPORAL_INFO: TypeInfo = {
   multi: ["marks"]
 };
 
-Deno.test("reviveTyped - <datetime> fields become Date, in arrays, multi properties, links and link properties", () => {
+Ende.test("reviveTyped - <datetime> fields become Date, in arrays, multi properties, links and link properties", () => {
   const out = reviveTyped(
     wire([{
       at: "2026-01-15T10:20:30.123456+00:00",
@@ -320,17 +320,17 @@ Deno.test("reviveTyped - <datetime> fields become Date, in arrays, multi propert
   assertEquals(reviveTyped(wire({ at: "infinity" }), TEMPORAL_INFO), { at: "infinity" });
 });
 
-Deno.test("reviveTyped - a value that is already revived is kept", () => {
+Ende.test("reviveTyped - a value that is already revived is kept", () => {
   const at = new Date("2026-01-15T10:20:30Z");
   assertEquals(reviveTyped(wire({ at, ats: [at] }), TEMPORAL_INFO), { at, ats: [at] });
 });
 
-Deno.test("reviveTyped - local date/time and duration fields stay strings", () => {
+Ende.test("reviveTyped - local date/time and duration fields stay strings", () => {
   const row = { day: "2026-01-15", local: "2026-01-15T10:20:30", span: "PT1H2M", time: "10:20:30.5" };
   assertEquals(reviveTyped(wire(row), TEMPORAL_INFO), row);
 });
 
-Deno.test("reviveTyped - durations stay Gel's ISO 8601 strings, alone and inside arrays and tuples", () => {
+Ende.test("reviveTyped - durations stay Gel's ISO 8601 strings, alone and inside arrays and tuples", () => {
   const info: TypeInfo = {
     casts: {
       dateSpan: "<cal::date_duration>",
@@ -356,7 +356,7 @@ const TUPLE_INFO: TypeInfo = {
   multi: ["tagged"]
 };
 
-Deno.test("reviveTyped - int64 and datetime inside tuples, named tuples and arrays of tuples", () => {
+Ende.test("reviveTyped - int64 and datetime inside tuples, named tuples and arrays of tuples", () => {
   assertEquals(
     reviveTyped(
       wire({
@@ -377,11 +377,11 @@ Deno.test("reviveTyped - int64 and datetime inside tuples, named tuples and arra
   assertEquals(reviveTyped(wire({ pair: null, pairs: [null] }), TUPLE_INFO), { pair: null, pairs: [null] });
 });
 
-Deno.test("reviveTyped - accepts the hex form an older server sends", () => {
+Ende.test("reviveTyped - accepts the hex form an older server sends", () => {
   assertEquals(reviveTyped(wire({ content: "\\x0102" }), OBJECT_INFO), { content: new Uint8Array([1, 2]) });
 });
 
-Deno.test("reviveTyped - does not mutate its input", () => {
+Ende.test("reviveTyped - does not mutate its input", () => {
   const input = { content: "AQ==" };
   reviveTyped(input, OBJECT_INFO);
   assertEquals(input.content, "AQ==");
@@ -389,7 +389,7 @@ Deno.test("reviveTyped - does not mutate its input", () => {
 
 // ── reviveResponse ───────────────────────────────────────────────────
 
-Deno.test("reviveResponse - bytes paths revive base64 at those paths only", () => {
+Ende.test("reviveResponse - bytes paths revive base64 at those paths only", () => {
   const out = reviveResponse<Array<{ content: Uint8Array; object_id: string; }>>(
     [{ content: "H4sA/w==", object_id: "H4sA/w==" }],
     { bytes: ["content"] }
@@ -398,7 +398,7 @@ Deno.test("reviveResponse - bytes paths revive base64 at those paths only", () =
   assertEquals(out[0].object_id, "H4sA/w==");
 });
 
-Deno.test("reviveResponse - bytes dot paths cross nested objects and arrays", () => {
+Ende.test("reviveResponse - bytes dot paths cross nested objects and arrays", () => {
   const out = reviveResponse<{ obj: Array<{ chunks: Uint8Array[]; content: Uint8Array; }>; }>(
     { obj: [{ chunks: ["AQ==", "Ag=="], content: "Aw==" }] },
     { bytes: ["obj.content", "obj.chunks"] }
@@ -407,7 +407,7 @@ Deno.test("reviveResponse - bytes dot paths cross nested objects and arrays", ()
   assertEquals(out.obj[0].chunks, [new Uint8Array([1]), new Uint8Array([2])]);
 });
 
-Deno.test("reviveResponse - a bytes path wins over date/bigint revival of the same string", () => {
+Ende.test("reviveResponse - a bytes path wins over date/bigint revival of the same string", () => {
   // Valid base64 that is also a numeric string beyond 2^53.
   const out = reviveResponse<{ content: Uint8Array; n: bigint; }>(
     { content: "12345678901234567890", n: "12345678901234567890" },
@@ -417,18 +417,18 @@ Deno.test("reviveResponse - a bytes path wins over date/bigint revival of the sa
   assertEquals(out.n, 12345678901234567890n);
 });
 
-Deno.test("reviveResponse - without bytes paths base64 stays a string", () => {
+Ende.test("reviveResponse - without bytes paths base64 stays a string", () => {
   assertEquals(reviveResponse({ content: "H4sA/w==" }), { content: "H4sA/w==" });
 });
 
-Deno.test("reviveResponse - an already revived Uint8Array passes through intact", () => {
+Ende.test("reviveResponse - an already revived Uint8Array passes through intact", () => {
   const bytes = new Uint8Array([1, 2, 3]);
   const out = reviveResponse<{ content: Uint8Array; }>({ content: bytes });
   assert(out.content instanceof Uint8Array);
   assertEquals(out.content, bytes);
 });
 
-Deno.test("reviveResponse - revives ISO-8601 dates in a flat object", () => {
+Ende.test("reviveResponse - revives ISO-8601 dates in a flat object", () => {
   const out = reviveResponse<{ created_at: Date; name: string; }>({
     created_at: "2026-05-05T12:34:56Z",
     name: "Alice"
@@ -438,7 +438,7 @@ Deno.test("reviveResponse - revives ISO-8601 dates in a flat object", () => {
   assertEquals(out.name, "Alice");
 });
 
-Deno.test("reviveResponse - revives bigints beyond safe range", () => {
+Ende.test("reviveResponse - revives bigints beyond safe range", () => {
   const out = reviveResponse<{ id: bigint; small: number; }>({
     id: "9007199254740993", // 2^53 + 1
     small: 42 // already a number, untouched
@@ -448,19 +448,19 @@ Deno.test("reviveResponse - revives bigints beyond safe range", () => {
   assertEquals(out.small, 42);
 });
 
-Deno.test("reviveResponse - leaves small numeric strings alone (P1-29 conservatism)", () => {
+Ende.test("reviveResponse - leaves small numeric strings alone (P1-29 conservatism)", () => {
   // "42" looks like a numeric string but is within safe range — keep
   // it as a string so callers don't get surprise type changes.
   const out = reviveResponse<{ small: string; }>({ small: "42" });
   assertEquals(out.small, "42");
 });
 
-Deno.test("reviveResponse - leaves date-only strings alone", () => {
+Ende.test("reviveResponse - leaves date-only strings alone", () => {
   const out = reviveResponse<{ d: string; }>({ d: "2026-05-05" });
   assertEquals(out.d, "2026-05-05");
 });
 
-Deno.test("reviveResponse - walks arrays", () => {
+Ende.test("reviveResponse - walks arrays", () => {
   const out = reviveResponse<Array<{ created_at: Date; }>>([
     { created_at: "2026-05-05T00:00:00Z" },
     { created_at: "2026-05-06T00:00:00Z" }
@@ -469,7 +469,7 @@ Deno.test("reviveResponse - walks arrays", () => {
   assert(out[1].created_at instanceof Date);
 });
 
-Deno.test("reviveResponse - walks nested structures", () => {
+Ende.test("reviveResponse - walks nested structures", () => {
   const out = reviveResponse<{ user: { posts: Array<{ at: Date; }>; }; }>({
     user: {
       posts: [{ at: "2026-05-05T12:00:00Z" }]
@@ -478,7 +478,7 @@ Deno.test("reviveResponse - walks nested structures", () => {
   assert(out.user.posts[0].at instanceof Date);
 });
 
-Deno.test("reviveResponse - dates: false disables date revival", () => {
+Ende.test("reviveResponse - dates: false disables date revival", () => {
   const out = reviveResponse<{ at: string; }>(
     { at: "2026-05-05T12:00:00Z" },
     { dates: false }
@@ -486,7 +486,7 @@ Deno.test("reviveResponse - dates: false disables date revival", () => {
   assertEquals(typeof out.at, "string");
 });
 
-Deno.test("reviveResponse - bigints: false disables bigint revival", () => {
+Ende.test("reviveResponse - bigints: false disables bigint revival", () => {
   const out = reviveResponse<{ id: string; }>(
     { id: "9007199254740993" },
     { bigints: false }
@@ -494,7 +494,7 @@ Deno.test("reviveResponse - bigints: false disables bigint revival", () => {
   assertEquals(typeof out.id, "string");
 });
 
-Deno.test("reviveResponse - handles null and undefined", () => {
+Ende.test("reviveResponse - handles null and undefined", () => {
   assertEquals(reviveResponse(null), null);
   assertEquals(reviveResponse(undefined), undefined);
 });

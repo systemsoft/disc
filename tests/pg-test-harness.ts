@@ -18,7 +18,7 @@
  *
  *   import { canRunPgTests, getTestDsn, cleanupTestTables } from "../tests/pg-test-harness.ts";
  *
- *   Deno.test({ name: "...", ignore: !canRunPgTests(), fn: async () => {
+ *   Ende.test({ name: "...", ignore: !canRunPgTests(), fn: async () => {
  *     const dsn = await getTestDsn();
  *     // ... use dsn ...
  *     await cleanupTestTables(dsn);
@@ -29,9 +29,9 @@
  *   Set DISC_PG_DEBUG=1 to enable verbose logging during PG startup/teardown.
  */
 
-import { ensureDir } from "@std/fs";
-import { join } from "@std/path";
-import { Client } from "https://deno.land/x/postgres@v0.19.3/mod.ts";
+import { ensureDir } from "@ende/fs";
+import { join } from "@ende/path";
+import { Client } from "@db/postgres";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import type { DatabaseConnection } from "../lib/database.ts";
 import { PostgresInstance } from "../postgres/instance.ts";
@@ -40,11 +40,11 @@ import { PostgresInstance } from "../postgres/instance.ts";
 // Debug logging helper
 // ---------------------------------------------------------------------------
 
-const PG_DEBUG = Deno.env.get("DISC_PG_DEBUG") === "1";
+const PG_DEBUG = Ende.env.get("DISC_PG_DEBUG") === "1";
 
 function debugLog(msg: string): void {
   if (PG_DEBUG) {
-    // deno-lint-ignore no-console
+    // ende-lint-ignore no-console
     console.error(`[pg-harness] ${msg}`);
   }
 }
@@ -104,7 +104,7 @@ export function findPgBinDir(): string | undefined {
 
 function findPgBinDirUncached(): string | undefined {
   // 1. Explicit env var
-  const envPath = Deno.env.get("DISC_PG_BINARY_PATH");
+  const envPath = Ende.env.get("DISC_PG_BINARY_PATH");
   if (envPath && hasPgBinaries(envPath)) {
     return envPath;
   }
@@ -131,7 +131,7 @@ function findPgBinDirUncached(): string | undefined {
 
   // 4. Fall back to `which pg_ctl`
   try {
-    const cmd = new Deno.Command("which", {
+    const cmd = new Ende.Command("which", {
       args: ["pg_ctl"],
       stdout: "piped",
       stderr: "piped"
@@ -169,11 +169,11 @@ function findPgBinDirUncached(): string | undefined {
  *   - `DISC_PG_AUTO=1` is set AND `findPgBinDir()` locates usable binaries.
  */
 export function canRunPgTests(): boolean {
-  if (Deno.env.get("DISC_PG_TEST_URL")) {
+  if (Ende.env.get("DISC_PG_TEST_URL")) {
     return true;
   }
 
-  if (Deno.env.get("DISC_PG_AUTO") === "1" && findPgBinDir() !== undefined) {
+  if (Ende.env.get("DISC_PG_AUTO") === "1" && findPgBinDir() !== undefined) {
     return true;
   }
 
@@ -209,7 +209,7 @@ export async function getTestDsn(): Promise<string> {
   }
 
   // External PG provided by the user
-  const externalUrl = Deno.env.get("DISC_PG_TEST_URL");
+  const externalUrl = Ende.env.get("DISC_PG_TEST_URL");
 
   if (externalUrl) {
     cachedDsn = externalUrl;
@@ -236,8 +236,8 @@ export async function getTestDsn(): Promise<string> {
   // Create temp directories
   // Use /tmp directly to keep Unix socket paths under the 108-char limit.
   // Default Deno temp dirs on macOS (/var/folders/...) are too long.
-  tempBaseDir = await Deno.makeTempDir({ dir: TEMP_ROOT, prefix: TEMP_PREFIX });
-  await Deno.writeTextFile(join(tempBaseDir, OWNER_FILE), `${Deno.pid}\n`);
+  tempBaseDir = await Ende.makeTempDir({ dir: TEMP_ROOT, prefix: TEMP_PREFIX });
+  await Ende.writeTextFile(join(tempBaseDir, OWNER_FILE), `${Ende.pid}\n`);
   await cleanUpOnExit(tempBaseDir);
   // Registered before PG starts, so a failure while it starts up (or while
   // creating the test database) still stops it on exit.
@@ -269,7 +269,7 @@ export async function getTestDsn(): Promise<string> {
   // we need TCP for deno-postgres compatibility).
   const confPath = join(dataDir, "postgresql.conf");
   const confContent = buildTestPgConf(port, socketDir);
-  await Deno.writeTextFile(confPath, confContent);
+  await Ende.writeTextFile(confPath, confContent);
 
   // Start PostgreSQL
   await tempInstance.start();
@@ -502,8 +502,8 @@ export async function resetTestDatabase(
  */
 function hasPgBinaries(dir: string): boolean {
   try {
-    const initdb = Deno.statSync(join(dir, "initdb"));
-    const pgCtl = Deno.statSync(join(dir, "pg_ctl"));
+    const initdb = Ende.statSync(join(dir, "initdb"));
+    const pgCtl = Ende.statSync(join(dir, "pg_ctl"));
     return initdb.isFile && pgCtl.isFile;
   } catch {
     return false;
@@ -514,8 +514,8 @@ function hasPgBinaries(dir: string): boolean {
  * Find a free TCP port by binding to port 0 and immediately closing.
  */
 async function findFreePort(): Promise<number> {
-  const listener = Deno.listen({ port: 0 });
-  const port = (listener.addr as Deno.NetAddr).port;
+  const listener = Ende.listen({ port: 0 });
+  const port = (listener.addr as Ende.NetAddr).port;
   listener.close();
 
   // Small delay to ensure the OS fully releases the port
@@ -564,7 +564,7 @@ async function waitForPg(
 
   while (Date.now() < deadline) {
     try {
-      const conn = await Deno.connect({ hostname: "127.0.0.1", port });
+      const conn = await Ende.connect({ hostname: "127.0.0.1", port });
       conn.close();
       debugLog(`PG ready after ${attempts} retries`);
       return;
@@ -645,7 +645,7 @@ function stopServerSync(pgBinDir: string, dataDir: string): boolean {
   debugLog(`Stopping PG: ${pgCtl} stop -D ${dataDir}`);
 
   try {
-    const out = new Deno.Command(pgCtl, {
+    const out = new Ende.Command(pgCtl, {
       args: ["stop", "-D", dataDir, "-m", "immediate", "-w", "-t", "10"],
       stdout: "piped",
       stderr: "piped"
@@ -657,7 +657,7 @@ function stopServerSync(pgBinDir: string, dataDir: string): boolean {
   }
 
   try {
-    Deno.statSync(join(dataDir, "postmaster.pid"));
+    Ende.statSync(join(dataDir, "postmaster.pid"));
     return false;
   } catch {
     return true;
@@ -667,10 +667,10 @@ function stopServerSync(pgBinDir: string, dataDir: string): boolean {
 /*** Whether a process with `pid` exists (one of another user's counts). ***/
 function processExists(pid: number): boolean {
   try {
-    Deno.kill(pid, 0);
+    Ende.kill(pid, 0);
     return true;
   } catch (err) {
-    return !(err instanceof Deno.errors.NotFound);
+    return !(err instanceof Ende.errors.NotFound);
   }
 }
 
@@ -684,9 +684,9 @@ function processExists(pid: number): boolean {
  * is kept.
  */
 function sweepStaleInstances(pgBinDir: string): void {
-  let entries: Deno.DirEntry[];
+  let entries: Ende.DirEntry[];
   try {
-    entries = [...Deno.readDirSync(TEMP_ROOT)];
+    entries = [...Ende.readDirSync(TEMP_ROOT)];
   } catch {
     return;
   }
@@ -698,7 +698,7 @@ function sweepStaleInstances(pgBinDir: string): void {
     const baseDir = join(TEMP_ROOT, entry.name);
     let owner: number;
     try {
-      owner = parseInt(Deno.readTextFileSync(join(baseDir, OWNER_FILE)), 10);
+      owner = parseInt(Ende.readTextFileSync(join(baseDir, OWNER_FILE)), 10);
     } catch {
       continue;
     }
@@ -710,7 +710,7 @@ function sweepStaleInstances(pgBinDir: string): void {
 
     if (stopServerSync(pgBinDir, join(baseDir, "data"))) {
       try {
-        Deno.removeSync(baseDir, { recursive: true });
+        Ende.removeSync(baseDir, { recursive: true });
       } catch (err) {
         debugLog(`Failed to remove ${baseDir}: ${err}`);
       }
@@ -729,20 +729,20 @@ function sweepStaleInstances(pgBinDir: string): void {
  * down with the tests. Nothing happens on Windows.
  */
 export async function cleanUpOnExit(baseDir: string): Promise<void> {
-  if (Deno.build.os === "windows")
+  if (Ende.build.os === "windows")
     return;
 
   const pgBinDir = findPgBinDir();
   const script = [
     "trap '' INT TERM HUP",
-    `while kill -0 ${Deno.pid} 2>/dev/null; do sleep 1; done`,
+    `while kill -0 ${Ende.pid} 2>/dev/null; do sleep 1; done`,
     `for data in "$1"/data "$1"/*/data*; do [ -f "$data/postmaster.pid" ] && "$0" stop -D "$data" -m immediate -w -t 10; done`,
     `for data in "$1"/data "$1"/*/data*; do [ -f "$data/postmaster.pid" ] && exit 1; done`,
     `rm -rf "$1"`
   ]
     .join("\n");
 
-  await new Deno.Command("sh", {
+  await new Ende.Command("sh", {
     args: ["-c", `(${script}) </dev/null >/dev/null 2>&1 &`, pgBinDir ? join(pgBinDir, "pg_ctl") : "pg_ctl", baseDir],
     stdin: "null",
     stdout: "null",
@@ -775,7 +775,7 @@ function registerCleanup(): void {
 
     if (tempBaseDir && stopped) {
       try {
-        Deno.removeSync(tempBaseDir, { recursive: true });
+        Ende.removeSync(tempBaseDir, { recursive: true });
         debugLog(`Removed temp dir: ${tempBaseDir}`);
       } catch (err) {
         debugLog(`Failed to remove temp dir ${tempBaseDir}: ${err}`);

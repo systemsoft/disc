@@ -16,7 +16,7 @@
  * Real-PG coverage lives in `migration/scalar-column-types-pg.test.ts`.
  */
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 import { SDLConverter } from "../schema/converter.ts";
 import { SDLParser } from "../schema/parser.ts";
 import { DDLGenerator } from "./ddl.ts";
@@ -91,12 +91,12 @@ const EXPECTED: [string, string][] = [
 ];
 
 for (const [edgeqlType, pgType] of EXPECTED) {
-  Deno.test(`column type - ${edgeqlType} is ${pgType}`, () => {
+  Ende.test(`column type - ${edgeqlType} is ${pgType}`, () => {
     assertEquals(columnOf(edgeqlType), pgType);
   });
 }
 
-Deno.test("column type - a multi bigint property is a NUMERIC array", () => {
+Ende.test("column type - a multi bigint property is a NUMERIC array", () => {
   const e = engine();
   const plan = e.planMigration(null, parseModules(`module default { type Item { multi values: bigint; }; };`));
   assert(plan.ok);
@@ -105,7 +105,7 @@ Deno.test("column type - a multi bigint property is a NUMERIC array", () => {
   assert(statements.value.some(s => s.includes("values NUMERIC[]")), statements.value.join("\n"));
 });
 
-Deno.test("SchemaDiffer.declaredColumns - stored properties and link properties with their column types", () => {
+Ende.test("SchemaDiffer.declaredColumns - stored properties and link properties with their column types", () => {
   const schema = parseModules(`module default {
   scalar type Priority extending enum<Low, High>;
   type Task {
@@ -135,7 +135,7 @@ Deno.test("SchemaDiffer.declaredColumns - stored properties and link properties 
   );
 });
 
-Deno.test("reconcileTextColumns - converts only existing text columns whose declared type is not TEXT", async () => {
+Ende.test("reconcileTextColumns - converts only existing text columns whose declared type is not TEXT", async () => {
   const declared: Types.DeclaredColumn[] = [
     { columnName: "big", pgType: "NUMERIC", propertyType: "bigint", tableName: "item" },
     { columnName: "title", pgType: "TEXT", propertyType: "str", tableName: "item" },
@@ -154,7 +154,7 @@ Deno.test("reconcileTextColumns - converts only existing text columns whose decl
   ]);
 });
 
-Deno.test("reconcileTextColumns - converts text[] columns whose declared array type is not TEXT[]", async () => {
+Ende.test("reconcileTextColumns - converts text[] columns whose declared array type is not TEXT[]", async () => {
   const declared: Types.DeclaredColumn[] = [
     { columnName: "values", multi: true, pgType: "NUMERIC[]", propertyType: "bigint", tableName: "item" },
     { columnName: "tags", multi: true, pgType: "TEXT[]", propertyType: "str", tableName: "item" },
@@ -183,7 +183,7 @@ Deno.test("reconcileTextColumns - converts text[] columns whose declared array t
   ]);
 });
 
-Deno.test("reconcileTextColumns - skips columns whose type the pending migration changes", async () => {
+Ende.test("reconcileTextColumns - skips columns whose type the pending migration changes", async () => {
   const declared: Types.DeclaredColumn[] = [
     { columnName: "tags", pgType: "TEXT[]", propertyType: "str", tableName: "item" },
     { columnName: "big", pgType: "NUMERIC", propertyType: "bigint", tableName: "item" },
@@ -211,7 +211,7 @@ Deno.test("reconcileTextColumns - skips columns whose type the pending migration
   assertEquals(ops.map(op => op.columnName), ["count"]);
 });
 
-Deno.test("ConvertTextColumn - a scalar column: checks every stored value, then converts the column", () => {
+Ende.test("ConvertTextColumn - a scalar column: checks every stored value, then converts the column", () => {
   const op: Types.ConvertTextColumnOperation = {
     columnName: "big",
     kind: "ConvertTextColumn",
@@ -229,7 +229,7 @@ Deno.test("ConvertTextColumn - a scalar column: checks every stored value, then 
   assertEquals(statements[1], "ALTER TABLE item ALTER COLUMN big TYPE NUMERIC USING big::NUMERIC;");
 });
 
-Deno.test("ConvertTextColumn - a column with a default re-sets it for the new type", () => {
+Ende.test("ConvertTextColumn - a column with a default re-sets it for the new type", () => {
   const op: Types.ConvertTextColumnOperation = {
     columnName: "big",
     default: 0,
@@ -246,7 +246,7 @@ Deno.test("ConvertTextColumn - a column with a default re-sets it for the new ty
   );
 });
 
-Deno.test("ConvertTextColumn - an array column also rewrites JSON arrays as array literals", () => {
+Ende.test("ConvertTextColumn - an array column also rewrites JSON arrays as array literals", () => {
   const op: Types.ConvertTextColumnOperation = {
     columnName: "spans",
     kind: "ConvertTextColumn",
@@ -262,7 +262,7 @@ Deno.test("ConvertTextColumn - an array column also rewrites JSON arrays as arra
   assertEquals(statements[2], "ALTER TABLE item ALTER COLUMN spans TYPE INTERVAL[] USING spans::INTERVAL[];");
 });
 
-Deno.test("ConvertTextColumn - a text[] multi column: checks every stored element, then converts it and keeps the empty-set default", () => {
+Ende.test("ConvertTextColumn - a text[] multi column: checks every stored element, then converts it and keeps the empty-set default", () => {
   const op: Types.ConvertTextColumnOperation = {
     columnName: "values",
     fromTextArray: true,
@@ -287,7 +287,7 @@ Deno.test("ConvertTextColumn - a text[] multi column: checks every stored elemen
   );
 });
 
-Deno.test("ConvertTextColumn - a text[] array<range> column checks elements against the range type", () => {
+Ende.test("ConvertTextColumn - a text[] array<range> column checks elements against the range type", () => {
   const op: Types.ConvertTextColumnOperation = {
     columnName: "spans",
     fromTextArray: true,
@@ -303,7 +303,7 @@ Deno.test("ConvertTextColumn - a text[] array<range> column checks elements agai
   assertEquals(statements[1], "ALTER TABLE item ALTER COLUMN spans TYPE INT4RANGE[] USING spans::INT4RANGE[];");
 });
 
-Deno.test("ConvertTextColumn - rollback returns a text[] column to text[]", () => {
+Ende.test("ConvertTextColumn - rollback returns a text[] column to text[]", () => {
   const op: Types.ConvertTextColumnOperation = {
     columnName: "values",
     fromTextArray: true,
@@ -319,7 +319,7 @@ Deno.test("ConvertTextColumn - rollback returns a text[] column to text[]", () =
   ]);
 });
 
-Deno.test("ConvertTextColumn - rollback returns the column to text", () => {
+Ende.test("ConvertTextColumn - rollback returns the column to text", () => {
   const op: Types.ConvertTextColumnOperation = {
     columnName: "big",
     kind: "ConvertTextColumn",
@@ -331,7 +331,7 @@ Deno.test("ConvertTextColumn - rollback returns the column to text", () => {
   assertEquals(new DDLGenerator().generateRollbackDDL([op]), ["ALTER TABLE item ALTER COLUMN big TYPE TEXT USING big::text;"]);
 });
 
-Deno.test("a bare scalar name resolves in the property's module before default, through a chain of that module's scalars", () => {
+Ende.test("a bare scalar name resolves in the property's module before default, through a chain of that module's scalars", () => {
   const e = engine();
   const plan = e.planMigration(
     null,
@@ -356,7 +356,7 @@ module ledger {
   assert(!create.includes("_finite"), create);
 });
 
-Deno.test("reconcileColumnTypes - converts a column of another type than its declared one, leaving TEXT and unknown types alone", async () => {
+Ende.test("reconcileColumnTypes - converts a column of another type than its declared one, leaving TEXT and unknown types alone", async () => {
   const declared: Types.DeclaredColumn[] = [
     { columnName: "amount", pgType: "BIGINT", propertyType: "ledger::Money", tableName: "entry" },
     { columnName: "parts", multi: true, pgType: "BIGINT[]", propertyType: "ledger::Money", tableName: "entry" },

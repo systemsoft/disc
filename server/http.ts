@@ -26,7 +26,7 @@ export type { HttpServerOptions } from "./http-base.ts";
 export class HttpServer extends HttpRouteHandlers {
   protected async handleRequest(
     request: Request,
-    info: Deno.ServeHandlerInfo
+    info: Ende.ServeHandlerInfo
   ): Promise<Response> {
     // Reject new requests during shutdown
     if (this.shutting_down) {
@@ -413,7 +413,7 @@ export class HttpServer extends HttpRouteHandlers {
   private async handle_auth_route(
     request: Request,
     url: URL,
-    info: Deno.ServeHandlerInfo
+    info: Ende.ServeHandlerInfo
   ): Promise<Response> {
     if (!this.authRoutes) {
       return this.create_error_response("Authentication not configured", 404);

@@ -13,8 +13,8 @@
  * Set DISC_PG_TEST_URL or DISC_PG_AUTO=1 to enable them.
  */
 
-import { assertEquals, assertExists } from "@std/assert";
-import { Client } from "https://deno.land/x/postgres@v0.19.3/mod.ts";
+import { assertEquals, assertExists } from "@ende/assert";
+import { Client } from "@db/postgres";
 import {
   canRunPgTests,
   getColumns,
@@ -208,7 +208,7 @@ const COMPREHENSIVE_TABLES = [
 // Test 1: Full schema migration - SDL -> parse -> migrate -> verify PG objects
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "Stage 40 Comprehensive: full schema migration creates all PG objects",
   ignore: !RUN_PG,
   fn: async () => {
@@ -444,7 +444,7 @@ Deno.test({
 // Test 2: Data insertion respects all constraints
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "Stage 40 Comprehensive: data insertion respects constraints and rejects violations",
   ignore: !RUN_PG,
   fn: async () => {
@@ -588,7 +588,7 @@ Deno.test({
 // Test 3: Rewrite triggers auto-set timestamps
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "Stage 40 Comprehensive: rewrite triggers auto-set created_at/updated_at",
   ignore: !RUN_PG,
   fn: async () => {
@@ -690,7 +690,7 @@ Deno.test({
 // Test 4: Schema object introspection returns complete metadata
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "Stage 40 Comprehensive: schema introspection returns all types, properties, links, constraints",
   ignore: !RUN_PG,
   fn: async () => {
@@ -829,7 +829,7 @@ Deno.test({
 // Test 5: Migration tracking records are persisted correctly
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "Stage 40 Comprehensive: migration tracking records persisted in disc_migrations",
   ignore: !RUN_PG,
   fn: async () => {

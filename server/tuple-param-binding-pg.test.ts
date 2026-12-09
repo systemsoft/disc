@@ -16,7 +16,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { bootstrapStdlib } from "../lib/stdlib-sql.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { canRunPgTests, getTestDsn, makePool } from "../tests/pg-test-harness.ts";
@@ -40,7 +40,7 @@ function makeContext(): Types.QueryContext {
   };
 }
 
-Deno.test({
+Ende.test({
   name: "PG tuple binding: named-tuple cast param round-trips",
   ignore: !RUN_PG,
   fn: async () => {
@@ -58,7 +58,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG tuple binding: array-of-tuple cast param round-trips",
   ignore: !RUN_PG,
   fn: async () => {
@@ -80,7 +80,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG tuple binding: array<str> param still round-trips (regression)",
   ignore: !RUN_PG,
   fn: async () => {
@@ -101,7 +101,7 @@ Deno.test({
 // An array of arrays is a jsonb array (a query value only; Gel rejects one in
 // a schema), so its parameter binds as JSON text too. Gel 7.1 answers these
 // over HTTP as here.
-Deno.test({
+Ende.test({
   name: "PG tuple binding: array-of-array param round-trips",
   ignore: !RUN_PG,
   fn: async () => {
@@ -151,7 +151,7 @@ const VIDEO_SDL = `module default {
   };
 };`;
 
-Deno.test({
+Ende.test({
   name: "PG tuple binding: insert with tuple/enum-tuple/array-of-tuple round-trips",
   ignore: !RUN_PG,
   fn: async () => {
@@ -226,7 +226,7 @@ const EVENT_SDL = `module default {
   };
 };`;
 
-Deno.test({
+Ende.test({
   name: "PG tuple binding: a `when` tuple field inserts, selects and filters",
   ignore: !RUN_PG,
   fn: async () => {

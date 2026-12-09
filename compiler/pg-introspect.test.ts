@@ -11,7 +11,7 @@
  * a real Postgres; the mapping is best validated in isolation).
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import {
   buildSchemaFromIntrospection,
   pgTypeToEdgeqlType,
@@ -22,7 +22,7 @@ import {
 // pgTypeToEdgeqlType — type mapping
 // =========================================================================
 
-Deno.test("pgTypeToEdgeqlType - common scalars", () => {
+Ende.test("pgTypeToEdgeqlType - common scalars", () => {
   assertEquals(pgTypeToEdgeqlType("text"), "str");
   assertEquals(pgTypeToEdgeqlType("varchar"), "str");
   assertEquals(pgTypeToEdgeqlType("character varying"), "str");
@@ -52,13 +52,13 @@ Deno.test("pgTypeToEdgeqlType - common scalars", () => {
 // An array column is read back as `array<T>`. Disc also stores a `multi`
 // scalar property as an array column; the column alone can't tell the two
 // apart, so introspection keeps the `array<T>` reading.
-Deno.test("pgTypeToEdgeqlType - array columns map to array<T>", () => {
+Ende.test("pgTypeToEdgeqlType - array columns map to array<T>", () => {
   assertEquals(pgTypeToEdgeqlType("_text"), "array<str>");
   assertEquals(pgTypeToEdgeqlType("_int8"), "array<int64>");
   assertEquals(pgTypeToEdgeqlType("text[]"), "array<str>");
 });
 
-Deno.test("pgTypeToEdgeqlType - unknown type falls back to str (best-effort)", () => {
+Ende.test("pgTypeToEdgeqlType - unknown type falls back to str (best-effort)", () => {
   // Unknown types aren't an error — emit `str` so the user can edit
   // the resulting SDL rather than failing the entire export.
   assertEquals(pgTypeToEdgeqlType("citext"), "str");
@@ -68,7 +68,7 @@ Deno.test("pgTypeToEdgeqlType - unknown type falls back to str (best-effort)", (
 // Table → object type
 // =========================================================================
 
-Deno.test("buildSchemaFromIntrospection - simple table becomes object type", () => {
+Ende.test("buildSchemaFromIntrospection - simple table becomes object type", () => {
   const data: IntrospectionData = {
     tables: [{
       schemaName: "public",
@@ -107,7 +107,7 @@ Deno.test("buildSchemaFromIntrospection - simple table becomes object type", () 
   );
 });
 
-Deno.test("buildSchemaFromIntrospection - nullable column → optional property", () => {
+Ende.test("buildSchemaFromIntrospection - nullable column → optional property", () => {
   const data: IntrospectionData = {
     tables: [{
       schemaName: "public",
@@ -125,7 +125,7 @@ Deno.test("buildSchemaFromIntrospection - nullable column → optional property"
   assertEquals(user.properties.get("nickname")!.required, false);
 });
 
-Deno.test("buildSchemaFromIntrospection - column with default sets hasDefault", () => {
+Ende.test("buildSchemaFromIntrospection - column with default sets hasDefault", () => {
   const data: IntrospectionData = {
     tables: [{
       schemaName: "public",
@@ -153,7 +153,7 @@ Deno.test("buildSchemaFromIntrospection - column with default sets hasDefault", 
 // Foreign keys → links
 // =========================================================================
 
-Deno.test("buildSchemaFromIntrospection - FK column becomes single link", () => {
+Ende.test("buildSchemaFromIntrospection - FK column becomes single link", () => {
   const data: IntrospectionData = {
     tables: [
       {
@@ -202,7 +202,7 @@ Deno.test("buildSchemaFromIntrospection - FK column becomes single link", () => 
   assertEquals(author!.multi, false);
 });
 
-Deno.test("buildSchemaFromIntrospection - nullable FK becomes optional link", () => {
+Ende.test("buildSchemaFromIntrospection - nullable FK becomes optional link", () => {
   const data: IntrospectionData = {
     tables: [
       {
@@ -243,7 +243,7 @@ Deno.test("buildSchemaFromIntrospection - nullable FK becomes optional link", ()
   assertEquals(editor.required, false);
 });
 
-Deno.test("buildSchemaFromIntrospection - junction table becomes multi link on both sides", () => {
+Ende.test("buildSchemaFromIntrospection - junction table becomes multi link on both sides", () => {
   const data: IntrospectionData = {
     tables: [
       {
@@ -324,7 +324,7 @@ Deno.test("buildSchemaFromIntrospection - junction table becomes multi link on b
 // Naming + filters
 // =========================================================================
 
-Deno.test("buildSchemaFromIntrospection - snake_case table → PascalCase type", () => {
+Ende.test("buildSchemaFromIntrospection - snake_case table → PascalCase type", () => {
   const data: IntrospectionData = {
     tables: [{
       schemaName: "public",
@@ -340,7 +340,7 @@ Deno.test("buildSchemaFromIntrospection - snake_case table → PascalCase type",
   assertEquals(schema.types.has("UserProfile"), true);
 });
 
-Deno.test("buildSchemaFromIntrospection - skips disc-internal tables", () => {
+Ende.test("buildSchemaFromIntrospection - skips disc-internal tables", () => {
   const data: IntrospectionData = {
     tables: [
       {
@@ -377,7 +377,7 @@ Deno.test("buildSchemaFromIntrospection - skips disc-internal tables", () => {
   assertEquals(schema.types.has("User"), true);
 });
 
-Deno.test("buildSchemaFromIntrospection - non-public schemas are namespaced into modules", () => {
+Ende.test("buildSchemaFromIntrospection - non-public schemas are namespaced into modules", () => {
   const data: IntrospectionData = {
     tables: [
       {

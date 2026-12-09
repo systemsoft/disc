@@ -11,7 +11,7 @@
  * The PG tests require PostgreSQL: set DISC_PG_TEST_URL or DISC_PG_AUTO=1.
  */
 
-import { assert, assertEquals, assertRejects, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertRejects, assertStringIncludes } from "@ende/assert";
 import type { Schema } from "../compiler/context.ts";
 import { compileEdgeQL } from "../compiler/test-helpers.ts";
 import type { ConnectionPool } from "../lib/connection-pool.ts";
@@ -44,20 +44,20 @@ function migrationDDL(from: string, to: string): string[] {
   return new DDLGenerator().generateDDL(new SchemaDiffer().diff(modules(from), modules(to)));
 }
 
-Deno.test("exclusive link - CREATE gives a single link a unique index on its FK column", () => {
+Ende.test("exclusive link - CREATE gives a single link a unique index on its FK column", () => {
   const ddl = initialDDL(bug("required link program -> Program { constraint exclusive; };"));
 
   assertEquals(ddl.filter(s => s === SINGLE_UNIQUE).length, 1, ddl.join("\n"));
 });
 
-Deno.test("exclusive link - colon form and link keyword form emit identical DDL", () => {
+Ende.test("exclusive link - colon form and link keyword form emit identical DDL", () => {
   assertEquals(
     initialDDL(bug("required program: Program { constraint exclusive; };")),
     initialDDL(bug("required link program -> Program { constraint exclusive; };"))
   );
 });
 
-Deno.test("exclusive link - CREATE gives a multi link a unique index on the junction's target_id, after the junction", () => {
+Ende.test("exclusive link - CREATE gives a multi link a unique index on the junction's target_id, after the junction", () => {
   const ddl = initialDDL(bug("multi programs: Program { constraint exclusive; };"));
   const junction = ddl.findIndex(s => s.startsWith("CREATE TABLE bug_programs"));
 
@@ -65,19 +65,19 @@ Deno.test("exclusive link - CREATE gives a multi link a unique index on the junc
   assert(junction >= 0 && ddl.indexOf(MULTI_UNIQUE) > junction, ddl.join("\n"));
 });
 
-Deno.test("exclusive link - a link without the constraint gets no unique index", () => {
+Ende.test("exclusive link - a link without the constraint gets no unique index", () => {
   const ddl = initialDDL(bug("required program: Program; multi programs: Program;")).join("\n");
 
   assert(!ddl.includes("CREATE UNIQUE INDEX"), ddl);
 });
 
-Deno.test("exclusive link - link-level and type-level exclusive on the same link emit one index", () => {
+Ende.test("exclusive link - link-level and type-level exclusive on the same link emit one index", () => {
   const ddl = initialDDL(bug("required program: Program { constraint exclusive; }; constraint exclusive on (.program);"));
 
   assertEquals(ddl.filter(s => s.includes("uk_bug_program_id")).length, 1, ddl.join("\n"));
 });
 
-Deno.test("exclusive link - an inherited exclusive link is unique on the subtype's table", () => {
+Ende.test("exclusive link - an inherited exclusive link is unique on the subtype's table", () => {
   const ddl = initialDDL(`module default {
     type Program { required name: str; };
     abstract type Owned { required program: Program { constraint exclusive; }; };
@@ -87,17 +87,17 @@ Deno.test("exclusive link - an inherited exclusive link is unique on the subtype
   assert(ddl.includes(SINGLE_UNIQUE), ddl.join("\n"));
 });
 
-Deno.test("exclusive link - adding an exclusive link to an existing type creates its unique index", () => {
+Ende.test("exclusive link - adding an exclusive link to an existing type creates its unique index", () => {
   assert(migrationDDL(bug(""), bug("program: Program { constraint exclusive; };")).includes(SINGLE_UNIQUE));
   assert(migrationDDL(bug(""), bug("multi programs: Program { constraint exclusive; };")).includes(MULTI_UNIQUE));
 });
 
-Deno.test("exclusive link - adding the constraint to an existing link creates the unique index", () => {
+Ende.test("exclusive link - adding the constraint to an existing link creates the unique index", () => {
   assertEquals(migrationDDL(bug("required program: Program;"), bug("required program: Program { constraint exclusive; };")), [SINGLE_UNIQUE]);
   assertEquals(migrationDDL(bug("multi programs: Program;"), bug("multi programs: Program { constraint exclusive; };")), [MULTI_UNIQUE]);
 });
 
-Deno.test("exclusive link - dropping the constraint drops the unique index", () => {
+Ende.test("exclusive link - dropping the constraint drops the unique index", () => {
   assertEquals(migrationDDL(bug("required program: Program { constraint exclusive; };"), bug("required program: Program;")), [
     "DROP INDEX IF EXISTS uk_bug_program_id;"
   ]);
@@ -106,7 +106,7 @@ Deno.test("exclusive link - dropping the constraint drops the unique index", () 
   ]);
 });
 
-Deno.test("exclusive link - an unchanged exclusive link diffs to nothing", () => {
+Ende.test("exclusive link - an unchanged exclusive link diffs to nothing", () => {
   const sdl = bug("required program: Program { constraint exclusive; };");
 
   assertEquals(new SchemaDiffer().diff(modules(sdl), modules(sdl)), []);
@@ -151,7 +151,7 @@ async function withPool(fn: (pool: ConnectionPool) => Promise<void>): Promise<vo
   }
 }
 
-Deno.test({
+Ende.test({
   name: "PG exclusive link: unless conflict on (.program) upserts against the link's unique index",
   ignore: !canRunPgTests(),
   fn: () =>
@@ -173,7 +173,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG exclusive link: adding and dropping the constraint on an existing single link",
   ignore: !canRunPgTests(),
   fn: () =>
@@ -191,7 +191,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG exclusive link: a multi link target can be linked from only one source",
   ignore: !canRunPgTests(),
   fn: () =>
@@ -209,7 +209,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG exclusive link: a database migrated before link-level exclusive was honoured gets its unique indexes, once",
   ignore: !canRunPgTests(),
   fn: () =>

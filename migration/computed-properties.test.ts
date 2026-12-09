@@ -8,7 +8,7 @@
  * and should NOT produce database columns.
  */
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
 import { Module } from "../schema/converter.ts";
 import { DDLGenerator } from "./ddl.ts";
 import { SchemaDiffer } from "./differ.ts";
@@ -18,7 +18,7 @@ import * as Types from "./types.ts";
 // DDL Generator Tests
 // ========================================
 
-Deno.test("DDL Generator - computed property skipped in CREATE TABLE", () => {
+Ende.test("DDL Generator - computed property skipped in CREATE TABLE", () => {
   const generator = new DDLGenerator();
   const operation: Types.CreateTypeOperation = {
     kind: "CreateType",
@@ -45,7 +45,7 @@ Deno.test("DDL Generator - computed property skipped in CREATE TABLE", () => {
   assertEquals(createTableSql.includes("name"), false);
 });
 
-Deno.test("DDL Generator - non-computed property included in CREATE TABLE", () => {
+Ende.test("DDL Generator - non-computed property included in CREATE TABLE", () => {
   const generator = new DDLGenerator();
   const operation: Types.CreateTypeOperation = {
     kind: "CreateType",
@@ -70,7 +70,7 @@ Deno.test("DDL Generator - non-computed property included in CREATE TABLE", () =
   assertStringIncludes(createTableSql, "TEXT");
 });
 
-Deno.test("DDL Generator - mixed computed and regular properties", () => {
+Ende.test("DDL Generator - mixed computed and regular properties", () => {
   const generator = new DDLGenerator();
   const operation: Types.CreateTypeOperation = {
     kind: "CreateType",
@@ -125,7 +125,7 @@ Deno.test("DDL Generator - mixed computed and regular properties", () => {
   assertEquals(createTableSql.includes("full_name"), false);
 });
 
-Deno.test("DDL Generator - AddProperty with computed generates comment only", () => {
+Ende.test("DDL Generator - AddProperty with computed generates comment only", () => {
   const generator = new DDLGenerator();
   const alterOp: Types.AlterTypeOperation = {
     kind: "AlterType",
@@ -156,7 +156,7 @@ Deno.test("DDL Generator - AddProperty with computed generates comment only", ()
   assertEquals(statements[0].includes("ALTER TABLE"), false);
 });
 
-Deno.test("DDL Generator - AddProperty without computed generates ALTER TABLE", () => {
+Ende.test("DDL Generator - AddProperty without computed generates ALTER TABLE", () => {
   const generator = new DDLGenerator();
   const alterOp: Types.AlterTypeOperation = {
     kind: "AlterType",
@@ -184,7 +184,7 @@ Deno.test("DDL Generator - AddProperty without computed generates ALTER TABLE", 
   assertStringIncludes(statements[0], "bio");
 });
 
-Deno.test("DDL Generator - rollback AddProperty with computed generates comment", () => {
+Ende.test("DDL Generator - rollback AddProperty with computed generates comment", () => {
   const generator = new DDLGenerator();
   const alterOp: Types.AlterTypeOperation = {
     kind: "AlterType",
@@ -218,7 +218,7 @@ Deno.test("DDL Generator - rollback AddProperty with computed generates comment"
 // Schema Differ Tests
 // ========================================
 
-Deno.test("Schema Differ - extractProperties detects computed property from AST", () => {
+Ende.test("Schema Differ - extractProperties detects computed property from AST", () => {
   const differ = new SchemaDiffer();
 
   const schema: Module[] = [
@@ -288,7 +288,7 @@ Deno.test("Schema Differ - extractProperties detects computed property from AST"
   assertStringIncludes(fullName!.computed!, "str_concat");
 });
 
-Deno.test("Schema Differ - computed property produces no DDL column in end-to-end flow", () => {
+Ende.test("Schema Differ - computed property produces no DDL column in end-to-end flow", () => {
   const differ = new SchemaDiffer();
   const generator = new DDLGenerator();
 
@@ -360,7 +360,7 @@ Deno.test("Schema Differ - computed property produces no DDL column in end-to-en
   assertEquals(createTableSql.includes("total"), false);
 });
 
-Deno.test("Schema Differ - datetime_current() default produces DEFAULT CLOCK_TIMESTAMP()", () => {
+Ende.test("Schema Differ - datetime_current() default produces DEFAULT CLOCK_TIMESTAMP()", () => {
   const differ = new SchemaDiffer();
   const generator = new DDLGenerator();
 
@@ -405,7 +405,7 @@ Deno.test("Schema Differ - datetime_current() default produces DEFAULT CLOCK_TIM
   );
 });
 
-Deno.test("DDL Generator - reserved PG keywords in type names are quoted", () => {
+Ende.test("DDL Generator - reserved PG keywords in type names are quoted", () => {
   const differ = new SchemaDiffer();
   const generator = new DDLGenerator();
 
@@ -447,7 +447,7 @@ Deno.test("DDL Generator - reserved PG keywords in type names are quoted", () =>
   );
 });
 
-Deno.test("Schema Differ - detects changed computed expression", () => {
+Ende.test("Schema Differ - detects changed computed expression", () => {
   const differ = new SchemaDiffer();
 
   const oldSchema: Module[] = [{
@@ -542,7 +542,7 @@ Deno.test("Schema Differ - detects changed computed expression", () => {
   );
 });
 
-Deno.test("Schema Differ - detects added annotation", () => {
+Ende.test("Schema Differ - detects added annotation", () => {
   const differ = new SchemaDiffer();
 
   const makeSchema = (annotations: Record<string, string>): Module[] => [{
@@ -589,7 +589,7 @@ Deno.test("Schema Differ - detects added annotation", () => {
   );
 });
 
-Deno.test("Schema Differ - detects removed annotation", () => {
+Ende.test("Schema Differ - detects removed annotation", () => {
   const differ = new SchemaDiffer();
 
   const makeSchema = (annotations: Record<string, string>): Module[] => [{
@@ -630,7 +630,7 @@ Deno.test("Schema Differ - detects removed annotation", () => {
   );
 });
 
-Deno.test("DDL Generator - reserved PG keyword column names are quoted", () => {
+Ende.test("DDL Generator - reserved PG keyword column names are quoted", () => {
   const differ = new SchemaDiffer();
   const generator = new DDLGenerator();
 

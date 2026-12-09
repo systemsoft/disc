@@ -23,8 +23,8 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assert, assertEquals } from "@std/assert";
-import { join } from "@std/path";
+import { assert, assertEquals } from "@ende/assert";
+import { join } from "@ende/path";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -113,7 +113,7 @@ function schema(): Schema {
 }
 
 async function run(args: string[], cwd?: string): Promise<{ ok: boolean; output: string; }> {
-  const result = await new Deno.Command(Deno.execPath(), { args, cwd, stderr: "piped", stdout: "piped" }).output();
+  const result = await new Ende.Command(Ende.execPath(), { args, cwd, stderr: "piped", stdout: "piped" }).output();
   const output = new TextDecoder().decode(result.stdout) + new TextDecoder().decode(result.stderr);
   return { ok: result.success, output };
 }
@@ -121,21 +121,21 @@ async function run(args: string[], cwd?: string): Promise<{ ok: boolean; output:
 /** Copy the source SDK (what `disc codegen` materializes next to the client) into `targetDir`. */
 async function copySdk(targetDir: string): Promise<void> {
   const sdkDir = new URL("../sdk/", import.meta.url);
-  await Deno.mkdir(targetDir, { recursive: true });
+  await Ende.mkdir(targetDir, { recursive: true });
 
-  for await (const entry of Deno.readDir(sdkDir)) {
+  for await (const entry of Ende.readDir(sdkDir)) {
     if (entry.isFile && entry.name.endsWith(".ts") && !entry.name.endsWith(".test.ts"))
-      await Deno.copyFile(new URL(entry.name, sdkDir), join(targetDir, entry.name));
+      await Ende.copyFile(new URL(entry.name, sdkDir), join(targetDir, entry.name));
   }
 }
 
-Deno.test("codegen typecheck - an enum in a non-default module is emitted once", () => {
+Ende.test("codegen typecheck - an enum in a non-default module is emitted once", () => {
   const agents = schemaToIR(schema()).modules.find(m => m.name === "agents");
   assert(agents, "expected an agents module");
   assertEquals(agents.enums.map(e => e.name.name), ["AgentCapability", "AgentStatus"]);
 });
 
-Deno.test("codegen typecheck - the generated client passes deno check", async () => {
+Ende.test("codegen typecheck - the generated client passes deno check", async () => {
   const tempDir = await createTempDir();
 
   try {
@@ -151,11 +151,11 @@ Deno.test("codegen typecheck - the generated client passes deno check", async ()
   }
 });
 
-Deno.test("codegen typecheck - output is formatted even when deno.json excludes it from fmt", async () => {
+Ende.test("codegen typecheck - output is formatted even when deno.json excludes it from fmt", async () => {
   const tempDir = await createTempDir();
 
   try {
-    await Deno.writeTextFile(join(tempDir, "deno.json"), JSON.stringify({ fmt: { exclude: ["dbschema/"] } }));
+    await Ende.writeTextFile(join(tempDir, "deno.json"), JSON.stringify({ fmt: { exclude: ["dbschema/"] } }));
     const result = generateTypeScript(schema(), { outputDir: "dbschema/disc-client" });
     await writeGeneratedFiles(result, tempDir);
 

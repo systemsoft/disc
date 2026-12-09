@@ -27,7 +27,7 @@ const queries: Record<string, string> = {
 /*** RUNTIME ------------------------------------------ ***/
 
 for (const [name, query] of Object.entries(queries)) {
-  Deno.bench(`parse: ${name}`, () => {
+  Ende.bench(`parse: ${name}`, () => {
     const parser = new EdgeQLParser(query);
     parser.parse();
   });

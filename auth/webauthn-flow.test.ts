@@ -10,7 +10,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assert, assertEquals, assertRejects } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -41,7 +41,7 @@ interface RegisteredPasskey {
 
 /*** --- Registration --- ***/
 
-Deno.test("WebAuthn registration — happy path persists the credential", async () => {
+Ende.test("WebAuthn registration — happy path persists the credential", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -54,7 +54,7 @@ Deno.test("WebAuthn registration — happy path persists the credential", async 
   }
 });
 
-Deno.test("WebAuthn registration — rejects challenge replay", async () => {
+Ende.test("WebAuthn registration — rejects challenge replay", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -92,7 +92,7 @@ Deno.test("WebAuthn registration — rejects challenge replay", async () => {
   }
 });
 
-Deno.test("WebAuthn registration — rejects mismatched origin", async () => {
+Ende.test("WebAuthn registration — rejects mismatched origin", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -130,7 +130,7 @@ Deno.test("WebAuthn registration — rejects mismatched origin", async () => {
   }
 });
 
-Deno.test("WebAuthn registration — rejects mismatched rpId in authData", async () => {
+Ende.test("WebAuthn registration — rejects mismatched rpId in authData", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -172,7 +172,7 @@ Deno.test("WebAuthn registration — rejects mismatched rpId in authData", async
 
 /*** --- Login --- ***/
 
-Deno.test("WebAuthn login — completes end-to-end and bumps the counter", async () => {
+Ende.test("WebAuthn login — completes end-to-end and bumps the counter", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -202,7 +202,7 @@ Deno.test("WebAuthn login — completes end-to-end and bumps the counter", async
   }
 });
 
-Deno.test("WebAuthn login — rejects counter regression (cloning detection)", async () => {
+Ende.test("WebAuthn login — rejects counter regression (cloning detection)", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -247,7 +247,7 @@ Deno.test("WebAuthn login — rejects counter regression (cloning detection)", a
   }
 });
 
-Deno.test("WebAuthn login — rejects unknown credential", async () => {
+Ende.test("WebAuthn login — rejects unknown credential", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -277,7 +277,7 @@ Deno.test("WebAuthn login — rejects unknown credential", async () => {
   }
 });
 
-Deno.test("WebAuthn login — composes with TOTP MFA (returns MfaChallenge when enrolled)", async () => {
+Ende.test("WebAuthn login — composes with TOTP MFA (returns MfaChallenge when enrolled)", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -312,7 +312,7 @@ Deno.test("WebAuthn login — composes with TOTP MFA (returns MfaChallenge when 
 
 /*** --- Credential management --- ***/
 
-Deno.test("listWebAuthnCredentials + deleteWebAuthnCredential", async () => {
+Ende.test("listWebAuthnCredentials + deleteWebAuthnCredential", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -328,7 +328,7 @@ Deno.test("listWebAuthnCredentials + deleteWebAuthnCredential", async () => {
   }
 });
 
-Deno.test("beginWebAuthnRegistration — rejects when WebAuthn not configured", async () => {
+Ende.test("beginWebAuthnRegistration — rejects when WebAuthn not configured", async () => {
   const db = new TestDatabase();
   await db.connect();
 
@@ -354,7 +354,7 @@ Deno.test("beginWebAuthnRegistration — rejects when WebAuthn not configured", 
 
 /*** --- Discoverable credentials (gh/geldata#7196) --- ***/
 
-Deno.test(`beginWebAuthnRegistration — defaults residentKey to "preferred" for passkey discoverability`, async () => {
+Ende.test(`beginWebAuthnRegistration — defaults residentKey to "preferred" for passkey discoverability`, async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -368,7 +368,7 @@ Deno.test(`beginWebAuthnRegistration — defaults residentKey to "preferred" for
   }
 });
 
-Deno.test(`beginWebAuthnRegistration — requireResidentKey=true upgrades to "required"`, async () => {
+Ende.test(`beginWebAuthnRegistration — requireResidentKey=true upgrades to "required"`, async () => {
   const db = new TestDatabase();
   await db.connect();
 

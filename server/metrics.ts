@@ -1,7 +1,7 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-// deno-lint-ignore-file camelcase
+// ende-lint-ignore-file camelcase
 
 /**
  * Prometheus metrics export for Disc database server.

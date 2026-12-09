@@ -10,17 +10,17 @@
  * driver's `tls` option shape.
  */
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 import { parseConnectionString, sslmodeToTlsOptions } from "./database.ts";
 
-Deno.test("parseConnectionString — surfaces sslmode from query string", () => {
+Ende.test("parseConnectionString — surfaces sslmode from query string", () => {
   const r = parseConnectionString(
     "postgresql://u:p@host:5432/db?sslmode=require"
   );
   assertEquals(r.sslmode, "require");
 });
 
-Deno.test("parseConnectionString — handles each supported sslmode", () => {
+Ende.test("parseConnectionString — handles each supported sslmode", () => {
   for (
     const mode of [
       "disable",
@@ -37,7 +37,7 @@ Deno.test("parseConnectionString — handles each supported sslmode", () => {
   }
 });
 
-Deno.test("parseConnectionString — invalid sslmode is dropped (not coerced)", () => {
+Ende.test("parseConnectionString — invalid sslmode is dropped (not coerced)", () => {
   const r = parseConnectionString(
     "postgresql://u:p@host/db?sslmode=mythical-mode"
   );
@@ -45,19 +45,19 @@ Deno.test("parseConnectionString — invalid sslmode is dropped (not coerced)", 
   assertEquals(r.sslmode, undefined);
 });
 
-Deno.test("parseConnectionString — sslmode coexists with other query params", () => {
+Ende.test("parseConnectionString — sslmode coexists with other query params", () => {
   const r = parseConnectionString(
     "postgresql://u:p@host/db?application_name=foo&sslmode=verify-full&connect_timeout=10"
   );
   assertEquals(r.sslmode, "verify-full");
 });
 
-Deno.test("parseConnectionString — DSN without sslmode leaves it undefined", () => {
+Ende.test("parseConnectionString — DSN without sslmode leaves it undefined", () => {
   const r = parseConnectionString("postgresql://u:p@host:5432/db");
   assertEquals(r.sslmode, undefined);
 });
 
-Deno.test("sslmodeToTlsOptions — maps each mode to driver TLSOptions", () => {
+Ende.test("sslmodeToTlsOptions — maps each mode to driver TLSOptions", () => {
   // Mirrors deno-postgres v0.19.3 connection_params.ts:parseOptionsFromUri.
   // Pinned so the mapping stays in sync with what the driver expects.
   assertEquals(sslmodeToTlsOptions("disable"), {
@@ -81,7 +81,7 @@ Deno.test("sslmodeToTlsOptions — maps each mode to driver TLSOptions", () => {
   assertEquals(sslmodeToTlsOptions(undefined), undefined);
 });
 
-Deno.test("parseConnectionString — socket DSN ignores sslmode (never relevant)", () => {
+Ende.test("parseConnectionString — socket DSN ignores sslmode (never relevant)", () => {
   // Unix sockets don't use TLS. Even if a user sets `sslmode` on a
   // socket DSN, the resulting parsed config carries `host_type:
   // "socket"` and the client config branch ignores `sslmode`. This

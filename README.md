@@ -217,7 +217,7 @@ See [Production Deployment Guide](https://disc.md/production-deployment.md) for 
 
 ## Development
 
-Disc's toolchain runs on [Ende](https://docs.ende.sh) (`curl -fsSL https://ende.sh/install.sh | sh`); the admin UI under `ui/` also needs [Bun](https://bun.sh).
+Disc's toolchain runs on [Ende](https://docs.ende.sh) (`curl -fsSL https://ende.sh/install.sh | sh`); the admin UI under `ui/` needs [Bun](https://bun.sh).
 
 ```bash
 # Run tests

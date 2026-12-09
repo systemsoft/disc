@@ -11,7 +11,7 @@
  * database and plans `CREATE … INDEX IF NOT EXISTS` for the missing ones.
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { DDLGenerator } from "./ddl.ts";
 import { MigrationEngine } from "./engine.ts";
@@ -88,7 +88,7 @@ function engineWith(pool: ConnectionPool): MigrationEngine {
   } as unknown as Types.MigrationConfig);
 }
 
-Deno.test("reconcileDeclaredIndexes plans IF NOT EXISTS creation for a declared index the database lacks", async () => {
+Ende.test("reconcileDeclaredIndexes plans IF NOT EXISTS creation for a declared index the database lacks", async () => {
   const ops = await reconcileDeclaredIndexes([refIndex], [], () => Promise.resolve(new Set<string>()));
 
   assertEquals(ops, [{ ifNotExists: true, index: refIndex, kind: "CreateIndex" }]);
@@ -97,13 +97,13 @@ Deno.test("reconcileDeclaredIndexes plans IF NOT EXISTS creation for a declared 
   ]);
 });
 
-Deno.test("reconcileDeclaredIndexes plans nothing for an index that exists", async () => {
+Ende.test("reconcileDeclaredIndexes plans nothing for an index that exists", async () => {
   const ops = await reconcileDeclaredIndexes([refIndex], [], names => Promise.resolve(new Set(names)));
 
   assertEquals(ops, []);
 });
 
-Deno.test("reconcileDeclaredIndexes leaves alone what the migration itself creates", async () => {
+Ende.test("reconcileDeclaredIndexes leaves alone what the migration itself creates", async () => {
   const asked: string[][] = [];
   const planned: Types.MigrationOperation[] = [{ index: refIndex, kind: "CreateIndex" } as Types.CreateIndexOperation];
 
@@ -116,7 +116,7 @@ Deno.test("reconcileDeclaredIndexes leaves alone what the migration itself creat
   assertEquals(asked, [], "nothing left to look up, so the database is not queried");
 });
 
-Deno.test("engine: a no-op diff gains the missing declared index, and loses it again once it exists", async () => {
+Ende.test("engine: a no-op diff gains the missing declared index, and loses it again once it exists", async () => {
   const modules = modulesOf(SDL);
 
   const missing = engineWith(fakePool([]).pool);
@@ -139,7 +139,7 @@ Deno.test("engine: a no-op diff gains the missing declared index, and loses it a
   assertEquals(unchanged.operationsCount, 0);
 });
 
-Deno.test("engine: a new type's index is created once, by the diff, not again by the backfill", async () => {
+Ende.test("engine: a new type's index is created once, by the diff, not again by the backfill", async () => {
   const modules = modulesOf(SDL);
   const engine = engineWith(fakePool([]).pool);
   const planned = engine.planMigration(null, modules);
@@ -148,7 +148,7 @@ Deno.test("engine: a new type's index is created once, by the diff, not again by
   assertEquals(plan.migrations[0].operations.filter(op => op.kind === "CreateIndex").length, 1);
 });
 
-Deno.test("engine: without a database the plan is returned untouched", async () => {
+Ende.test("engine: without a database the plan is returned untouched", async () => {
   const modules = modulesOf(SDL);
   const engine = new MigrationEngine({ dryRun: true } as unknown as Types.MigrationConfig);
   const planned = engine.planMigration(modules, modules);
@@ -157,7 +157,7 @@ Deno.test("engine: without a database the plan is returned untouched", async () 
   assertEquals(plan.operationsCount, 0);
 });
 
-Deno.test("engine: duplicate rows fail the unique index with the type, the constraint and a query that finds them", async () => {
+Ende.test("engine: duplicate rows fail the unique index with the type, the constraint and a query that finds them", async () => {
   const modules = modulesOf(SDL);
   const duplicate = Object.assign(new Error(`could not create unique index "uk_git_ref_program_id_name"`), {
     fields: { code: "23505", detail: "Key (program_id, name)=(p1, main) is duplicated." }
@@ -179,7 +179,7 @@ Deno.test("engine: duplicate rows fail the unique index with the type, the const
   );
 });
 
-Deno.test("engine: any other failure keeps its own message", async () => {
+Ende.test("engine: any other failure keeps its own message", async () => {
   const modules = modulesOf(SDL);
   const engine = engineWith(fakePool([], Object.assign(new Error("lock timeout"), { fields: { code: "55P03" } })).pool);
   const planned = engine.planMigration(modules, modules);

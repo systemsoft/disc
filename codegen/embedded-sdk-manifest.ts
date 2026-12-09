@@ -7,7 +7,7 @@
  * Every `sourceUrl` here is constructed from `import.meta.resolve()`
  * with a path relative to this manifest file. `deno compile --include`
  * bakes the file into the binary; at runtime
- * `Deno.readFile(sourceUrl)` hits Deno’s embedded VFS because the
+ * `Ende.readFile(sourceUrl)` hits Deno’s embedded VFS because the
  * resolution flows through the module graph rather than a bare absolute
  * `file://` URL (which would fall through to the real filesystem and
  * fail on a different machine than the one that built the binary).

@@ -25,8 +25,8 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assert, assertMatch, assertStringIncludes } from "@std/assert";
-import { join } from "@std/path";
+import { assert, assertMatch, assertStringIncludes } from "@ende/assert";
+import { join } from "@ende/path";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -98,7 +98,7 @@ function interfaceBody(source: string, name: string): string {
   return match[1];
 }
 
-Deno.test("mutation results - TypeScript declares the stored row, single links as ids", () => {
+Ende.test("mutation results - TypeScript declares the stored row, single links as ids", () => {
   const files = emitTypeScript(schemaToIR(schema()), config());
   const body = interfaceBody(content(files, "interfaces.ts"), "PostMutationResult");
 
@@ -117,7 +117,7 @@ Deno.test("mutation results - TypeScript declares the stored row, single links a
   assertStringIncludes(queries, "async delete(id: string): Promise<{ deleted: number }>");
 });
 
-Deno.test("row type - TypeScript declares what a select without a shape returns: id and stored properties, no links", () => {
+Ende.test("row type - TypeScript declares what a select without a shape returns: id and stored properties, no links", () => {
   const files = emitTypeScript(schemaToIR(schema()), config());
   const body = interfaceBody(content(files, "interfaces.ts"), "PostRow");
 
@@ -135,7 +135,7 @@ Deno.test("row type - TypeScript declares what a select without a shape returns:
   assertStringIncludes(queries, "filter(filter: FilterArg<Types.$default.PostFilter> & { select?: undefined }): Promise<Types.$default.PostRow[]>;");
 });
 
-Deno.test("mutation results - Rust declares the stored row and a delete count", () => {
+Ende.test("mutation results - Rust declares the stored row and a delete count", () => {
   const lib = emitRust(schemaToIR(schema()), config()).map(f => f.content).join("\n");
   const struct = lib.match(/pub struct PostMutationResult \{([^}]*)\}/);
   assert(struct, "expected PostMutationResult");
@@ -151,7 +151,7 @@ Deno.test("mutation results - Rust declares the stored row and a delete count", 
   assertStringIncludes(lib, "pub struct DeleteResult {\n    pub deleted: i64,\n}");
 });
 
-Deno.test("mutation results - Go declares the stored row and a delete count", () => {
+Ende.test("mutation results - Go declares the stored row and a delete count", () => {
   const files = emitGo(schemaToIR(schema()), config());
   const models = content(files, "models.go");
   const struct = models.match(/type PostMutationResult struct \{([^}]*)\}/);
@@ -169,7 +169,7 @@ Deno.test("mutation results - Go declares the stored row and a delete count", ()
   assertStringIncludes(queries, "type DeleteResult struct {\n\tDeleted int64 `json:\"deleted\"`\n}");
 });
 
-Deno.test("mutation results - the generated client reads a mutation's single link as an id, not an object", async () => {
+Ende.test("mutation results - the generated client reads a mutation's single link as an id, not an object", async () => {
   const tempDir = await createTempDir();
 
   try {
@@ -178,13 +178,13 @@ Deno.test("mutation results - the generated client reads a mutation's single lin
 
     const sdkDir = new URL("../sdk/", import.meta.url);
     const targetDir = join(tempDir, "disc-client", "sdk");
-    await Deno.mkdir(targetDir, { recursive: true });
-    for await (const entry of Deno.readDir(sdkDir)) {
+    await Ende.mkdir(targetDir, { recursive: true });
+    for await (const entry of Ende.readDir(sdkDir)) {
       if (entry.isFile && entry.name.endsWith(".ts") && !entry.name.endsWith(".test.ts"))
-        await Deno.copyFile(new URL(entry.name, sdkDir), join(targetDir, entry.name));
+        await Ende.copyFile(new URL(entry.name, sdkDir), join(targetDir, entry.name));
     }
 
-    await Deno.writeTextFile(
+    await Ende.writeTextFile(
       join(tempDir, "consumer.ts"),
       `import type { DiscClient } from "./disc-client/index.ts";
 
@@ -231,7 +231,7 @@ export async function read(client: DiscClient): Promise<unknown[]> {
 `
     );
 
-    const out = await new Deno.Command(Deno.execPath(), { args: ["check", "--no-config", "consumer.ts"], cwd: tempDir, stderr: "piped", stdout: "piped" })
+    const out = await new Ende.Command(Ende.execPath(), { args: ["check", "--no-config", "consumer.ts"], cwd: tempDir, stderr: "piped", stdout: "piped" })
       .output();
     const output = new TextDecoder().decode(out.stdout) + new TextDecoder().decode(out.stderr);
     assert(out.success, `consumer should type-check against the generated client; output:\n${output}`);

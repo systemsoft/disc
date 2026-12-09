@@ -25,7 +25,7 @@
  * Requires PostgreSQL: set DISC_PG_TEST_URL or DISC_PG_AUTO=1.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import type { ConnectionPool } from "../lib/connection-pool.ts";
 import { unwrapExactNumbers } from "../lib/exact-json.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
@@ -117,7 +117,7 @@ async function withHandler(fn: (run: Run, values: Run) => Promise<void>): Promis
   }
 }
 
-Deno.test({
+Ende.test({
   name: "PG with binding of a select of scalars: filter and order by the current element",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -137,7 +137,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG for over objects: an empty optional value adds no element",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -157,7 +157,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG element-wise functions over a type's path apply to each value; aggregates aggregate the set",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -177,7 +177,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG element-wise functions over set literals: one element each, set arguments crossed",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -193,7 +193,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG named select: the name is the current element in the filter and order by",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -207,7 +207,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG operators over sets: applied to each element, set operands crossed",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -235,7 +235,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG set-valued computed shape elements are arrays",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -256,7 +256,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG filter over a set keeps an object when any element is true",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -280,7 +280,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG comparisons of multi paths: one boolean per element (Gel), any element in a filter",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -342,7 +342,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG aggregates over a value of the current object aggregate that object's set (Gel), not the table's",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -371,7 +371,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG single link: assert_single() links the one object, and raises for several at run time (Gel)",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -404,7 +404,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG and / or / if over an empty optional value are empty (Gel), not SQL's NULL OR TRUE",
   ignore: !canRunPgTests(),
   fn: async () => {

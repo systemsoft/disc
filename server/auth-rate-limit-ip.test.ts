@@ -4,17 +4,17 @@
 /**
  * The login/register rate limiter must be keyed by the caller's address.
  *
- * Regression: `HttpServer.handle_auth_route` dropped the `Deno.ServeHandlerInfo`
+ * Regression: `HttpServer.handle_auth_route` dropped the `Ende.ServeHandlerInfo`
  * it was handed, so `AuthRoutes` never saw the TCP peer and every caller that
  * wasn't behind a trusted proxy shared one "anonymous" bucket. One busy client
  * locked everyone else out of signing in.
  *
  * These tests drive the real dispatch path (`handleRequest`) with a
  * synthetic `ServeHandlerInfo` per caller, so the peer address flows exactly
- * as it would from `Deno.serve`.
+ * as it would from `Ende.serve`.
  */
 
-import { assertEquals, assertNotEquals } from "@std/assert";
+import { assertEquals, assertNotEquals } from "@ende/assert";
 import { AuthRoutes } from "../auth/integration.ts";
 import { AuthMiddleware } from "../auth/middleware.ts";
 import { AuthProvider } from "../auth/provider.ts";
@@ -91,8 +91,8 @@ async function createHarness(
       const info = {
         completed: Promise.resolve(),
         remoteAddr: { hostname: peer, port: 40000, transport: "tcp" }
-      } as unknown as Deno.ServeHandlerInfo;
-      // deno-lint-ignore no-explicit-any
+      } as unknown as Ende.ServeHandlerInfo;
+      // ende-lint-ignore no-explicit-any
       const response: Response = await (server as any).handleRequest(request, info);
       await response.body?.cancel();
       return response.status;
@@ -100,7 +100,7 @@ async function createHarness(
   };
 }
 
-Deno.test("auth rate limit: two different peer addresses get separate buckets", async () => {
+Ende.test("auth rate limit: two different peer addresses get separate buckets", async () => {
   const harness = await createHarness({ burstSize: 2 });
 
   try {
@@ -114,7 +114,7 @@ Deno.test("auth rate limit: two different peer addresses get separate buckets", 
   }
 });
 
-Deno.test("auth rate limit: requests from the same peer address share a bucket", async () => {
+Ende.test("auth rate limit: requests from the same peer address share a bucket", async () => {
   const harness = await createHarness({ burstSize: 2 });
 
   try {
@@ -126,7 +126,7 @@ Deno.test("auth rate limit: requests from the same peer address share a bucket",
   }
 });
 
-Deno.test("auth rate limit: X-Forwarded-For is ignored unless trustProxy is on", async () => {
+Ende.test("auth rate limit: X-Forwarded-For is ignored unless trustProxy is on", async () => {
   const harness = await createHarness({ burstSize: 2 });
 
   try {
@@ -142,7 +142,7 @@ Deno.test("auth rate limit: X-Forwarded-For is ignored unless trustProxy is on",
   }
 });
 
-Deno.test("auth rate limit: with trustProxy, clients behind one proxy get separate buckets", async () => {
+Ende.test("auth rate limit: with trustProxy, clients behind one proxy get separate buckets", async () => {
   const harness = await createHarness({ burstSize: 2, trustProxy: true });
 
   try {
@@ -158,7 +158,7 @@ Deno.test("auth rate limit: with trustProxy, clients behind one proxy get separa
   }
 });
 
-Deno.test("auth rate limit: extension-mounted routes give different peer addresses separate buckets", async () => {
+Ende.test("auth rate limit: extension-mounted routes give different peer addresses separate buckets", async () => {
   const harness = await createHarness({ burstSize: 2, viaExtension: true });
 
   try {
@@ -172,7 +172,7 @@ Deno.test("auth rate limit: extension-mounted routes give different peer address
   }
 });
 
-Deno.test("auth rate limit: extension-mounted routes honour X-Forwarded-For only with trustProxy", async () => {
+Ende.test("auth rate limit: extension-mounted routes honour X-Forwarded-For only with trustProxy", async () => {
   const direct = await createHarness({ burstSize: 2, viaExtension: true });
 
   try {

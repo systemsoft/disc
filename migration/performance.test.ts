@@ -1,7 +1,7 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-// deno-lint-ignore-file no-console
+// ende-lint-ignore-file no-console
 /**
  * Performance tests for Migration Engine with large schema changes
  *
@@ -9,7 +9,7 @@
  * Set DISC_PG_TEST_URL or DISC_PG_AUTO=1 to enable them.
  */
 
-import { assertEquals, assertLessOrEqual } from "@std/assert";
+import { assertEquals, assertLessOrEqual } from "@ende/assert";
 import * as AST from "../schema/ast.ts";
 import { Module } from "../schema/converter.ts";
 import {
@@ -204,7 +204,7 @@ function createModifiedLargeSchema(numTypes: number): Module[] {
   return schema;
 }
 
-Deno.test("Performance - Large Schema Initial Migration", () => {
+Ende.test("Performance - Large Schema Initial Migration", () => {
   const config = createPerformanceTestConfig();
   const engine = new MigrationEngine(config);
 
@@ -243,7 +243,7 @@ Deno.test("Performance - Large Schema Initial Migration", () => {
  * headroom for slow CI runners while still failing loud if a regression
  * brings quadratic behavior back.
  */
-Deno.test("Performance - Initial Migration scales linearly with deep inheritance (Bundle LL — gh/geldata#5322)", () => {
+Ende.test("Performance - Initial Migration scales linearly with deep inheritance (Bundle LL — gh/geldata#5322)", () => {
   const engine = new MigrationEngine(createPerformanceTestConfig());
 
   // Build a chain where each type extends the previous one, simulating
@@ -295,7 +295,7 @@ Deno.test("Performance - Initial Migration scales linearly with deep inheritance
   assertLessOrEqual(duration, 500);
 });
 
-Deno.test("Performance - Large Schema Diff", () => {
+Ende.test("Performance - Large Schema Diff", () => {
   const differ = new SchemaDiffer();
 
   const numTypes = 200;
@@ -325,7 +325,7 @@ Deno.test("Performance - Large Schema Diff", () => {
   assertEquals(createOps.length, 10); // Should have 10 new types
 });
 
-Deno.test("Performance - DDL Generation for Large Schema", () => {
+Ende.test("Performance - DDL Generation for Large Schema", () => {
   const config = createPerformanceTestConfig();
   const engine = new MigrationEngine(config);
 
@@ -358,7 +358,7 @@ Deno.test("Performance - DDL Generation for Large Schema", () => {
   }
 });
 
-Deno.test("Performance - Rollback DDL Generation", () => {
+Ende.test("Performance - Rollback DDL Generation", () => {
   const config = createPerformanceTestConfig();
   const engine = new MigrationEngine(config);
 
@@ -388,7 +388,7 @@ Deno.test("Performance - Rollback DDL Generation", () => {
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Performance - Migration Tracking with Many Migrations",
   ignore: !RUN_PG,
   fn: async () => {
@@ -467,7 +467,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Performance - Migration History Retrieval",
   ignore: !RUN_PG,
   fn: async () => {
@@ -521,7 +521,7 @@ Deno.test({
   }
 });
 
-Deno.test("Performance - Complex Schema with Deep Inheritance", () => {
+Ende.test("Performance - Complex Schema with Deep Inheritance", () => {
   const config = createPerformanceTestConfig();
   const engine = new MigrationEngine(config);
 
@@ -585,7 +585,7 @@ Deno.test("Performance - Complex Schema with Deep Inheritance", () => {
   assertLessOrEqual(duration, 8000); // 8 seconds
 });
 
-Deno.test("Performance - Concurrent Migration Operations", () => {
+Ende.test("Performance - Concurrent Migration Operations", () => {
   const numConcurrentOps = 50;
   const config = createPerformanceTestConfig();
   const operations: ReturnType<MigrationEngine["planMigration"]>[] = [];
@@ -617,7 +617,7 @@ Deno.test("Performance - Concurrent Migration Operations", () => {
   assertLessOrEqual(duration, 10000); // 10 seconds
 });
 
-Deno.test("Performance - Memory Usage with Large Schema", () => {
+Ende.test("Performance - Memory Usage with Large Schema", () => {
   const config = createPerformanceTestConfig();
   const engine = new MigrationEngine(config);
 
@@ -639,7 +639,7 @@ Deno.test("Performance - Memory Usage with Large Schema", () => {
   }
 });
 
-Deno.test("Performance - Stress Test with Very Large Schema", () => {
+Ende.test("Performance - Stress Test with Very Large Schema", () => {
   const config = createPerformanceTestConfig();
   const engine = new MigrationEngine(config);
 

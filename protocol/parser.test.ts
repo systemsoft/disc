@@ -5,12 +5,12 @@
  * Tests for binary protocol parser
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { ProtocolBuilder } from "./builder.ts";
 import { ProtocolParser } from "./parser.ts";
 import * as Types from "./types.ts";
 
-Deno.test("ProtocolParser - parse simple messages", () => {
+Ende.test("ProtocolParser - parse simple messages", () => {
   const builder = new ProtocolBuilder();
   const parser = new ProtocolParser();
 
@@ -27,7 +27,7 @@ Deno.test("ProtocolParser - parse simple messages", () => {
   assertEquals(parsed?.type, Types.MessageType.Sync);
 });
 
-Deno.test("ProtocolParser - parse ClientHandshake", () => {
+Ende.test("ProtocolParser - parse ClientHandshake", () => {
   const builder = new ProtocolBuilder();
   const parser = new ProtocolParser();
 
@@ -62,7 +62,7 @@ Deno.test("ProtocolParser - parse ClientHandshake", () => {
   assertEquals(parsed?.parameters[0].value, "testdb");
 });
 
-Deno.test("ProtocolParser - parse AuthenticationSASL", () => {
+Ende.test("ProtocolParser - parse AuthenticationSASL", () => {
   const builder = new ProtocolBuilder();
   const parser = new ProtocolParser();
 
@@ -83,7 +83,7 @@ Deno.test("ProtocolParser - parse AuthenticationSASL", () => {
   assertEquals(parsed?.mechanisms[0], "SCRAM-SHA-256");
 });
 
-Deno.test("ProtocolParser - parse Parse message", () => {
+Ende.test("ProtocolParser - parse Parse message", () => {
   const builder = new ProtocolBuilder();
   const parser = new ProtocolParser();
 
@@ -116,7 +116,7 @@ Deno.test("ProtocolParser - parse Parse message", () => {
   assertEquals(parsed?.commandText, "SELECT User { name, email }");
 });
 
-Deno.test("ProtocolParser - parse ErrorResponse", () => {
+Ende.test("ProtocolParser - parse ErrorResponse", () => {
   const builder = new ProtocolBuilder();
   const parser = new ProtocolParser();
 
@@ -148,7 +148,7 @@ Deno.test("ProtocolParser - parse ErrorResponse", () => {
   assertEquals(parsed?.attributes.get(Types.ErrorAttribute.LineStart), "1");
 });
 
-Deno.test("ProtocolParser - parse Data message", () => {
+Ende.test("ProtocolParser - parse Data message", () => {
   const builder = new ProtocolBuilder();
   const parser = new ProtocolParser();
 
@@ -180,7 +180,7 @@ Deno.test("ProtocolParser - parse Data message", () => {
   );
 });
 
-Deno.test("ProtocolParser - handle fragmented messages", () => {
+Ende.test("ProtocolParser - handle fragmented messages", () => {
   const builder = new ProtocolBuilder();
   const parser = new ProtocolParser();
 
@@ -213,7 +213,7 @@ Deno.test("ProtocolParser - handle fragmented messages", () => {
   assertEquals(parsed?.parameters[0].value, "testdb");
 });
 
-Deno.test("ProtocolParser - handle multiple messages", () => {
+Ende.test("ProtocolParser - handle multiple messages", () => {
   const builder = new ProtocolBuilder();
   const parser = new ProtocolParser();
 
@@ -255,7 +255,7 @@ Deno.test("ProtocolParser - handle multiple messages", () => {
   assertEquals(parser.parseMessage(), null);
 });
 
-Deno.test("ProtocolParser - UUID conversion", () => {
+Ende.test("ProtocolParser - UUID conversion", () => {
   const uuid = "00000000-0000-0000-0000-000000000100";
   const bytes = Types.uuidToBytes(uuid);
 
@@ -267,7 +267,7 @@ Deno.test("ProtocolParser - UUID conversion", () => {
   assertEquals(converted, uuid);
 });
 
-Deno.test("ProtocolParser - Execute message with UUIDs", () => {
+Ende.test("ProtocolParser - Execute message with UUIDs", () => {
   const builder = new ProtocolBuilder();
   const parser = new ProtocolParser();
 

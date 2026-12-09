@@ -10,7 +10,7 @@
  * multi-link / backlink can take, plus the `select <enum>` guard.
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { SQLCodeGenerator } from "./codegen.ts";
@@ -53,7 +53,7 @@ function compile(edgeql: string): string {
   return new SQLCodeGenerator().generate(result.value).replace(/\s+/g, " ");
 }
 
-Deno.test("aggregate - count(forward multi-link) is a junction-table subquery", () => {
+Ende.test("aggregate - count(forward multi-link) is a junction-table subquery", () => {
   const sql = compile(`select Author { c := count(.tags) }`);
   // Must NOT emit a bare column reference (`COUNT(tags)`).
   assertEquals(/COUNT\(tags\)/i.test(sql), false, sql);
@@ -61,7 +61,7 @@ Deno.test("aggregate - count(forward multi-link) is a junction-table subquery", 
   assertStringIncludes(sql, `"author_tags"."source_id" =`);
 });
 
-Deno.test("aggregate - count(backlink) counts target rows by FK", () => {
+Ende.test("aggregate - count(backlink) counts target rows by FK", () => {
   const sql = compile(`select Author { c := count(.<author[is Post]) }`);
   // The old behavior wrapped a jsonb_agg subquery in COUNT() → always 1.
   assertEquals(/jsonb_agg/i.test(sql), false, sql);
@@ -69,13 +69,13 @@ Deno.test("aggregate - count(backlink) counts target rows by FK", () => {
   assertStringIncludes(sql, `"__bl_author"."author_id" =`);
 });
 
-Deno.test("aggregate - sum(backlink.prop) sums the target column, coalesced to 0", () => {
+Ende.test("aggregate - sum(backlink.prop) sums the target column, coalesced to 0", () => {
   const sql = compile(`select Author { s := sum(.<author[is Post].size) }`);
   assertStringIncludes(sql, `COALESCE(SUM("__bl_author"."size"), 0)`);
   assertStringIncludes(sql, `FROM "post" "__bl_author" WHERE "__bl_author"."author_id" =`);
 });
 
-Deno.test("aggregate - count over a scalar property counts the row's own value, 0 or 1", () => {
+Ende.test("aggregate - count over a scalar property counts the row's own value, 0 or 1", () => {
   // `count(.size)` on Post counts the row's own scalar. A plain
   // COUNT(post_1.size) in place would count the whole table's.
   const sql = compile(`select Post { c := count(.size) }`);
@@ -83,7 +83,7 @@ Deno.test("aggregate - count over a scalar property counts the row's own value, 
   assertEquals(sql.includes("COUNT(post_1.size)"), false, sql);
 });
 
-Deno.test("select <enum> enumerates its members, not a phantom relation", () => {
+Ende.test("select <enum> enumerates its members, not a phantom relation", () => {
   const sql = compile(`select Status`);
   // No `FROM <enum_table>` — values come from the PG enum type itself.
   assertEquals(/FROM status/i.test(sql), false, sql);
@@ -121,7 +121,7 @@ function blCompile(edgeql: string): string {
   return new SQLCodeGenerator().generate(r.value).replace(/\s+/g, " ");
 }
 
-Deno.test("computed backlink - classified as a multi link, not a property", () => {
+Ende.test("computed backlink - classified as a multi link, not a property", () => {
   const schema = blSchema();
   const channel = schema.types.get("Channel") ?? schema.types.get("default::Channel");
   const subs = channel!.links.get("subscribers");
@@ -135,20 +135,20 @@ Deno.test("computed backlink - classified as a multi link, not a property", () =
   assertEquals(channel!.links.get("videos")?.backlink, "channel");
 });
 
-Deno.test("computed backlink - selectable as a shape (junction-based)", () => {
+Ende.test("computed backlink - selectable as a shape (junction-based)", () => {
   const sql = blCompile(`select Channel { subscribers: { name } }`);
   assertStringIncludes(sql, "customer_subscriptions");
   assertStringIncludes(sql, "customer_subscriptions.target_id = channel_1.id");
   assertStringIncludes(sql, "jsonb_agg");
 });
 
-Deno.test("computed backlink - selectable as a shape (FK-based)", () => {
+Ende.test("computed backlink - selectable as a shape (FK-based)", () => {
   const sql = blCompile(`select Channel { videos: { title } }`);
   assertStringIncludes(sql, "FROM video AS video_2");
   assertStringIncludes(sql, "video_2.channel_id = channel_1.id");
 });
 
-Deno.test("computed backlink - countable via the short name", () => {
+Ende.test("computed backlink - countable via the short name", () => {
   const j = blCompile(`select Channel { c := count(.subscribers) }`);
   assertStringIncludes(j, `SELECT COUNT(*) FROM "customer_subscriptions"`);
   assertStringIncludes(j, `"customer_subscriptions"."target_id" = "channel_1"."id"`);

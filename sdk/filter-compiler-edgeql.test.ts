@@ -26,7 +26,7 @@
  * lowers to a correlated subquery).
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { SQLCodeGenerator } from "../compiler/codegen.ts";
 import { EdgeQLCompiler } from "../compiler/compiler.ts";
 import { createTestSchema } from "../compiler/context.ts";
@@ -94,24 +94,24 @@ function compileAndRun(filter: Parameters<typeof compileFilter>[1]): string {
 // Group 1 — supported today, must pass
 // ---------------------------------------------------------------------------
 
-Deno.test("Stage E — equality filter compiles to SQL", () => {
+Ende.test("Stage E — equality filter compiles to SQL", () => {
   const sql = compileAndRun({ email: "user@example.com" });
   assertEquals(sql.length > 0, true);
   assertEquals(/email/i.test(sql), true);
 });
 
-Deno.test("Stage E — operator object (gte/lt) compiles to SQL", () => {
+Ende.test("Stage E — operator object (gte/lt) compiles to SQL", () => {
   const sql = compileAndRun({ age: { gte: 18, lt: 65 } });
   assertEquals(sql.length > 0, true);
   assertEquals(/age/i.test(sql), true);
 });
 
-Deno.test("Stage E — like / ilike pattern operators compile to SQL", () => {
+Ende.test("Stage E — like / ilike pattern operators compile to SQL", () => {
   const sql = compileAndRun({ name: { ilike: "alice%" } });
   assertEquals(sql.length > 0, true);
 });
 
-Deno.test("Stage E — implicit AND across multiple keys compiles to SQL", () => {
+Ende.test("Stage E — implicit AND across multiple keys compiles to SQL", () => {
   const sql = compileAndRun({
     email: "user@example.com",
     active: true,
@@ -120,24 +120,24 @@ Deno.test("Stage E — implicit AND across multiple keys compiles to SQL", () =>
   assertEquals(sql.length > 0, true);
 });
 
-Deno.test("Stage E — or() across two Filter objects compiles to SQL", () => {
+Ende.test("Stage E — or() across two Filter objects compiles to SQL", () => {
   const sql = compileAndRun(or({ name: "alice" }, { name: "bob" }));
   assertEquals(sql.length > 0, true);
 });
 
-Deno.test("Stage E — and() nested inside or() compiles to SQL", () => {
+Ende.test("Stage E — and() nested inside or() compiles to SQL", () => {
   const sql = compileAndRun(
     or(and({ active: true, age: { gte: 21 } }), { name: "admin" })
   );
   assertEquals(sql.length > 0, true);
 });
 
-Deno.test("Stage E — not() wrapping a Filter object compiles to SQL", () => {
+Ende.test("Stage E — not() wrapping a Filter object compiles to SQL", () => {
   const sql = compileAndRun(not({ active: false }));
   assertEquals(sql.length > 0, true);
 });
 
-Deno.test("Stage E — select shape narrowing compiles to SQL", () => {
+Ende.test("Stage E — select shape narrowing compiles to SQL", () => {
   const sql = compileAndRun({
     active: true,
     select: { id: true, email: true, name: true }
@@ -145,22 +145,22 @@ Deno.test("Stage E — select shape narrowing compiles to SQL", () => {
   assertEquals(sql.length > 0, true);
 });
 
-Deno.test("Stage E — single-key order_by compiles to SQL", () => {
+Ende.test("Stage E — single-key order_by compiles to SQL", () => {
   const sql = compileAndRun({ active: true, order_by: "-createdAt" });
   assertEquals(sql.length > 0, true);
 });
 
-Deno.test("Stage E — limit alone compiles to SQL", () => {
+Ende.test("Stage E — limit alone compiles to SQL", () => {
   const sql = compileAndRun({ active: true, limit: 10 });
   assertEquals(sql.length > 0, true);
 });
 
-Deno.test("Stage E — offset alone compiles to SQL", () => {
+Ende.test("Stage E — offset alone compiles to SQL", () => {
   const sql = compileAndRun({ active: true, offset: 20 });
   assertEquals(sql.length > 0, true);
 });
 
-Deno.test("Stage E — empty filter (no predicate) compiles to SQL", () => {
+Ende.test("Stage E — empty filter (no predicate) compiles to SQL", () => {
   const sql = compileAndRun({});
   assertEquals(sql.length > 0, true);
 });
@@ -172,14 +172,14 @@ Deno.test("Stage E — empty filter (no predicate) compiles to SQL", () => {
 // and (b) flip back to passing assertions the moment each gap closes.
 // ---------------------------------------------------------------------------
 
-Deno.test("Stage E — in/not_in with <array<T>> compiles to SQL (was Gap #4, closed 2026-05-08)", () => {
+Ende.test("Stage E — in/not_in with <array<T>> compiles to SQL (was Gap #4, closed 2026-05-08)", () => {
   const sql = compileAndRun({ name: { in: ["alice", "bob"] } });
   assertEquals(sql.length > 0, true);
   // PG side: array_unpack(<array<str>>$p0) lowers to UNNEST over a text[].
   assertEquals(/text\[\]|UNNEST/i.test(sql), true);
 });
 
-Deno.test("Stage E — single-link 2-step path compiles to SQL (Gap #5 single-link case)", () => {
+Ende.test("Stage E — single-link 2-step path compiles to SQL (Gap #5 single-link case)", () => {
   // Post → author (single link) traversal — both `.author.id` and
   // `.author.<other>` work; here we use the FK-shortcut form.
   const sql = edgeqlToSql(
@@ -189,7 +189,7 @@ Deno.test("Stage E — single-link 2-step path compiles to SQL (Gap #5 single-li
   assertEquals(/author_id/.test(sql), true);
 });
 
-Deno.test("Stage E — multi-link 2-step path through codegen filter compiles to SQL (EXISTS)", () => {
+Ende.test("Stage E — multi-link 2-step path through codegen filter compiles to SQL (EXISTS)", () => {
   // The filter compiler emits `.posts.title = <str>$p0` for `posts: { title }`.
   // The compiler now lowers that to an EXISTS subquery on the posts table.
   const sql = compileAndRun({ posts: { title: "first post" } });
@@ -198,12 +198,12 @@ Deno.test("Stage E — multi-link 2-step path through codegen filter compiles to
   assertEquals(sql.includes("posts"), true);
 });
 
-Deno.test("Stage E — limit + offset together compile to SQL (was Gap #2, closed 2026-05-08)", () => {
+Ende.test("Stage E — limit + offset together compile to SQL (was Gap #2, closed 2026-05-08)", () => {
   const sql = compileAndRun({ active: true, limit: 10, offset: 20 });
   assertEquals(sql.length > 0, true);
 });
 
-Deno.test("Stage E — multi-key order_by compiles to SQL (was Gap #3, closed 2026-05-08)", () => {
+Ende.test("Stage E — multi-key order_by compiles to SQL (was Gap #3, closed 2026-05-08)", () => {
   const sql = compileAndRun({ order_by: ["-createdAt", "name"] });
   assertEquals(sql.length > 0, true);
 });

@@ -8,7 +8,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assert, assertEquals, assertRejects } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -21,7 +21,7 @@ import { TestDatabase } from "./test-database.ts";
 
 /*** Enrollment ***/
 
-Deno.test("enrollTOTP — returns secret + otpauth URI", async () => {
+Ende.test("enrollTOTP — returns secret + otpauth URI", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -36,7 +36,7 @@ Deno.test("enrollTOTP — returns secret + otpauth URI", async () => {
   }
 });
 
-Deno.test("enrollTOTP — re-enrollment rotates the secret", async () => {
+Ende.test("enrollTOTP — re-enrollment rotates the secret", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -49,7 +49,7 @@ Deno.test("enrollTOTP — re-enrollment rotates the secret", async () => {
   }
 });
 
-Deno.test("confirmTOTP — accepts a valid code, rejects garbage", async () => {
+Ende.test("confirmTOTP — accepts a valid code, rejects garbage", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -65,7 +65,7 @@ Deno.test("confirmTOTP — accepts a valid code, rejects garbage", async () => {
   }
 });
 
-Deno.test("confirmTOTP — fails when not enrolled", async () => {
+Ende.test("confirmTOTP — fails when not enrolled", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -79,7 +79,7 @@ Deno.test("confirmTOTP — fails when not enrolled", async () => {
 
 /*** Login flow with MFA ***/
 
-Deno.test("login — when TOTP confirmed, returns MfaChallenge instead of session", async () => {
+Ende.test("login — when TOTP confirmed, returns MfaChallenge instead of session", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -97,7 +97,7 @@ Deno.test("login — when TOTP confirmed, returns MfaChallenge instead of sessio
   }
 });
 
-Deno.test("login — when TOTP enrolled but not confirmed, password alone still logs in", async () => {
+Ende.test("login — when TOTP enrolled but not confirmed, password alone still logs in", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -115,7 +115,7 @@ Deno.test("login — when TOTP enrolled but not confirmed, password alone still 
   }
 });
 
-Deno.test("loginWithTOTP — completes login with a valid code", async () => {
+Ende.test("loginWithTOTP — completes login with a valid code", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -135,7 +135,7 @@ Deno.test("loginWithTOTP — completes login with a valid code", async () => {
   }
 });
 
-Deno.test("loginWithTOTP — rejects wrong code (challenge stays valid for retry)", async () => {
+Ende.test("loginWithTOTP — rejects wrong code (challenge stays valid for retry)", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -152,7 +152,7 @@ Deno.test("loginWithTOTP — rejects wrong code (challenge stays valid for retry
   }
 });
 
-Deno.test("loginWithTOTP — rejects unknown challenge token", async () => {
+Ende.test("loginWithTOTP — rejects unknown challenge token", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -164,7 +164,7 @@ Deno.test("loginWithTOTP — rejects unknown challenge token", async () => {
   }
 });
 
-Deno.test("loginWithTOTP — single-use: a consumed challenge cannot be replayed", async () => {
+Ende.test("loginWithTOTP — single-use: a consumed challenge cannot be replayed", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -186,7 +186,7 @@ Deno.test("loginWithTOTP — single-use: a consumed challenge cannot be replayed
 
 /*** Disable ***/
 
-Deno.test("disableTOTP — login no longer requires the second factor", async () => {
+Ende.test("disableTOTP — login no longer requires the second factor", async () => {
   const { db, provider } = await makeProvider();
 
   try {

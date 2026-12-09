@@ -17,7 +17,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
 import { SQLCodeGenerator } from "../compiler/codegen.ts";
 import { EdgeQLCompiler } from "../compiler/compiler.ts";
 import { EdgeQLParser } from "../edgeql/parser.ts";
@@ -48,7 +48,7 @@ function oid(n: number): string {
   return n.toString(16).padStart(40, "0");
 }
 
-Deno.test({
+Ende.test({
   name: "PG bare ref mutations: CAS update (20-way race), CAS delete, create-if-absent on ((.program, .name))",
   ignore: !canRunPgTests(),
   sanitizeOps: false,
@@ -61,7 +61,7 @@ Deno.test({
 
     const manager = new SchemaManager({ pool });
     await manager.initialize();
-    const applied = await manager.applySchema(await Deno.readTextFile(FIXTURE_URL));
+    const applied = await manager.applySchema(await Ende.readTextFile(FIXTURE_URL));
     assert(applied.ok, `applySchema failed: ${JSON.stringify(applied)}`);
     const schema = manager.getSchema();
     assert(schema);
@@ -71,10 +71,10 @@ Deno.test({
       config: { databaseUrl: dsn, enableCors: false, enableWebsockets: false, host: "127.0.0.1", maxConnections: 8, port: 0, requestTimeout: 30000 },
       protocolHandler: new EdgeQLProtocolHandler({ connectionPool: pool, schema })
     });
-    const listener = Deno.serve(
+    const listener = Ende.serve(
       { hostname: "127.0.0.1", onListen() {}, port: 0 },
-      (request: Request, info: Deno.ServeHandlerInfo) =>
-        // deno-lint-ignore no-explicit-any
+      (request: Request, info: Ende.ServeHandlerInfo) =>
+        // ende-lint-ignore no-explicit-any
         (server as any).handleRequest(request, info)
     );
 

@@ -3,7 +3,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assertEquals, assertStringIncludes, assertThrows } from "@std/assert";
+import { assertEquals, assertStringIncludes, assertThrows } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -12,7 +12,7 @@ import { DeployCommand, VALID_FORMATS } from "./deploy.ts";
 
 /*** RUNTIME ------------------------------------------ ***/
 
-Deno.test("DeployCommand - rejects invalid format with helpful message", () => {
+Ende.test("DeployCommand - rejects invalid format with helpful message", () => {
   const command = new DeployCommand();
   assertThrows(() => command.validateFormat("kubernetes"), Error, "Invalid format");
 
@@ -27,13 +27,13 @@ Deno.test("DeployCommand - rejects invalid format with helpful message", () => {
   }
 });
 
-Deno.test("DeployCommand - default output directory is ./deploy", () => {
+Ende.test("DeployCommand - default output directory is ./deploy", () => {
   const command = new DeployCommand();
   assertEquals(command.resolveOutputDir(undefined), "./deploy");
   assertEquals(command.resolveOutputDir("./custom"), "./custom");
 });
 
-Deno.test("DeployCommand - docker format generates valid Dockerfile", () => {
+Ende.test("DeployCommand - docker format generates valid Dockerfile", () => {
   const command = new DeployCommand();
   const content = command.generateDockerfile("my-app");
 
@@ -47,7 +47,7 @@ Deno.test("DeployCommand - docker format generates valid Dockerfile", () => {
   assertStringIncludes(content, "my-app");
 });
 
-Deno.test("DeployCommand - compose format generates valid docker-compose.yml", () => {
+Ende.test("DeployCommand - compose format generates valid docker-compose.yml", () => {
   const command = new DeployCommand();
   const content = command.generateCompose("my-app");
 
@@ -61,7 +61,7 @@ Deno.test("DeployCommand - compose format generates valid docker-compose.yml", (
   assertStringIncludes(content, "my-app");
 });
 
-Deno.test("DeployCommand - systemd format generates valid disc.service", () => {
+Ende.test("DeployCommand - systemd format generates valid disc.service", () => {
   const command = new DeployCommand();
   const content = command.generateSystemd("my-app");
 
@@ -78,7 +78,7 @@ Deno.test("DeployCommand - systemd format generates valid disc.service", () => {
   assertStringIncludes(content, "my-app");
 });
 
-Deno.test("DeployCommand - env format generates .env.production with all vars", () => {
+Ende.test("DeployCommand - env format generates .env.production with all vars", () => {
   const command = new DeployCommand();
   const content = command.generateEnv("my-app");
 

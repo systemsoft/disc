@@ -8,7 +8,7 @@
  * Set DISC_PG_TEST_URL or DISC_PG_AUTO=1 to enable them.
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 import {
   canRunPgTests,
   cleanupTestTables,
@@ -59,7 +59,7 @@ function createTestMigrationResult(): Types.MigrationResult {
   };
 }
 
-Deno.test({
+Ende.test({
   name: "Migration Tracker - Initialize",
   ignore: !RUN_PG,
   fn: async () => {
@@ -74,7 +74,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Migration Tracker - Record Migration",
   ignore: !RUN_PG,
   fn: async () => {
@@ -96,7 +96,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Migration Tracker - Get Applied Migrations",
   ignore: !RUN_PG,
   fn: async () => {
@@ -122,7 +122,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Migration Tracker - Check Migration Applied Status",
   ignore: !RUN_PG,
   fn: async () => {
@@ -155,7 +155,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Migration Tracker - Remove Migration",
   ignore: !RUN_PG,
   fn: async () => {
@@ -190,7 +190,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Migration Tracker - Get Migration State",
   ignore: !RUN_PG,
   fn: async () => {
@@ -227,7 +227,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Migration Tracker - Save and Load Checkpoint",
   ignore: !RUN_PG,
   fn: async () => {
@@ -266,7 +266,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Migration Tracker - List Checkpoints",
   ignore: !RUN_PG,
   fn: async () => {
@@ -319,7 +319,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Migration Tracker - Get Migration History",
   ignore: !RUN_PG,
   fn: async () => {
@@ -374,7 +374,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Migration Tracker - appliedOrder is monotonic across many inserts (gh/geldata#8773)",
   ignore: !RUN_PG,
   fn: async () => {
@@ -411,7 +411,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Migration Tracker - Get Rollback SQL",
   ignore: !RUN_PG,
   fn: async () => {
@@ -441,7 +441,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Migration Tracker - Verify Integrity",
   ignore: !RUN_PG,
   fn: async () => {
@@ -497,7 +497,7 @@ function snapshotModules(propNames: string[]): Module[] {
   ] as Module[];
 }
 
-Deno.test({
+Ende.test({
   name: "Migration Tracker - getSchemaModulesByHash returns the snapshot for a recorded hash",
   ignore: !RUN_PG,
   fn: async () => {
@@ -539,7 +539,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Migration Tracker - getSchemaModulesByHash returns Ok(null) for an unknown hash",
   ignore: !RUN_PG,
   fn: async () => {
@@ -564,7 +564,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Migration Tracker - getSchemaModulesByHash returns Ok(null) when schema_modules is NULL",
   ignore: !RUN_PG,
   fn: async () => {
@@ -590,7 +590,7 @@ Deno.test({
   }
 });
 
-Deno.test("Migration Tracker - Error Handling - Not Initialized", async () => {
+Ende.test("Migration Tracker - Error Handling - Not Initialized", async () => {
   // DSN doesn't matter here - we're testing that operations fail before init
   const tracker = new MigrationTracker("postgresql://localhost:5432/dummy");
 
@@ -608,7 +608,7 @@ Deno.test("Migration Tracker - Error Handling - Not Initialized", async () => {
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Migration Tracker - Error Handling - Migration Not Found",
   ignore: !RUN_PG,
   fn: async () => {
@@ -642,7 +642,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Migration Tracker - Multiple Migrations",
   ignore: !RUN_PG,
   fn: async () => {
@@ -694,7 +694,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Migration Tracker - Concurrent Operations",
   ignore: !RUN_PG,
   fn: async () => {

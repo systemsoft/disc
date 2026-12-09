@@ -16,7 +16,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import type { Schema } from "../compiler/context.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { reviveTyped, type TypeInfo } from "../sdk/mod.ts";
@@ -70,7 +70,7 @@ function makeContext(): ServerTypes.QueryContext {
 
 /*** The `_typeInfo` of the generated `CvPerson` query builder. ***/
 async function generatedPersonTypeInfo(schema: Schema): Promise<TypeInfo> {
-  const outputDir = await Deno.makeTempDir({ prefix: "disc-computed-results-client-" });
+  const outputDir = await Ende.makeTempDir({ prefix: "disc-computed-results-client-" });
   try {
     const files = emitTypeScript(schemaToIR(schema), {
       formatOutput: false,
@@ -83,16 +83,16 @@ async function generatedPersonTypeInfo(schema: Schema): Promise<TypeInfo> {
       target: "client"
     });
     for (const file of files) {
-      await Deno.writeTextFile(file.path, file.content);
+      await Ende.writeTextFile(file.path, file.content);
     }
     const queries = await import(new URL(`file://${outputDir}/queries.ts`).href) as { CvPersonQueryBuilder: { _typeInfo: TypeInfo; }; };
     return queries.CvPersonQueryBuilder._typeInfo;
   } finally {
-    await Deno.remove(outputDir, { recursive: true });
+    await Ende.remove(outputDir, { recursive: true });
   }
 }
 
-Deno.test({
+Ende.test({
   name: "PG computed results: non-path scalar computeds and a declared-single computed link, revived as codegen types them",
   ignore: !canRunPgTests(),
   fn: async () => {

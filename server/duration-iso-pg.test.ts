@@ -18,7 +18,7 @@
  * Requires PostgreSQL: set DISC_PG_TEST_URL or DISC_PG_AUTO=1.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { canRunPgTests, getTestDsn, makePool, resetTestDatabase } from "../tests/pg-test-harness.ts";
@@ -188,7 +188,7 @@ const GEL_SCALARS: [string, unknown][] = [
   [`select 1.5 is anyreal`, true]
 ];
 
-Deno.test({
+Ende.test({
   name: "PG durations: output is Gel's ISO 8601 text",
   ignore: !canRunPgTests(),
   fn: async t => {

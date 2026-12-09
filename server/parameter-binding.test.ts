@@ -13,7 +13,7 @@
  * No PostgreSQL: a recording pool captures the SQL and the bind values.
  */
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { EdgeQLProtocolHandler } from "./edgeql-protocol.ts";
 import * as Types from "./types.ts";
@@ -64,7 +64,7 @@ function boundTo(call: RecordedCall, column: string): unknown {
 
 const TWO_PARAMS = "select User { name } filter .name = <str>$a and .email = <str>$b";
 
-Deno.test("parameter binding - variables bind by name whatever their key order, on a cache miss and on a cache hit", async () => {
+Ende.test("parameter binding - variables bind by name whatever their key order, on a cache miss and on a cache hit", async () => {
   const { calls, handler } = makeHandler();
 
   // Round 1 compiles; round 2 is a compiled-query cache hit. Both send the
@@ -82,7 +82,7 @@ Deno.test("parameter binding - variables bind by name whatever their key order, 
   assertEquals(calls.length, 2);
 });
 
-Deno.test("parameter binding - a parameter used twice is bound once", async () => {
+Ende.test("parameter binding - a parameter used twice is bound once", async () => {
   const { calls, handler } = makeHandler();
   const response = await handler.handleRequest({
     query: "select User { name } filter .name = <str>$n or .email = <str>$n limit <int64>$l",
@@ -96,7 +96,7 @@ Deno.test("parameter binding - a parameter used twice is bound once", async () =
   assertEquals([...call.params].sort(), [5, "N"]);
 });
 
-Deno.test("parameter binding - numeric positional parameters keep their own index", async () => {
+Ende.test("parameter binding - numeric positional parameters keep their own index", async () => {
   const { calls, handler } = makeHandler();
   const response = await handler.handleRequest({
     query: "select User { name } filter .name = <str>$0 and .email = <str>$1",
@@ -107,7 +107,7 @@ Deno.test("parameter binding - numeric positional parameters keep their own inde
   assertEquals(calls.at(-1)!.params, ["A", "B"]);
 });
 
-Deno.test("parameter binding - an explicit null is a value, not a missing variable", async () => {
+Ende.test("parameter binding - an explicit null is a value, not a missing variable", async () => {
   const { calls, handler } = makeHandler();
   const response = await handler.handleRequest({ query: TWO_PARAMS, variables: { a: null, b: "B" } }, makeContext());
 
@@ -115,7 +115,7 @@ Deno.test("parameter binding - an explicit null is a value, not a missing variab
   assertEquals(boundTo(calls.at(-1)!, "name"), null);
 });
 
-Deno.test("parameter binding - a missing variable is rejected by name, on a cache miss and on a cache hit", async () => {
+Ende.test("parameter binding - a missing variable is rejected by name, on a cache miss and on a cache hit", async () => {
   const { calls, handler } = makeHandler();
 
   for (const round of ["cache miss", "cache hit"]) {
@@ -129,7 +129,7 @@ Deno.test("parameter binding - a missing variable is rejected by name, on a cach
   assertEquals(calls.length, 0, "nothing may reach the database");
 });
 
-Deno.test("parameter binding - no variables object at all names the first missing parameter", async () => {
+Ende.test("parameter binding - no variables object at all names the first missing parameter", async () => {
   const { calls, handler } = makeHandler();
   const response = await handler.handleRequest({ query: TWO_PARAMS }, makeContext());
 
@@ -137,7 +137,7 @@ Deno.test("parameter binding - no variables object at all names the first missin
   assertEquals(calls.length, 0);
 });
 
-Deno.test("parameter binding - an extra variable is rejected by name, on a cache miss and on a cache hit", async () => {
+Ende.test("parameter binding - an extra variable is rejected by name, on a cache miss and on a cache hit", async () => {
   const { calls, handler } = makeHandler();
 
   for (const round of ["cache miss", "cache hit"]) {
@@ -150,7 +150,7 @@ Deno.test("parameter binding - an extra variable is rejected by name, on a cache
   assertEquals(calls.length, 0, "nothing may reach the database");
 });
 
-Deno.test("parameter binding - an <optional T> parameter may be absent and binds as null, on a cache miss and on a cache hit", async () => {
+Ende.test("parameter binding - an <optional T> parameter may be absent and binds as null, on a cache miss and on a cache hit", async () => {
   const { calls, handler } = makeHandler();
   const query = "select User { name } filter .name = <str>$a and .email ?= <optional str>$b";
 
@@ -165,7 +165,7 @@ Deno.test("parameter binding - an <optional T> parameter may be absent and binds
   }
 });
 
-Deno.test("parameter binding - a query without parameters accepts no variables and an empty object", async () => {
+Ende.test("parameter binding - a query without parameters accepts no variables and an empty object", async () => {
   const { calls, handler } = makeHandler();
 
   assertEquals((await handler.handleRequest({ query: "select User { name }" }, makeContext())).errors, undefined);

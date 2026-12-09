@@ -9,7 +9,7 @@
  * during development they come straight from the filesystem.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { createUiAssetHandler, getUiContentType } from "./ui-assets.ts";
 
 // Asset-serving tests need the on-disk SvelteKit build under
@@ -22,50 +22,50 @@ import { createUiAssetHandler, getUiContentType } from "./ui-assets.ts";
 //   deno test --allow-all server/ui-assets.test.ts
 const UI_BUILD_AVAILABLE = await (async () => {
   try {
-    await Deno.stat(new URL("../ui/build/index.html", import.meta.url));
+    await Ende.stat(new URL("../ui/build/index.html", import.meta.url));
     return true;
   } catch {
     return false;
   }
 })();
 
-Deno.test("getUiContentType - HTML", () => {
+Ende.test("getUiContentType - HTML", () => {
   assertEquals(getUiContentType("index.html"), "text/html; charset=utf-8");
 });
 
-Deno.test("getUiContentType - JS", () => {
+Ende.test("getUiContentType - JS", () => {
   assertEquals(
     getUiContentType("app.js"),
     "application/javascript; charset=utf-8"
   );
 });
 
-Deno.test("getUiContentType - CSS", () => {
+Ende.test("getUiContentType - CSS", () => {
   assertEquals(getUiContentType("style.css"), "text/css; charset=utf-8");
 });
 
-Deno.test("getUiContentType - SVG", () => {
+Ende.test("getUiContentType - SVG", () => {
   assertEquals(getUiContentType("logo.svg"), "image/svg+xml");
 });
 
-Deno.test("getUiContentType - JSON", () => {
+Ende.test("getUiContentType - JSON", () => {
   assertEquals(
     getUiContentType("version.json"),
     "application/json; charset=utf-8"
   );
 });
 
-Deno.test("getUiContentType - unknown extension defaults to octet-stream", () => {
+Ende.test("getUiContentType - unknown extension defaults to octet-stream", () => {
   assertEquals(getUiContentType("file.xyz"), "application/octet-stream");
 });
 
-Deno.test("createUiAssetHandler - returns null for non-/ui paths", async () => {
+Ende.test("createUiAssetHandler - returns null for non-/ui paths", async () => {
   const handler = createUiAssetHandler();
   const res = await handler(new Request("http://localhost/health"));
   assertEquals(res, null);
 });
 
-Deno.test({
+Ende.test({
   name: "createUiAssetHandler - serves index.html on /ui",
   ignore: !UI_BUILD_AVAILABLE,
   fn: async () => {
@@ -76,7 +76,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "createUiAssetHandler - serves index.html on /ui/",
   ignore: !UI_BUILD_AVAILABLE,
   fn: async () => {
@@ -91,7 +91,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "createUiAssetHandler - SPA fallback returns index.html for unknown route",
   ignore: !UI_BUILD_AVAILABLE,
   fn: async () => {
@@ -104,7 +104,7 @@ Deno.test({
   }
 });
 
-Deno.test("createUiAssetHandler - 404 for unknown asset with file extension", async () => {
+Ende.test("createUiAssetHandler - 404 for unknown asset with file extension", async () => {
   // Doesn't need the build — exercises the manifest-miss path which
   // returns 404 regardless of whether real bytes exist on disk.
   const handler = createUiAssetHandler();
@@ -112,7 +112,7 @@ Deno.test("createUiAssetHandler - 404 for unknown asset with file extension", as
   assertEquals(res?.status, 404);
 });
 
-Deno.test({
+Ende.test({
   name: "createUiAssetHandler - immutable cache header for /_app/ assets",
   ignore: !UI_BUILD_AVAILABLE,
   fn: async () => {

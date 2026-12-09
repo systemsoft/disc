@@ -14,7 +14,7 @@
  * Real-PG coverage lives in `server/enum-array-params-pg.test.ts`.
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { SQLCodeGenerator } from "./codegen.ts";
@@ -63,12 +63,12 @@ function compile(edgeql: string, sdl = SDL): string {
   return new SQLCodeGenerator().generate(result.value).replace(/\s+/g, " ");
 }
 
-Deno.test("enum cast - <array<Enum>> casts to the enum array type", () => {
+Ende.test("enum cast - <array<Enum>> casts to the enum array type", () => {
   assertStringIncludes(compile("select <array<Priority>>$p"), "CAST($1 AS disc_enum_priority[])");
   assertStringIncludes(compile("select <array<default::Priority>>$p"), "CAST($1 AS disc_enum_priority[])");
 });
 
-Deno.test("enum cast - a multi enum property is assigned from array_unpack(<array<Enum>>$x)", () => {
+Ende.test("enum cast - a multi enum property is assigned from array_unpack(<array<Enum>>$x)", () => {
   assertStringIncludes(
     compile("insert Task { title := <str>$title, tags := array_unpack(<array<Priority>>$tags) }"),
     "CAST($2 AS disc_enum_priority[])"
@@ -79,14 +79,14 @@ Deno.test("enum cast - a multi enum property is assigned from array_unpack(<arra
   );
 });
 
-Deno.test("enum cast - filter by an enum array parameter", () => {
+Ende.test("enum cast - filter by an enum array parameter", () => {
   assertStringIncludes(
     compile("select Task { title } filter .status in array_unpack(<array<Status>>$s)"),
     "CAST($1 AS disc_enum_status[])"
   );
 });
 
-Deno.test("enum cast - same-named enums: the non-default one gets a module-qualified type", () => {
+Ende.test("enum cast - same-named enums: the non-default one gets a module-qualified type", () => {
   assertStringIncludes(compile("select <Status>$s"), "CAST($1 AS disc_enum_status)");
   assertStringIncludes(compile("select <default::Status>$s"), "CAST($1 AS disc_enum_status)");
   assertStringIncludes(compile("select <agents::Status>$s"), "CAST($1 AS disc_enum_agents__status)");
@@ -95,11 +95,11 @@ Deno.test("enum cast - same-named enums: the non-default one gets a module-quali
   assertStringIncludes(compile("select Status"), "enum_range(NULL::disc_enum_status)");
 });
 
-Deno.test("enum cast - `with module` resolves a bare enum name in that module first", () => {
+Ende.test("enum cast - `with module` resolves a bare enum name in that module first", () => {
   assertStringIncludes(compile("with module agents select <Status>$s"), "CAST($1 AS disc_enum_agents__status)");
 });
 
-Deno.test("enum cast - a property's bare enum type resolves in its own module", () => {
+Ende.test("enum cast - a property's bare enum type resolves in its own module", () => {
   const agent = schema().types.get("agents::Agent")!;
   assertEquals(agent.properties.get("status")!.edgeqlType, "agents::Status");
   assertEquals(agent.properties.get("states")!.edgeqlType, "agents::Status");
@@ -117,7 +117,7 @@ Deno.test("enum cast - a property's bare enum type resolves in its own module", 
   );
 });
 
-Deno.test("enum cast - an enum whose name no other enum shares keeps disc_enum_<name>", () => {
+Ende.test("enum cast - an enum whose name no other enum shares keeps disc_enum_<name>", () => {
   assertStringIncludes(compile("select <agents::Mood>$m"), "CAST($1 AS disc_enum_mood)");
   assertStringIncludes(compile("select <array<Mood>>$m"), "CAST($1 AS disc_enum_mood[])");
 });

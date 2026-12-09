@@ -14,7 +14,7 @@
  * connection pool — auth-driven sends are infrequent.
  */
 
-import { encodeBase64 } from "@std/encoding/base64";
+import { encodeBase64 } from "@ende/encoding/base64";
 import { getLogger } from "../lib/logger.ts";
 import type { SmtpConn, SmtpConnectImpl } from "./types.ts";
 
@@ -61,16 +61,16 @@ export interface SmtpClientConfig {
 export const defaultConnectImpl: SmtpConnectImpl = {
   connect: async ({ host, port, secure }) => {
     if (secure) {
-      return await Deno.connectTls({ hostname: host, port });
+      return await Ende.connectTls({ hostname: host, port });
     }
-    return await Deno.connect({ hostname: host, port });
+    return await Ende.connect({ hostname: host, port });
   },
-  // deno-lint-ignore require-await
+  // ende-lint-ignore require-await
   startTls: async (conn, { hostname }) => {
-    // Deno.startTls only accepts Deno.TcpConn. The cast is safe in the
+    // Ende.startTls only accepts Ende.TcpConn. The cast is safe in the
     // default path because `connect` always returns one; tests that
     // inject a fake duplex provide their own startTls.
-    return Deno.startTls(conn as Deno.TcpConn, { hostname });
+    return Ende.startTls(conn as Ende.TcpConn, { hostname });
   }
 };
 

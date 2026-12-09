@@ -5,7 +5,7 @@
  * Tests for ON CONFLICT DO UPDATE (UPSERT) compilation
  */
 
-import { assert, assertEquals, assertStringIncludes, assertThrows } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes, assertThrows } from "@ende/assert";
 import type { AccessContext } from "../access/types.ts";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { DDLGenerator } from "../migration/ddl.ts";
@@ -30,7 +30,7 @@ function compileEdgeQL(source: string): string {
   return codegen.generate(result.value);
 }
 
-Deno.test("UPSERT - simple upsert with single SET column", () => {
+Ende.test("UPSERT - simple upsert with single SET column", () => {
   const source = `
     INSERT User {
       name := "Ada",
@@ -74,7 +74,7 @@ Deno.test("UPSERT - simple upsert with single SET column", () => {
   );
 });
 
-Deno.test("UPSERT - multi-column SET", () => {
+Ende.test("UPSERT - multi-column SET", () => {
   const source = `
     INSERT User {
       name := "Billie",
@@ -118,7 +118,7 @@ Deno.test("UPSERT - multi-column SET", () => {
   }
 });
 
-Deno.test("UPSERT - with Post type conflict on title", () => {
+Ende.test("UPSERT - with Post type conflict on title", () => {
   const source = `
     INSERT Post {
       title := "Test",
@@ -152,7 +152,7 @@ Deno.test("UPSERT - with Post type conflict on title", () => {
   );
 });
 
-Deno.test("UPSERT - DO NOTHING still works (regression)", () => {
+Ende.test("UPSERT - DO NOTHING still works (regression)", () => {
   const source = `
     INSERT User {
       name := "Test",
@@ -184,7 +184,7 @@ Deno.test("UPSERT - DO NOTHING still works (regression)", () => {
   );
 });
 
-Deno.test("UPSERT - conflict target column is included", () => {
+Ende.test("UPSERT - conflict target column is included", () => {
   const source = `
     INSERT User {
       name := "Cher",
@@ -216,43 +216,43 @@ function oneLine(source: string): string {
   return compileEdgeQL(source).replace(/\s+/g, " ");
 }
 
-Deno.test("UNLESS CONFLICT - composite target of a link and a property", () => {
+Ende.test("UNLESS CONFLICT - composite target of a link and a property", () => {
   const sql = oneLine(`insert Post { title := "t", body := "b", author := <uuid>$a } unless conflict on ((.author, .title))`);
 
   assertStringIncludes(sql, "ON CONFLICT (author_id, title) DO NOTHING");
 });
 
-Deno.test("UNLESS CONFLICT - composite target keeps declaration order", () => {
+Ende.test("UNLESS CONFLICT - composite target keeps declaration order", () => {
   const sql = oneLine(`insert Post { title := "t", body := "b", author := <uuid>$a } unless conflict on ((.title, .author))`);
 
   assertStringIncludes(sql, "ON CONFLICT (title, author_id) DO NOTHING");
 });
 
-Deno.test("UNLESS CONFLICT - single-parenthesized tuple target", () => {
+Ende.test("UNLESS CONFLICT - single-parenthesized tuple target", () => {
   const sql = oneLine(`insert Post { title := "t", body := "b", author := <uuid>$a } unless conflict on (.author, .title)`);
 
   assertStringIncludes(sql, "ON CONFLICT (author_id, title) DO NOTHING");
 });
 
-Deno.test("UNLESS CONFLICT - a single link target is its FK column", () => {
+Ende.test("UNLESS CONFLICT - a single link target is its FK column", () => {
   const sql = oneLine(`insert Post { title := "t", body := "b", author := <uuid>$a } unless conflict on .author`);
 
   assertStringIncludes(sql, "ON CONFLICT (author_id) DO NOTHING");
 });
 
-Deno.test("UNLESS CONFLICT - a property target uses its column name", () => {
+Ende.test("UNLESS CONFLICT - a property target uses its column name", () => {
   const sql = oneLine(`insert Post { title := "t", body := "b" } unless conflict on ((.createdAt, .title))`);
 
   assertStringIncludes(sql, "ON CONFLICT (created_at, title) DO NOTHING");
 });
 
-Deno.test("UNLESS CONFLICT - bare form (no target) is unchanged", () => {
+Ende.test("UNLESS CONFLICT - bare form (no target) is unchanged", () => {
   const sql = oneLine(`insert Post { title := "t", body := "b" } unless conflict`);
 
   assertStringIncludes(sql, "ON CONFLICT DO NOTHING");
 });
 
-Deno.test("UPSERT - else-update filter becomes DO UPDATE … WHERE", () => {
+Ende.test("UPSERT - else-update filter becomes DO UPDATE … WHERE", () => {
   // Regression: the filter was dropped, so the conflicting row was updated
   // even when the filter excluded it.
   const sql = oneLine(`
@@ -264,13 +264,13 @@ Deno.test("UPSERT - else-update filter becomes DO UPDATE … WHERE", () => {
   assertStringIncludes(sql, "ON CONFLICT (email) DO UPDATE SET age = 1 WHERE users.age IS NULL RETURNING *");
 });
 
-Deno.test("UPSERT - else-update without a filter has no WHERE", () => {
+Ende.test("UPSERT - else-update without a filter has no WHERE", () => {
   const sql = oneLine(`insert User { name := "a", email := "e" } unless conflict on .email else (update User set { age := 1 })`);
 
   assertStringIncludes(sql, "DO UPDATE SET age = 1 RETURNING *");
 });
 
-Deno.test("UPSERT - paths in else-update set and filter qualify with the target table", () => {
+Ende.test("UPSERT - paths in else-update set and filter qualify with the target table", () => {
   // Regression: `.age` compiled to a bare `age`, which Postgres rejects in
   // ON CONFLICT … DO UPDATE as ambiguous between the row and `excluded`.
   const sql = oneLine(`
@@ -282,7 +282,7 @@ Deno.test("UPSERT - paths in else-update set and filter qualify with the target 
   assertStringIncludes(sql, "DO UPDATE SET age = users.age + 1, name = users.name || '!' WHERE users.age < 10");
 });
 
-Deno.test("UPSERT - composite target emits ON CONFLICT (c1, c2) DO UPDATE SET", () => {
+Ende.test("UPSERT - composite target emits ON CONFLICT (c1, c2) DO UPDATE SET", () => {
   const sql = oneLine(`
     insert Post { title := "t", body := "b", author := <uuid>$a }
     unless conflict on ((.author, .title))
@@ -292,7 +292,7 @@ Deno.test("UPSERT - composite target emits ON CONFLICT (c1, c2) DO UPDATE SET", 
   assertStringIncludes(sql, "ON CONFLICT (author_id, title) DO UPDATE SET body = 'b2'");
 });
 
-Deno.test("UNLESS CONFLICT - an unknown target is a compile error", () => {
+Ende.test("UNLESS CONFLICT - an unknown target is a compile error", () => {
   assertThrows(
     () => compileEdgeQL(`insert Post { title := "t", body := "b" } unless conflict on .nope`),
     Error,
@@ -305,7 +305,7 @@ Deno.test("UNLESS CONFLICT - an unknown target is a compile error", () => {
   );
 });
 
-Deno.test("UPSERT - an unknown target is a compile error, never a targetless DO UPDATE", () => {
+Ende.test("UPSERT - an unknown target is a compile error, never a targetless DO UPDATE", () => {
   assertThrows(
     () => compileEdgeQL(`insert Post { title := "t", body := "b" } unless conflict on ((.author, .nope)) else (update Post set { body := "x" })`),
     Error,
@@ -313,7 +313,7 @@ Deno.test("UPSERT - an unknown target is a compile error, never a targetless DO 
   );
 });
 
-Deno.test("UNLESS CONFLICT - a multi link cannot be a conflict target", () => {
+Ende.test("UNLESS CONFLICT - a multi link cannot be a conflict target", () => {
   assertThrows(
     () => compileEdgeQL(`insert User { name := "n", email := "e" } unless conflict on .posts`),
     Error,
@@ -321,7 +321,7 @@ Deno.test("UNLESS CONFLICT - a multi link cannot be a conflict target", () => {
   );
 });
 
-Deno.test("UNLESS CONFLICT - a multi-step path or an expression cannot be a conflict target", () => {
+Ende.test("UNLESS CONFLICT - a multi-step path or an expression cannot be a conflict target", () => {
   assertThrows(
     () => compileEdgeQL(`insert Post { title := "t", body := "b" } unless conflict on .author.id`),
     Error,
@@ -353,7 +353,7 @@ async function gitForge(): Promise<Fixture> {
   if (!cachedFixture) {
     const manager = new SchemaManager({ dryRun: true });
     await manager.initialize();
-    const parsed = manager.parseSDL(await Deno.readTextFile(FIXTURE_URL));
+    const parsed = manager.parseSDL(await Ende.readTextFile(FIXTURE_URL));
     if (!parsed.ok) {
       throw new Error(`Failed to parse fixture: ${parsed.error.message}`);
     }
@@ -406,7 +406,7 @@ const BARE_Q3 = "insert GitRef { program := <Program><uuid>$p, name := <str>$n, 
 const PROGRAM_CAST =
   "disc_object_cast\\(CAST\\(\\$1 AS uuid\\), EXISTS \\( SELECT (program_\\d+)\\.id FROM program AS \\1 WHERE \\1\\.id = CAST\\(\\$1 AS uuid\\) \\), 'default::Program'\\)";
 
-Deno.test("git-forge Q3 (bare) - <Program><uuid>$p is the uuid, checked, and the conflict target is (program_id, name)", async () => {
+Ende.test("git-forge Q3 (bare) - <Program><uuid>$p is the uuid, checked, and the conflict target is (program_id, name)", async () => {
   const sql = await compileGitForge(BARE_Q3);
 
   assert(
@@ -419,7 +419,7 @@ Deno.test("git-forge Q3 (bare) - <Program><uuid>$p is the uuid, checked, and the
   );
 });
 
-Deno.test("git-forge Q3 (bare) - program := (select Program filter .id = <uuid>$p)", async () => {
+Ende.test("git-forge Q3 (bare) - program := (select Program filter .id = <uuid>$p)", async () => {
   const sql = await compileGitForge(
     "insert GitRef { program := (select Program filter .id = <uuid>$p), name := <str>$n, target := <str>$t } unless conflict on ((.program, .name))"
   );
@@ -428,7 +428,7 @@ Deno.test("git-forge Q3 (bare) - program := (select Program filter .id = <uuid>$
   assertStringIncludes(sql, "ON CONFLICT (program_id, name) DO NOTHING RETURNING *");
 });
 
-Deno.test("git-forge - every composite conflict target matches the unique index the migration creates", async () => {
+Ende.test("git-forge - every composite conflict target matches the unique index the migration creates", async () => {
   const { ddl } = await gitForge();
   const cases = [
     { index: "git_ref (program_id, name)", query: BARE_Q3 },
@@ -451,20 +451,20 @@ Deno.test("git-forge - every composite conflict target matches the unique index 
   }
 });
 
-Deno.test("object-type cast - module-qualified type name", async () => {
+Ende.test("object-type cast - module-qualified type name", async () => {
   const sql = await compileGitForge("insert GitRef { program := <default::Program><uuid>$p, name := 'n', target := 't' }");
 
   assert(new RegExp(`VALUES \\(${PROGRAM_CAST}, 'n', 't'\\)`).test(sql), sql);
 });
 
-Deno.test("object-type cast - .link = <Type><uuid>$x in a select filter compares the FK column", async () => {
+Ende.test("object-type cast - .link = <Type><uuid>$x in a select filter compares the FK column", async () => {
   const sql = await compileGitForge("select GitRef { name } filter .program = <Program><uuid>$p");
 
   assert(new RegExp(`WHERE gitref_\\d+\\.program_id = ${PROGRAM_CAST}`).test(sql), sql);
   assert(!/AS Program\)/i.test(sql), sql);
 });
 
-Deno.test("object-type cast - .link = <Type><uuid>$x in update and delete filters compares the FK column", async () => {
+Ende.test("object-type cast - .link = <Type><uuid>$x in update and delete filters compares the FK column", async () => {
   const update = await compileGitForge("update GitRef filter .program = <Program><uuid>$p and .name = <str>$n set { target := <str>$t }");
   const remove = await compileGitForge("delete GitRef filter .program = <Program><uuid>$p");
 
@@ -472,13 +472,13 @@ Deno.test("object-type cast - .link = <Type><uuid>$x in update and delete filter
   assert(new RegExp(`WHERE git_ref\\.program_id = ${PROGRAM_CAST} RETURNING`).test(remove), remove);
 });
 
-Deno.test("object-type cast - an unknown type is a compile error naming it", async () => {
+Ende.test("object-type cast - an unknown type is a compile error naming it", async () => {
   const message = await compileError("insert GitRef { program := <Progam><uuid>$p, name := 'n', target := 't' }");
 
   assertStringIncludes(message, "Unknown type 'Progam'");
 });
 
-Deno.test("UPSERT - composite target on a type with a row-level update policy updates only rows the policies allow (S12)", async () => {
+Ende.test("UPSERT - composite target on a type with a row-level update policy updates only rows the policies allow (S12)", async () => {
   const upsert = "insert Doc { owner_id := 'me', title := 't' } unless conflict on ((.owner_id, .title)) else (update Doc set { title := 'u' })";
 
   // The conflicting row is updated only when the select and update policies allow it,

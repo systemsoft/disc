@@ -1,10 +1,10 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { parseConnectionString, replaceDsnDatabase } from "./database.ts";
 
-Deno.test("parseConnectionString - TCP DSN", () => {
+Ende.test("parseConnectionString - TCP DSN", () => {
   const result = parseConnectionString(
     "postgresql://myuser:mypass@localhost:5432/mydb"
   );
@@ -16,7 +16,7 @@ Deno.test("parseConnectionString - TCP DSN", () => {
   assertEquals(result.host_type, undefined);
 });
 
-Deno.test("parseConnectionString - TCP DSN without password", () => {
+Ende.test("parseConnectionString - TCP DSN without password", () => {
   const result = parseConnectionString(
     "postgresql://disc@localhost:5432/disc_dev"
   );
@@ -27,7 +27,7 @@ Deno.test("parseConnectionString - TCP DSN without password", () => {
   assertEquals(result.database, "disc_dev");
 });
 
-Deno.test("parseConnectionString - Unix socket DSN", () => {
+Ende.test("parseConnectionString - Unix socket DSN", () => {
   const result = parseConnectionString(
     "postgresql://disc@/disc-project?host=/Users/me/.disc/instances/disc-project/socket"
   );
@@ -41,7 +41,7 @@ Deno.test("parseConnectionString - Unix socket DSN", () => {
   assertEquals(result.host_type, "socket");
 });
 
-Deno.test("parseConnectionString - Unix socket DSN with password", () => {
+Ende.test("parseConnectionString - Unix socket DSN with password", () => {
   const result = parseConnectionString(
     "postgresql://disc:secret@/mydb?host=/tmp"
   );
@@ -52,7 +52,7 @@ Deno.test("parseConnectionString - Unix socket DSN with password", () => {
   assertEquals(result.host_type, "socket");
 });
 
-Deno.test("replaceDsnDatabase - TCP DSN", () => {
+Ende.test("replaceDsnDatabase - TCP DSN", () => {
   const result = replaceDsnDatabase(
     "postgresql://user:pass@localhost:5432/mydb",
     "other"
@@ -60,7 +60,7 @@ Deno.test("replaceDsnDatabase - TCP DSN", () => {
   assertEquals(result, "postgresql://user:pass@localhost:5432/other");
 });
 
-Deno.test("replaceDsnDatabase - Unix socket DSN", () => {
+Ende.test("replaceDsnDatabase - Unix socket DSN", () => {
   const result = replaceDsnDatabase(
     "postgresql://disc@/disc-project?host=/tmp/socket",
     "postgres"

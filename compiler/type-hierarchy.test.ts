@@ -10,7 +10,7 @@
  * These tests construct TypeDef objects directly — no SDL parsing needed.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { getBuiltinFunctions } from "./builtin-functions.ts";
 import { getAllSubtypes, getTypeHierarchy } from "./context.ts";
 import type { Schema, TypeDef } from "./context.ts";
@@ -313,7 +313,7 @@ function createMultiLevelSchema(): Schema {
 // Tests
 // ---------------------------------------------------------------------------
 
-Deno.test("type hierarchy - parentTypes is populated correctly", () => {
+Ende.test("type hierarchy - parentTypes is populated correctly", () => {
   const schema = createHierarchySchema();
 
   const circle = schema.types.get("Circle")!;
@@ -326,7 +326,7 @@ Deno.test("type hierarchy - parentTypes is populated correctly", () => {
   assertEquals(shape.parentTypes, undefined);
 });
 
-Deno.test("type hierarchy - subtypes populated correctly (parent knows children)", () => {
+Ende.test("type hierarchy - subtypes populated correctly (parent knows children)", () => {
   const schema = createHierarchySchema();
 
   const shape = schema.types.get("Shape")!;
@@ -340,7 +340,7 @@ Deno.test("type hierarchy - subtypes populated correctly (parent knows children)
   assertEquals(rectangle.subtypes, undefined);
 });
 
-Deno.test("type hierarchy - abstract flag set correctly", () => {
+Ende.test("type hierarchy - abstract flag set correctly", () => {
   const schema = createHierarchySchema();
 
   const shape = schema.types.get("Shape")!;
@@ -350,7 +350,7 @@ Deno.test("type hierarchy - abstract flag set correctly", () => {
   assertEquals(circle.abstract, undefined);
 });
 
-Deno.test("type hierarchy - inherited properties merged into child", () => {
+Ende.test("type hierarchy - inherited properties merged into child", () => {
   const schema = createHierarchySchema();
 
   // Circle should have both its own "radius" and inherited "color"
@@ -367,7 +367,7 @@ Deno.test("type hierarchy - inherited properties merged into child", () => {
   assertEquals(rectangle.properties.has("height"), true);
 });
 
-Deno.test("type hierarchy - getAllSubtypes returns transitive subtypes", () => {
+Ende.test("type hierarchy - getAllSubtypes returns transitive subtypes", () => {
   const schema = createMultiLevelSchema();
 
   // Shape -> [Circle, Rectangle, Ellipse]
@@ -378,7 +378,7 @@ Deno.test("type hierarchy - getAllSubtypes returns transitive subtypes", () => {
   assertEquals(allSubs.length, 3);
 });
 
-Deno.test("type hierarchy - getTypeHierarchy returns ancestry chain", () => {
+Ende.test("type hierarchy - getTypeHierarchy returns ancestry chain", () => {
   const schema = createMultiLevelSchema();
 
   // Ellipse -> Circle -> Shape
@@ -394,7 +394,7 @@ Deno.test("type hierarchy - getTypeHierarchy returns ancestry chain", () => {
   assertEquals(shapeHierarchy, ["Shape"]);
 });
 
-Deno.test("type hierarchy - multi-level inheritance (grandparent -> parent -> child)", () => {
+Ende.test("type hierarchy - multi-level inheritance (grandparent -> parent -> child)", () => {
   const schema = createMultiLevelSchema();
 
   // Ellipse extends Circle extends Shape
@@ -421,7 +421,7 @@ Deno.test("type hierarchy - multi-level inheritance (grandparent -> parent -> ch
   assertEquals(rectSubs, []);
 });
 
-Deno.test("type hierarchy - child properties override parent properties", () => {
+Ende.test("type hierarchy - child properties override parent properties", () => {
   // Build a schema where child overrides a parent property
   const parent = makeTypeDef({
     name: "Base",

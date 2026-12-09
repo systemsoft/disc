@@ -142,8 +142,8 @@ export abstract class HttpServerBase {
   protected dataWatchRegistry?: DataWatchRegistry;
   protected rate_limiter?: RateLimiter;
   protected uiAssetHandler: UiAssetHandler;
-  private server?: Deno.HttpServer<Deno.NetAddr>;
-  private redirect_server?: Deno.HttpServer<Deno.NetAddr>;
+  private server?: Ende.HttpServer<Ende.NetAddr>;
+  private redirect_server?: Ende.HttpServer<Ende.NetAddr>;
   private tls_watcher?: import("./tls-reload.ts").TlsCertWatcher;
   /**
    * Cached leaf-certificate `notAfter` timestamp (unix epoch seconds).
@@ -154,7 +154,7 @@ export abstract class HttpServerBase {
   protected tls_not_after_unix?: number;
   private request_handler?: (
     request: Request,
-    info: Deno.ServeHandlerInfo
+    info: Ende.ServeHandlerInfo
   ) => Response | Promise<Response>;
   private cleanup_interval_ids: ReturnType<typeof setInterval>[] = [];
   protected startTime: Date;
@@ -224,17 +224,17 @@ export abstract class HttpServerBase {
       port: this.config.port
     });
 
-    const handler = (request: Request, info: Deno.ServeHandlerInfo): Response | Promise<Response> => {
+    const handler = (request: Request, info: Ende.ServeHandlerInfo): Response | Promise<Response> => {
       return this.handleRequest(request, info);
     };
 
     this.request_handler = handler;
 
     if (this.config.tls) {
-      const cert = await Deno.readTextFile(this.config.tls.certFile);
-      const key = await Deno.readTextFile(this.config.tls.keyFile);
+      const cert = await Ende.readTextFile(this.config.tls.certFile);
+      const key = await Ende.readTextFile(this.config.tls.keyFile);
 
-      this.server = Deno.serve({
+      this.server = Ende.serve({
         hostname: this.config.host,
         port: this.config.port,
         cert,
@@ -256,7 +256,7 @@ export abstract class HttpServerBase {
         this.tls_watcher.start();
       }
     } else {
-      this.server = Deno.serve({
+      this.server = Ende.serve({
         hostname: this.config.host,
         onListen() {
           /*** We already expose the path/port, we don’t need it again ***/
@@ -271,7 +271,7 @@ export abstract class HttpServerBase {
       const httpsPort = this.config.port;
       const host = this.config.host;
 
-      this.redirect_server = Deno.serve({
+      this.redirect_server = Ende.serve({
         hostname: host,
         port: redirectPort,
         handler: (request: Request) => {
@@ -334,7 +334,7 @@ export abstract class HttpServerBase {
     }
 
     if (this.server) {
-      // deno-lint-ignore no-console
+      // ende-lint-ignore no-console
       console.log("");
       log.info("Stopping Disc server");
       await this.server.shutdown();
@@ -362,8 +362,8 @@ export abstract class HttpServerBase {
     if (!this.config.tls) {
       throw new Error("reloadTls called but TLS is not configured");
     }
-    const cert = await Deno.readTextFile(this.config.tls.certFile);
-    const key = await Deno.readTextFile(this.config.tls.keyFile);
+    const cert = await Ende.readTextFile(this.config.tls.certFile);
+    const key = await Ende.readTextFile(this.config.tls.keyFile);
     await this.swapTlsListener(cert, key);
   }
 
@@ -374,7 +374,7 @@ export abstract class HttpServerBase {
     }
 
     const oldServer = this.server;
-    let newServer: Deno.HttpServer<Deno.NetAddr> | undefined;
+    let newServer: Ende.HttpServer<Ende.NetAddr> | undefined;
 
     try {
       // Drain old listener first — Deno can't bind two TLS listeners
@@ -384,7 +384,7 @@ export abstract class HttpServerBase {
         await oldServer.shutdown();
       }
 
-      newServer = Deno.serve({
+      newServer = Ende.serve({
         hostname: this.config.host,
         port: this.config.port,
         cert,
@@ -405,9 +405,9 @@ export abstract class HttpServerBase {
       // Best-effort recovery: try to restart with the *previous* cert
       // we know was valid.
       try {
-        const fallbackCert = await Deno.readTextFile(this.config.tls.certFile);
-        const fallbackKey = await Deno.readTextFile(this.config.tls.keyFile);
-        this.server = Deno.serve({
+        const fallbackCert = await Ende.readTextFile(this.config.tls.certFile);
+        const fallbackKey = await Ende.readTextFile(this.config.tls.keyFile);
+        this.server = Ende.serve({
           hostname: this.config.host,
           port: this.config.port,
           cert: fallbackCert,
@@ -508,11 +508,11 @@ export abstract class HttpServerBase {
   /**
    * Request dispatcher — implemented by `HttpServer` in
    * `server/http.ts`. Declared abstract here so `start()` can install
-   * it as the `Deno.serve` handler.
+   * it as the `Ende.serve` handler.
    */
   protected abstract handleRequest(
     request: Request,
-    info: Deno.ServeHandlerInfo
+    info: Ende.ServeHandlerInfo
   ): Promise<Response>;
 
   protected get_default_headers(contentType: string, request?: Request): Headers {
@@ -654,7 +654,7 @@ export abstract class HttpServerBase {
   }
 
   protected get_memory_stats(): Types.ServerStats["memoryUsage"] {
-    const memoryUsage = Deno.memoryUsage();
+    const memoryUsage = Ende.memoryUsage();
     return {
       heapUsed: memoryUsage.heapUsed,
       heapTotal: memoryUsage.heapTotal,

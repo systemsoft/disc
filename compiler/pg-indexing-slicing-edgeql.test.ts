@@ -14,7 +14,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assertEquals, assertRejects, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertRejects, assertStringIncludes } from "@ende/assert";
 import type { ConnectionPool } from "../lib/connection-pool.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { canRunPgTests, getTestDsn, makePool } from "../tests/pg-test-harness.ts";
@@ -95,7 +95,7 @@ async function failure(pool: ConnectionPool, schema: Schema, edgeql: string): Pr
   return { code: error.fields?.code, message: error.message };
 }
 
-Deno.test({
+Ende.test({
   name: "PG indexing-slicing: array slices take Gel's 0-based, end-exclusive, clamped bounds",
   ignore: !RUN_PG,
   fn: () =>
@@ -112,7 +112,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG indexing-slicing: slices of an array property and an array parameter",
   ignore: !RUN_PG,
   fn: () =>
@@ -124,7 +124,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG indexing-slicing: str and bytes slices keep working, with negative and out-of-range bounds",
   ignore: !RUN_PG,
   fn: () =>
@@ -140,7 +140,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG indexing-slicing: array, str and bytes indexes count from 0, a negative one from the end",
   ignore: !RUN_PG,
   fn: () =>
@@ -157,7 +157,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG indexing-slicing: an index past either end raises InvalidValueError, as Gel does",
   ignore: !RUN_PG,
   fn: () =>
@@ -181,7 +181,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG indexing-slicing: an element of an array of tuples, then its field",
   ignore: !RUN_PG,
   fn: () =>
@@ -195,7 +195,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG indexing-slicing: arrays of arrays, of different lengths, are values as Gel's are",
   ignore: !RUN_PG,
   fn: () =>
@@ -236,7 +236,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG indexing-slicing: a json index reads an array's element, a string's character, an object's value",
   ignore: !RUN_PG,
   fn: () =>
@@ -254,7 +254,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG indexing-slicing: a json index out of bounds, a missing key or a scalar raises InvalidValueError, as Gel does",
   ignore: !RUN_PG,
   fn: () =>

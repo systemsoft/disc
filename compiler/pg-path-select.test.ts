@@ -19,7 +19,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import type { ConnectionPool } from "../lib/connection-pool.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { canRunPgTests, getTestDsn, makePool } from "../tests/pg-test-harness.ts";
@@ -130,7 +130,7 @@ async function sorted(pool: ConnectionPool, schema: Schema, edgeql: string): Pro
   return (await values(pool, schema, edgeql)).map(value => JSON.stringify(value)).sort().map(value => JSON.parse(value));
 }
 
-Deno.test({
+Ende.test({
   name: "PG path select: a link path is the set of distinct linked objects",
   ignore: !RUN_PG,
   fn: () =>
@@ -152,7 +152,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG path select: filter, order by, offset and limit apply to the path's objects",
   ignore: !RUN_PG,
   fn: () =>
@@ -169,7 +169,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG path select: a backlink path is the set of objects linking to the source",
   ignore: !RUN_PG,
   fn: () =>
@@ -185,7 +185,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG path select: a path rooted at a with binding starts from the binding's objects",
   ignore: !RUN_PG,
   fn: () =>
@@ -198,7 +198,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG path select: aggregates over path sets",
   ignore: !RUN_PG,
   fn: () =>
@@ -219,7 +219,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG computed path: a path through multi links is an array per object",
   ignore: !RUN_PG,
   fn: () =>
@@ -244,7 +244,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG backlink sub-shape: the objects linking here, as an array of shaped objects",
   ignore: !RUN_PG,
   fn: () =>

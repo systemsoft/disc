@@ -1,14 +1,14 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-import { assertEquals } from "@std/assert";
-import { encodeHex } from "@std/encoding";
+import { assertEquals } from "@ende/assert";
+import { encodeHex } from "@ende/encoding";
 
 import { constantTimeEqual, hmac, hmacSha256, sha256, sha256Equal, sha256Hex } from "./crypto.ts";
 
 /*** sha256 ***/
 
-Deno.test("sha256 - hashes a string (NIST 'abc' vector)", async () => {
+Ende.test("sha256 - hashes a string (NIST 'abc' vector)", async () => {
   const digest = await sha256("abc");
   assertEquals(
     encodeHex(digest),
@@ -16,13 +16,13 @@ Deno.test("sha256 - hashes a string (NIST 'abc' vector)", async () => {
   );
 });
 
-Deno.test("sha256 - hashes Uint8Array input identically to string input", async () => {
+Ende.test("sha256 - hashes Uint8Array input identically to string input", async () => {
   const fromString = await sha256("abc");
   const fromBytes = await sha256(new TextEncoder().encode("abc"));
   assertEquals(fromString, fromBytes);
 });
 
-Deno.test("sha256 - returns a 32-byte Uint8Array", async () => {
+Ende.test("sha256 - returns a 32-byte Uint8Array", async () => {
   const digest = await sha256("");
   assertEquals(digest instanceof Uint8Array, true);
   assertEquals(digest.length, 32);
@@ -30,21 +30,21 @@ Deno.test("sha256 - returns a 32-byte Uint8Array", async () => {
 
 /*** sha256Hex ***/
 
-Deno.test("sha256Hex - empty input (NIST empty vector)", async () => {
+Ende.test("sha256Hex - empty input (NIST empty vector)", async () => {
   assertEquals(
     await sha256Hex(""),
     "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   );
 });
 
-Deno.test("sha256Hex - matches encodeHex(sha256(...))", async () => {
+Ende.test("sha256Hex - matches encodeHex(sha256(...))", async () => {
   const data = new Uint8Array([1, 2, 3, 255]);
   assertEquals(await sha256Hex(data), encodeHex(await sha256(data)));
 });
 
 /*** hmacSha256 ***/
 
-Deno.test("hmacSha256 - RFC 4231 test case 2 ('Jefe')", async () => {
+Ende.test("hmacSha256 - RFC 4231 test case 2 ('Jefe')", async () => {
   const sig = await hmacSha256("Jefe", "what do ya want for nothing?");
   assertEquals(
     encodeHex(sig),
@@ -52,7 +52,7 @@ Deno.test("hmacSha256 - RFC 4231 test case 2 ('Jefe')", async () => {
   );
 });
 
-Deno.test("hmacSha256 - accepts Uint8Array key and data", async () => {
+Ende.test("hmacSha256 - accepts Uint8Array key and data", async () => {
   const encoder = new TextEncoder();
   const fromStrings = await hmacSha256("Jefe", "what do ya want for nothing?");
   const fromBytes = await hmacSha256(
@@ -64,12 +64,12 @@ Deno.test("hmacSha256 - accepts Uint8Array key and data", async () => {
 
 /*** hmac (variable hash, used by TOTP) ***/
 
-Deno.test("hmac - SHA-1 (RFC 2202 test case 2)", async () => {
+Ende.test("hmac - SHA-1 (RFC 2202 test case 2)", async () => {
   const sig = await hmac("SHA-1", "Jefe", "what do ya want for nothing?");
   assertEquals(encodeHex(sig), "effcdf6ae5eb2fa2d27416d5f184df9c259a7c79");
 });
 
-Deno.test("hmac - SHA-512 (RFC 4231 test case 2)", async () => {
+Ende.test("hmac - SHA-512 (RFC 4231 test case 2)", async () => {
   const sig = await hmac("SHA-512", "Jefe", "what do ya want for nothing?");
   assertEquals(
     encodeHex(sig),
@@ -77,7 +77,7 @@ Deno.test("hmac - SHA-512 (RFC 4231 test case 2)", async () => {
   );
 });
 
-Deno.test("hmac - SHA-256 agrees with hmacSha256", async () => {
+Ende.test("hmac - SHA-256 agrees with hmacSha256", async () => {
   const viaGeneric = await hmac("SHA-256", "key", "data");
   const viaSpecific = await hmacSha256("key", "data");
   assertEquals(viaGeneric, viaSpecific);
@@ -85,33 +85,33 @@ Deno.test("hmac - SHA-256 agrees with hmacSha256", async () => {
 
 /*** constantTimeEqual / sha256Equal (service credential comparison) ***/
 
-Deno.test("constantTimeEqual - equal bytes compare equal", () => {
+Ende.test("constantTimeEqual - equal bytes compare equal", () => {
   assertEquals(constantTimeEqual(new Uint8Array([1, 2, 3]), new Uint8Array([1, 2, 3])), true);
 });
 
-Deno.test("constantTimeEqual - a single differing byte compares unequal", () => {
+Ende.test("constantTimeEqual - a single differing byte compares unequal", () => {
   assertEquals(constantTimeEqual(new Uint8Array([1, 2, 3]), new Uint8Array([1, 2, 4])), false);
 });
 
-Deno.test("constantTimeEqual - different lengths compare unequal without throwing", () => {
+Ende.test("constantTimeEqual - different lengths compare unequal without throwing", () => {
   assertEquals(constantTimeEqual(new Uint8Array([1, 2, 3]), new Uint8Array([1, 2])), false);
   assertEquals(constantTimeEqual(new Uint8Array([]), new Uint8Array([0])), false);
 });
 
-Deno.test("sha256Equal - same strings match", async () => {
+Ende.test("sha256Equal - same strings match", async () => {
   assertEquals(await sha256Equal("correct horse battery staple", "correct horse battery staple"), true);
 });
 
-Deno.test("sha256Equal - strings of the same length but different content do not match", async () => {
+Ende.test("sha256Equal - strings of the same length but different content do not match", async () => {
   assertEquals(await sha256Equal("aaaaaaaa", "aaaaaaab"), false);
 });
 
-Deno.test("sha256Equal - a prefix of the expected value does not match", async () => {
+Ende.test("sha256Equal - a prefix of the expected value does not match", async () => {
   assertEquals(await sha256Equal("secret-token-value", "secret-token"), false);
   assertEquals(await sha256Equal("secret-token", "secret-token-value"), false);
 });
 
-Deno.test("sha256Equal - two empty strings match only each other", async () => {
+Ende.test("sha256Equal - two empty strings match only each other", async () => {
   assertEquals(await sha256Equal("", ""), true);
   assertEquals(await sha256Equal("", "x"), false);
 });

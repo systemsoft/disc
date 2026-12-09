@@ -11,7 +11,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -72,21 +72,21 @@ function tsFile(suffix: string): string {
   return file.content;
 }
 
-Deno.test("codegen multi property - the TS type, insert and update shapes are arrays", () => {
+Ende.test("codegen multi property - the TS type, insert and update shapes are arrays", () => {
   const types = tsFile("types.ts");
   assertStringIncludes(types, "scopes?: string[] | null;");
   assertStringIncludes(types.slice(types.indexOf("interface TokenInsert")), "scopes?: string[];");
   assertStringIncludes(types.slice(types.indexOf("interface TokenUpdate")), "scopes?: string[];");
 });
 
-Deno.test("codegen multi property - a typed filter takes one element", () => {
+Ende.test("codegen multi property - a typed filter takes one element", () => {
   const types = tsFile("types.ts");
   const filter = types.slice(types.indexOf("interface TokenFilter {"));
   assert(/scopes\?: string \| \w+/.test(filter), filter.slice(0, 200));
   assertEquals(/scopes\?: string\[\]/.test(filter.slice(0, filter.indexOf("}"))), false);
 });
 
-Deno.test("codegen multi property - TS insert/update assign the array with array_unpack", () => {
+Ende.test("codegen multi property - TS insert/update assign the array with array_unpack", () => {
   const queries = tsFile("queries.ts");
   const start = queries.indexOf("class TokenQueryBuilder");
   const token = queries.slice(start, queries.indexOf("\n}\n", start));
@@ -97,7 +97,7 @@ Deno.test("codegen multi property - TS insert/update assign the array with array
   assertStringIncludes(token.slice(token.indexOf("_typeInfo")), `scopes: "<str>"`);
 });
 
-Deno.test("codegen multi property - the filter type info lists multi properties and multi links", () => {
+Ende.test("codegen multi property - the filter type info lists multi properties and multi links", () => {
   const queries = tsFile("queries.ts");
   const builder = (name: string): string => {
     const start = queries.indexOf(`class ${name}QueryBuilder`);
@@ -109,13 +109,13 @@ Deno.test("codegen multi property - the filter type info lists multi properties 
   assertEquals(builder("Plain").includes("multi:"), false);
 });
 
-Deno.test("codegen multi property - a type without multi properties keeps the plain template", () => {
+Ende.test("codegen multi property - a type without multi properties keeps the plain template", () => {
   const queries = tsFile("queries.ts");
   const plain = queries.slice(queries.indexOf("class PlainQueryBuilder"));
   assertEquals(plain.slice(0, plain.indexOf("\n}\n")).includes("_multiProperties"), false);
 });
 
-Deno.test("codegen multi property - Rust insert/update assign the array with array_unpack", () => {
+Ende.test("codegen multi property - Rust insert/update assign the array with array_unpack", () => {
   const lib = emitRust(schemaToIR(schema()), config("rust")).map(f => f.content).join("\n");
   assertStringIncludes(lib, `"scopes" => "<array<str>>",`);
   assertStringIncludes(lib, `fn is_multi_property(field: &str) -> bool {`);
@@ -123,7 +123,7 @@ Deno.test("codegen multi property - Rust insert/update assign the array with arr
   assertStringIncludes(lib, "pub scopes: Option<Vec<String>>");
 });
 
-Deno.test("codegen multi property - Go insert/update assign the array with array_unpack", () => {
+Ende.test("codegen multi property - Go insert/update assign the array with array_unpack", () => {
   const code = emitGo(schemaToIR(schema()), config("go")).map(f => f.content).join("\n");
   assertStringIncludes(code, `return "<array<str>>"`);
   assertStringIncludes(code, "isMultiProperty(field string) bool {");

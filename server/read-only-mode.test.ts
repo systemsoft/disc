@@ -6,7 +6,7 @@
  * Ports geldata/gel#5543 (gh/geldata#5524).
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { EdgeQLProtocolHandler } from "./edgeql-protocol.ts";
 import { SimpleEdgeQLProtocolHandler } from "./simple-edgeql-protocol.ts";
@@ -29,7 +29,7 @@ function makeContext(): QueryContext {
   };
 }
 
-Deno.test("readOnly=true — INSERT rejected with READ_ONLY_MODE", async () => {
+Ende.test("readOnly=true — INSERT rejected with READ_ONLY_MODE", async () => {
   const handler = new SimpleEdgeQLProtocolHandler({
     readOnly: true,
     dryRun: true
@@ -45,7 +45,7 @@ Deno.test("readOnly=true — INSERT rejected with READ_ONLY_MODE", async () => {
   assertEquals(result.errors?.[0].extensions?.queryKind, "InsertQuery");
 });
 
-Deno.test("readOnly=true — UPDATE rejected", async () => {
+Ende.test("readOnly=true — UPDATE rejected", async () => {
   const handler = new SimpleEdgeQLProtocolHandler({
     readOnly: true,
     dryRun: true
@@ -62,7 +62,7 @@ Deno.test("readOnly=true — UPDATE rejected", async () => {
   assertEquals(result.errors?.[0].extensions?.code, "READ_ONLY_MODE");
 });
 
-Deno.test("readOnly=true — DELETE rejected", async () => {
+Ende.test("readOnly=true — DELETE rejected", async () => {
   const handler = new SimpleEdgeQLProtocolHandler({
     readOnly: true,
     dryRun: true
@@ -79,7 +79,7 @@ Deno.test("readOnly=true — DELETE rejected", async () => {
   assertEquals(result.errors?.[0].extensions?.code, "READ_ONLY_MODE");
 });
 
-Deno.test("readOnly=true — SELECT proceeds (compiled, executed in dryRun)", async () => {
+Ende.test("readOnly=true — SELECT proceeds (compiled, executed in dryRun)", async () => {
   const handler = new SimpleEdgeQLProtocolHandler({
     readOnly: true,
     dryRun: true
@@ -97,7 +97,7 @@ Deno.test("readOnly=true — SELECT proceeds (compiled, executed in dryRun)", as
   assertEquals(hasReadOnlyError, false);
 });
 
-Deno.test("readOnly=false — INSERT not rejected by the read-only gate (default behavior)", async () => {
+Ende.test("readOnly=false — INSERT not rejected by the read-only gate (default behavior)", async () => {
   const handler = new SimpleEdgeQLProtocolHandler({ dryRun: true });
 
   const result = await handler.handleRequest(
@@ -124,7 +124,7 @@ const NESTED_WRITES = [
   "FOR n IN {'a'} UNION (WITH i := (INSERT User { name := n }) SELECT i)"
 ];
 
-Deno.test("readOnly=true — nested writes rejected by the simple handler", async () => {
+Ende.test("readOnly=true — nested writes rejected by the simple handler", async () => {
   const handler = new SimpleEdgeQLProtocolHandler({
     readOnly: true,
     dryRun: true
@@ -136,7 +136,7 @@ Deno.test("readOnly=true — nested writes rejected by the simple handler", asyn
   }
 });
 
-Deno.test("readOnly=true — nested writes rejected by the full handler", async () => {
+Ende.test("readOnly=true — nested writes rejected by the full handler", async () => {
   const manager = new SchemaManager({ dryRun: true });
   await manager.initialize();
   const parsed = manager.parseSDL("type User { required name: str; }");
@@ -156,7 +156,7 @@ Deno.test("readOnly=true — nested writes rejected by the full handler", async 
   }
 });
 
-Deno.test("readOnly=true — with-bound SELECT still proceeds on the full handler", async () => {
+Ende.test("readOnly=true — with-bound SELECT still proceeds on the full handler", async () => {
   const manager = new SchemaManager({ dryRun: true });
   await manager.initialize();
   const parsed = manager.parseSDL("type User { required name: str; }");

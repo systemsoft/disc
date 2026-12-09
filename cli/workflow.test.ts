@@ -9,7 +9,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 
 /*** IMPORT ------------------------------------------- ***/
 
@@ -29,7 +29,7 @@ import {
 
 /*** RUNTIME ------------------------------------------ ***/
 
-Deno.test("CLI Workflow - Complete project initialization", async () => {
+Ende.test("CLI Workflow - Complete project initialization", async () => {
   const console = new ConsoleCapture();
   const tempDir = await createTempDir();
 
@@ -50,7 +50,7 @@ Deno.test("CLI Workflow - Complete project initialization", async () => {
 
     /*** Verify project directory was created ***/
     const projectDir = `${tempDir}/${projectName}`;
-    const projectExists = await Deno.stat(projectDir).then(() => true).catch(() => false);
+    const projectExists = await Ende.stat(projectDir).then(() => true).catch(() => false);
     assert(projectExists, "Project directory should be created");
 
     /*** Verify essential files exist (canonical schema path: dbschema/default.disc) ***/
@@ -59,7 +59,7 @@ Deno.test("CLI Workflow - Complete project initialization", async () => {
       .then(() => true)
       .catch(() => false);
 
-    const configExists = await Deno.stat(`${projectDir}/deno.json`).then(() => true).catch(() => false);
+    const configExists = await Ende.stat(`${projectDir}/deno.json`).then(() => true).catch(() => false);
 
     const envExists = await Deno
       .stat(`${projectDir}/.env`)
@@ -76,7 +76,7 @@ Deno.test("CLI Workflow - Complete project initialization", async () => {
 });
 
 /*** Dry-run diffs against the database's applied schema, so it needs PostgreSQL. ***/
-Deno.test({ ignore: !canRunPgTests(), name: "CLI Workflow - Migration planning and execution" }, async () => {
+Ende.test({ ignore: !canRunPgTests(), name: "CLI Workflow - Migration planning and execution" }, async () => {
   const console = new ConsoleCapture();
   const tempDir = await createTempDir();
   const env = new EnvMock();
@@ -87,7 +87,7 @@ Deno.test({ ignore: !canRunPgTests(), name: "CLI Workflow - Migration planning a
     /*** Create a test schema file ***/
     const schemaFile = `${tempDir}/schema.disc`;
 
-    await Deno.writeTextFile(
+    await Ende.writeTextFile(
       schemaFile,
       dedent`
         module default {
@@ -125,7 +125,7 @@ Deno.test({ ignore: !canRunPgTests(), name: "CLI Workflow - Migration planning a
   }
 });
 
-Deno.test("CLI Workflow - Code generation", async () => {
+Ende.test("CLI Workflow - Code generation", async () => {
   const console = new ConsoleCapture();
   const tempDir = await createTempDir();
 
@@ -134,7 +134,7 @@ Deno.test("CLI Workflow - Code generation", async () => {
     const schemaFile = `${tempDir}/schema.disc`;
     const outputDir = `${tempDir}/generated`;
 
-    await Deno.writeTextFile(
+    await Ende.writeTextFile(
       schemaFile,
       dedent`
         module default {
@@ -166,7 +166,7 @@ Deno.test("CLI Workflow - Code generation", async () => {
   }
 });
 
-Deno.test("CLI Workflow - Server configuration", () => {
+Ende.test("CLI Workflow - Server configuration", () => {
   const console = new ConsoleCapture();
   const env = new EnvMock();
 
@@ -194,7 +194,7 @@ Deno.test("CLI Workflow - Server configuration", () => {
   }
 });
 
-Deno.test("CLI Workflow - Shell connection options", () => {
+Ende.test("CLI Workflow - Shell connection options", () => {
   /*** Verify ShellOptions interface accepts all expected fields without actually connecting to
        a database ***/
   const shellOptions: import("./shell.ts").ShellOptions = {
@@ -220,7 +220,7 @@ Deno.test("CLI Workflow - Shell connection options", () => {
   assertEquals(defaultOptions.execute, undefined);
 });
 
-Deno.test("CLI Workflow - Watch command setup", async () => {
+Ende.test("CLI Workflow - Watch command setup", async () => {
   const console = new ConsoleCapture();
   const tempDir = await createTempDir();
 
@@ -229,7 +229,7 @@ Deno.test("CLI Workflow - Watch command setup", async () => {
     const schemaFile = `${tempDir}/schema.disc`;
 
     /*** Create schema file ***/
-    await Deno.writeTextFile(
+    await Ende.writeTextFile(
       schemaFile,
       dedent`
         module default {
@@ -258,7 +258,7 @@ Deno.test("CLI Workflow - Watch command setup", async () => {
   }
 });
 
-Deno.test("CLI Workflow - Error handling for missing files", async () => {
+Ende.test("CLI Workflow - Error handling for missing files", async () => {
   const console = new ConsoleCapture();
   const tempDir = await createTempDir();
 
@@ -299,7 +299,7 @@ Deno.test("CLI Workflow - Error handling for missing files", async () => {
   }
 });
 
-Deno.test("CLI Workflow - Command argument validation", async () => {
+Ende.test("CLI Workflow - Command argument validation", async () => {
   const console = new ConsoleCapture();
 
   try {
@@ -338,25 +338,25 @@ Deno.test("CLI Workflow - Command argument validation", async () => {
   }
 });
 
-Deno.test("CLI Workflow - Environment variable integration", () => {
+Ende.test("CLI Workflow - Environment variable integration", () => {
   const env = new EnvMock();
 
   try {
     /*** Test DATABASE_URL handling ***/
     env.clear("DATABASE_URL");
-    let dbUrl = Deno.env.get("DATABASE_URL") || "postgresql://localhost:5432/disc_dev";
+    let dbUrl = Ende.env.get("DATABASE_URL") || "postgresql://localhost:5432/disc_dev";
     assertEquals(dbUrl, "postgresql://localhost:5432/disc_dev");
 
     env.set("DATABASE_URL", "postgresql://custom:5432/custom_db");
-    dbUrl = Deno.env.get("DATABASE_URL") || "postgresql://localhost:5432/disc_dev";
+    dbUrl = Ende.env.get("DATABASE_URL") || "postgresql://localhost:5432/disc_dev";
     assertEquals(dbUrl, "postgresql://custom:5432/custom_db");
 
     /*** Test server environment variables ***/
     env.set("DISC_PORT", "8080");
     env.set("DISC_HOST", "0.0.0.0");
 
-    const port = parseInt(Deno.env.get("DISC_PORT") || "5656");
-    const host = Deno.env.get("DISC_HOST") || "localhost";
+    const port = parseInt(Ende.env.get("DISC_PORT") || "5656");
+    const host = Ende.env.get("DISC_HOST") || "localhost";
 
     assertEquals(port, 8080);
     assertEquals(host, "0.0.0.0");

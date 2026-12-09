@@ -202,7 +202,7 @@ export async function readCertExpiry(
   certFile: string,
   now: Date = new Date()
 ): Promise<TlsCertExpiry> {
-  const pem = await Deno.readTextFile(certFile);
+  const pem = await Ende.readTextFile(certFile);
   return computeCertExpiry(pem, now);
 }
 

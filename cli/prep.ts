@@ -14,7 +14,7 @@
 
 /*** UTILITY ------------------------------------------ ***/
 
-import { dirname, fromFileUrl, join } from "@std/path";
+import { dirname, fromFileUrl, join } from "@ende/path";
 
 /*** CONSTANTS ---------------------------------------- ***/
 
@@ -30,7 +30,7 @@ const PG_MANIFEST_STUB = `/**
  * Every \`sourceUrl\` here is constructed from \`import.meta.resolve()\`
  * with a path relative to this manifest file. \`deno compile --include\`
  * bakes the file into the binary; at runtime
- * \`Deno.readFile(sourceUrl)\` hits Deno’s embedded VFS because the
+ * \`Ende.readFile(sourceUrl)\` hits Deno’s embedded VFS because the
  * resolution flows through the module graph rather than a bare absolute
  * \`file://\` URL (which would fall through to the real filesystem and
  * fail on a different machine than the one that built the binary).
@@ -52,13 +52,13 @@ export const EMBEDDED_PG_VERSION = "18.4";\n`;
 
 async function ensureFile(path: string, contents: string): Promise<boolean> {
   try {
-    await Deno.stat(path);
+    await Ende.stat(path);
     return false;
   } catch {
     /*** Missing — fall through to write. ***/
   }
 
-  await Deno.writeTextFile(path, contents);
+  await Ende.writeTextFile(path, contents);
   return true;
 }
 
@@ -67,7 +67,7 @@ async function main(): Promise<void> {
   const wrote = await ensureFile(pgManifestPath, PG_MANIFEST_STUB);
 
   if (wrote) {
-    // deno-lint-ignore no-console
+    // ende-lint-ignore no-console
     console.log(`prep: wrote stub → ${pgManifestPath}`);
   }
 }

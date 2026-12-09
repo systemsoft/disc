@@ -11,7 +11,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -48,7 +48,7 @@ const stubMiddleware = {} as AuthMiddleware;
 
 /*** RUNTIME ------------------------------------------ ***/
 
-Deno.test("AuthRoutes - login is rate-limited after burst is exhausted (P0-05)", async () => {
+Ende.test("AuthRoutes - login is rate-limited after burst is exhausted (P0-05)", async () => {
   const limiter = new RateLimiter({ requestsPerMinute: 60, burstSize: 3 });
   const routes = new AuthRoutes(stubProvider, stubMiddleware, { rateLimiter: limiter });
   const handler = routes.login();
@@ -82,7 +82,7 @@ Deno.test("AuthRoutes - login is rate-limited after burst is exhausted (P0-05)",
   routes.dispose();
 });
 
-Deno.test("AuthRoutes - verify/resend is rate-limited, sharing the bucket with reset", async () => {
+Ende.test("AuthRoutes - verify/resend is rate-limited, sharing the bucket with reset", async () => {
   const limiter = new RateLimiter({ burstSize: 2, requestsPerMinute: 60 });
   const routes = new AuthRoutes(stubProvider, stubMiddleware, { rateLimiter: limiter });
 
@@ -109,7 +109,7 @@ Deno.test("AuthRoutes - verify/resend is rate-limited, sharing the bucket with r
   routes.dispose();
 });
 
-Deno.test("AuthRoutes - rate limit keyed by IP (different IPs independent)", async () => {
+Ende.test("AuthRoutes - rate limit keyed by IP (different IPs independent)", async () => {
   const limiter = new RateLimiter({ burstSize: 1, requestsPerMinute: 60 });
   /*** trustProxy=true: this test simulates the realistic deployment where a reverse proxy sets
        X-Forwarded-For. Without trustProxy, the secure default ignores client-supplied XFF
@@ -143,7 +143,7 @@ Deno.test("AuthRoutes - rate limit keyed by IP (different IPs independent)", asy
   routes.dispose();
 });
 
-Deno.test("AuthRoutes - rate limiter is opt-out via null", async () => {
+Ende.test("AuthRoutes - rate limiter is opt-out via null", async () => {
   const routes = new AuthRoutes(stubProvider, stubMiddleware, {
     rateLimiter: null /*** explicitly disabled ***/
   });

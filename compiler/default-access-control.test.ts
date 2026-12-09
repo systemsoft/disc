@@ -1,12 +1,12 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-// deno-lint-ignore-file no-console
+// ende-lint-ignore-file no-console
 /**
  * Test that access control is enabled by default in the main compiler
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { AccessPolicy } from "../access/mod.ts";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { SQLCodeGenerator } from "./codegen.ts";
@@ -57,7 +57,7 @@ function createTestSchema(): Context.Schema {
   return { types, functions: new Map() };
 }
 
-Deno.test("Default compiler - Access control enabled by default", () => {
+Ende.test("Default compiler - Access control enabled by default", () => {
   const schema = createTestSchema();
   const compiler = new EdgeQLCompiler(schema);
 
@@ -89,7 +89,7 @@ Deno.test("Default compiler - Access control enabled by default", () => {
   }
 });
 
-Deno.test("Default compiler - Can disable access control", () => {
+Ende.test("Default compiler - Can disable access control", () => {
   const schema = createTestSchema();
   const compiler = new EdgeQLCompiler(schema, { enableAccessControl: false });
 
@@ -121,7 +121,7 @@ Deno.test("Default compiler - Can disable access control", () => {
   }
 });
 
-Deno.test("Default compiler - Works with access context", () => {
+Ende.test("Default compiler - Works with access context", () => {
   const schema = createTestSchema();
   const compiler = new EdgeQLCompiler(schema, {
     accessContext: {
@@ -163,7 +163,7 @@ Deno.test("Default compiler - Works with access context", () => {
   }
 });
 
-Deno.test("Default compiler - Can update access context", () => {
+Ende.test("Default compiler - Can update access context", () => {
   const schema = createTestSchema();
   const compiler = new EdgeQLCompiler(schema);
 

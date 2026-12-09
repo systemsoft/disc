@@ -3,7 +3,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assertEquals, assertRejects } from "@std/assert";
+import { assertEquals, assertRejects } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -20,22 +20,22 @@ import {
 
 /*** --- Name validation tests --- ***/
 
-Deno.test("DbCommand - validateName accepts valid lowercase name", () => {
+Ende.test("DbCommand - validateName accepts valid lowercase name", () => {
   const command = new DbCommand();
   assertEquals(command.validateName("my_app"), null);
 });
 
-Deno.test("DbCommand - validateName accepts single letter name", () => {
+Ende.test("DbCommand - validateName accepts single letter name", () => {
   const command = new DbCommand();
   assertEquals(command.validateName("a"), null);
 });
 
-Deno.test("DbCommand - validateName accepts name with digits", () => {
+Ende.test("DbCommand - validateName accepts name with digits", () => {
   const command = new DbCommand();
   assertEquals(command.validateName("app2"), null);
 });
 
-Deno.test("DbCommand - validateName rejects uppercase letters", () => {
+Ende.test("DbCommand - validateName rejects uppercase letters", () => {
   const command = new DbCommand();
   const result = command.validateName("MyApp");
 
@@ -43,7 +43,7 @@ Deno.test("DbCommand - validateName rejects uppercase letters", () => {
   assertEquals(result!.includes("Invalid database name"), true);
 });
 
-Deno.test("DbCommand - validateName rejects names starting with digit", () => {
+Ende.test("DbCommand - validateName rejects names starting with digit", () => {
   const command = new DbCommand();
   const result = command.validateName("2app");
 
@@ -51,7 +51,7 @@ Deno.test("DbCommand - validateName rejects names starting with digit", () => {
   assertEquals(result!.includes("Invalid database name"), true);
 });
 
-Deno.test("DbCommand - validateName rejects special characters", () => {
+Ende.test("DbCommand - validateName rejects special characters", () => {
   const command = new DbCommand();
   const result = command.validateName("my-app");
 
@@ -59,7 +59,7 @@ Deno.test("DbCommand - validateName rejects special characters", () => {
   assertEquals(result!.includes("Invalid database name"), true);
 });
 
-Deno.test("DbCommand - validateName rejects empty string", () => {
+Ende.test("DbCommand - validateName rejects empty string", () => {
   const command = new DbCommand();
   const result = command.validateName("");
 
@@ -69,7 +69,7 @@ Deno.test("DbCommand - validateName rejects empty string", () => {
 
 /*** --- Create tests (validation-only, no PG connection) --- ***/
 
-Deno.test("DbCommand - create rejects invalid name", async () => {
+Ende.test("DbCommand - create rejects invalid name", async () => {
   const command = new DbCommand();
 
   await assertRejects(
@@ -83,7 +83,7 @@ Deno.test("DbCommand - create rejects invalid name", async () => {
   );
 });
 
-Deno.test("DbCommand - create rejects name starting with digit", async () => {
+Ende.test("DbCommand - create rejects name starting with digit", async () => {
   const command = new DbCommand();
 
   await assertRejects(
@@ -99,7 +99,7 @@ Deno.test("DbCommand - create rejects name starting with digit", async () => {
 
 /*** --- Drop tests (validation-only, no PG connection) --- ***/
 
-Deno.test("DbCommand - drop rejects without force flag", async () => {
+Ende.test("DbCommand - drop rejects without force flag", async () => {
   const command = new DbCommand();
 
   await assertRejects(
@@ -114,7 +114,7 @@ Deno.test("DbCommand - drop rejects without force flag", async () => {
   );
 });
 
-Deno.test("DbCommand - drop rejects dropping default disc database", async () => {
+Ende.test("DbCommand - drop rejects dropping default disc database", async () => {
   const command = new DbCommand();
 
   await assertRejects(
@@ -131,7 +131,7 @@ Deno.test("DbCommand - drop rejects dropping default disc database", async () =>
 
 /*** --- Wipe tests (validation-only, no PG connection) --- ***/
 
-Deno.test("DbCommand - wipe rejects without force flag", async () => {
+Ende.test("DbCommand - wipe rejects without force flag", async () => {
   const command = new DbCommand();
 
   await assertRejects(
@@ -146,7 +146,7 @@ Deno.test("DbCommand - wipe rejects without force flag", async () => {
   );
 });
 
-Deno.test("DbCommand - wipe rejects wiping default disc database", async () => {
+Ende.test("DbCommand - wipe rejects wiping default disc database", async () => {
   const command = new DbCommand();
 
   await assertRejects(
@@ -161,7 +161,7 @@ Deno.test("DbCommand - wipe rejects wiping default disc database", async () => {
   );
 });
 
-Deno.test("DbCommand - wipe rejects invalid name", async () => {
+Ende.test("DbCommand - wipe rejects invalid name", async () => {
   const command = new DbCommand();
 
   await assertRejects(
@@ -178,7 +178,7 @@ Deno.test("DbCommand - wipe rejects invalid name", async () => {
 
 /*** --- Dump tests (validation-only, no PG connection) --- ***/
 
-Deno.test("DbCommand - dump rejects invalid name", async () => {
+Ende.test("DbCommand - dump rejects invalid name", async () => {
   const command = new DbCommand();
 
   await assertRejects(
@@ -194,7 +194,7 @@ Deno.test("DbCommand - dump rejects invalid name", async () => {
 
 /*** --- Restore tests (validation-only, no PG connection) --- ***/
 
-Deno.test("DbCommand - restore rejects invalid name", async () => {
+Ende.test("DbCommand - restore rejects invalid name", async () => {
   const command = new DbCommand();
 
   await assertRejects(
@@ -210,7 +210,7 @@ Deno.test("DbCommand - restore rejects invalid name", async () => {
 
 /*** --- Argument-construction tests --- ***/
 
-Deno.test("buildPgDumpArgs - plain format includes expected flags", () => {
+Ende.test("buildPgDumpArgs - plain format includes expected flags", () => {
   const args = buildPgDumpArgs("/tmp/sock", "disc_my_app", "plain");
 
   assertEquals(args, [
@@ -225,14 +225,14 @@ Deno.test("buildPgDumpArgs - plain format includes expected flags", () => {
   ]);
 });
 
-Deno.test("buildPgDumpArgs - custom format threads through", () => {
+Ende.test("buildPgDumpArgs - custom format threads through", () => {
   const args = buildPgDumpArgs("/tmp/sock", "disc_my_app", "custom");
 
   assertEquals(args.includes("--format=custom"), true);
   assertEquals(args[args.length - 1], "disc_my_app");
 });
 
-Deno.test("buildPsqlArgs - includes --quiet and --dbname", () => {
+Ende.test("buildPsqlArgs - includes --quiet and --dbname", () => {
   const args = buildPsqlArgs("/tmp/sock", "disc_my_app");
 
   assertEquals(args, [
@@ -246,7 +246,7 @@ Deno.test("buildPsqlArgs - includes --quiet and --dbname", () => {
   ]);
 });
 
-Deno.test("buildPgRestoreArgs - includes --no-owner and --no-acl", () => {
+Ende.test("buildPgRestoreArgs - includes --no-owner and --no-acl", () => {
   const args = buildPgRestoreArgs("/tmp/sock", "disc_my_app");
 
   assertEquals(args.includes("--no-owner"), true);
@@ -256,44 +256,44 @@ Deno.test("buildPgRestoreArgs - includes --no-owner and --no-acl", () => {
 
 /*** --- Format-peek detector tests --- ***/
 
-Deno.test("isCustomFormatDump - detects PGDMP magic bytes", () => {
+Ende.test("isCustomFormatDump - detects PGDMP magic bytes", () => {
   /*** "PGDMP\x01\x02" ***/
   const buf = new Uint8Array([0x50, 0x47, 0x44, 0x4d, 0x50, 0x01, 0x02]);
   assertEquals(isCustomFormatDump(buf), true);
 });
 
-Deno.test("isCustomFormatDump - returns false for plain SQL", () => {
+Ende.test("isCustomFormatDump - returns false for plain SQL", () => {
   const buf = new TextEncoder().encode("--\nCREATE TABLE\n");
   assertEquals(isCustomFormatDump(buf), false);
 });
 
-Deno.test("isCustomFormatDump - returns false for short buffer", () => {
+Ende.test("isCustomFormatDump - returns false for short buffer", () => {
   const buf = new Uint8Array([0x50, 0x47, 0x44]);
   assertEquals(isCustomFormatDump(buf), false);
 });
 
-Deno.test("isCustomFormatDump - returns false for almost-matching prefix", () => {
+Ende.test("isCustomFormatDump - returns false for almost-matching prefix", () => {
   /*** "PGDMx" — last byte differs ***/
   const buf = new Uint8Array([0x50, 0x47, 0x44, 0x4d, 0x78]);
   assertEquals(isCustomFormatDump(buf), false);
 });
 
-Deno.test("isCustomFormatDump - returns false for empty buffer", () => {
+Ende.test("isCustomFormatDump - returns false for empty buffer", () => {
   assertEquals(isCustomFormatDump(new Uint8Array()), false);
 });
 
 /*** --- Primary vs secondary database naming --- ***/
 
-Deno.test("resolvePgDatabaseName - project's own name maps to the bare primary database", () => {
+Ende.test("resolvePgDatabaseName - project's own name maps to the bare primary database", () => {
   // The runtime connects to the bare instance name; `disc db wipe nickel`
   // inside the nickel project must target `nickel`, not phantom `disc_nickel`.
   assertEquals(resolvePgDatabaseName("nickel", "nickel"), "nickel");
 });
 
-Deno.test("resolvePgDatabaseName - a secondary database name is disc_-prefixed", () => {
+Ende.test("resolvePgDatabaseName - a secondary database name is disc_-prefixed", () => {
   assertEquals(resolvePgDatabaseName("reports", "nickel"), "disc_reports");
 });
 
-Deno.test("resolvePgDatabaseName - outside a project, names are disc_-prefixed", () => {
+Ende.test("resolvePgDatabaseName - outside a project, names are disc_-prefixed", () => {
   assertEquals(resolvePgDatabaseName("nickel", undefined), "disc_nickel");
 });

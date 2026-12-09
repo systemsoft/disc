@@ -11,7 +11,7 @@
  * Set DISC_PG_TEST_URL or DISC_PG_AUTO=1 to enable these tests.
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 import type { Schema, TypeDef } from "../compiler/context.ts";
 import type { ExtensionContext } from "../extensions/types.ts";
 import {
@@ -147,7 +147,7 @@ function makeContext(schema: Schema): ExtensionContext {
 // Test 1: POST /graphql with SELECT query returns translated EdgeQL
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "GraphQL PG - POST /graphql with SELECT query returns data",
   ignore: !RUN_PG,
   fn: async () => {
@@ -200,7 +200,7 @@ Deno.test({
 // Test 2: POST /graphql with mutation (INSERT) creates record
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "GraphQL PG - POST /graphql with mutation INSERT creates record",
   ignore: !RUN_PG,
   fn: async () => {
@@ -255,7 +255,7 @@ Deno.test({
 // Test 3: GET /graphql/schema returns valid GraphQL SDL
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "GraphQL PG - GET /graphql/schema returns valid GraphQL SDL",
   ignore: !RUN_PG,
   fn: async () => {
@@ -294,7 +294,7 @@ Deno.test({
 // Test 4: POST /graphql with nested query (link traversal)
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "GraphQL PG - POST /graphql with nested query translates link traversal",
   ignore: !RUN_PG,
   fn: async () => {

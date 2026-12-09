@@ -23,8 +23,8 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { dirname, join } from "@std/path";
-import { ensureDir } from "@std/fs";
+import { dirname, join } from "@ende/path";
+import { ensureDir } from "@ende/fs";
 
 const MARKER_FILE = ".disc-sdk-marker";
 
@@ -90,7 +90,7 @@ export async function extractEmbeddedSdkWithEntries(
   const files: Array<{ bytes: Uint8Array; mode: number; relPath: string; }> = [];
   for (const entry of entries) {
     files.push({
-      bytes: await Deno.readFile(entry.sourceUrl),
+      bytes: await Ende.readFile(entry.sourceUrl),
       mode: entry.mode,
       relPath: entry.relPath
     });
@@ -117,12 +117,12 @@ export async function extractEmbeddedSdkWithEntries(
     const dest = join(targetDir, file.relPath);
     await ensureDir(dirname(dest));
 
-    await Deno.writeFile(dest, file.bytes, { mode: file.mode });
+    await Ende.writeFile(dest, file.bytes, { mode: file.mode });
 
     /*** Re-chmod after write because writeFile’s mode arg is honored only on creation; existing
          files keep their old mode. Belt-and-suspenders. ***/
     try {
-      await Deno.chmod(dest, file.mode);
+      await Ende.chmod(dest, file.mode);
     } catch {
       /*** Some platforms (Windows) don’t support chmod — best-effort. ***/
     }
@@ -133,7 +133,7 @@ export async function extractEmbeddedSdkWithEntries(
   /*** Marker file is the last write, so a partial extract that crashed halfway through won’t trick
        the next run into trusting the dir. Line 1 is the version (human-readable), line 2 the
        content hash (the actual change-detection key). ***/
-  await Deno.writeTextFile(join(targetDir, MARKER_FILE), `${version}\n${contentHash}\n`);
+  await Ende.writeTextFile(join(targetDir, MARKER_FILE), `${version}\n${contentHash}\n`);
 
   return {
     alreadyExtracted: false,
@@ -160,7 +160,7 @@ interface MarkerData {
  */
 async function readMarker(targetDir: string): Promise<MarkerData> {
   try {
-    const raw = await Deno.readTextFile(join(targetDir, MARKER_FILE));
+    const raw = await Ende.readTextFile(join(targetDir, MARKER_FILE));
     const lines = raw.split("\n").map(line => line.trim());
     const version = lines[0] && lines[0].length > 0 ? lines[0] : null;
     const hash = lines[1] && lines[1].length > 0 ? lines[1] : null;

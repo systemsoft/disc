@@ -17,8 +17,8 @@
  * unless it's missing.
  */
 
-import { ensureDir } from "@std/fs";
-import { dirname, join } from "@std/path";
+import { ensureDir } from "@ende/fs";
+import { dirname, join } from "@ende/path";
 import { sha256Hex } from "../lib/crypto.ts";
 
 const MARKER_FILE = ".disc-embedded-pg-marker";
@@ -59,7 +59,7 @@ export interface EmbeddedPgFileEntry {
  * Symlinks have no embedded bytes; only the link itself is recreated.
  */
 export interface EmbeddedPgSymlinkEntry {
-  /** The symlink's target, verbatim from `Deno.readLink` (relative). */
+  /** The symlink's target, verbatim from `Ende.readLink` (relative). */
   linkTarget: string;
   /** Path of the symlink relative to the target directory. */
   relPath: string;
@@ -82,7 +82,7 @@ export async function isEmbeddedPgExtracted(
   targetDir: string
 ): Promise<boolean> {
   try {
-    await Deno.stat(join(targetDir, MARKER_FILE));
+    await Ende.stat(join(targetDir, MARKER_FILE));
     return true;
   } catch {
     return false;
@@ -120,33 +120,33 @@ export async function extractEmbeddedPg(
       // Recreate the symlink. Remove any stale dest first so extracting
       // into a dirty dir is deterministic (symlink() fails on EEXIST).
       try {
-        await Deno.remove(dest);
+        await Ende.remove(dest);
       } catch {
         // Nothing there yet — fine.
       }
-      await Deno.symlink(entry.linkTarget, dest);
+      await Ende.symlink(entry.linkTarget, dest);
       extracted++;
       continue;
     }
 
-    const bytes = await Deno.readFile(entry.sourceUrl);
+    const bytes = await Ende.readFile(entry.sourceUrl);
     if (entry.sha256 !== undefined) {
       const actual = await sha256Hex(bytes);
       if (actual !== entry.sha256) {
         // No marker was written, but drop what we did extract so nothing
         // half-verified lingers on disk.
-        await Deno.remove(targetDir, { recursive: true }).catch(() => {});
+        await Ende.remove(targetDir, { recursive: true }).catch(() => {});
         throw new Error(
           `Embedded PostgreSQL file ${entry.relPath} failed verification: expected sha256 ${entry.sha256}, ` +
             `got ${actual}. The Disc binary may be corrupted; reinstall it.`
         );
       }
     }
-    await Deno.writeFile(dest, bytes, { mode: entry.mode });
+    await Ende.writeFile(dest, bytes, { mode: entry.mode });
     // Re-chmod after write because writeFile's mode arg is honored only
     // on creation; existing files keep their old mode. Belt-and-suspenders.
     try {
-      await Deno.chmod(dest, entry.mode);
+      await Ende.chmod(dest, entry.mode);
     } catch {
       // Some platforms (Windows) don't support chmod — best-effort.
     }
@@ -155,7 +155,7 @@ export async function extractEmbeddedPg(
 
   // Marker file is the last write, so a partial extract that crashed
   // halfway through won't trick the next run into trusting the dir.
-  await Deno.writeTextFile(
+  await Ende.writeTextFile(
     join(targetDir, MARKER_FILE),
     `${new Date().toISOString()}\nentries=${entries.length}\n`
   );

@@ -19,7 +19,7 @@
  * idempotent — re-running it can only ever fill in keys that are still unset.
  */
 
-import { join } from "@std/path";
+import { join } from "@ende/path";
 
 /**
  * Project roots whose env files have already been applied, so repeat calls
@@ -89,7 +89,7 @@ export function parseEnvFile(source: string): Record<string, string> {
 }
 
 /**
- * Apply a single env file to `Deno.env`, skipping keys that are already set.
+ * Apply a single env file to `Ende.env`, skipping keys that are already set.
  * Returns the names of the keys it actually applied; a missing or unreadable
  * file yields an empty list (env files are optional by definition).
  */
@@ -97,7 +97,7 @@ export function loadEnvFile(path: string): string[] {
   let source: string;
 
   try {
-    source = Deno.readTextFileSync(path);
+    source = Ende.readTextFileSync(path);
   } catch {
     return [];
   }
@@ -105,11 +105,11 @@ export function loadEnvFile(path: string): string[] {
   const applied: string[] = [];
 
   for (const [key, value] of Object.entries(parseEnvFile(source))) {
-    if (Deno.env.get(key) !== undefined) {
+    if (Ende.env.get(key) !== undefined) {
       continue;
     }
 
-    Deno.env.set(key, value);
+    Ende.env.set(key, value);
     applied.push(key);
   }
 

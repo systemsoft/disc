@@ -12,7 +12,7 @@
  * See pg-with-type-binding.test.ts for the rows PostgreSQL returns.
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { SQLCodeGenerator } from "./codegen.ts";
 import { EdgeQLCompiler } from "./compiler.ts";
@@ -31,7 +31,7 @@ function compileEdgeQL(source: string): string {
   return codegen.generate(result.value).replace(/\s+/g, " ");
 }
 
-Deno.test("with type binding: a bare type binding compiles like a select of the type", () => {
+Ende.test("with type binding: a bare type binding compiles like a select of the type", () => {
   assertEquals(
     compileEdgeQL("with u := User select u { name }"),
     compileEdgeQL("with u := (select User) select u { name }")
@@ -39,24 +39,24 @@ Deno.test("with type binding: a bare type binding compiles like a select of the 
   assertStringIncludes(compileEdgeQL("with u := User select u { name }"), "WITH u AS ( SELECT * FROM users AS user_1 )");
 });
 
-Deno.test("with type binding: a binding selected from a type binding keeps the type for its shape", () => {
+Ende.test("with type binding: a binding selected from a type binding keeps the type for its shape", () => {
   const sql = compileEdgeQL("with u := User, v := (select u filter .name = <str>$n) select v { name }");
   assertStringIncludes(sql, "v AS ( SELECT * FROM u AS u_2 WHERE u_2.name = CAST($1 AS text) )");
   assertStringIncludes(sql, "SELECT jsonb_build_object('name', v_3.name) FROM v AS v_3");
 });
 
-Deno.test("with type binding: filter and implicit shape over a type binding", () => {
+Ende.test("with type binding: filter and implicit shape over a type binding", () => {
   const sql = compileEdgeQL("with u := User select u filter .name = 'a'");
   assertStringIncludes(sql, "WITH u AS ( SELECT * FROM users AS user_1 )");
   assertStringIncludes(sql, "FROM u AS u_2 WHERE u_2.name = 'a'");
 });
 
-Deno.test("with type binding: count and exists over a binding aggregate its rows", () => {
+Ende.test("with type binding: count and exists over a binding aggregate its rows", () => {
   assertStringIncludes(compileEdgeQL("with u := User select count(u)"), "SELECT ( SELECT COUNT(*) FROM ( SELECT");
   assertStringIncludes(compileEdgeQL("with u := (select User) select exists u"), "SELECT EXISTS ( SELECT");
 });
 
-Deno.test("with type binding: a binding's order by, limit and offset stay in its CTE", () => {
+Ende.test("with type binding: a binding's order by, limit and offset stay in its CTE", () => {
   assertStringIncludes(
     compileEdgeQL("with u := (select User order by .name offset 1 limit 2) select u { name }"),
     "WITH u AS ( SELECT * FROM users AS user_1 ORDER BY user_1.name ASC LIMIT 2 OFFSET 1 )"

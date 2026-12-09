@@ -14,7 +14,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { join } from "@std/path";
+import { join } from "@ende/path";
 
 /*** PROGRAM ------------------------------------------ ***/
 
@@ -71,9 +71,9 @@ export async function readInstanceVersionFile(instanceDir: string): Promise<Inst
   let text: string;
 
   try {
-    text = await Deno.readTextFile(join(instanceDir, INSTANCE_VERSION_FILE));
+    text = await Ende.readTextFile(join(instanceDir, INSTANCE_VERSION_FILE));
   } catch (err) {
-    if (err instanceof Deno.errors.NotFound)
+    if (err instanceof Ende.errors.NotFound)
       return null;
 
     throw err;
@@ -92,8 +92,8 @@ export async function writeInstanceVersionFile(instanceDir: string, info: Instan
   const path = join(instanceDir, INSTANCE_VERSION_FILE);
   const tmp = `${path}.tmp`;
 
-  await Deno.writeTextFile(tmp, `${JSON.stringify(info, null, 2)}\n`);
-  await Deno.rename(tmp, path);
+  await Ende.writeTextFile(tmp, `${JSON.stringify(info, null, 2)}\n`);
+  await Ende.rename(tmp, path);
 }
 
 /**

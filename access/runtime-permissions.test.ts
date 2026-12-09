@@ -12,7 +12,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assertEquals, assertThrows } from "@std/assert";
+import { assertEquals, assertThrows } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -34,7 +34,7 @@ import type { AccessExpressionNode, AccessFunctionNode } from "./ast.ts";
 
 /*** --- parsePermissionSpec --- ***/
 
-Deno.test("parsePermissionSpec: bare names map to descriptors with no scope", () => {
+Ende.test("parsePermissionSpec: bare names map to descriptors with no scope", () => {
   for (const name of ["read", "write", "net", "env", "run", "sys", "ffi"]) {
     const spec = parsePermissionSpec(name);
 
@@ -43,13 +43,13 @@ Deno.test("parsePermissionSpec: bare names map to descriptors with no scope", ()
   }
 });
 
-Deno.test("parsePermissionSpec: scoped read/write/ffi map scope to `path`", () => {
+Ende.test("parsePermissionSpec: scoped read/write/ffi map scope to `path`", () => {
   assertEquals(parsePermissionSpec("read:/etc/secrets"), { name: "read", path: "/etc/secrets" });
   assertEquals(parsePermissionSpec("write:/tmp"), { name: "write", path: "/tmp" });
   assertEquals(parsePermissionSpec("ffi:/usr/lib/libfoo.so"), { name: "ffi", path: "/usr/lib/libfoo.so" });
 });
 
-Deno.test("parsePermissionSpec: scoped net maps to `host`, env to `variable`, run to `command`, sys to `kind`", () => {
+Ende.test("parsePermissionSpec: scoped net maps to `host`, env to `variable`, run to `command`, sys to `kind`", () => {
   assertEquals(parsePermissionSpec("net:api.example.com"), { host: "api.example.com", name: "net" });
   assertEquals(parsePermissionSpec("net:host:8080"), { host: "host:8080", name: "net" });
   assertEquals(parsePermissionSpec("env:DATABASE_URL"), { name: "env", variable: "DATABASE_URL" });
@@ -57,19 +57,19 @@ Deno.test("parsePermissionSpec: scoped net maps to `host`, env to `variable`, ru
   assertEquals(parsePermissionSpec("sys:hostname"), { kind: "hostname", name: "sys" });
 });
 
-Deno.test("parsePermissionSpec: rejects unknown names", () => {
+Ende.test("parsePermissionSpec: rejects unknown names", () => {
   assertThrows(() => parsePermissionSpec("filesystem"), Error, "Unknown permission name");
   assertThrows(() => parsePermissionSpec("admin"), Error, "Unknown permission name");
 });
 
-Deno.test("parsePermissionSpec: rejects empty input or empty scope", () => {
+Ende.test("parsePermissionSpec: rejects empty input or empty scope", () => {
   assertThrows(() => parsePermissionSpec(""), Error);
   assertThrows(() => parsePermissionSpec("read:"), Error, "empty scope");
 });
 
 /*** --- hasPermission with injected checker --- ***/
 
-Deno.test("hasPermission: returns true only for granted state", () => {
+Ende.test("hasPermission: returns true only for granted state", () => {
   const grantAll: PermissionChecker = () => "granted";
   const denyAll: PermissionChecker = () => "denied";
   const promptAll: PermissionChecker = () => "prompt";
@@ -95,7 +95,7 @@ function parseExpr(source: string): AccessExpressionNode {
   return policy.using;
 }
 
-Deno.test("parser accepts runtime::has_permission(\"net\")", () => {
+Ende.test("parser accepts runtime::has_permission(\"net\")", () => {
   const expr = parseExpr(`runtime::has_permission("net")`) as AccessFunctionNode;
 
   assertEquals(expr.kind, "AccessFunction");
@@ -103,7 +103,7 @@ Deno.test("parser accepts runtime::has_permission(\"net\")", () => {
   assertEquals(expr.args.length, 1);
 });
 
-Deno.test("parser accepts scoped permission strings", () => {
+Ende.test("parser accepts scoped permission strings", () => {
   const expr = parseExpr(`runtime::has_permission("read:/etc/secrets")`) as AccessFunctionNode;
   assertEquals(expr.name, "runtime::has_permission");
   const lit = expr.args[0];
@@ -114,7 +114,7 @@ Deno.test("parser accepts scoped permission strings", () => {
   assertEquals(lit.value, "read:/etc/secrets");
 });
 
-Deno.test("parser composes runtime::has_permission with AND", () => {
+Ende.test("parser composes runtime::has_permission with AND", () => {
   const expr = parseExpr(`runtime::has_permission("net") and current_user.is_admin`);
 
   /*** Top-level should be AccessLogical with operator "and" ***/
@@ -136,7 +136,7 @@ function makeCtx(checker: PermissionChecker): AccessContext {
   };
 }
 
-Deno.test("evaluator: runtime::has_permission returns true when checker grants", () => {
+Ende.test("evaluator: runtime::has_permission returns true when checker grants", () => {
   const ev = new AccessEvaluator({
     defaultAllow: false,
     enableAudit: false,
@@ -159,7 +159,7 @@ Deno.test("evaluator: runtime::has_permission returns true when checker grants",
   assertEquals(calls, [{ name: "net" }]);
 });
 
-Deno.test("evaluator: runtime::has_permission returns false when denied or prompt", () => {
+Ende.test("evaluator: runtime::has_permission returns false when denied or prompt", () => {
   const ev = new AccessEvaluator({
     defaultAllow: false,
     enableAudit: false,
@@ -175,7 +175,7 @@ Deno.test("evaluator: runtime::has_permission returns false when denied or promp
   assertEquals(ev.evaluateExpression(expr, makeCtx(() => "prompt")), false);
 });
 
-Deno.test("evaluator: rejects non-literal arguments to runtime::has_permission", () => {
+Ende.test("evaluator: rejects non-literal arguments to runtime::has_permission", () => {
   const ev = new AccessEvaluator({
     defaultAllow: false,
     enableAudit: false,
@@ -196,7 +196,7 @@ Deno.test("evaluator: rejects non-literal arguments to runtime::has_permission",
 
 /*** --- SQL emission: pre-evaluates and inlines TRUE/FALSE --- ***/
 
-Deno.test("expressionToSQL: runtime::has_permission inlines TRUE when granted", () => {
+Ende.test("expressionToSQL: runtime::has_permission inlines TRUE when granted", () => {
   const ev = new AccessEvaluator({
     defaultAllow: false,
     enableAudit: false,
@@ -210,7 +210,7 @@ Deno.test("expressionToSQL: runtime::has_permission inlines TRUE when granted", 
   assertEquals(sql, "TRUE");
 });
 
-Deno.test("expressionToSQL: runtime::has_permission inlines FALSE when denied", () => {
+Ende.test("expressionToSQL: runtime::has_permission inlines FALSE when denied", () => {
   const ev = new AccessEvaluator({
     defaultAllow: false,
     enableAudit: false,
@@ -224,7 +224,7 @@ Deno.test("expressionToSQL: runtime::has_permission inlines FALSE when denied", 
   assertEquals(sql, "FALSE");
 });
 
-Deno.test("expressionToSQL: composes with existing globals (admin and granted permission)", () => {
+Ende.test("expressionToSQL: composes with existing globals (admin and granted permission)", () => {
   const ev = new AccessEvaluator({
     defaultAllow: false,
     enableAudit: false,
@@ -243,7 +243,7 @@ Deno.test("expressionToSQL: composes with existing globals (admin and granted pe
   assertEquals(sql, "((E'alice' = E'alice') AND TRUE)");
 });
 
-Deno.test("expressionToSQL: denied permission short-circuits to FALSE in composed expression", () => {
+Ende.test("expressionToSQL: denied permission short-circuits to FALSE in composed expression", () => {
   const ev = new AccessEvaluator({
     defaultAllow: false,
     enableAudit: false,

@@ -5,7 +5,7 @@
  * WebSocket protocol tests for Disc server
  */
 
-import { assert, assertEquals, assertExists } from "@std/assert";
+import { assert, assertEquals, assertExists } from "@ende/assert";
 import { DiscServer } from "./server.ts";
 
 const TEST_PORT = 5658;
@@ -157,7 +157,7 @@ class WebSocketServerHarness {
   }
 }
 
-Deno.test({
+Ende.test({
   name: "WebSocket - Basic Connection",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -177,7 +177,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "WebSocket - Query Message",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -212,7 +212,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "WebSocket - Invalid Query",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -248,7 +248,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "WebSocket - Multiple Queries",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -294,7 +294,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "WebSocket - Subscription Request",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -333,7 +333,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "WebSocket - Unknown Message Type",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -365,7 +365,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "WebSocket - Invalid JSON Message",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -393,7 +393,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "WebSocket - Connection Close Cleanup",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -417,7 +417,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "WebSocket - Concurrent Connections",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -468,7 +468,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "WebSocket - Query with Variables",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -505,7 +505,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "WebSocket - Error Handling During Query",
   sanitizeResources: false,
   sanitizeOps: false,

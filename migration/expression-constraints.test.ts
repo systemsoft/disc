@@ -13,7 +13,7 @@
  * error naming the type and constraint.
  */
 
-import { assert, assertEquals, assertMatch, assertStringIncludes, assertThrows } from "@std/assert";
+import { assert, assertEquals, assertMatch, assertStringIncludes, assertThrows } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { MigrationError, SyntaxError } from "../lib/errors.ts";
 import { normalizeModules, SDLConverter, type Module } from "../schema/converter.ts";
@@ -79,7 +79,7 @@ module collab {
 // Create, add, change, drop
 // ============================================================
 
-Deno.test("expression constraint: adding one to an existing type adds its CHECK (was no DDL at all)", () => {
+Ende.test("expression constraint: adding one to an existing type adds its CHECK (was no DDL at all)", () => {
   const statements = ddl(PLAIN, ORDERED);
 
   assertEquals(statements.length, 1);
@@ -90,7 +90,7 @@ Deno.test("expression constraint: adding one to an existing type adds its CHECK 
   assertStringIncludes(statements[0], T_DETAIL);
 });
 
-Deno.test("expression constraint: a new type gets its CHECK after CREATE TABLE", () => {
+Ende.test("expression constraint: a new type gets its CHECK after CREATE TABLE", () => {
   const statements = ddl("", ORDERED);
   const create = statements.findIndex(s => s.startsWith("CREATE TABLE t "));
   const check = statements.findIndex(s => s.includes("CHECK (disc_check_constraint(t.a < t.b"));
@@ -98,7 +98,7 @@ Deno.test("expression constraint: a new type gets its CHECK after CREATE TABLE",
   assert(create >= 0 && check > create, statements.join("\n"));
 });
 
-Deno.test("expression constraint: exactly one of two single links compiles to their FK columns", () => {
+Ende.test("expression constraint: exactly one of two single links compiles to their FK columns", () => {
   const [op] = checks(diff("", FORGE));
 
   assertEquals(op.kind, "AddCheck");
@@ -109,11 +109,11 @@ Deno.test("expression constraint: exactly one of two single links compiles to th
   assertEquals(op.check.table, "comment");
 });
 
-Deno.test("expression constraint: unchanged is no operation; the next diff is empty", () => {
+Ende.test("expression constraint: unchanged is no operation; the next diff is empty", () => {
   assertEquals(diff(ORDERED, ORDERED), []);
 });
 
-Deno.test("expression constraint: removing it drops its CHECK", () => {
+Ende.test("expression constraint: removing it drops its CHECK", () => {
   const [op] = checks(diff(ORDERED, PLAIN));
   const statements = ddl(ORDERED, PLAIN);
 
@@ -121,7 +121,7 @@ Deno.test("expression constraint: removing it drops its CHECK", () => {
   assertEquals(statements, [`ALTER TABLE IF EXISTS t DROP CONSTRAINT IF EXISTS ${op.check.name};`]);
 });
 
-Deno.test("expression constraint: a changed expression drops the old CHECK first and adds the new one last", () => {
+Ende.test("expression constraint: a changed expression drops the old CHECK first and adds the new one last", () => {
   const changed = `module default { type T { a: int64; b: int64; c: int64; constraint expression on (.a < .c); }; };`;
   const operations = diff(ORDERED, changed);
 
@@ -131,7 +131,7 @@ Deno.test("expression constraint: a changed expression drops the old CHECK first
   assert(operations.some(op => op.kind === "AlterType"), "the new column is added in between");
 });
 
-Deno.test("expression constraint: errmessage becomes the violation message; changing it replaces the CHECK", () => {
+Ende.test("expression constraint: errmessage becomes the violation message; changing it replaces the CHECK", () => {
   const withMessage = (text: string): string =>
     `module default { type T { a: int64; b: int64; constraint expression on (.a < .b) { errmessage := '${text}'; }; }; };`;
 
@@ -144,14 +144,14 @@ Deno.test("expression constraint: errmessage becomes the violation message; chan
   assertEquals(operations[1].check.message, "two");
 });
 
-Deno.test("expression constraint: string literals and messages are rendered as escaped SQL literals", () => {
+Ende.test("expression constraint: string literals and messages are rendered as escaped SQL literals", () => {
   const sdl = `module default { type T { s: str; constraint expression on (.s != 'it\\'s') { errmessage := "can't be it's"; }; }; };`;
   const [statement] = ddl("", sdl).filter(s => s.includes("CHECK"));
 
   assertStringIncludes(statement, "disc_check_constraint(t.s != 'it''s', E'can''t be it''s', ");
 });
 
-Deno.test("expression constraint: ??, if…else, functions and casts compile to one row's SQL", () => {
+Ende.test("expression constraint: ??, if…else, functions and casts compile to one row's SQL", () => {
   const sdl = `module default { type T {
     a: int64; b: int64; s: str; flag: bool;
     constraint expression on ((.a ?? 0) < (.b ?? 100));
@@ -168,7 +168,7 @@ Deno.test("expression constraint: ??, if…else, functions and casts compile to 
   assertStringIncludes(expressions[3], "t.a != CAST('7' AS bigint)");
 });
 
-Deno.test("expression constraint: the CHECK name fits PostgreSQL's 63 bytes", () => {
+Ende.test("expression constraint: the CHECK name fits PostgreSQL's 63 bytes", () => {
   const type = "AVeryLongTypeNameThatKeepsGoingAndGoingPastTheIdentifierLimitOfPostgres";
   const [op] = checks(diff("", `module default { type ${type} { a: int64; constraint expression on (.a > 0); }; };`));
 
@@ -183,7 +183,7 @@ Deno.test("expression constraint: the CHECK name fits PostgreSQL's 63 bytes", ()
 /*** A property-level expression, which the DDL generator used to paste into SQL as text. ***/
 const PROP = (constraint: string): string => `module default { type T { name: str { ${constraint} }; }; };`;
 
-Deno.test("property expression: compiles through the compiler — len() and a quoted literal", () => {
+Ende.test("property expression: compiles through the compiler — len() and a quoted literal", () => {
   const [op] = checks(diff("", PROP(`constraint expression on (len(__subject__) > 2 and __subject__ != 'it\\'s');`)));
 
   assertStringIncludes(op.check.expression, "THEN (LENGTH(t.name) > 2) AND (t.name != 'it''s')");
@@ -192,7 +192,7 @@ Deno.test("property expression: compiles through the compiler — len() and a qu
   assertEquals(op.check.declaration, "constraint expression on ((len(__subject__) > 2) and (__subject__ != 'it\\'s'))");
 });
 
-Deno.test("property expression: replaces the CHECK earlier versions pasted from its text", () => {
+Ende.test("property expression: replaces the CHECK earlier versions pasted from its text", () => {
   const [op] = checks(diff("", PROP("constraint expression on (__subject__ != '');")));
   const [statement] = new DDLGenerator().generateDDL([{ check: op.check, kind: "AddCheck" } as Types.AddCheckOperation]);
 
@@ -200,14 +200,14 @@ Deno.test("property expression: replaces the CHECK earlier versions pasted from 
   assertMatch(statement, /^ALTER TABLE t DROP CONSTRAINT IF EXISTS chk_t_name_expression_on___subject_________, ADD CONSTRAINT ck_t_[0-9a-f]{8} CHECK /);
 });
 
-Deno.test("property expression: no CHECK of its own from the DDL generator any more", () => {
+Ende.test("property expression: no CHECK of its own from the DDL generator any more", () => {
   const statements = ddl("", PROP("constraint expression on (len(__subject__) > 2);"));
 
   assertEquals(statements.filter(s => s.includes("CHECK")).length, 1);
   assert(statements.every(s => !s.includes("len(")), statements.join("\n"));
 });
 
-Deno.test("property expression: errmessage names the property; inherited properties get it on the subtype", () => {
+Ende.test("property expression: errmessage names the property; inherited properties get it on the subtype", () => {
   const sdl = `module default {
     abstract type Named { name: str { constraint expression on (__subject__ != '') { errmessage := '{__subject__} is empty'; }; }; };
     type Person extending Named {};
@@ -219,7 +219,7 @@ Deno.test("property expression: errmessage names the property; inherited propert
   assertEquals(op.check.detail, "violated constraint 'std::expression' on property 'name' of object type 'default::Person'");
 });
 
-Deno.test("property expression: what can't be a CHECK is a schema error naming the type, property and constraint", () => {
+Ende.test("property expression: what can't be a CHECK is a schema error naming the type, property and constraint", () => {
   assertStringIncludes(
     schemaError(PROP("constraint expression on (__subject__ != global viewer);").replace("module default {", "module default { global viewer: str;")),
     "Type 'default::T', property 'name': 'constraint expression on (__subject__ != global viewer)' can't be enforced — constraint expressions must be immutable, and it reads the global 'viewer'"
@@ -234,7 +234,7 @@ Deno.test("property expression: what can't be a CHECK is a schema error naming t
 // Inheritance
 // ============================================================
 
-Deno.test("expression constraint: an abstract type's constraint is a CHECK on each concrete subtype, not on the abstract table", () => {
+Ende.test("expression constraint: an abstract type's constraint is a CHECK on each concrete subtype, not on the abstract table", () => {
   const sdl = `module default {
     abstract type Base { a: int64; constraint expression on (.a > 0); };
     type Child extending Base { b: str; };
@@ -247,7 +247,7 @@ Deno.test("expression constraint: an abstract type's constraint is a CHECK on ea
   assertEquals(added.find(op => op.check.table === "child")!.check.expression, "child.a > 0");
 });
 
-Deno.test("expression constraint: a concrete parent and its subtypes each get the CHECK, own and inherited", () => {
+Ende.test("expression constraint: a concrete parent and its subtypes each get the CHECK, own and inherited", () => {
   const sdl = `module default {
     type Parent { a: int64; b: int64; constraint expression on (.a < .b); };
     type Kid extending Parent { constraint expression on (.a > 0); };
@@ -257,14 +257,14 @@ Deno.test("expression constraint: a concrete parent and its subtypes each get th
   assertEquals(tables, ["kid: kid.a < kid.b", "kid: kid.a > 0", "parent: parent.a < parent.b"]);
 });
 
-Deno.test("expression constraint: adding one to an abstract type adds the CHECK to existing subtypes' tables", () => {
+Ende.test("expression constraint: adding one to an abstract type adds the CHECK to existing subtypes' tables", () => {
   const before = `module default { abstract type Base { a: int64; }; type Child extending Base {}; };`;
   const after = `module default { abstract type Base { a: int64; constraint expression on (.a > 0); }; type Child extending Base {}; };`;
 
   assertEquals(checks(diff(before, after)).map(op => `${op.kind} ${op.check.table}`), ["AddCheck child"]);
 });
 
-Deno.test("expression constraint: dropping a type drops its CHECKs with its table", () => {
+Ende.test("expression constraint: dropping a type drops its CHECKs with its table", () => {
   const operations = diff(ORDERED, `module default { type Other {}; };`);
 
   assertEquals(checks(operations), []);
@@ -275,7 +275,7 @@ Deno.test("expression constraint: dropping a type drops its CHECKs with its tabl
 // Rollback and repair
 // ============================================================
 
-Deno.test("expression constraint: rollback drops an added CHECK and restores a dropped one", () => {
+Ende.test("expression constraint: rollback drops an added CHECK and restores a dropped one", () => {
   const generator = new DDLGenerator();
   const [added] = diff(PLAIN, ORDERED) as Types.AddCheckOperation[];
   const [dropped] = diff(ORDERED, PLAIN) as Types.DropCheckOperation[];
@@ -284,7 +284,7 @@ Deno.test("expression constraint: rollback drops an added CHECK and restores a d
   assertEquals(generator.generateRollbackDDL([dropped]), generator.generateDDL([added]));
 });
 
-Deno.test("expression constraint: rolling back a dropped type recreates its CHECK", () => {
+Ende.test("expression constraint: rolling back a dropped type recreates its CHECK", () => {
   const forward = diff(ORDERED, `module default { type Other {}; };`);
   const reverse = diff(`module default { type Other {}; };`, ORDERED);
   const statements = new DDLGenerator().generateRollbackDDL(forward, reverse);
@@ -293,7 +293,7 @@ Deno.test("expression constraint: rolling back a dropped type recreates its CHEC
   assert(statements.some(s => s.includes("CHECK (disc_check_constraint(t.a < t.b")), statements.join("\n"));
 });
 
-Deno.test("expression constraint: the repair adds a declared CHECK an existing table lacks, and only that", async () => {
+Ende.test("expression constraint: the repair adds a declared CHECK an existing table lacks, and only that", async () => {
   const declared = new SchemaDiffer().declaredChecks(modules(`${ORDERED.slice(0, -3)} type U { x: int64; constraint expression on (.x > 0); }; };`), true);
   const [t, u] = declared;
   const existing = { checks: new Set<string>(), columns: new Set(["t.id", "t.a", "t.b"]) };
@@ -344,7 +344,7 @@ const REJECTED: [string, string][] = [
 ];
 
 for (const [constraint, reason] of REJECTED) {
-  Deno.test(`expression constraint: rejected — ${constraint}`, () => {
+  Ende.test(`expression constraint: rejected — ${constraint}`, () => {
     const message = schemaError(COMMENT(constraint));
 
     assertStringIncludes(message, "Type 'default::Comment': 'constraint expression on (");
@@ -352,7 +352,7 @@ for (const [constraint, reason] of REJECTED) {
   });
 }
 
-Deno.test("expression constraint: the differ refuses what the compiler can't make a CHECK, naming the type and constraint", () => {
+Ende.test("expression constraint: the differ refuses what the compiler can't make a CHECK, naming the type and constraint", () => {
   const error = assertThrows(
     () => new SchemaDiffer().diff([], unvalidated(COMMENT("constraint expression on (.bug.title != '');"))),
     MigrationError
@@ -362,13 +362,13 @@ Deno.test("expression constraint: the differ refuses what the compiler can't mak
   assertStringIncludes(error.message, "it reads more than the object's own row");
 });
 
-Deno.test("expression constraint: a stored baseline holding one is read leniently — it never had a CHECK", () => {
+Ende.test("expression constraint: a stored baseline holding one is read leniently — it never had a CHECK", () => {
   const baseline = unvalidated(COMMENT("constraint expression on (.bug.title != '');"));
 
   assertEquals(checks(new SchemaDiffer().diff(baseline, modules(COMMENT("")))), []);
 });
 
-Deno.test("other constraints Disc would drop are schema errors", () => {
+Ende.test("other constraints Disc would drop are schema errors", () => {
   assertStringIncludes(
     schemaError(`module default { type T { a: int64; constraint min_value(0); }; };`),
     "Type 'default::T': constraint 'min_value' is not supported on an object type"
@@ -395,7 +395,7 @@ Deno.test("other constraints Disc would drop are schema errors", () => {
   );
 });
 
-Deno.test("a link's exclusive constraint and a type-level exclusive on (…) still validate", () => {
+Ende.test("a link's exclusive constraint and a type-level exclusive on (…) still validate", () => {
   modules(`module default { type B {}; type T { a: int64; b: B { constraint exclusive; }; constraint exclusive on ((.a, .b)); }; };`);
 });
 
@@ -403,20 +403,20 @@ Deno.test("a link's exclusive constraint and a type-level exclusive on (…) sti
 // Parsing: xor, and the `;` after a constraint body
 // ============================================================
 
-Deno.test("xor is not an operator: SDL says so and suggests != on booleans", () => {
+Ende.test("xor is not an operator: SDL says so and suggests != on booleans", () => {
   const message = schemaError(`module default { type T { a: int64; b: int64; constraint expression on (exists .a xor exists .b); }; };`);
 
   assertStringIncludes(message, "'xor' is not an operator in EdgeQL");
   assertStringIncludes(message, "(exists .a) != (exists .b)");
 });
 
-Deno.test("xor is not an operator: EdgeQL says so and suggests != on booleans", () => {
+Ende.test("xor is not an operator: EdgeQL says so and suggests != on booleans", () => {
   const error = assertThrows(() => new EdgeQLParser("select User filter exists .a xor exists .b;").parse(), SyntaxError);
 
   assertEquals(error.message, "'xor' is not an operator in EdgeQL");
   assertStringIncludes(String(error.context?.hint), "(exists .a) != (exists .b)");
 });
 
-Deno.test("a constraint body may be followed by ';' inside a property body", () => {
+Ende.test("a constraint body may be followed by ';' inside a property body", () => {
   modules(`module default { type T { age: int32 { constraint min_value(0) { errmessage := "Age must be a non-negative number"; }; }; }; };`);
 });

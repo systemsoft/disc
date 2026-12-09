@@ -1,8 +1,8 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-import { ensureDir } from "@std/fs";
-import { join } from "@std/path";
+import { ensureDir } from "@ende/fs";
+import { join } from "@ende/path";
 import { discHome } from "../lib/project-context.ts";
 import { pgToolPath, readDataDirVersion } from "./client-tools.ts";
 import { PostgresBinaryDownloader, SUPPORTED_POSTGRES_VERSIONS } from "./downloader.ts";
@@ -111,7 +111,7 @@ function connectionArgs(instance: PostgresInstance): string[] {
 }
 
 async function runPgTool(binDir: string, tool: string, args: string[]): Promise<string> {
-  const output = await new Deno.Command(pgToolPath(binDir, tool), { args, stderr: "piped", stdout: "null" }).output();
+  const output = await new Ende.Command(pgToolPath(binDir, tool), { args, stderr: "piped", stdout: "null" }).output();
   const stderr = new TextDecoder().decode(output.stderr);
 
   if (!output.success)
@@ -145,10 +145,10 @@ async function restoreDump(clientBinDir: string, instance: PostgresInstance, dum
 
 async function exists(path: string): Promise<boolean> {
   try {
-    await Deno.lstat(path);
+    await Ende.lstat(path);
     return true;
   } catch (err) {
-    if (err instanceof Deno.errors.NotFound)
+    if (err instanceof Ende.errors.NotFound)
       return false;
 
     throw err;
@@ -157,7 +157,7 @@ async function exists(path: string): Promise<boolean> {
 
 async function isFile(path: string): Promise<boolean> {
   try {
-    return (await Deno.stat(path)).isFile;
+    return (await Ende.stat(path)).isFile;
   } catch {
     return false;
   }
@@ -262,7 +262,7 @@ export class PostgresManager {
 
     if (removeData) {
       const instanceDir = join(this.baseDir, name);
-      await Deno.remove(instanceDir, { recursive: true });
+      await Ende.remove(instanceDir, { recursive: true });
       logger.info(`Removed all data for instance '${name}'`);
     }
   }
@@ -300,7 +300,7 @@ export class PostgresManager {
     const dataDir = join(instanceDir, "data");
 
     try {
-      await Deno.stat(dataDir);
+      await Ende.stat(dataDir);
     } catch {
       return false;
     }
@@ -378,7 +378,7 @@ export class PostgresManager {
     try {
       await ensureDir(this.baseDir);
 
-      for await (const entry of Deno.readDir(this.baseDir)) {
+      for await (const entry of Ende.readDir(this.baseDir)) {
         if (entry.isDirectory && !this.instances.has(entry.name)) {
           await this.recoverInstance(entry.name);
         }
@@ -432,7 +432,7 @@ export class PostgresManager {
     }
 
     /*** A staging dir can only be a leftover of an interrupted attempt — never live data. ***/
-    await Deno.remove(stagingDataDir, { recursive: true }).catch(() => {});
+    await Ende.remove(stagingDataDir, { recursive: true }).catch(() => {});
 
     let staging: PostgresInstance | undefined;
     let upgraded: PostgresInstance | undefined;
@@ -478,9 +478,9 @@ export class PostgresManager {
       await staging.stop();
 
       await progress("switch", `Switching '${name}' to PostgreSQL ${targetVersion}…`);
-      await Deno.rename(dataDir, oldDataDir);
+      await Ende.rename(dataDir, oldDataDir);
       switched = true;
-      await Deno.rename(stagingDataDir, dataDir);
+      await Ende.rename(stagingDataDir, dataDir);
       await writeInstanceVersionFile(instanceDir, {
         binDir: options.serverBinDir,
         previousVersion: fromVersion,
@@ -525,12 +525,12 @@ export class PostgresManager {
         { cause: err }
       );
     } finally {
-      await Deno.remove(dumpFile).catch(() => {});
+      await Ende.remove(dumpFile).catch(() => {});
     }
 
     managed.instance = upgraded;
     /*** Past the point of no return; `backupPath` (if requested) holds the copy. ***/
-    await Deno.remove(oldDataDir, { recursive: true });
+    await Ende.remove(oldDataDir, { recursive: true });
 
     return { fromVersion, toVersion: targetVersion };
   }
@@ -568,23 +568,23 @@ export class PostgresManager {
     if (state.switched) {
       /*** The original is safe at oldDataDir; dataDir is the restored copy, or absent. ***/
       await attempt("restore the original data directory", async () => {
-        await Deno.remove(state.dataDir, { recursive: true }).catch(err => {
-          if (!(err instanceof Deno.errors.NotFound))
+        await Ende.remove(state.dataDir, { recursive: true }).catch(err => {
+          if (!(err instanceof Ende.errors.NotFound))
             throw err;
         });
-        await Deno.rename(state.oldDataDir, state.dataDir);
+        await Ende.rename(state.oldDataDir, state.dataDir);
       });
       await attempt("restore version.json", async () => {
         if (state.previousInfo)
           await writeInstanceVersionFile(state.instanceDir, state.previousInfo);
         else
-          await Deno.remove(join(state.instanceDir, INSTANCE_VERSION_FILE)).catch(() => {});
+          await Ende.remove(join(state.instanceDir, INSTANCE_VERSION_FILE)).catch(() => {});
       });
     }
 
     await attempt("remove the staging data directory", async () => {
-      await Deno.remove(state.stagingDataDir, { recursive: true }).catch(err => {
-        if (!(err instanceof Deno.errors.NotFound))
+      await Ende.remove(state.stagingDataDir, { recursive: true }).catch(err => {
+        if (!(err instanceof Ende.errors.NotFound))
           throw err;
       });
     });
@@ -599,7 +599,7 @@ export class PostgresManager {
   }
 
   private async tarDataDir(dataDir: string, backupPath: string): Promise<void> {
-    const output = await new Deno.Command("tar", {
+    const output = await new Ende.Command("tar", {
       args: ["-czf", backupPath, "-C", dataDir, "."],
       stderr: "piped"
     })
@@ -647,7 +647,7 @@ export class PostgresManager {
     await ensureDir(dataDir);
 
     // Extract backup
-    const cmd = new Deno.Command("tar", {
+    const cmd = new Ende.Command("tar", {
       args: ["-xzf", backupPath, "-C", dataDir]
     });
 

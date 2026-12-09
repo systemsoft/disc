@@ -9,7 +9,7 @@
  * hash/encoding output against well-known vectors.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { canRunPgTests, getTestDsn } from "../tests/pg-test-harness.ts";
 import { ConnectionPool } from "./connection-pool.ts";
 import { bootstrapStdlib } from "./stdlib-sql.ts";
@@ -30,7 +30,7 @@ async function withPool<T>(
   }
 }
 
-Deno.test({
+Ende.test({
   name: "stdlib bootstrap installs pgcrypto",
   ignore: !RUN_PG,
   fn: () =>
@@ -42,7 +42,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "std_md5 returns correct MD5 of 'hello' (well-known: 5d41402abc4b2a76b9719d911017c592)",
   ignore: !RUN_PG,
   fn: () =>
@@ -54,7 +54,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "std_sha1 returns correct SHA-1 of 'hello' (aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d)",
   ignore: !RUN_PG,
   fn: () =>
@@ -69,7 +69,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG built-in sha256 returns correct SHA-256 of 'hello'",
   ignore: !RUN_PG,
   fn: () =>
@@ -84,7 +84,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "pgcrypto hmac with sha256 — RFC 4231 test case 1",
   ignore: !RUN_PG,
   fn: () =>
@@ -104,7 +104,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "std_hex_encode + std_hex_decode roundtrip 'hello'",
   ignore: !RUN_PG,
   fn: () =>
@@ -118,7 +118,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "std_base64_encode + std_base64_decode roundtrip 'hello'",
   ignore: !RUN_PG,
   fn: () =>
@@ -132,7 +132,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "std_base64_encode emits no line breaks (S9), and an older function body is replaced on bootstrap",
   ignore: !RUN_PG,
   fn: () =>
@@ -155,7 +155,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "bootstrapStdlib is idempotent (re-run is a no-op)",
   ignore: !RUN_PG,
   fn: () =>

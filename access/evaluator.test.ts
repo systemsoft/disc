@@ -7,7 +7,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -17,7 +17,7 @@ import { type AccessConfig, type AccessContext, type AccessPolicy } from "./type
 
 /*** RUNTIME ------------------------------------------ ***/
 
-Deno.test("AccessEvaluator - allow with no policies uses default", () => {
+Ende.test("AccessEvaluator - allow with no policies uses default", () => {
   const evaluator = new AccessEvaluator(createTestConfig({ defaultAllow: true }));
   const context: AccessContext = { userId: "user1" };
   const decision = evaluator.evaluate("User", "select", context);
@@ -26,7 +26,7 @@ Deno.test("AccessEvaluator - allow with no policies uses default", () => {
   assertEquals(decision.reason, "No policies defined, default allow");
 });
 
-Deno.test("AccessEvaluator - deny with no policies uses default", () => {
+Ende.test("AccessEvaluator - deny with no policies uses default", () => {
   const evaluator = new AccessEvaluator(createTestConfig({ defaultAllow: false }));
   const context: AccessContext = { userId: "user1" };
   const decision = evaluator.evaluate("User", "select", context);
@@ -35,7 +35,7 @@ Deno.test("AccessEvaluator - deny with no policies uses default", () => {
   assertEquals(decision.reason, "No policies defined, default deny");
 });
 
-Deno.test("AccessEvaluator - simple allow policy", () => {
+Ende.test("AccessEvaluator - simple allow policy", () => {
   const evaluator = new AccessEvaluator(createTestConfig());
 
   const policy: AccessPolicy = {
@@ -53,7 +53,7 @@ Deno.test("AccessEvaluator - simple allow policy", () => {
   assertEquals(decision.appliedPolicies, ["allow_select"]);
 });
 
-Deno.test("AccessEvaluator - simple deny policy", () => {
+Ende.test("AccessEvaluator - simple deny policy", () => {
   const evaluator = new AccessEvaluator(createTestConfig());
 
   const policy: AccessPolicy = {
@@ -70,7 +70,7 @@ Deno.test("AccessEvaluator - simple deny policy", () => {
   assertEquals(decision.allowed, false);
 });
 
-Deno.test("AccessEvaluator - all operation matches any", () => {
+Ende.test("AccessEvaluator - all operation matches any", () => {
   const evaluator = new AccessEvaluator(createTestConfig());
 
   const policy: AccessPolicy = {
@@ -89,7 +89,7 @@ Deno.test("AccessEvaluator - all operation matches any", () => {
   assertEquals(evaluator.evaluate("Post", "delete", context).allowed, true);
 });
 
-Deno.test("AccessEvaluator - multiple policies combine in permissive mode", () => {
+Ende.test("AccessEvaluator - multiple policies combine in permissive mode", () => {
   const evaluator = new AccessEvaluator(createTestConfig({ mode: "permissive" }));
 
   evaluator.registerPolicy({
@@ -111,7 +111,7 @@ Deno.test("AccessEvaluator - multiple policies combine in permissive mode", () =
   assertEquals(evaluator.evaluate("Document", "delete", context).allowed, false);
 });
 
-Deno.test("AccessEvaluator - deny overrides allow in permissive mode", () => {
+Ende.test("AccessEvaluator - deny overrides allow in permissive mode", () => {
   const evaluator = new AccessEvaluator(createTestConfig({ mode: "permissive" }));
 
   evaluator.registerPolicy({
@@ -132,7 +132,7 @@ Deno.test("AccessEvaluator - deny overrides allow in permissive mode", () => {
   assertEquals(evaluator.evaluate("Secret", "delete", context).allowed, false);
 });
 
-Deno.test("AccessEvaluator - restrictive mode requires explicit allow", () => {
+Ende.test("AccessEvaluator - restrictive mode requires explicit allow", () => {
   const evaluator = new AccessEvaluator(createTestConfig({ mode: "restrictive" }));
 
   evaluator.registerPolicy({
@@ -147,7 +147,7 @@ Deno.test("AccessEvaluator - restrictive mode requires explicit allow", () => {
   assertEquals(evaluator.evaluate("Private", "update", context).allowed, false);
 });
 
-Deno.test("AccessEvaluator - restrictive mode with early deny", () => {
+Ende.test("AccessEvaluator - restrictive mode with early deny", () => {
   const evaluator = new AccessEvaluator(createTestConfig({ mode: "restrictive" }));
 
   evaluator.registerPolicy({
@@ -169,7 +169,7 @@ Deno.test("AccessEvaluator - restrictive mode with early deny", () => {
   assertEquals(decision.reason, "Denied by policy: deny_all");
 });
 
-Deno.test("AccessEvaluator - global policy applies to all types", () => {
+Ende.test("AccessEvaluator - global policy applies to all types", () => {
   const evaluator = new AccessEvaluator(createTestConfig());
 
   const globalPolicy: AccessPolicy = {
@@ -196,7 +196,7 @@ Deno.test("AccessEvaluator - global policy applies to all types", () => {
   assertEquals(evaluator.evaluate("AnyType", "select", authContext).allowed, false);
 });
 
-Deno.test("AccessEvaluator - deny in restrictive mode surfaces policy errmessage (Gel #4095)", () => {
+Ende.test("AccessEvaluator - deny in restrictive mode surfaces policy errmessage (Gel #4095)", () => {
   const evaluator = new AccessEvaluator(createTestConfig({ mode: "restrictive" }));
 
   evaluator.registerPolicy({
@@ -212,7 +212,7 @@ Deno.test("AccessEvaluator - deny in restrictive mode surfaces policy errmessage
   assertEquals(decision.denialMessage, "Only admins can modify this record");
 });
 
-Deno.test("AccessEvaluator - deny in permissive mode surfaces policy errmessage (Gel #4095)", () => {
+Ende.test("AccessEvaluator - deny in permissive mode surfaces policy errmessage (Gel #4095)", () => {
   const evaluator = new AccessEvaluator(createTestConfig({ mode: "permissive" }));
 
   evaluator.registerPolicy({
@@ -234,7 +234,7 @@ Deno.test("AccessEvaluator - deny in permissive mode surfaces policy errmessage 
   assertEquals(decision.denialMessage, "Documents are append-only and cannot be deleted");
 });
 
-Deno.test("AccessEvaluator - allow verdict has no denialMessage", () => {
+Ende.test("AccessEvaluator - allow verdict has no denialMessage", () => {
   const evaluator = new AccessEvaluator(createTestConfig());
 
   evaluator.registerPolicy({
@@ -250,7 +250,7 @@ Deno.test("AccessEvaluator - allow verdict has no denialMessage", () => {
   assertEquals(decision.denialMessage, undefined);
 });
 
-Deno.test("AccessEvaluator - deny without errmessage leaves denialMessage undefined", () => {
+Ende.test("AccessEvaluator - deny without errmessage leaves denialMessage undefined", () => {
   const evaluator = new AccessEvaluator(createTestConfig({ mode: "restrictive" }));
 
   evaluator.registerPolicy({
@@ -265,7 +265,7 @@ Deno.test("AccessEvaluator - deny without errmessage leaves denialMessage undefi
   assertEquals(decision.denialMessage, undefined);
 });
 
-Deno.test("AccessEvaluator - getPolicies returns registered policies", () => {
+Ende.test("AccessEvaluator - getPolicies returns registered policies", () => {
   const evaluator = new AccessEvaluator(createTestConfig());
 
   evaluator.registerPolicy({
@@ -296,7 +296,7 @@ Deno.test("AccessEvaluator - getPolicies returns registered policies", () => {
   assertEquals(allPolicies.length, 3);
 });
 
-Deno.test("AccessEvaluator - clearPolicies removes all policies", () => {
+Ende.test("AccessEvaluator - clearPolicies removes all policies", () => {
   const evaluator = new AccessEvaluator(createTestConfig());
 
   evaluator.registerPolicy({
@@ -312,7 +312,7 @@ Deno.test("AccessEvaluator - clearPolicies removes all policies", () => {
 
 // --- Custom globals integration tests ---
 
-Deno.test("AccessEvaluator - evaluateGlobal returns custom global value from context.globals", () => {
+Ende.test("AccessEvaluator - evaluateGlobal returns custom global value from context.globals", () => {
   const evaluator = new AccessEvaluator(createTestConfig());
 
   const globals = new Map<string, unknown>();
@@ -338,7 +338,7 @@ Deno.test("AccessEvaluator - evaluateGlobal returns custom global value from con
   assertEquals(decision.appliedPolicies, ["check_custom_global"]);
 });
 
-Deno.test("AccessEvaluator - expressionToSQL reads a custom global from the setting set global writes", () => {
+Ende.test("AccessEvaluator - expressionToSQL reads a custom global from the setting set global writes", () => {
   const evaluator = new AccessEvaluator(createTestConfig());
   const context: AccessContext = { userId: "user1" };
 
@@ -352,7 +352,7 @@ Deno.test("AccessEvaluator - expressionToSQL reads a custom global from the sett
   );
 });
 
-Deno.test("AccessEvaluator - expressionToSQL takes a custom global's SQL from the resolver, in the policy's type", () => {
+Ende.test("AccessEvaluator - expressionToSQL takes a custom global's SQL from the resolver, in the policy's type", () => {
   const evaluator = new AccessEvaluator(createTestConfig());
   const seen: [string, string | undefined][] = [];
   evaluator.setGlobalResolver((name, objectType) => {
@@ -368,7 +368,7 @@ Deno.test("AccessEvaluator - expressionToSQL takes a custom global's SQL from th
   assertEquals(seen, [["tenant_id", "Doc"], ["other", "Doc"]]);
 });
 
-Deno.test("AccessEvaluator - expressionToSQL inlines a custom global the context supplies", () => {
+Ende.test("AccessEvaluator - expressionToSQL inlines a custom global the context supplies", () => {
   const evaluator = new AccessEvaluator(createTestConfig());
   const context: AccessContext = { globals: new Map<string, unknown>([["is_admin", false], ["tenant_id", "acme"]]) };
 
@@ -376,7 +376,7 @@ Deno.test("AccessEvaluator - expressionToSQL inlines a custom global the context
   assertEquals(evaluator.expressionToSQL({ kind: "AccessGlobal", name: "tenant_id" }, context), "E'acme'");
 });
 
-Deno.test("AccessEvaluator - a condition over a custom global the context lacks is left to the policy's SQL", () => {
+Ende.test("AccessEvaluator - a condition over a custom global the context lacks is left to the policy's SQL", () => {
   const evaluator = new AccessEvaluator(createTestConfig());
   const isAdmin = { kind: "AccessGlobal" as const, name: "is_admin" };
   evaluator.registerPolicy({
@@ -395,7 +395,7 @@ Deno.test("AccessEvaluator - a condition over a custom global the context lacks 
   assertEquals(evaluator.evaluate("Tenant", "select", { globals: new Map([["is_admin", false]]) }).sqlConditions, ["FALSE"]);
 });
 
-Deno.test("AccessEvaluator - built-in globals still work with backward compatibility", () => {
+Ende.test("AccessEvaluator - built-in globals still work with backward compatibility", () => {
   const evaluator = new AccessEvaluator(createTestConfig());
 
   const context: AccessContext = {
@@ -445,7 +445,7 @@ Deno.test("AccessEvaluator - built-in globals still work with backward compatibi
 
 /*** P0-01 / P0-02: SQL injection via context.userId / context.userRole / globals ***/
 
-Deno.test("AccessEvaluator - expressionToSQL escapes single quotes in userId", () => {
+Ende.test("AccessEvaluator - expressionToSQL escapes single quotes in userId", () => {
   const evaluator = new AccessEvaluator(createTestConfig());
 
   const sql = evaluator.expressionToSQL(
@@ -467,7 +467,7 @@ Deno.test("AccessEvaluator - expressionToSQL escapes single quotes in userId", (
   assertEquals(sql.startsWith("E'"), true);
 });
 
-Deno.test("AccessEvaluator - expressionToSQL escapes backslashes in userId", () => {
+Ende.test("AccessEvaluator - expressionToSQL escapes backslashes in userId", () => {
   const evaluator = new AccessEvaluator(createTestConfig());
 
   const sql = evaluator.expressionToSQL(
@@ -479,7 +479,7 @@ Deno.test("AccessEvaluator - expressionToSQL escapes backslashes in userId", () 
   assertEquals(sql.includes("evil\\\\"), true, `Expected doubled backslash in ${sql}`);
 });
 
-Deno.test("AccessEvaluator - expressionToSQL escapes userRole the same way", () => {
+Ende.test("AccessEvaluator - expressionToSQL escapes userRole the same way", () => {
   const evaluator = new AccessEvaluator(createTestConfig());
 
   const sql = evaluator.expressionToSQL(
@@ -491,7 +491,7 @@ Deno.test("AccessEvaluator - expressionToSQL escapes userRole the same way", () 
   assertEquals(sql.includes("admin''--"), true);
 });
 
-Deno.test("AccessEvaluator - custom global with unsafe name is rejected", () => {
+Ende.test("AccessEvaluator - custom global with unsafe name is rejected", () => {
   const evaluator = new AccessEvaluator(createTestConfig());
   let threw = false;
 
@@ -511,7 +511,7 @@ Deno.test("AccessEvaluator - custom global with unsafe name is rejected", () => 
      carries qualified policy names (`<TypeName>.<policy_name>`). The evaluator filters them out
      before evaluation, so a disabled deny-policy stops denying and a disabled allow-policy stops
      allowing — same shape as if the policy weren’t declared at all. ***/
-Deno.test("AccessEvaluator - disabledPolicies skips matching policies (Bundle UU — gh/geldata#6432)", () => {
+Ende.test("AccessEvaluator - disabledPolicies skips matching policies (Bundle UU — gh/geldata#6432)", () => {
   const evaluator = new AccessEvaluator(createTestConfig({ defaultAllow: true }));
 
   /*** A deny policy that would normally fire on delete. ***/
@@ -548,7 +548,7 @@ Deno.test("AccessEvaluator - disabledPolicies skips matching policies (Bundle UU
   );
 });
 
-Deno.test("AccessEvaluator - disabledPolicies only matches the named policy (Bundle UU)", () => {
+Ende.test("AccessEvaluator - disabledPolicies only matches the named policy (Bundle UU)", () => {
   const evaluator = new AccessEvaluator(createTestConfig());
 
   evaluator.registerPolicy({
@@ -577,7 +577,7 @@ Deno.test("AccessEvaluator - disabledPolicies only matches the named policy (Bun
   assertEquals(decision.appliedPolicies.includes("admin_select"), true, "Non-disabled policy must still appear in appliedPolicies");
 });
 
-Deno.test("AccessEvaluator - disabledPolicies on a different type is a no-op (Bundle UU)", () => {
+Ende.test("AccessEvaluator - disabledPolicies on a different type is a no-op (Bundle UU)", () => {
   const evaluator = new AccessEvaluator(createTestConfig());
 
   evaluator.registerPolicy({
@@ -597,7 +597,7 @@ Deno.test("AccessEvaluator - disabledPolicies on a different type is a no-op (Bu
   assertEquals(decision.appliedPolicies, ["owner_select"]);
 });
 
-Deno.test("AccessEvaluator - update is update read and update write", () => {
+Ende.test("AccessEvaluator - update is update read and update write", () => {
   const evaluator = new AccessEvaluator(createTestConfig());
 
   evaluator.registerPolicy({ actions: [{ allow: true, operations: ["update"] }], name: "edit", objectType: "Doc" });
@@ -609,7 +609,7 @@ Deno.test("AccessEvaluator - update is update read and update write", () => {
   assertEquals(evaluator.evaluate("Note", "update write", { userId: "u1" }).allowed, false);
 });
 
-Deno.test("AccessEvaluator - an in-memory condition compares globals by value, not as booleans", () => {
+Ende.test("AccessEvaluator - an in-memory condition compares globals by value, not as booleans", () => {
   const evaluator = new AccessEvaluator(createTestConfig());
   const role = (operator: "=" | "!=", value: string): AccessExpressionNode => ({
     kind: "AccessComparison",
@@ -628,7 +628,7 @@ Deno.test("AccessEvaluator - an in-memory condition compares globals by value, n
   assertEquals(evaluator.evaluate("Note", "select", { userRole: "guest" }).allowed, false);
 });
 
-Deno.test("AccessEvaluator - a condition with SQL is left to the SQL, never decided in memory", () => {
+Ende.test("AccessEvaluator - a condition with SQL is left to the SQL, never decided in memory", () => {
   const evaluator = new AccessEvaluator(createTestConfig());
   evaluator.setPolicyCompiler(edgeql => `<sql of ${edgeql}>`);
   // As the adapter builds it for `using (.public ?= true or .owner ?= global current_user)`:
@@ -646,7 +646,7 @@ Deno.test("AccessEvaluator - a condition with SQL is left to the SQL, never deci
   assertEquals(decision.sqlConditions, ["<sql of .public ?= true or .owner ?= global current_user>"]);
 });
 
-Deno.test("AccessEvaluator - an allowing policy without a condition leaves the objects unfiltered", () => {
+Ende.test("AccessEvaluator - an allowing policy without a condition leaves the objects unfiltered", () => {
   const evaluator = new AccessEvaluator(createTestConfig());
   evaluator.setPolicyCompiler(edgeql => `<sql of ${edgeql}>`);
   evaluator.registerPolicy({ actions: [{ allow: true, operations: ["select"] }], name: "own", objectType: "Doc", usingSource: ".mine" });
@@ -657,7 +657,7 @@ Deno.test("AccessEvaluator - an allowing policy without a condition leaves the o
   assertEquals(decision.sqlConditions, undefined);
 });
 
-Deno.test("AccessEvaluator - writePolicies gives each policy's condition on written objects", () => {
+Ende.test("AccessEvaluator - writePolicies gives each policy's condition on written objects", () => {
   const evaluator = new AccessEvaluator(createTestConfig());
   const owner: AccessExpressionNode = {
     kind: "AccessComparison",

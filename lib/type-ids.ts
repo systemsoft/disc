@@ -9,7 +9,7 @@
  * renaming the type.
  */
 
-import { crypto } from "@std/crypto";
+import { crypto } from "@ende/crypto";
 
 /*** The namespace of Disc's object type ids. ***/
 const DISC_TYPE_ID_NAMESPACE = "45c249b2-3d01-48aa-8e8f-5bdf7ac18ef9";

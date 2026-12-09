@@ -5,7 +5,7 @@
  * Completion provider tests (#7411 + #655 — Phase 2)
  */
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 import { provideCompletion } from "./completion.ts";
 import type { Position } from "./protocol.ts";
 
@@ -37,7 +37,7 @@ function names(items: { label: string; }[]): string[] {
 // SDL keywords always available
 // =========================================================================
 
-Deno.test("provideCompletion - SDL keywords always appear", () => {
+Ende.test("provideCompletion - SDL keywords always appear", () => {
   const text = `module default {
 
 }`;
@@ -56,7 +56,7 @@ Deno.test("provideCompletion - SDL keywords always appear", () => {
 // Scalar types
 // =========================================================================
 
-Deno.test("provideCompletion - scalar types appear after a property colon", () => {
+Ende.test("provideCompletion - scalar types appear after a property colon", () => {
   const text = `module default {
   type User {
     required name:
@@ -76,7 +76,7 @@ Deno.test("provideCompletion - scalar types appear after a property colon", () =
 // User-defined types in the document
 // =========================================================================
 
-Deno.test("provideCompletion - includes user-defined types from the document", () => {
+Ende.test("provideCompletion - includes user-defined types from the document", () => {
   // Well-formed document — recovery in parseWithRecovery would
   // currently drop the whole module on a half-typed declaration;
   // when the doc is parseable the user types must be present.
@@ -95,7 +95,7 @@ Deno.test("provideCompletion - includes user-defined types from the document", (
   assert(ns.has("Post"), "Post type not in completions");
 });
 
-Deno.test("provideCompletion - dedupes built-in vs user types of same name", () => {
+Ende.test("provideCompletion - dedupes built-in vs user types of same name", () => {
   // If a user defines `type str`, we should still only return one
   // completion item with that label (otherwise editors show duplicates).
   const text = `module default {
@@ -112,7 +112,7 @@ Deno.test("provideCompletion - dedupes built-in vs user types of same name", () 
 // Empty document
 // =========================================================================
 
-Deno.test("provideCompletion - empty document still yields keyword set", () => {
+Ende.test("provideCompletion - empty document still yields keyword set", () => {
   const items = provideCompletion("", { line: 0, character: 0 });
   const ns = new Set(names(items));
   assert(ns.has("module"), "missing keyword: module");
@@ -122,7 +122,7 @@ Deno.test("provideCompletion - empty document still yields keyword set", () => {
 // Out-of-range positions are handled gracefully
 // =========================================================================
 
-Deno.test("provideCompletion - position past EOF doesn't throw", () => {
+Ende.test("provideCompletion - position past EOF doesn't throw", () => {
   const items = provideCompletion("module default {}", {
     line: 99,
     character: 99
@@ -139,7 +139,7 @@ Deno.test("provideCompletion - position past EOF doesn't throw", () => {
 // contexts — narrow the popup to scalar + user-defined type names.
 // =========================================================================
 
-Deno.test("provideCompletion - narrows to types after `:` (property type position)", () => {
+Ende.test("provideCompletion - narrows to types after `:` (property type position)", () => {
   const text = `module default {
   type User {
     required name:
@@ -159,7 +159,7 @@ Deno.test("provideCompletion - narrows to types after `:` (property type positio
   assert(!ns.has("type"), "keyword `type` leaked into type context");
 });
 
-Deno.test("provideCompletion - narrows to types after `->` (link target position)", () => {
+Ende.test("provideCompletion - narrows to types after `->` (link target position)", () => {
   const text = `module default {
   type Post {
     required link author ->
@@ -179,7 +179,7 @@ Deno.test("provideCompletion - narrows to types after `->` (link target position
   );
 });
 
-Deno.test("provideCompletion - narrows to types after `extending` (inheritance position)", () => {
+Ende.test("provideCompletion - narrows to types after `extending` (inheritance position)", () => {
   const text = `module default {
   abstract type Base { };
   type User extending
@@ -194,7 +194,7 @@ Deno.test("provideCompletion - narrows to types after `extending` (inheritance p
   assert(!ns.has("required"));
 });
 
-Deno.test("provideCompletion - keeps keywords at clause boundary (start of property line)", () => {
+Ende.test("provideCompletion - keeps keywords at clause boundary (start of property line)", () => {
   // Cursor inside a type body, before any property keyword. Both
   // keywords (`required`, `multi`, `link`, …) AND types are
   // technically valid here — the user might be starting a property

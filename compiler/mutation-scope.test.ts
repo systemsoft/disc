@@ -12,7 +12,7 @@
  * tests/git-forge-acceptance-pg.test.ts) as bare statements.
  */
 
-import { assert, assertEquals, assertMatch, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertMatch, assertStringIncludes } from "@ende/assert";
 import type { AccessContext } from "../access/types.ts";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
@@ -139,7 +139,7 @@ function assertDirect(sql: string): void {
   assert(!/\bSELECT\b/i.test(sql), `expected no subselect in: ${sql}`);
 }
 
-Deno.test("mutation scope - bare Q1: update filters through .program.id on the updated table", async () => {
+Ende.test("mutation scope - bare Q1: update filters through .program.id on the updated table", async () => {
   const sql = await sqlOf(BARE_Q1);
 
   assert(sql.startsWith("UPDATE git_ref SET target = "), sql);
@@ -150,7 +150,7 @@ Deno.test("mutation scope - bare Q1: update filters through .program.id on the u
   assertDirect(sql);
 });
 
-Deno.test("mutation scope - bare Q2: delete filters through .program.id on the deleted table", async () => {
+Ende.test("mutation scope - bare Q2: delete filters through .program.id on the deleted table", async () => {
   const sql = await sqlOf(BARE_Q2);
 
   assert(sql.startsWith("DELETE FROM git_ref WHERE "), sql);
@@ -161,28 +161,28 @@ Deno.test("mutation scope - bare Q2: delete filters through .program.id on the d
   assertDirect(sql);
 });
 
-Deno.test("mutation scope - a bare link in an update filter is its FK column", async () => {
+Ende.test("mutation scope - a bare link in an update filter is its FK column", async () => {
   const sql = await sqlOf("update GitRef filter .program = <uuid>$p set { target := 'x' }");
 
   assertStringIncludes(sql, "WHERE git_ref.program_id = CAST($1 AS uuid)");
   assertDirect(sql);
 });
 
-Deno.test("mutation scope - a bare link in a delete filter is its FK column", async () => {
+Ende.test("mutation scope - a bare link in a delete filter is its FK column", async () => {
   const sql = await sqlOf("delete GitRef filter .program = <uuid>$p");
 
   assertStringIncludes(sql, "WHERE git_ref.program_id = CAST($1 AS uuid)");
   assertDirect(sql);
 });
 
-Deno.test("mutation scope - set expressions can read the row being updated", async () => {
+Ende.test("mutation scope - set expressions can read the row being updated", async () => {
   const sql = await sqlOf("update GitObject filter .object_id = <str>$o set { size := .size + 1 }");
 
   assertStringIncludes(sql, "SET size = git_object.size + 1 WHERE");
   assertDirect(sql);
 });
 
-Deno.test("mutation scope - property names map to column names in filter and set", async () => {
+Ende.test("mutation scope - property names map to column names in filter and set", async () => {
   const sql = await sqlOf("update GitRef filter .updatedAt < <datetime>$t set { updatedAt := .updatedAt + <duration>'1 hour' }");
 
   assertStringIncludes(sql, "SET updated_at = git_ref.updated_at + ");
@@ -190,7 +190,7 @@ Deno.test("mutation scope - property names map to column names in filter and set
   assert(!sql.includes("updatedAt"), `the EdgeQL property name must not reach the SQL: ${sql}`);
 });
 
-Deno.test("mutation scope - update: a path beyond the link's id is a correlated subselect", async () => {
+Ende.test("mutation scope - update: a path beyond the link's id is a correlated subselect", async () => {
   const sql = await sqlOf("update GitRef filter .program.name = <str>$name set { target := 'x' }");
 
   assertStringIncludes(
@@ -200,7 +200,7 @@ Deno.test("mutation scope - update: a path beyond the link's id is a correlated 
   assert(!/\bWITH\b/i.test(sql), sql);
 });
 
-Deno.test("mutation scope - delete: a three-step path walks the link chain", async () => {
+Ende.test("mutation scope - delete: a three-step path walks the link chain", async () => {
   const sql = await sqlOf("delete GitRef filter .program.crew.name = <str>$name");
 
   assertStringIncludes(
@@ -209,14 +209,14 @@ Deno.test("mutation scope - delete: a three-step path walks the link chain", asy
   );
 });
 
-Deno.test("mutation scope - a subselect in a set expression keeps its own scope", async () => {
+Ende.test("mutation scope - a subselect in a set expression keeps its own scope", async () => {
   const sql = await sqlOf("update GitRef filter .name = 'main' set { program := (select Program filter .name = 'p' limit 1) }");
 
   assertStringIncludes(sql, "WHERE git_ref.name = 'main'");
   assert(/FROM program AS (program_\d+) WHERE \1\.name = 'p'/.test(sql), sql);
 });
 
-Deno.test("mutation scope - the scope does not outlive the mutation", async () => {
+Ende.test("mutation scope - the scope does not outlive the mutation", async () => {
   const schema = await testSchema();
   const compiler = new EdgeQLCompiler(schema, { enableAccessControl: false });
   const generate = (edgeql: string): string => {
@@ -236,7 +236,7 @@ Deno.test("mutation scope - the scope does not outlive the mutation", async () =
   assert(!sql.includes("git_ref"), sql);
 });
 
-Deno.test("mutation scope - with-bound update keeps the direct predicate inside the CTE", async () => {
+Ende.test("mutation scope - with-bound update keeps the direct predicate inside the CTE", async () => {
   const sql = await sqlOf(`with u := (${BARE_Q1}) select u { id }`);
 
   assertStringIncludes(sql, "WITH u AS ( UPDATE git_ref SET target = ");
@@ -248,7 +248,7 @@ Deno.test("mutation scope - with-bound update keeps the direct predicate inside 
 // the caller's predicates are now table-qualified. Both must be present, once.
 // ---------------------------------------------------------------------------
 
-Deno.test("mutation scope + policy - update carries the owner predicate next to the qualified filter", async () => {
+Ende.test("mutation scope + policy - update carries the owner predicate next to the qualified filter", async () => {
   const sql = await sqlOf(
     "update Doc filter .program.id = <uuid>$p and .title = <str>$t set { title := .title ++ '!' }",
     { userId: USER_ID }
@@ -263,7 +263,7 @@ Deno.test("mutation scope + policy - update carries the owner predicate next to 
   assertDirect(withoutWriteChecks(sql));
 });
 
-Deno.test("mutation scope + policy - delete carries the owner predicate next to the qualified filter", async () => {
+Ende.test("mutation scope + policy - delete carries the owner predicate next to the qualified filter", async () => {
   const sql = await sqlOf("delete Doc filter .program.id = <uuid>$p", { userId: USER_ID });
 
   assert(sql.startsWith("DELETE FROM doc WHERE "), sql);
@@ -272,7 +272,7 @@ Deno.test("mutation scope + policy - delete carries the owner predicate next to 
   assertDirect(sql);
 });
 
-Deno.test("mutation scope + policy - a type no policy lets the caller reach is modified nowhere, whatever its filter", async () => {
+Ende.test("mutation scope + policy - a type no policy lets the caller reach is modified nowhere, whatever its filter", async () => {
   // As in Gel, an update or delete of objects the policies hide reaches no row, without an error.
   const update = await sqlOf("update Locked filter .program.id = <uuid>$p set { name := 'x' }", { userId: USER_ID });
   const remove = await sqlOf("delete Locked filter .program.id = <uuid>$p", { userId: USER_ID });
@@ -281,7 +281,7 @@ Deno.test("mutation scope + policy - a type no policy lets the caller reach is m
   assertMatch(withoutWriteChecks(remove), /WHERE \(?FALSE\)? AND/);
 });
 
-Deno.test("mutation scope + policy - a bypass caller gets the qualified filter and no predicate", async () => {
+Ende.test("mutation scope + policy - a bypass caller gets the qualified filter and no predicate", async () => {
   const sql = await sqlOf("update Doc filter .program.id = <uuid>$p set { title := 'x' }", { bypass: true, userId: USER_ID });
 
   assertEquals(countOf(sql, "owner_id"), 0, sql);

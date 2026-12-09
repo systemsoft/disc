@@ -46,7 +46,7 @@ for (const [name, query] of Object.entries(queries)) {
 }
 
 for (const [name, sqlAst] of Object.entries(sqlAsts)) {
-  Deno.bench(`codegen: ${name}`, () => {
+  Ende.bench(`codegen: ${name}`, () => {
     codegen.generate(sqlAst);
   });
 }

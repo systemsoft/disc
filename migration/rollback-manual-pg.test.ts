@@ -14,7 +14,7 @@
  * Requires PostgreSQL: set DISC_PG_TEST_URL or DISC_PG_AUTO=1.
  */
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
 import { canRunPgTests, getTestDsn, makePool, resetTestDatabase } from "../tests/pg-test-harness.ts";
 import { cleanupTempDir, ConsoleCapture, createTempDir } from "../tests/test-utils.ts";
 import { CLICommands } from "../cli/commands.ts";
@@ -76,7 +76,7 @@ async function migrationCount(pool: ConnectionPool): Promise<number> {
   return result.rows[0].n as number;
 }
 
-Deno.test({
+Ende.test({
   name: "PG: rollback of a migration with manual steps is refused and keeps the record",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -108,7 +108,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG: rollback-to refuses before running anything when a migration in range needs manual steps",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -137,7 +137,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG: disc migrate --rollback --dry-run shows the manual steps and changes nothing",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -146,7 +146,7 @@ Deno.test({
     await pool.initialize();
 
     const capture = new ConsoleCapture();
-    const cwd = Deno.cwd();
+    const cwd = Ende.cwd();
     /*** Run from an empty directory: no disc.toml above it, so the CLI can only reach `--backend-dsn`. ***/
     const tempDir = await createTempDir();
 
@@ -154,7 +154,7 @@ Deno.test({
       await resetTestDatabase(pool);
       await applyDropIndexMigration(pool);
 
-      Deno.chdir(tempDir);
+      Ende.chdir(tempDir);
       capture.start();
       await new CLICommands().migrate({ _: ["migrate"], "backend-dsn": dsn, "dry-run": true, rollback: true });
       capture.stop();
@@ -165,7 +165,7 @@ Deno.test({
       assertEquals(await migrationCount(pool), 2, "a dry run removes no migration record");
     } finally {
       capture.stop();
-      Deno.chdir(cwd);
+      Ende.chdir(cwd);
       await cleanupTempDir(tempDir);
       await resetTestDatabase(pool);
       await pool.close();

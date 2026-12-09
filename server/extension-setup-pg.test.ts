@@ -17,7 +17,7 @@
  * Requires a real PostgreSQL (see pg-test-harness); skipped otherwise.
  */
 
-import { assert } from "@std/assert";
+import { assert } from "@ende/assert";
 import { BaseExtension } from "../extensions/base-extension.ts";
 import type {
   ExtensionDatabaseSetup,
@@ -70,7 +70,7 @@ async function waitFor(
   return false;
 }
 
-Deno.test({
+Ende.test({
   name: "DiscServer.start runs extension setupSql against the live pool",
   ignore: !canRunPgTests(),
   sanitizeResources: false,

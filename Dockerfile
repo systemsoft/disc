@@ -93,7 +93,7 @@ EXPOSE 5656
 
 # Health check — uses Ende itself so the image does not need curl.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD ende eval "const r = await fetch('http://localhost:5656/health/ready'); if (!r.ok) Deno.exit(1);"
+  CMD ende eval "const r = await fetch('http://localhost:5656/health/ready'); if (!r.ok) Ende.exit(1);"
 
 # ENTRYPOINT/CMD split allows overriding the subcommand:
 #   docker run disc serve        (default)

@@ -14,7 +14,7 @@
  * Requires PostgreSQL: set DISC_PG_TEST_URL or DISC_PG_AUTO=1.
  */
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { EdgeQLProtocolHandler } from "../server/edgeql-protocol.ts";
 import * as ServerTypes from "../server/types.ts";
@@ -93,7 +93,7 @@ function makeContext(): ServerTypes.QueryContext {
   };
 }
 
-Deno.test({
+Ende.test({
   name: "PG array<Enum> property: enum array column; insert, update, select and filter through the compiler",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -145,7 +145,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG array<Enum> property: migrate converts a legacy TEXT column, keeping its values; the next migrate is a no-op",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -190,7 +190,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG array<Enum> property: a legacy TEXT value that is not an array of the enum's values fails the migration",
   ignore: !canRunPgTests(),
   fn: async () => {

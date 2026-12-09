@@ -8,7 +8,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assert, assertEquals, assertRejects } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -21,7 +21,7 @@ import { TestDatabase } from "./test-database.ts";
 
 /*** Request ***/
 
-Deno.test("requestMagicCode — returns a 6-digit zero-padded code for a real user", async () => {
+Ende.test("requestMagicCode — returns a 6-digit zero-padded code for a real user", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -34,7 +34,7 @@ Deno.test("requestMagicCode — returns a 6-digit zero-padded code for a real us
   }
 });
 
-Deno.test("requestMagicCode — anti-enumeration: unknown email still returns a code (unusable)", async () => {
+Ende.test("requestMagicCode — anti-enumeration: unknown email still returns a code (unusable)", async () => {
   const { db, provider } = await makeProvider();
   try {
     const code = await provider.requestMagicCode("nobody@example.com");
@@ -48,7 +48,7 @@ Deno.test("requestMagicCode — anti-enumeration: unknown email still returns a 
   }
 });
 
-Deno.test("requestMagicCode — anonymous identities don’t get a magic code", async () => {
+Ende.test("requestMagicCode — anonymous identities don’t get a magic code", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -63,7 +63,7 @@ Deno.test("requestMagicCode — anonymous identities don’t get a magic code", 
 
 /*** Verify ***/
 
-Deno.test("verifyMagicCode — completes login and returns AuthResponse", async () => {
+Ende.test("verifyMagicCode — completes login and returns AuthResponse", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -81,7 +81,7 @@ Deno.test("verifyMagicCode — completes login and returns AuthResponse", async 
   }
 });
 
-Deno.test("verifyMagicCode — wrong code throws INVALID_TOKEN and increments attempts", async () => {
+Ende.test("verifyMagicCode — wrong code throws INVALID_TOKEN and increments attempts", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -99,7 +99,7 @@ Deno.test("verifyMagicCode — wrong code throws INVALID_TOKEN and increments at
   }
 });
 
-Deno.test("verifyMagicCode — 5 wrong attempts locks the row; correct code afterwards is rejected", async () => {
+Ende.test("verifyMagicCode — 5 wrong attempts locks the row; correct code afterwards is rejected", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -121,7 +121,7 @@ Deno.test("verifyMagicCode — 5 wrong attempts locks the row; correct code afte
   }
 });
 
-Deno.test("verifyMagicCode — expired code throws TOKEN_EXPIRED", async () => {
+Ende.test("verifyMagicCode — expired code throws TOKEN_EXPIRED", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -138,7 +138,7 @@ Deno.test("verifyMagicCode — expired code throws TOKEN_EXPIRED", async () => {
   }
 });
 
-Deno.test("verifyMagicCode — already-consumed code throws INVALID_TOKEN", async () => {
+Ende.test("verifyMagicCode — already-consumed code throws INVALID_TOKEN", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -153,7 +153,7 @@ Deno.test("verifyMagicCode — already-consumed code throws INVALID_TOKEN", asyn
   }
 });
 
-Deno.test("verifyMagicCode — when user has TOTP, returns MfaChallenge and burns the code", async () => {
+Ende.test("verifyMagicCode — when user has TOTP, returns MfaChallenge and burns the code", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -181,7 +181,7 @@ Deno.test("verifyMagicCode — when user has TOTP, returns MfaChallenge and burn
 
 /*** Code generator distribution ***/
 
-Deno.test("generateNumericCode — leading-digit distribution is roughly uniform across 10K samples", async () => {
+Ende.test("generateNumericCode — leading-digit distribution is roughly uniform across 10K samples", async () => {
   const { db, provider } = await makeProvider();
 
   try {

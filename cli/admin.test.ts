@@ -8,7 +8,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assert, assertEquals, assertRejects, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertRejects, assertStringIncludes } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -44,7 +44,7 @@ const TEST_POLICY_SDL = `
 
 /*** RUNTIME ------------------------------------------ ***/
 
-Deno.test({
+Ende.test({
   fn: async () => {
     const dsn = await getTestDsn();
     await freshAuth(dsn);
@@ -88,7 +88,7 @@ Deno.test({
   name: "admin create-superuser - creates user, role, and assignment"
 });
 
-Deno.test({
+Ende.test({
   fn: async () => {
     const dsn = await getTestDsn();
     await freshAuth(dsn);
@@ -127,7 +127,7 @@ Deno.test({
   name: "admin create-superuser - rejects empty password (#4209)"
 });
 
-Deno.test({
+Ende.test({
   fn: async () => {
     const dsn = await getTestDsn();
     await freshAuth(dsn);
@@ -184,7 +184,7 @@ Deno.test({
   name: "admin set-password - rotates password without old one"
 });
 
-Deno.test({
+Ende.test({
   fn: async () => {
     const dsn = await getTestDsn();
     await freshAuth(dsn);
@@ -213,7 +213,7 @@ Deno.test({
   name: "admin set-password - unknown user is reported as error"
 });
 
-Deno.test({
+Ende.test({
   fn: async () => {
     const dsn = await getTestDsn();
     await freshAuth(dsn);
@@ -262,13 +262,13 @@ Deno.test({
   name: "admin assign-role - assigns role to existing user"
 });
 
-Deno.test("admin commands - missing DSN reports a clear error", async () => {
+Ende.test("admin commands - missing DSN reports a clear error", async () => {
   const cap = new ConsoleCapture();
   cap.capture();
-  const saved = Deno.env.get("DATABASE_URL");
+  const saved = Ende.env.get("DATABASE_URL");
 
   if (saved !== undefined)
-    Deno.env.delete("DATABASE_URL");
+    Ende.env.delete("DATABASE_URL");
 
   try {
     await assertRejects(
@@ -283,7 +283,7 @@ Deno.test("admin commands - missing DSN reports a clear error", async () => {
     );
   } finally {
     if (saved !== undefined)
-      Deno.env.set("DATABASE_URL", saved);
+      Ende.env.set("DATABASE_URL", saved);
 
     cap.restore();
   }
@@ -292,7 +292,7 @@ Deno.test("admin commands - missing DSN reports a clear error", async () => {
 /*** gh/geldata#6432 — `disc admin list-policies` is pure SDL introspection, no DB required. Tests
      target the underlying `collectPoliciesFromSdl` helper so we exercise the policy-name + action +
      condition shape without a CLI runner. ***/
-Deno.test("admin list-policies — collects policies from SDL with action + events + condition", () => {
+Ende.test("admin list-policies — collects policies from SDL with action + events + condition", () => {
   const sdl = `
     module default {
       type Document {
@@ -341,7 +341,7 @@ Deno.test("admin list-policies — collects policies from SDL with action + even
   assertEquals(adminOverride.errmessage, "Only admins can bypass document policies", "errmessage on admin_override must round-trip from SDL");
 });
 
-Deno.test("admin list-policies — schemas with no policies return an empty map", () => {
+Ende.test("admin list-policies — schemas with no policies return an empty map", () => {
   const sdl = `
     module default {
       type User {
@@ -354,7 +354,7 @@ Deno.test("admin list-policies — schemas with no policies return an empty map"
   assertEquals(policies.size, 0, "No policies → empty map");
 });
 
-Deno.test("admin test-policy — collectAccessPolicyAst returns the AST nodes for the type (Bundle VV)", () => {
+Ende.test("admin test-policy — collectAccessPolicyAst returns the AST nodes for the type (Bundle VV)", () => {
   const map = collectAccessPolicyAst(TEST_POLICY_SDL);
   assertEquals(map.has("Doc"), true, "Doc must surface in the AST policy map");
 
@@ -367,7 +367,7 @@ Deno.test("admin test-policy — collectAccessPolicyAst returns the AST nodes fo
   assertEquals(docPolicies[1].name.value, "admin_override");
 });
 
-Deno.test("admin test-policy — single target evaluates only the named policy", async () => {
+Ende.test("admin test-policy — single target evaluates only the named policy", async () => {
   await withTempSdl(TEST_POLICY_SDL, async path => {
     const lines: string[] = [];
 
@@ -391,7 +391,7 @@ Deno.test("admin test-policy — single target evaluates only the named policy",
   });
 });
 
-Deno.test("admin test-policy — --all mode evaluates every policy on the type", async () => {
+Ende.test("admin test-policy — --all mode evaluates every policy on the type", async () => {
   await withTempSdl(TEST_POLICY_SDL, async path => {
     const lines: string[] = [];
 
@@ -415,7 +415,7 @@ Deno.test("admin test-policy — --all mode evaluates every policy on the type",
   });
 });
 
-Deno.test("admin test-policy — denial surfaces the policy’s errmessage", async () => {
+Ende.test("admin test-policy — denial surfaces the policy’s errmessage", async () => {
   await withTempSdl(TEST_POLICY_SDL, async path => {
     const lines: string[] = [];
 
@@ -442,7 +442,7 @@ Deno.test("admin test-policy — denial surfaces the policy’s errmessage", asy
   });
 });
 
-Deno.test("admin test-policy — type with no policies emits a helpful message", async () => {
+Ende.test("admin test-policy — type with no policies emits a helpful message", async () => {
   const sdl = `
     module default {
       type Bare {
@@ -468,7 +468,7 @@ Deno.test("admin test-policy — type with no policies emits a helpful message",
   });
 });
 
-Deno.test("admin test-policy — bad target shape throws clearly", async () => {
+Ende.test("admin test-policy — bad target shape throws clearly", async () => {
   await withTempSdl(TEST_POLICY_SDL, async path => {
     let threw = false;
 
@@ -522,16 +522,16 @@ async function freshAuth(dsn: string): Promise<void> {
      synthetic context. Tests use a temp SDL file + the exported `testPolicyImpl` helper so we
      capture every emitted line without spinning up a subprocess. ***/
 async function withTempSdl<T>(sdl: string, body: (path: string) => Promise<T>): Promise<T> {
-  const path = await Deno.makeTempFile({
+  const path = await Ende.makeTempFile({
     prefix: "disc-test-policy-",
     suffix: ".disc"
   });
 
-  await Deno.writeTextFile(path, sdl);
+  await Ende.writeTextFile(path, sdl);
 
   try {
     return await body(path);
   } finally {
-    await Deno.remove(path);
+    await Ende.remove(path);
   }
 }

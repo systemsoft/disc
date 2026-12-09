@@ -7,7 +7,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assert, assertStringIncludes } from "@std/assert";
+import { assert, assertStringIncludes } from "@ende/assert";
 
 /*** IMPORT ------------------------------------------- ***/
 
@@ -38,7 +38,7 @@ const SAMPLE_SDL = dedent`
 
 /*** RUNTIME ------------------------------------------ ***/
 
-Deno.test("schema export - writes SDL file containing all types", async () => {
+Ende.test("schema export - writes SDL file containing all types", async () => {
   const tempDir = await createTempDir();
 
   try {
@@ -53,7 +53,7 @@ Deno.test("schema export - writes SDL file containing all types", async () => {
       cap.restore();
     }
 
-    const text = await Deno.readTextFile(schemaOut);
+    const text = await Ende.readTextFile(schemaOut);
     assertStringIncludes(text, "module default {");
     assertStringIncludes(text, "type User");
     assertStringIncludes(text, "type Post");
@@ -64,7 +64,7 @@ Deno.test("schema export - writes SDL file containing all types", async () => {
   }
 });
 
-Deno.test("schema export - emitted SDL re-parses cleanly", async () => {
+Ende.test("schema export - emitted SDL re-parses cleanly", async () => {
   const tempDir = await createTempDir();
 
   try {
@@ -79,7 +79,7 @@ Deno.test("schema export - emitted SDL re-parses cleanly", async () => {
       cap.restore();
     }
 
-    const text = await Deno.readTextFile(schemaOut);
+    const text = await Ende.readTextFile(schemaOut);
     const mgr = new SchemaManager({ dryRun: true });
     const result = mgr.parseSDL(text);
 
@@ -94,7 +94,7 @@ Deno.test("schema export - emitted SDL re-parses cleanly", async () => {
   }
 });
 
-Deno.test("schema export - missing schema file fails gracefully", async () => {
+Ende.test("schema export - missing schema file fails gracefully", async () => {
   const tempDir = await createTempDir();
 
   try {
@@ -119,7 +119,7 @@ Deno.test("schema export - missing schema file fails gracefully", async () => {
   }
 });
 
-Deno.test("schema export - stdout fallback when no --output", async () => {
+Ende.test("schema export - stdout fallback when no --output", async () => {
   const tempDir = await createTempDir();
 
   try {
@@ -145,7 +145,7 @@ Deno.test("schema export - stdout fallback when no --output", async () => {
 
 async function writeSchemaFile(dir: string): Promise<string> {
   const path = `${dir}/schema.disc`;
-  await Deno.writeTextFile(path, SAMPLE_SDL);
+  await Ende.writeTextFile(path, SAMPLE_SDL);
 
   return path;
 }

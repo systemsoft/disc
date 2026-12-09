@@ -10,7 +10,7 @@
  * transport refuses to boot; nothing set keeps today’s behaviour.
  */
 
-import { assert, assertEquals, assertRejects, assertStringIncludes, assertThrows } from "@std/assert";
+import { assert, assertEquals, assertRejects, assertStringIncludes, assertThrows } from "@ende/assert";
 import { AuthRoutes } from "../auth/integration.ts";
 import { AuthMiddleware } from "../auth/middleware.ts";
 import { AuthProvider } from "../auth/provider.ts";
@@ -55,14 +55,14 @@ function errorMessage(vars: Record<string, string>): string {
 
 /*** ENV PARSING ------------------------------------- ***/
 
-Deno.test("auth email config: nothing set leaves authConfig untouched", () => {
+Ende.test("auth email config: nothing set leaves authConfig untouched", () => {
   withEmailEnv({}, () => {
     assertEquals(readAuthEmailEnv(), {});
     assertEquals(buildEnvOptions().authConfig, undefined);
   });
 });
 
-Deno.test("auth email config: empty values (the deploy env template) count as unset", () => {
+Ende.test("auth email config: empty values (the deploy env template) count as unset", () => {
   const empty = Object.fromEntries(EMAIL_ENV_KEYS.map(key => [key, ""]));
 
   withEmailEnv(empty, () => {
@@ -71,7 +71,7 @@ Deno.test("auth email config: empty values (the deploy env template) count as un
   });
 });
 
-Deno.test("auth email config: everything set builds smtp, base URL and branding", () => {
+Ende.test("auth email config: everything set builds smtp, base URL and branding", () => {
   withEmailEnv({
     DISC_AUTH_APP_NAME: "EOL",
     DISC_EMAIL_BASE_URL: "https://app.example.com",
@@ -99,7 +99,7 @@ Deno.test("auth email config: everything set builds smtp, base URL and branding"
   });
 });
 
-Deno.test("auth email config: host + from + base URL is enough (port/secure/auth fall back to SMTP defaults)", () => {
+Ende.test("auth email config: host + from + base URL is enough (port/secure/auth fall back to SMTP defaults)", () => {
   withEmailEnv({
     DISC_EMAIL_BASE_URL: "http://localhost:5173",
     DISC_SMTP_FROM: "no-reply@example.com",
@@ -112,7 +112,7 @@ Deno.test("auth email config: host + from + base URL is enough (port/secure/auth
   });
 });
 
-Deno.test("auth email config: DISC_SMTP_SECURE=false is kept, not dropped", () => {
+Ende.test("auth email config: DISC_SMTP_SECURE=false is kept, not dropped", () => {
   withEmailEnv({
     DISC_EMAIL_BASE_URL: "https://app.example.com",
     DISC_SMTP_FROM: "no-reply@example.com",
@@ -123,13 +123,13 @@ Deno.test("auth email config: DISC_SMTP_SECURE=false is kept, not dropped", () =
   });
 });
 
-Deno.test("auth email config: base URL alone is allowed (NoopMailer dry run)", () => {
+Ende.test("auth email config: base URL alone is allowed (NoopMailer dry run)", () => {
   withEmailEnv({ DISC_EMAIL_BASE_URL: "https://app.example.com" }, () => {
     assertEquals(readAuthEmailEnv(), { emailBaseUrl: "https://app.example.com" });
   });
 });
 
-Deno.test("auth email config: app name alone sets branding only", () => {
+Ende.test("auth email config: app name alone sets branding only", () => {
   withEmailEnv({ DISC_AUTH_APP_NAME: "EOL" }, () => {
     assertEquals(readAuthEmailEnv(), { branding: { appName: "EOL" } });
   });
@@ -137,7 +137,7 @@ Deno.test("auth email config: app name alone sets branding only", () => {
 
 /*** FAIL FAST --------------------------------------- ***/
 
-Deno.test("auth email config: host without from is refused", () => {
+Ende.test("auth email config: host without from is refused", () => {
   const message = errorMessage({
     DISC_EMAIL_BASE_URL: "https://app.example.com",
     DISC_SMTP_HOST: "smtp.example.com"
@@ -146,7 +146,7 @@ Deno.test("auth email config: host without from is refused", () => {
   assertStringIncludes(message, "DISC_SMTP_FROM");
 });
 
-Deno.test("auth email config: SMTP settings without a host are refused", () => {
+Ende.test("auth email config: SMTP settings without a host are refused", () => {
   const message = errorMessage({
     DISC_EMAIL_BASE_URL: "https://app.example.com",
     DISC_SMTP_FROM: "no-reply@example.com",
@@ -156,7 +156,7 @@ Deno.test("auth email config: SMTP settings without a host are refused", () => {
   assertStringIncludes(message, "DISC_SMTP_HOST");
 });
 
-Deno.test("auth email config: SMTP without a base URL is refused", () => {
+Ende.test("auth email config: SMTP without a base URL is refused", () => {
   const message = errorMessage({
     DISC_SMTP_FROM: "no-reply@example.com",
     DISC_SMTP_HOST: "smtp.example.com"
@@ -165,7 +165,7 @@ Deno.test("auth email config: SMTP without a base URL is refused", () => {
   assertStringIncludes(message, "DISC_EMAIL_BASE_URL");
 });
 
-Deno.test("auth email config: user without password (and the reverse) is refused", () => {
+Ende.test("auth email config: user without password (and the reverse) is refused", () => {
   const base = {
     DISC_EMAIL_BASE_URL: "https://app.example.com",
     DISC_SMTP_FROM: "no-reply@example.com",
@@ -176,7 +176,7 @@ Deno.test("auth email config: user without password (and the reverse) is refused
   assertStringIncludes(errorMessage({ ...base, DISC_SMTP_PASSWORD: SMTP_PASSWORD }), "DISC_SMTP_USER");
 });
 
-Deno.test("auth email config: a non-numeric or out-of-range port is refused", () => {
+Ende.test("auth email config: a non-numeric or out-of-range port is refused", () => {
   const base = {
     DISC_EMAIL_BASE_URL: "https://app.example.com",
     DISC_SMTP_FROM: "no-reply@example.com",
@@ -188,7 +188,7 @@ Deno.test("auth email config: a non-numeric or out-of-range port is refused", ()
   assertStringIncludes(errorMessage({ ...base, DISC_SMTP_PORT: "0" }), "DISC_SMTP_PORT");
 });
 
-Deno.test("auth email config: an unrecognised DISC_SMTP_SECURE value is refused", () => {
+Ende.test("auth email config: an unrecognised DISC_SMTP_SECURE value is refused", () => {
   const message = errorMessage({
     DISC_EMAIL_BASE_URL: "https://app.example.com",
     DISC_SMTP_FROM: "no-reply@example.com",
@@ -199,14 +199,14 @@ Deno.test("auth email config: an unrecognised DISC_SMTP_SECURE value is refused"
   assertStringIncludes(message, "DISC_SMTP_SECURE");
 });
 
-Deno.test("auth email config: a base URL that isn't an absolute http(s) URL is refused", () => {
+Ende.test("auth email config: a base URL that isn't an absolute http(s) URL is refused", () => {
   for (const bad of ["app.example.com", "ftp://app.example.com", "javascript:alert(1)", "/auth"]) {
     const message = errorMessage({ DISC_EMAIL_BASE_URL: bad });
     assertStringIncludes(message, "DISC_EMAIL_BASE_URL");
   }
 });
 
-Deno.test("auth email config: errors never echo the SMTP password", () => {
+Ende.test("auth email config: errors never echo the SMTP password", () => {
   const message = errorMessage({
     DISC_SMTP_PASSWORD: SMTP_PASSWORD,
     DISC_SMTP_USER: "u"
@@ -215,7 +215,7 @@ Deno.test("auth email config: errors never echo the SMTP password", () => {
   assert(!message.includes(SMTP_PASSWORD), "the SMTP password must not appear in the error message");
 });
 
-Deno.test("auth email config: buildEnvOptions fails fast on a half-configured transport", () => {
+Ende.test("auth email config: buildEnvOptions fails fast on a half-configured transport", () => {
   withEmailEnv({ DISC_SMTP_HOST: "smtp.example.com" }, () => {
     assertThrows(() => buildEnvOptions(), Error, "DISC_SMTP_FROM");
   });
@@ -223,7 +223,7 @@ Deno.test("auth email config: buildEnvOptions fails fast on a half-configured tr
 
 /*** EMAIL VERIFICATION ------------------------------ ***/
 
-Deno.test("auth email config: DISC_REQUIRE_EMAIL_VERIFICATION=true with a base URL turns verification on", () => {
+Ende.test("auth email config: DISC_REQUIRE_EMAIL_VERIFICATION=true with a base URL turns verification on", () => {
   withEmailEnv({
     DISC_EMAIL_BASE_URL: "https://app.example.com",
     DISC_REQUIRE_EMAIL_VERIFICATION: "true"
@@ -236,7 +236,7 @@ Deno.test("auth email config: DISC_REQUIRE_EMAIL_VERIFICATION=true with a base U
   });
 });
 
-Deno.test("auth email config: DISC_REQUIRE_EMAIL_VERIFICATION unset, empty or false leaves verification off", () => {
+Ende.test("auth email config: DISC_REQUIRE_EMAIL_VERIFICATION unset, empty or false leaves verification off", () => {
   for (const value of [undefined, "", "false", "0", "no"]) {
     const vars: Record<string, string> = { DISC_EMAIL_BASE_URL: "https://app.example.com" };
 
@@ -253,7 +253,7 @@ Deno.test("auth email config: DISC_REQUIRE_EMAIL_VERIFICATION unset, empty or fa
   });
 });
 
-Deno.test("auth email config: DISC_REQUIRE_EMAIL_VERIFICATION without DISC_EMAIL_BASE_URL is refused", () => {
+Ende.test("auth email config: DISC_REQUIRE_EMAIL_VERIFICATION without DISC_EMAIL_BASE_URL is refused", () => {
   const message = errorMessage({ DISC_REQUIRE_EMAIL_VERIFICATION: "true" });
 
   assertStringIncludes(message, "DISC_REQUIRE_EMAIL_VERIFICATION");
@@ -264,7 +264,7 @@ Deno.test("auth email config: DISC_REQUIRE_EMAIL_VERIFICATION without DISC_EMAIL
   });
 });
 
-Deno.test("auth email config: an unrecognised DISC_REQUIRE_EMAIL_VERIFICATION value is refused", () => {
+Ende.test("auth email config: an unrecognised DISC_REQUIRE_EMAIL_VERIFICATION value is refused", () => {
   const message = errorMessage({
     DISC_EMAIL_BASE_URL: "https://app.example.com",
     DISC_REQUIRE_EMAIL_VERIFICATION: "required"
@@ -275,7 +275,7 @@ Deno.test("auth email config: an unrecognised DISC_REQUIRE_EMAIL_VERIFICATION va
 
 /*** REACHING THE AUTH PROVIDER ---------------------- ***/
 
-Deno.test("auth email config: buildAuthConfig hands smtp, base URL and branding to the provider config", () => {
+Ende.test("auth email config: buildAuthConfig hands smtp, base URL and branding to the provider config", () => {
   const smtp = { from: "no-reply@example.com", host: "smtp.example.com", port: 2525 };
   const authConfig = buildAuthConfig({
     authConfig: {
@@ -294,7 +294,7 @@ Deno.test("auth email config: buildAuthConfig hands smtp, base URL and branding 
   assertEquals(authConfig.jwtSecret, JWT_SECRET);
 });
 
-Deno.test("auth email config: buildAuthConfig without email settings matches the pre-email shape", () => {
+Ende.test("auth email config: buildAuthConfig without email settings matches the pre-email shape", () => {
   const authConfig = buildAuthConfig({ jwtSecret: JWT_SECRET });
 
   assertEquals(authConfig.smtp, undefined);
@@ -308,8 +308,8 @@ type FakeMessage = { auth?: string; data: string; };
 /*** Minimal plaintext SMTP server: no STARTTLS, AUTH PLAIN, captures `count` messages (one per
      connection, served in turn). ***/
 function startFakeSmtp(count = 1): { port: number; received: Promise<FakeMessage[]>; } {
-  const listener = Deno.listen({ hostname: "127.0.0.1", port: 0 });
-  const port = (listener.addr as Deno.NetAddr).port;
+  const listener = Ende.listen({ hostname: "127.0.0.1", port: 0 });
+  const port = (listener.addr as Ende.NetAddr).port;
 
   const received = (async () => {
     const messages: FakeMessage[] = [];
@@ -324,7 +324,7 @@ function startFakeSmtp(count = 1): { port: number; received: Promise<FakeMessage
   return { port, received };
 }
 
-async function serveFakeSmtpConnection(conn: Deno.Conn): Promise<FakeMessage> {
+async function serveFakeSmtpConnection(conn: Ende.Conn): Promise<FakeMessage> {
   const encoder = new TextEncoder();
   const decoder = new TextDecoder();
   const reply = (line: string) => conn.write(encoder.encode(line + "\r\n"));
@@ -388,7 +388,7 @@ async function serveFakeSmtpConnection(conn: Deno.Conn): Promise<FakeMessage> {
   return { auth, data };
 }
 
-Deno.test("auth email config: a password reset is delivered over SMTP with the configured link, sender and app name", async () => {
+Ende.test("auth email config: a password reset is delivered over SMTP with the configured link, sender and app name", async () => {
   const smtp = startFakeSmtp();
 
   const options = withEmailEnv({
@@ -426,7 +426,7 @@ Deno.test("auth email config: a password reset is delivered over SMTP with the c
   assertStringIncludes(data, `https://app.example.com/auth/reset?token=${encodeURIComponent(token)}`);
 });
 
-Deno.test("auth email config: with verification required, register mails a verify link and a resend mails a new one that retires it", async () => {
+Ende.test("auth email config: with verification required, register mails a verify link and a resend mails a new one that retires it", async () => {
   const smtp = startFakeSmtp(2);
 
   const options = withEmailEnv({

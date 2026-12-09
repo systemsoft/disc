@@ -15,7 +15,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { BinaryProtocolServer } from "../protocol/binary-server.ts";
@@ -40,7 +40,7 @@ const { AT_LEAST_ONE, MANY, ONE } = Cardinality;
 const array = (type: string): Described => ({ kind: "array", type });
 const tuple = (type: string): Described => ({ kind: "tuple", type });
 
-Deno.test({
+Ende.test({
   name: "PG array and tuple descriptions and values over the binary protocol",
   ignore: !canRunPgTests(),
   sanitizeOps: false,
@@ -71,7 +71,7 @@ Deno.test({
     });
     server.start();
     const query = async (text: string, args: [string, string | string[]][] = []): Promise<Answer> => {
-      const conn = await Deno.connect({ hostname: "127.0.0.1", port: server.port });
+      const conn = await Ende.connect({ hostname: "127.0.0.1", port: server.port });
       const client = new Client(conn);
       try {
         await client.send({
@@ -130,7 +130,7 @@ Deno.test({
             try {
               assertEquals(answer, { cardinality, described, values });
             } catch {
-              failures.push(`${round}: ${text}: ${Deno.inspect(answer, { depth: 6 })}`);
+              failures.push(`${round}: ${text}: ${Ende.inspect(answer, { depth: 6 })}`);
             }
           } catch (error) {
             failures.push(`${round}: ${text}: ${(error as Error).message}`);

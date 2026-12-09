@@ -7,7 +7,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -18,13 +18,13 @@ import type { AccessPolicy as SDLAccessPolicy } from "../schema/ast.ts";
 /*** RUNTIME ------------------------------------------ ***/
 
 /*** Test 1: Empty input returns empty array ***/
-Deno.test("policy-adapter: empty input returns empty array", () => {
+Ende.test("policy-adapter: empty input returns empty array", () => {
   const result = adaptAccessPolicies("User", []);
   assertEquals(result, []);
 });
 
 /*** Test 2: Single allow policy with one operation ***/
-Deno.test("policy-adapter: single allow policy with one operation", () => {
+Ende.test("policy-adapter: single allow policy with one operation", () => {
   const sdlPolicy: SDLAccessPolicy = {
     actions: [
       {
@@ -50,7 +50,7 @@ Deno.test("policy-adapter: single allow policy with one operation", () => {
 });
 
 /*** Test 3: Deny + allow policies on same type ***/
-Deno.test("policy-adapter: deny and allow policies on same type", () => {
+Ende.test("policy-adapter: deny and allow policies on same type", () => {
   const sdlPolicies: SDLAccessPolicy[] = [
     {
       actions: [
@@ -92,7 +92,7 @@ Deno.test("policy-adapter: deny and allow policies on same type", () => {
 });
 
 /*** Test 4: Column-referencing condition separates condition from using ***/
-Deno.test("policy-adapter: column-referencing condition separates condition from using", () => {
+Ende.test("policy-adapter: column-referencing condition separates condition from using", () => {
   // .author = global current_user — has column ref (.author) + global
   const conditionExpr = {
     kind: "BinaryOp" as const,
@@ -142,7 +142,7 @@ Deno.test("policy-adapter: column-referencing condition separates condition from
 });
 
 /*** Test 4b: Pure context condition sets both condition and using ***/
-Deno.test("policy-adapter: pure context condition sets both condition and using", () => {
+Ende.test("policy-adapter: pure context condition sets both condition and using", () => {
   // global current_role = "admin" — no column references
   const conditionExpr = {
     kind: "BinaryOp" as const,
@@ -183,7 +183,7 @@ Deno.test("policy-adapter: pure context condition sets both condition and using"
 });
 
 /*** Test 4c: Pure column expression sets using only, condition undefined ***/
-Deno.test("policy-adapter: pure column expression sets using only", () => {
+Ende.test("policy-adapter: pure column expression sets using only", () => {
   // .status = "active" — column ref, no globals
   const conditionExpr = {
     kind: "BinaryOp" as const,
@@ -227,7 +227,7 @@ Deno.test("policy-adapter: pure column expression sets using only", () => {
 });
 
 /*** Test 5: Policy with "all" operations ***/
-Deno.test("policy-adapter: policy with all operations", () => {
+Ende.test("policy-adapter: policy with all operations", () => {
   const sdlPolicy: SDLAccessPolicy = {
     actions: [
       {
@@ -248,7 +248,7 @@ Deno.test("policy-adapter: policy with all operations", () => {
 });
 
 /*** Test 6: Multiple policies on same type ***/
-Deno.test("policy-adapter: multiple policies on same type", () => {
+Ende.test("policy-adapter: multiple policies on same type", () => {
   const sdlPolicies: SDLAccessPolicy[] = [
     {
       actions: [
@@ -301,7 +301,7 @@ Deno.test("policy-adapter: multiple policies on same type", () => {
 });
 
 /*** Test 7: Policy with multiple actions (allow select, deny delete) ***/
-Deno.test("policy-adapter: policy with multiple actions", () => {
+Ende.test("policy-adapter: policy with multiple actions", () => {
   const sdlPolicy: SDLAccessPolicy = {
     actions: [
       {
@@ -334,7 +334,7 @@ Deno.test("policy-adapter: policy with multiple actions", () => {
 });
 
 /*** Test 8: with check expression is forwarded to runtime.withCheck (P1-37) ***/
-Deno.test("policy-adapter: with check expression is forwarded to runtime.withCheck (P1-37)", () => {
+Ende.test("policy-adapter: with check expression is forwarded to runtime.withCheck (P1-37)", () => {
   // .status = "draft"
   const checkExpr = {
     kind: "BinaryOp" as const,
@@ -374,7 +374,7 @@ Deno.test("policy-adapter: with check expression is forwarded to runtime.withChe
   assertEquals((result[0].withCheck as any).left.path, ["status"]);
 });
 
-Deno.test("policy-adapter: omitted with check leaves runtime.withCheck undefined", () => {
+Ende.test("policy-adapter: omitted with check leaves runtime.withCheck undefined", () => {
   const sdlPolicy: SDLAccessPolicy = {
     actions: [
       {
@@ -392,7 +392,7 @@ Deno.test("policy-adapter: omitted with check leaves runtime.withCheck undefined
 });
 
 /*** errmessage forwarding (Gel #4095) ***/
-Deno.test("policy-adapter: errmessage is forwarded to runtime policy (Gel #4095)", () => {
+Ende.test("policy-adapter: errmessage is forwarded to runtime policy (Gel #4095)", () => {
   const sdlPolicy: SDLAccessPolicy = {
     actions: [
       {
@@ -410,7 +410,7 @@ Deno.test("policy-adapter: errmessage is forwarded to runtime policy (Gel #4095)
   assertEquals(result[0].errmessage, "Only admins can modify this record");
 });
 
-Deno.test("policy-adapter: omitted errmessage leaves runtime.errmessage undefined", () => {
+Ende.test("policy-adapter: omitted errmessage leaves runtime.errmessage undefined", () => {
   const sdlPolicy: SDLAccessPolicy = {
     actions: [
       {

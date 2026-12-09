@@ -16,7 +16,7 @@
  * Requires PostgreSQL: set DISC_PG_TEST_URL or DISC_PG_AUTO=1.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { canRunPgTests, getTestDsn, makePool, resetTestDatabase } from "../tests/pg-test-harness.ts";
 import { EdgeQLProtocolHandler } from "./edgeql-protocol.ts";
@@ -111,7 +111,7 @@ const GEL_HINTED_ERRORS: [string, string, string][] = [
   [`select <cal::date_duration>'1 hour'`, `invalid input syntax for type std::cal::date_duration: '1 hour'`, DATE_DURATION_HINT]
 ];
 
-Deno.test({
+Ende.test({
   name: "PG an invalid value's error names Gel's types",
   ignore: !canRunPgTests(),
   fn: async t => {

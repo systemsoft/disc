@@ -6,7 +6,7 @@
  * Covers EdgeQL array indexing, string slicing, and JSON access compilation.
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { SQLCodeGenerator } from "./codegen.ts";
 import { EdgeQLCompiler } from "./compiler.ts";
@@ -35,7 +35,7 @@ function parseEdgeQL(source: string) {
 // Parser: IndexExpression
 // =========================================================================
 
-Deno.test("indexing-slicing - parser produces IndexExpression for expr[0]", () => {
+Ende.test("indexing-slicing - parser produces IndexExpression for expr[0]", () => {
   const ast = parseEdgeQL("SELECT [10, 20, 30][0]");
 
   assertEquals(ast.kind, "SelectQuery");
@@ -45,7 +45,7 @@ Deno.test("indexing-slicing - parser produces IndexExpression for expr[0]", () =
   }
 });
 
-Deno.test("indexing-slicing - IndexExpression carries correct index literal", () => {
+Ende.test("indexing-slicing - IndexExpression carries correct index literal", () => {
   const ast = parseEdgeQL("SELECT [10, 20, 30][2]");
 
   assertEquals(ast.kind, "SelectQuery");
@@ -61,7 +61,7 @@ Deno.test("indexing-slicing - IndexExpression carries correct index literal", ()
   }
 });
 
-Deno.test("indexing-slicing - IndexExpression base expr is the array literal", () => {
+Ende.test("indexing-slicing - IndexExpression base expr is the array literal", () => {
   const ast = parseEdgeQL("SELECT ['a', 'b', 'c'][1]");
 
   assertEquals(ast.kind, "SelectQuery");
@@ -74,7 +74,7 @@ Deno.test("indexing-slicing - IndexExpression base expr is the array literal", (
   }
 });
 
-Deno.test("indexing-slicing - IndexExpression with string key index", () => {
+Ende.test("indexing-slicing - IndexExpression with string key index", () => {
   const ast = parseEdgeQL(`SELECT (<json>'{"x":1}')['x']`);
 
   assertEquals(ast.kind, "SelectQuery");
@@ -95,7 +95,7 @@ Deno.test("indexing-slicing - IndexExpression with string key index", () => {
 // Parser: SliceExpression
 // =========================================================================
 
-Deno.test("indexing-slicing - parser produces SliceExpression for expr[1:3]", () => {
+Ende.test("indexing-slicing - parser produces SliceExpression for expr[1:3]", () => {
   const ast = parseEdgeQL("SELECT 'hello'[1:3]");
 
   assertEquals(ast.kind, "SelectQuery");
@@ -105,7 +105,7 @@ Deno.test("indexing-slicing - parser produces SliceExpression for expr[1:3]", ()
   }
 });
 
-Deno.test("indexing-slicing - SliceExpression [1:3] has start and end", () => {
+Ende.test("indexing-slicing - SliceExpression [1:3] has start and end", () => {
   const ast = parseEdgeQL("SELECT 'hello'[1:3]");
 
   assertEquals(ast.kind, "SelectQuery");
@@ -125,7 +125,7 @@ Deno.test("indexing-slicing - SliceExpression [1:3] has start and end", () => {
   }
 });
 
-Deno.test("indexing-slicing - SliceExpression [2:] has start only", () => {
+Ende.test("indexing-slicing - SliceExpression [2:] has start only", () => {
   const ast = parseEdgeQL("SELECT 'hello'[2:]");
 
   assertEquals(ast.kind, "SelectQuery");
@@ -142,7 +142,7 @@ Deno.test("indexing-slicing - SliceExpression [2:] has start only", () => {
   }
 });
 
-Deno.test("indexing-slicing - SliceExpression [:4] has end only", () => {
+Ende.test("indexing-slicing - SliceExpression [:4] has end only", () => {
   const ast = parseEdgeQL("SELECT 'hello'[:4]");
 
   assertEquals(ast.kind, "SelectQuery");
@@ -159,7 +159,7 @@ Deno.test("indexing-slicing - SliceExpression [:4] has end only", () => {
   }
 });
 
-Deno.test("indexing-slicing - SliceExpression [:] has neither start nor end", () => {
+Ende.test("indexing-slicing - SliceExpression [:] has neither start nor end", () => {
   const ast = parseEdgeQL("SELECT 'hello'[:]");
 
   assertEquals(ast.kind, "SelectQuery");
@@ -177,7 +177,7 @@ Deno.test("indexing-slicing - SliceExpression [:] has neither start nor end", ()
 // Parser: [IS Type] regression
 // =========================================================================
 
-Deno.test("indexing-slicing - [IS Type] still produces Path with type_intersection step", () => {
+Ende.test("indexing-slicing - [IS Type] still produces Path with type_intersection step", () => {
   const ast = parseEdgeQL("SELECT User.posts[IS Post].title");
 
   assertEquals(ast.kind, "SelectQuery");
@@ -200,7 +200,7 @@ Deno.test("indexing-slicing - [IS Type] still produces Path with type_intersecti
 // Parser: an element's field
 // =========================================================================
 
-Deno.test("indexing-slicing - a field after an index is a tuple element access", () => {
+Ende.test("indexing-slicing - a field after an index is a tuple element access", () => {
   for (const [query, base] of [["SELECT [(n := 1)][0].n", "IndexExpression"], ["SELECT ([(a := (b := 5))][0]).a.b", "TupleAccessExpr"]]) {
     const ast = parseEdgeQL(query);
     assertEquals(ast.kind, "SelectQuery");
@@ -217,17 +217,17 @@ Deno.test("indexing-slicing - a field after an index is a tuple element access",
 // Compiler: Array, str and bytes indexing (disc_index, lib/stdlib-sql.ts)
 // =========================================================================
 
-Deno.test("indexing-slicing - an array index is disc_index, which takes Gel's 0-based index and raises out of bounds", () => {
+Ende.test("indexing-slicing - an array index is disc_index, which takes Gel's 0-based index and raises out of bounds", () => {
   assertStringIncludes(compileEdgeQL("SELECT [10, 20, 30][0]"), "disc_index(ARRAY[10, 20, 30], 0)");
   assertStringIncludes(compileEdgeQL("SELECT [10, 20, 30][-1]"), "disc_index(ARRAY[10, 20, 30], -1)");
 });
 
-Deno.test("indexing-slicing - str and bytes indexes are disc_index too", () => {
+Ende.test("indexing-slicing - str and bytes indexes are disc_index too", () => {
   assertStringIncludes(compileEdgeQL("SELECT 'abc'[1]"), "disc_index('abc', 1)");
   assertStringIncludes(compileEdgeQL("SELECT (<bytes>$b)[-1]"), "disc_index(CAST($1 AS bytea), -1)");
 });
 
-Deno.test("indexing-slicing - an array of arrays is a jsonb array, its element array a PostgreSQL one again", () => {
+Ende.test("indexing-slicing - an array of arrays is a jsonb array, its element array a PostgreSQL one again", () => {
   assertStringIncludes(compileEdgeQL("SELECT [[1, 2], [3]]"), "jsonb_build_array(ARRAY[1, 2], ARRAY[3])");
   const element = compileEdgeQL("SELECT [[1, 2], [3]][0]");
   assertStringIncludes(element, "disc_index(jsonb_build_array(ARRAY[1, 2], ARRAY[3]), 0)");
@@ -240,11 +240,11 @@ Deno.test("indexing-slicing - an array of arrays is a jsonb array, its element a
 // Compiler: JSON access
 // =========================================================================
 
-Deno.test("indexing-slicing - a json string key index is disc_json_index, which raises for a missing key as Gel does", () => {
+Ende.test("indexing-slicing - a json string key index is disc_json_index, which raises for a missing key as Gel does", () => {
   assertStringIncludes(compileEdgeQL(`SELECT (<json>$j)['key']`), "disc_json_index(CAST($1 AS jsonb), 'key')");
 });
 
-Deno.test("indexing-slicing - a json integer index is disc_json_index, which raises out of bounds as Gel does", () => {
+Ende.test("indexing-slicing - a json integer index is disc_json_index, which raises out of bounds as Gel does", () => {
   assertStringIncludes(compileEdgeQL("SELECT (<json>$j)[0]"), "disc_json_index(CAST($1 AS jsonb), 0)");
   assertStringIncludes(compileEdgeQL("SELECT (<json>$j)['a'][-1]"), "disc_json_index(disc_json_index(CAST($1 AS jsonb), 'a'), -1)");
 });
@@ -253,20 +253,20 @@ Deno.test("indexing-slicing - a json integer index is disc_json_index, which rai
 // Compiler: Array, str and bytes slicing (disc_slice, lib/stdlib-sql.ts)
 // =========================================================================
 
-Deno.test("indexing-slicing - slice [1:3] is disc_slice with both bounds", () => {
+Ende.test("indexing-slicing - slice [1:3] is disc_slice with both bounds", () => {
   assertStringIncludes(compileEdgeQL("SELECT 'hello'[1:3]"), "disc_slice('hello', 1, 3)");
   assertStringIncludes(compileEdgeQL("SELECT [10, 20, 30][1:-1]"), "disc_slice(ARRAY[10, 20, 30], 1, -1)");
 });
 
-Deno.test("indexing-slicing - slice [2:] is disc_slice to the end", () => {
+Ende.test("indexing-slicing - slice [2:] is disc_slice to the end", () => {
   assertStringIncludes(compileEdgeQL("SELECT 'hello'[2:]"), "disc_slice('hello', 2)");
 });
 
-Deno.test("indexing-slicing - slice [:3] is disc_slice from 0", () => {
+Ende.test("indexing-slicing - slice [:3] is disc_slice from 0", () => {
   assertStringIncludes(compileEdgeQL("SELECT 'hello'[:3]"), "disc_slice('hello', 0, 3)");
 });
 
-Deno.test("indexing-slicing - slice [:] passes through the base expression unchanged", () => {
+Ende.test("indexing-slicing - slice [:] passes through the base expression unchanged", () => {
   const sql = compileEdgeQL("SELECT 'hello'[:]");
 
   assertEquals(sql.includes("disc_slice"), false);
@@ -277,6 +277,6 @@ Deno.test("indexing-slicing - slice [:] passes through the base expression uncha
 // Compiler: Chained indexing
 // =========================================================================
 
-Deno.test("indexing-slicing - chained index expr[0:3][0] indexes the slice", () => {
+Ende.test("indexing-slicing - chained index expr[0:3][0] indexes the slice", () => {
   assertStringIncludes(compileEdgeQL("SELECT 'hello'[0:3][0]"), "disc_index(disc_slice('hello', 0, 3), 0)");
 });

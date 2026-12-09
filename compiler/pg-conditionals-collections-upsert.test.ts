@@ -15,7 +15,7 @@
  * Set DISC_PG_TEST_URL or DISC_PG_AUTO=1 to enable them.
  */
 
-import { assertEquals, assertExists } from "@std/assert";
+import { assertEquals, assertExists } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { canRunPgTests, getTestDsn, makePool } from "../tests/pg-test-harness.ts";
@@ -77,7 +77,7 @@ const PERSON_SDL = `
 
 const PERSON_TABLE = "test_person";
 
-Deno.test({
+Ende.test({
   name: "PG Phase 20: IF/ELSE in computed shape — CASE/WHEN returns correct status per row",
   ignore: !RUN_PG,
   fn: async () => {
@@ -149,7 +149,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Phase 20: IF/ELSE in FILTER clause — matches rows conditionally",
   ignore: !RUN_PG,
   fn: async () => {
@@ -219,7 +219,7 @@ const ITEM_SDL = `
 
 const ITEM_TABLE = "test_item";
 
-Deno.test({
+Ende.test({
   name: "PG Phase 20: Array literal [1, 2, 3] compiles and executes correctly",
   ignore: !RUN_PG,
   fn: async () => {
@@ -297,7 +297,7 @@ Deno.test({
 // Phase 20 — Named Tuple Expression
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Phase 20: Named tuple (label := 'hello', count := 42) compiles to jsonb_build_object",
   ignore: !RUN_PG,
   fn: async () => {
@@ -377,7 +377,7 @@ const ACCOUNT_SDL = `
 
 const ACCOUNT_TABLE = "test_account";
 
-Deno.test({
+Ende.test({
   name: "PG Phase 20: UPSERT — INSERT UNLESS CONFLICT ELSE UPDATE modifies existing row",
   ignore: !RUN_PG,
   fn: async () => {
@@ -436,7 +436,7 @@ Deno.test({
 // Phase 20 — UPSERT: DO NOTHING (UNLESS CONFLICT without ELSE)
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Phase 20: UPSERT DO NOTHING — INSERT UNLESS CONFLICT ON .email leaves existing row unchanged",
   ignore: !RUN_PG,
   fn: async () => {
@@ -498,7 +498,7 @@ Deno.test({
 // compiler/optional-link-compilation.test.ts. This PG E2E test validates
 // the underlying COALESCE pattern works correctly against real PostgreSQL.
 
-Deno.test({
+Ende.test({
   name: "PG Phase 20: COALESCE returns empty array instead of null from PG",
   ignore: !RUN_PG,
   fn: async () => {

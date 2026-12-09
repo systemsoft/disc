@@ -6,7 +6,7 @@
  * policies are registered with the EdgeQLCompiler.
  */
 
-import { assertEquals, assertExists } from "@std/assert";
+import { assertEquals, assertExists } from "@ende/assert";
 import type { AccessPolicy } from "../access/types.ts";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { SQLCodeGenerator } from "./codegen.ts";
@@ -48,7 +48,7 @@ function compileToSQL(compiler: EdgeQLCompiler, edgeql: string): string {
 // 1. No policies — no access control modifications
 // ---------------------------------------------------------------------------
 
-Deno.test("Access Compilation - no policies does not inject WHERE FALSE", () => {
+Ende.test("Access Compilation - no policies does not inject WHERE FALSE", () => {
   const schema = createSchemaWithPolicies([]);
   const options: CompilerOptions = {
     enableAccessControl: true,
@@ -80,7 +80,7 @@ Deno.test("Access Compilation - no policies does not inject WHERE FALSE", () => 
 // 2. Deny policy for SELECT blocks query with WHERE FALSE
 // ---------------------------------------------------------------------------
 
-Deno.test("Access Compilation - deny SELECT policy injects WHERE FALSE", () => {
+Ende.test("Access Compilation - deny SELECT policy injects WHERE FALSE", () => {
   const denyPolicy: AccessPolicy = {
     name: "deny_select",
     objectType: "User",
@@ -127,7 +127,7 @@ Deno.test("Access Compilation - deny SELECT policy injects WHERE FALSE", () => {
 // 3. Allow policy with using expression produces SQL conditions
 // ---------------------------------------------------------------------------
 
-Deno.test("Access Compilation - allow policy with using expression injects SQL condition", () => {
+Ende.test("Access Compilation - allow policy with using expression injects SQL condition", () => {
   const allowPolicy: AccessPolicy = {
     name: "owner_select",
     objectType: "User",
@@ -177,7 +177,7 @@ Deno.test("Access Compilation - allow policy with using expression injects SQL c
 // 4. Deny INSERT policy causes compile error
 // ---------------------------------------------------------------------------
 
-Deno.test("Access Compilation - deny INSERT policy fails each inserted object at run time", () => {
+Ende.test("Access Compilation - deny INSERT policy fails each inserted object at run time", () => {
   const denyInsertPolicy: AccessPolicy = {
     name: "deny_insert",
     objectType: "User",
@@ -214,7 +214,7 @@ Deno.test("Access Compilation - deny INSERT policy fails each inserted object at
 // 5. Access context changes determine whether a query is allowed
 // ---------------------------------------------------------------------------
 
-Deno.test("Access Compilation - access context changes evaluation outcome", () => {
+Ende.test("Access Compilation - access context changes evaluation outcome", () => {
   // Use a policy whose condition checks `current_user` (the userId field).
   // When userId is absent the global evaluates to false and the policy
   // produces no allow decision; when userId is present the allow fires.

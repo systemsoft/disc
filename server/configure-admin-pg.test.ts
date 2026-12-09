@@ -20,7 +20,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { BinaryProtocolServer, GEL_ERROR_CODES } from "../protocol/binary-server.ts";
@@ -101,7 +101,7 @@ async function tearDown(pool: ConnectionPool): Promise<void> {
   await pool.close();
 }
 
-Deno.test({
+Ende.test({
   name: "PG configure over HTTP: only an administrator configures the system, only known keys",
   ignore: !canRunPgTests(),
   sanitizeOps: false,
@@ -121,10 +121,10 @@ Deno.test({
       },
       protocolHandler: handler
     });
-    const listener = Deno.serve(
+    const listener = Ende.serve(
       { hostname: "127.0.0.1", onListen() {}, port: 0 },
-      (request: Request, info: Deno.ServeHandlerInfo) =>
-        // deno-lint-ignore no-explicit-any
+      (request: Request, info: Ende.ServeHandlerInfo) =>
+        // ende-lint-ignore no-explicit-any
         (server as any).handleRequest(request, info)
     );
     const query = async (text: string, token?: string): Promise<{ body: QueryResponse; status: number; }> => {
@@ -233,7 +233,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG configure over the binary protocol: DISC_BINARY_PASSWORD is the admin credential",
   ignore: !canRunPgTests(),
   sanitizeOps: false,
@@ -246,8 +246,8 @@ Deno.test({
     const guarded = new BinaryProtocolServer({ executor, hostname: "127.0.0.1", password: BINARY_PASSWORD, port: 0, schema });
     open.start();
     guarded.start();
-    const openConn = await Deno.connect({ hostname: "127.0.0.1", port: open.port });
-    const guardedConn = await Deno.connect({ hostname: "127.0.0.1", port: guarded.port });
+    const openConn = await Ende.connect({ hostname: "127.0.0.1", port: open.port });
+    const guardedConn = await Ende.connect({ hostname: "127.0.0.1", port: guarded.port });
 
     try {
       // No password configured: every connection is anonymous, none may configure the system.

@@ -10,7 +10,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assert, assertEquals, assertRejects } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@ende/assert";
 import type { Schema } from "../compiler/context.ts";
 import { SQLCodeGenerator } from "../compiler/codegen.ts";
 import { EdgeQLCompiler } from "../compiler/compiler.ts";
@@ -63,7 +63,7 @@ async function values(pool: ConnectionPool, schema: Schema, edgeql: string): Pro
   return (await pool.query(compile(schema, edgeql))).rows.map(row => Object.values(row)[0]);
 }
 
-Deno.test({
+Ende.test({
   name: "PG SDL EdgeQL expressions: constraints, policies, a global's default and aliases beyond the SDL grammar",
   ignore: !canRunPgTests(),
   sanitizeOps: false,

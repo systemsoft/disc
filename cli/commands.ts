@@ -1,7 +1,7 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-// deno-lint-ignore-file no-console
+// ende-lint-ignore-file no-console
 /**
  * CLI Commands Implementation - Core command functionality
  */
@@ -108,19 +108,19 @@ export function applySecurityToggleEnvVars(
   options: Pick<ServeOptions, "readOnly" | "requireAuth" | "requireEmailVerification" | "serviceToken" | "trustProxy">
 ): void {
   if (options.requireAuth)
-    Deno.env.set("DISC_REQUIRE_AUTH", "true");
+    Ende.env.set("DISC_REQUIRE_AUTH", "true");
 
   if (options.requireEmailVerification)
-    Deno.env.set("DISC_REQUIRE_EMAIL_VERIFICATION", "true");
+    Ende.env.set("DISC_REQUIRE_EMAIL_VERIFICATION", "true");
 
   if (options.readOnly)
-    Deno.env.set("DISC_READ_ONLY", "true");
+    Ende.env.set("DISC_READ_ONLY", "true");
 
   if (options.trustProxy)
-    Deno.env.set("DISC_TRUST_PROXY", "true");
+    Ende.env.set("DISC_TRUST_PROXY", "true");
 
   if (options.serviceToken)
-    Deno.env.set("DISC_SERVICE_TOKEN", options.serviceToken);
+    Ende.env.set("DISC_SERVICE_TOKEN", options.serviceToken);
 }
 
 /**
@@ -135,14 +135,14 @@ export function applySecurityToggleEnvVars(
  * counts as enabled.
  */
 export function assertAuthSecretPresent(options: Pick<ServeOptions, "enableAuth" | "jwtSecret">): void {
-  const envEnable = Deno.env.get("DISC_ENABLE_AUTH");
+  const envEnable = Ende.env.get("DISC_ENABLE_AUTH");
   const enabled = options.enableAuth === true ||
     (envEnable !== undefined && envEnable !== "false");
 
   if (!enabled)
     return;
 
-  if (options.jwtSecret || Deno.env.get("DISC_JWT_SECRET"))
+  if (options.jwtSecret || Ende.env.get("DISC_JWT_SECRET"))
     return;
 
   throw new Error(
@@ -190,9 +190,9 @@ export class CLICommands {
         getLogger("cli").info(`Schema: ${schemaFile}`);
 
         try {
-          await Deno.stat(schemaFile);
+          await Ende.stat(schemaFile);
         } catch (err) {
-          if (err instanceof Deno.errors.NotFound)
+          if (err instanceof Ende.errors.NotFound)
             throw new Error(`Schema file not found: ${schemaFile}`);
 
           throw err;
@@ -358,7 +358,7 @@ export class CLICommands {
     const ctx = resolveProjectContext();
 
     const databaseUrl = args["database-url"] ||
-      Deno.env.get("DATABASE_URL") ||
+      Ende.env.get("DATABASE_URL") ||
       (ctx ? resolveDsn(ctx) : "postgresql://localhost:5432/disc");
 
     await dbCommand.create({ name, databaseUrl });
@@ -371,7 +371,7 @@ export class CLICommands {
     const ctx = resolveProjectContext();
 
     const databaseUrl = args["database-url"] ||
-      Deno.env.get("DATABASE_URL") ||
+      Ende.env.get("DATABASE_URL") ||
       (ctx ? resolveDsn(ctx) : "postgresql://localhost:5432/disc");
 
     await dbCommand.drop({
@@ -391,7 +391,7 @@ export class CLICommands {
       await ensurePgRunning(ctx);
 
     const databaseUrl = args["database-url"] ||
-      Deno.env.get("DATABASE_URL") ||
+      Ende.env.get("DATABASE_URL") ||
       (ctx ? resolveDsn(ctx) : "postgresql://localhost:5432/disc");
 
     const fmtRaw = args.format ? String(args.format) : "plain";
@@ -424,7 +424,7 @@ export class CLICommands {
 
     const databaseUrl = args["backend-dsn"] ||
       args["database-url"] ||
-      Deno.env.get("DATABASE_URL") ||
+      Ende.env.get("DATABASE_URL") ||
       (ctx ? resolveDsn(ctx) : "postgresql://localhost:5432/disc");
 
     const pool = new ConnectionPool({
@@ -446,7 +446,7 @@ export class CLICommands {
 
       if (!schema || schema.types.size === 0) {
         console.error("No applied schema found in the target database. Run `disc migrate` before importing.");
-        Deno.exit(1);
+        Ende.exit(1);
       }
 
       const importer = new DbImport(schema, pool, dir, args);
@@ -463,7 +463,7 @@ export class CLICommands {
     const ctx = resolveProjectContext();
 
     const databaseUrl = args["database-url"] ||
-      Deno.env.get("DATABASE_URL") ||
+      Ende.env.get("DATABASE_URL") ||
       (ctx ? resolveDsn(ctx) : "postgresql://localhost:5432/disc");
 
     await dbCommand.list({ databaseUrl });
@@ -490,7 +490,7 @@ export class CLICommands {
           "Pass --force to confirm intent. For production schema changes, use `disc migrate` instead."
       );
 
-      Deno.exit(1);
+      Ende.exit(1);
     }
 
     const schemaFile = args.schema || "./dbschema/default.disc";
@@ -500,10 +500,10 @@ export class CLICommands {
       await ensurePgRunning(ctx);
 
     const databaseUrl = args["backend-dsn"] ||
-      Deno.env.get("DATABASE_URL") ||
+      Ende.env.get("DATABASE_URL") ||
       (ctx ? resolveDsn(ctx) : "postgresql://localhost:5432/disc_dev");
 
-    const sdlSource = await Deno.readTextFile(schemaFile);
+    const sdlSource = await Ende.readTextFile(schemaFile);
 
     const pool = new ConnectionPool({
       applicationName: "disc-cli-push",
@@ -523,7 +523,7 @@ export class CLICommands {
 
       if (!result.ok) {
         console.error(`Error: ${result.error.message}`);
-        Deno.exit(1);
+        Ende.exit(1);
       }
 
       console.log(`✓ Schema pushed (${result.value.length} ${result.value.length === 1 ? "migration" : "migrations"} applied, no history recorded).`);
@@ -542,7 +542,7 @@ export class CLICommands {
       await ensurePgRunning(ctx);
 
     const databaseUrl = args["database-url"] ||
-      Deno.env.get("DATABASE_URL") ||
+      Ende.env.get("DATABASE_URL") ||
       (ctx ? resolveDsn(ctx) : "postgresql://localhost:5432/disc");
 
     await dbCommand.restore({
@@ -565,7 +565,7 @@ export class CLICommands {
       await ensurePgRunning(ctx);
 
     const databaseUrl = args["database-url"] ||
-      Deno.env.get("DATABASE_URL") ||
+      Ende.env.get("DATABASE_URL") ||
       (ctx ? resolveDsn(ctx) : "postgresql://localhost:5432/disc");
 
     await dbCommand.wipe({
@@ -602,7 +602,7 @@ export class CLICommands {
       await ensurePgRunning(ctx);
 
     const databaseUrl = args["backend-dsn"] ||
-      Deno.env.get("DATABASE_URL") ||
+      Ende.env.get("DATABASE_URL") ||
       (ctx ? resolveDsn(ctx) : "postgresql://localhost:5432/disc_dev");
 
     /*** Rollback and squash do not need a schema source. Other branches (apply / --create /
@@ -718,7 +718,7 @@ export class CLICommands {
    */
   async restart(args: CLIArgs): Promise<void> {
     const ctx = resolveProjectContext();
-    const projectName = ctx?.instanceName || Deno.cwd().split("/").pop() || "default";
+    const projectName = ctx?.instanceName || Ende.cwd().split("/").pop() || "default";
     console.log(`🔄 Restarting PostgreSQL for project: ${projectName}`);
 
     try {
@@ -770,7 +770,7 @@ export class CLICommands {
     const sdl = serializeSchema(schema);
 
     if (outputPath)
-      await Deno.writeTextFile(outputPath, sdl);
+      await Ende.writeTextFile(outputPath, sdl);
     else
       console.log(sdl);
   }
@@ -787,7 +787,7 @@ export class CLICommands {
       schemas?: string;
     }
   ): Promise<void> {
-    const dsn = args["database-url"] ?? Deno.env.get("DATABASE_URL");
+    const dsn = args["database-url"] ?? Ende.env.get("DATABASE_URL");
 
     if (!dsn)
       throw new Error("--database-url is required (or set DATABASE_URL env var)");
@@ -811,7 +811,7 @@ export class CLICommands {
     }
 
     if (outputPath)
-      await Deno.writeTextFile(outputPath, sdl);
+      await Ende.writeTextFile(outputPath, sdl);
     else
       console.log(sdl);
   }
@@ -841,7 +841,7 @@ export class CLICommands {
       if (ctx?.managed) {
         getLogger("cli").debug(`Starting PostgreSQL for project: ${ctx.projectName}`);
         const { dsn, wasStarted } = await ensurePgRunning(ctx, { withMonitor: true });
-        Deno.env.set("DATABASE_URL", dsn);
+        Ende.env.set("DATABASE_URL", dsn);
 
         getLogger("cli").debug(
           wasStarted ?
@@ -851,7 +851,7 @@ export class CLICommands {
 
         getLogger("cli").debug(`Connection: ${dsn}`);
       } else if (ctx?.backendDsn) {
-        Deno.env.set("DATABASE_URL", ctx.backendDsn);
+        Ende.env.set("DATABASE_URL", ctx.backendDsn);
         getLogger("cli").debug(`External database: ${ctx.backendDsn}`);
       }
 
@@ -859,20 +859,20 @@ export class CLICommands {
 
       /*** Set auth env vars from CLI flags ***/
       if (options.jwtSecret)
-        Deno.env.set("DISC_JWT_SECRET", options.jwtSecret);
+        Ende.env.set("DISC_JWT_SECRET", options.jwtSecret);
 
       if (options.enableAuth)
-        Deno.env.set("DISC_ENABLE_AUTH", "true");
+        Ende.env.set("DISC_ENABLE_AUTH", "true");
 
       if (options.enableAccessPolicies)
-        Deno.env.set("DISC_ENABLE_ACCESS_POLICIES", "true");
+        Ende.env.set("DISC_ENABLE_ACCESS_POLICIES", "true");
 
       /*** Set TLS env vars from CLI flags ***/
       if (options.tlsCert)
-        Deno.env.set("DISC_TLS_CERT", options.tlsCert);
+        Ende.env.set("DISC_TLS_CERT", options.tlsCert);
 
       if (options.tlsKey)
-        Deno.env.set("DISC_TLS_KEY", options.tlsKey);
+        Ende.env.set("DISC_TLS_KEY", options.tlsKey);
 
       /*** Load the project schema. Default is multi-file discovery in `./dbschema` (every `*.disc`
            file), so cross-module references resolve. `--schema <file>` opts back into
@@ -928,13 +928,13 @@ export class CLICommands {
       }
 
       /*** Log auth status ***/
-      if (options.jwtSecret || Deno.env.get("DISC_JWT_SECRET"))
+      if (options.jwtSecret || Ende.env.get("DISC_JWT_SECRET"))
         getLogger("cli").info("Authentication enabled");
 
-      if (options.enableAccessPolicies || Deno.env.get("DISC_ENABLE_ACCESS_POLICIES"))
+      if (options.enableAccessPolicies || Ende.env.get("DISC_ENABLE_ACCESS_POLICIES"))
         getLogger("cli").info("Access policies enabled");
 
-      if (Deno.env.get("DISC_SERVICE_TOKEN"))
+      if (Ende.env.get("DISC_SERVICE_TOKEN"))
         getLogger("cli").info("Service credential enabled (/query and /transaction/* accept DISC_SERVICE_TOKEN as a bearer)");
 
       /*** Create server from environment variables, passing schema if available ***/
@@ -976,10 +976,10 @@ export class CLICommands {
       server.update_config(config);
 
       /*** Set up signal handlers for graceful shutdown ***/
-      const signals: Deno.Signal[] = ["SIGINT", "SIGTERM"];
+      const signals: Ende.Signal[] = ["SIGINT", "SIGTERM"];
 
       for (const signal of signals) {
-        Deno.addSignalListener(signal, async () => {
+        Ende.addSignalListener(signal, async () => {
           getLogger("cli").debug(`Received ${signal}, shutting down gracefully…`);
           await server.stop();
 
@@ -992,7 +992,7 @@ export class CLICommands {
             getLogger("cli").debug("PostgreSQL stopped");
           }
 
-          Deno.exit(0);
+          Ende.exit(0);
         });
       }
 
@@ -1017,7 +1017,7 @@ export class CLICommands {
    */
   async start(args: CLIArgs): Promise<void> {
     const ctx = resolveProjectContext();
-    const projectName = ctx?.projectName || Deno.cwd().split("/").pop() ||
+    const projectName = ctx?.projectName || Ende.cwd().split("/").pop() ||
       "default";
     /*** Default behavior matches `systemctl start` — PG is a pg_ctl-managed daemon, so `disc start`
          returns as soon as PG is up. The health monitor (which used to block the foreground via a
@@ -1079,7 +1079,7 @@ export class CLICommands {
    */
   async status(_args: CLIArgs): Promise<void> {
     const ctx = resolveProjectContext();
-    const projectName = ctx?.instanceName || Deno.cwd().split("/").pop() ||
+    const projectName = ctx?.instanceName || Ende.cwd().split("/").pop() ||
       "default";
     console.log(`📊 PostgreSQL Status for project: ${projectName}\n`);
 
@@ -1126,7 +1126,7 @@ export class CLICommands {
    */
   async stop(_args: CLIArgs): Promise<void> {
     const ctx = resolveProjectContext();
-    const projectName = ctx?.instanceName || Deno.cwd().split("/").pop() || "default";
+    const projectName = ctx?.instanceName || Ende.cwd().split("/").pop() || "default";
     console.log(`🛑 Stopping PostgreSQL for project: ${projectName}`);
 
     try {
@@ -1287,7 +1287,7 @@ export class CLICommands {
    * to start is not.
    */
   private async autoMigrateOnServe(modules: Module[]): Promise<void> {
-    const databaseUrl = Deno.env.get("DATABASE_URL");
+    const databaseUrl = Ende.env.get("DATABASE_URL");
 
     if (!databaseUrl)
       return;
@@ -1507,9 +1507,9 @@ export class CLICommands {
 
     if (schemaFile) {
       try {
-        await Deno.stat(schemaFile);
+        await Ende.stat(schemaFile);
       } catch (err) {
-        if (err instanceof Deno.errors.NotFound) {
+        if (err instanceof Ende.errors.NotFound) {
           console.error(`❌ Schema file not found: ${schemaFile}`);
           return null;
         }
@@ -1540,7 +1540,7 @@ export class CLICommands {
     const sdlParts: string[] = [];
 
     for (const file of sources) {
-      sdlParts.push(await Deno.readTextFile(file));
+      sdlParts.push(await Ende.readTextFile(file));
     }
 
     const appliedSdl = sdlParts.join("\n");
@@ -1647,9 +1647,9 @@ export class CLICommands {
       let sdlSource: string;
 
       try {
-        sdlSource = await Deno.readTextFile(filePath);
+        sdlSource = await Ende.readTextFile(filePath);
       } catch (error) {
-        if (error instanceof Deno.errors.NotFound)
+        if (error instanceof Ende.errors.NotFound)
           return null;
 
         throw error;

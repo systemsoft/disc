@@ -12,7 +12,7 @@
  * Set DISC_PG_TEST_URL or DISC_PG_AUTO=1 to enable them.
  */
 
-import { assertEquals, assertExists, assertRejects } from "@std/assert";
+import { assertEquals, assertExists, assertRejects } from "@ende/assert";
 import type { AccessExpressionNode } from "../access/ast.ts";
 import type {
   AccessConfig,
@@ -150,7 +150,7 @@ async function dropTables(
 // Stage 1: Basic RLS (Tests 1-5)
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "Access PG: allow SELECT with owner filter returns only owned row",
   ignore: !RUN_PG,
   fn: async () => {
@@ -220,7 +220,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Access PG: no auth context with defaultAllow=false returns 0 rows",
   ignore: !RUN_PG,
   fn: async () => {
@@ -304,7 +304,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Access PG: deny INSERT fails each inserted object with an access policy violation",
   ignore: !RUN_PG,
   fn: async () => {
@@ -355,7 +355,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Access PG: allow UPDATE with owner condition updates only owned row",
   ignore: !RUN_PG,
   fn: async () => {
@@ -445,7 +445,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Access PG: allow DELETE with owner condition deletes only owned row",
   ignore: !RUN_PG,
   fn: async () => {
@@ -530,7 +530,7 @@ Deno.test({
 // Stage 2: Complex Policy Expressions (Tests 6-10)
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "Access PG: nested AND condition filters correctly",
   ignore: !RUN_PG,
   fn: async () => {
@@ -639,7 +639,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Access PG: OR condition returns rows matching either branch",
   ignore: !RUN_PG,
   fn: async () => {
@@ -757,7 +757,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Access PG: multiple permissive allow policies combine with OR",
   ignore: !RUN_PG,
   fn: async () => {
@@ -858,7 +858,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Access PG: deny overrides allow, returns 0 rows",
   ignore: !RUN_PG,
   fn: async () => {
@@ -932,7 +932,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Access PG: policies on multiple types filter independently",
   ignore: !RUN_PG,
   fn: async () => {
@@ -1080,7 +1080,7 @@ Deno.test({
 // Denied SELECT with bound parameters
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "Access PG: denied SELECT keeps the filter's parameters bindable and returns 0 rows",
   ignore: !RUN_PG,
   fn: async () => {

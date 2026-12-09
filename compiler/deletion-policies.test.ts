@@ -9,7 +9,7 @@
  * diffed, and compiled to PostgreSQL DDL.
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 import { DDLGenerator } from "../migration/ddl.ts";
 import { SchemaDiffer } from "../migration/differ.ts";
 import * as Types from "../migration/types.ts";
@@ -59,7 +59,7 @@ function generateDDL(operations: Types.MigrationOperation[]): string[] {
 // Parser Tests
 // ============================================================
 
-Deno.test("Parser: on target delete set empty parses correctly", () => {
+Ende.test("Parser: on target delete set empty parses correctly", () => {
   const sdl = `
     type Comment {
       required link post -> Post {
@@ -89,7 +89,7 @@ Deno.test("Parser: on target delete set empty parses correctly", () => {
   }
 });
 
-Deno.test("Parser: on target delete delete source parses correctly", () => {
+Ende.test("Parser: on target delete delete source parses correctly", () => {
   const sdl = `
     type Session {
       required link subject -> User {
@@ -119,7 +119,7 @@ Deno.test("Parser: on target delete delete source parses correctly", () => {
   }
 });
 
-Deno.test("Differ: mapOnTargetDelete delete source returns CASCADE", () => {
+Ende.test("Differ: mapOnTargetDelete delete source returns CASCADE", () => {
   const sdl = `
     type Session {
       required link subject -> User {
@@ -144,7 +144,7 @@ Deno.test("Differ: mapOnTargetDelete delete source returns CASCADE", () => {
   assertEquals(subjectLink!.onTargetDelete, "CASCADE");
 });
 
-Deno.test("Parser: invalid delete policy emits hint listing valid options", () => {
+Ende.test("Parser: invalid delete policy emits hint listing valid options", () => {
   const sdl = `
     type A {
       required b -> B {
@@ -165,7 +165,7 @@ Deno.test("Parser: invalid delete policy emits hint listing valid options", () =
   );
 });
 
-Deno.test("Parser: on source delete allow parses correctly", () => {
+Ende.test("Parser: on source delete allow parses correctly", () => {
   const sdl = `
     type Order {
       required link customer -> Customer {
@@ -195,7 +195,7 @@ Deno.test("Parser: on source delete allow parses correctly", () => {
   }
 });
 
-Deno.test("Parser: on source delete delete target parses correctly", () => {
+Ende.test("Parser: on source delete delete target parses correctly", () => {
   const sdl = `
     type Parent {
       required link child -> Child {
@@ -229,7 +229,7 @@ Deno.test("Parser: on source delete delete target parses correctly", () => {
 // Differ Tests
 // ============================================================
 
-Deno.test("Differ: mapOnTargetDelete set empty returns SET NULL", () => {
+Ende.test("Differ: mapOnTargetDelete set empty returns SET NULL", () => {
   const sdl = `
     type Comment {
       link post -> Post {
@@ -254,7 +254,7 @@ Deno.test("Differ: mapOnTargetDelete set empty returns SET NULL", () => {
   assertEquals(postLink!.onTargetDelete, "SET NULL");
 });
 
-Deno.test("Differ: link with onSourceDelete extracted correctly", () => {
+Ende.test("Differ: link with onSourceDelete extracted correctly", () => {
   const sdl = `
     type Parent {
       required link child -> Child {
@@ -279,7 +279,7 @@ Deno.test("Differ: link with onSourceDelete extracted correctly", () => {
   assertEquals(childLink!.onSourceDelete, "DELETE TARGET");
 });
 
-Deno.test("Differ: onSourceDelete change detected in diff", () => {
+Ende.test("Differ: onSourceDelete change detected in diff", () => {
   const oldSdl = `
     type Parent {
       required link child -> Child;
@@ -328,7 +328,7 @@ Deno.test("Differ: onSourceDelete change detected in diff", () => {
 // DDL Generation Tests
 // ============================================================
 
-Deno.test("DDL: SET NULL FK constraint generated for set empty", () => {
+Ende.test("DDL: SET NULL FK constraint generated for set empty", () => {
   const sdl = `
     type Comment {
       link post -> Post {
@@ -348,7 +348,7 @@ Deno.test("DDL: SET NULL FK constraint generated for set empty", () => {
   assertStringIncludes(allDdl, "ON DELETE SET NULL");
 });
 
-Deno.test("DDL: source delete trigger generated for delete target", () => {
+Ende.test("DDL: source delete trigger generated for delete target", () => {
   const sdl = `
     type Parent {
       required link child -> Child {
@@ -371,7 +371,7 @@ Deno.test("DDL: source delete trigger generated for delete target", () => {
   assertStringIncludes(allDdl, "LANGUAGE plpgsql");
 });
 
-Deno.test("DDL: combined target + source policies on same link", () => {
+Ende.test("DDL: combined target + source policies on same link", () => {
   const sdl = `
     type Parent {
       link child -> Child {
@@ -410,7 +410,7 @@ Deno.test("DDL: combined target + source policies on same link", () => {
   assertStringIncludes(allDdl, "disc_source_delete_parent_child");
 });
 
-Deno.test("DDL: on source delete allow does not generate trigger", () => {
+Ende.test("DDL: on source delete allow does not generate trigger", () => {
   const sdl = `
     type Order {
       required link customer -> Customer {
@@ -431,7 +431,7 @@ Deno.test("DDL: on source delete allow does not generate trigger", () => {
   assertEquals(allDdl.includes("trg_source_delete"), false);
 });
 
-Deno.test("DDL: existing on target delete policies still work", () => {
+Ende.test("DDL: existing on target delete policies still work", () => {
   const sdl = `
     type Comment {
       required link post -> Post {
@@ -450,7 +450,7 @@ Deno.test("DDL: existing on target delete policies still work", () => {
   assertStringIncludes(allDdl, "ON DELETE RESTRICT");
 });
 
-Deno.test("Differ: onSourceDelete allow extracted correctly", () => {
+Ende.test("Differ: onSourceDelete allow extracted correctly", () => {
   const sdl = `
     type Order {
       required link customer -> Customer {

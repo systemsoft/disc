@@ -16,8 +16,8 @@
  * Requires PostgreSQL: set DISC_PG_TEST_URL or DISC_PG_AUTO=1.
  */
 
-import { assertEquals } from "@std/assert";
-import { Client } from "https://deno.land/x/postgres@v0.19.3/mod.ts";
+import { assertEquals } from "@ende/assert";
+import { Client } from "@db/postgres";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { canRunPgTests, getTestDsn, parseDsn } from "../tests/pg-test-harness.ts";
 import { HttpServer } from "./http.ts";
@@ -126,10 +126,10 @@ async function withServer(dsn: string): Promise<Harness> {
     transactionPool: pool
   });
 
-  const testServer = Deno.serve(
+  const testServer = Ende.serve(
     { hostname: "127.0.0.1", port: 0, onListen() {} },
-    (request: Request, info: Deno.ServeHandlerInfo) =>
-      // deno-lint-ignore no-explicit-any
+    (request: Request, info: Ende.ServeHandlerInfo) =>
+      // ende-lint-ignore no-explicit-any
       (server as any).handleRequest(request, info)
   );
 
@@ -164,7 +164,7 @@ async function queryInTransaction(
   return response;
 }
 
-Deno.test({
+Ende.test({
   name: "PG: a rolled-back transaction leaves no rows behind",
   ignore: !RUN_PG,
   fn: async () => {
@@ -201,7 +201,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG: a committed transaction persists its rows",
   ignore: !RUN_PG,
   fn: async () => {
@@ -234,7 +234,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG: statements in one transaction share a session",
   ignore: !RUN_PG,
   fn: async () => {

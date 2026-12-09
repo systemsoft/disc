@@ -7,7 +7,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assert, assertEquals, assertThrows } from "@std/assert";
+import { assert, assertEquals, assertThrows } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -25,7 +25,7 @@ import {
 
 /*** RUNTIME ------------------------------------------ ***/
 
-Deno.test("CLI Commands - init command behavior", async () => {
+Ende.test("CLI Commands - init command behavior", async () => {
   const console = new ConsoleCapture();
   const tempDir = await createTempDir();
 
@@ -48,7 +48,7 @@ Deno.test("CLI Commands - init command behavior", async () => {
   }
 });
 
-Deno.test("CLI Commands - migrate create workflow", async () => {
+Ende.test("CLI Commands - migrate create workflow", async () => {
   const console = new ConsoleCapture();
   const tempDir = await createTempDir();
 
@@ -89,7 +89,7 @@ Deno.test("CLI Commands - migrate create workflow", async () => {
   }
 });
 
-Deno.test("CLI Commands - migrate apply workflow", async () => {
+Ende.test("CLI Commands - migrate apply workflow", async () => {
   const console = new ConsoleCapture();
   const tempDir = await createTempDir();
 
@@ -124,7 +124,7 @@ Deno.test("CLI Commands - migrate apply workflow", async () => {
   }
 });
 
-Deno.test("CLI Commands - serve command configuration", () => {
+Ende.test("CLI Commands - serve command configuration", () => {
   const console = new ConsoleCapture();
   const env = new EnvMock();
 
@@ -142,8 +142,8 @@ Deno.test("CLI Commands - serve command configuration", () => {
     const defaultConfig = {
       enableCors: true,
       enableWebsockets: true,
-      host: Deno.env.get("DISC_HOST") || "localhost",
-      port: parseInt(Deno.env.get("DISC_PORT") || "5656")
+      host: Ende.env.get("DISC_HOST") || "localhost",
+      port: parseInt(Ende.env.get("DISC_PORT") || "5656")
     };
 
     /*** Apply CLI overrides ***/
@@ -170,7 +170,7 @@ Deno.test("CLI Commands - serve command configuration", () => {
   }
 });
 
-Deno.test("CLI Commands - shell command placeholder", () => {
+Ende.test("CLI Commands - shell command placeholder", () => {
   const console = new ConsoleCapture();
 
   try {
@@ -186,7 +186,7 @@ Deno.test("CLI Commands - shell command placeholder", () => {
   }
 });
 
-Deno.test("CLI Commands - codegen workflow", async () => {
+Ende.test("CLI Commands - codegen workflow", async () => {
   const console = new ConsoleCapture();
   const tempDir = await createTempDir();
 
@@ -237,7 +237,7 @@ Deno.test("CLI Commands - codegen workflow", async () => {
   }
 });
 
-Deno.test("CLI Commands - watch command placeholder", () => {
+Ende.test("CLI Commands - watch command placeholder", () => {
   const console = new ConsoleCapture();
 
   try {
@@ -253,7 +253,7 @@ Deno.test("CLI Commands - watch command placeholder", () => {
   }
 });
 
-Deno.test("CLI Commands - error handling for invalid schema", async () => {
+Ende.test("CLI Commands - error handling for invalid schema", async () => {
   const console = new ConsoleCapture();
   const tempDir = await createTempDir();
 
@@ -279,7 +279,7 @@ Deno.test("CLI Commands - error handling for invalid schema", async () => {
   }
 });
 
-Deno.test("CLI Commands - migration validation warnings", () => {
+Ende.test("CLI Commands - migration validation warnings", () => {
   const console = new ConsoleCapture();
 
   try {
@@ -300,26 +300,26 @@ Deno.test("CLI Commands - migration validation warnings", () => {
   }
 });
 
-Deno.test("CLI Commands - environment variable defaults", () => {
+Ende.test("CLI Commands - environment variable defaults", () => {
   const env = new EnvMock();
 
   try {
     /*** Test without DATABASE_URL ***/
     env.clear("DATABASE_URL");
 
-    const defaultDbUrl = Deno.env.get("DATABASE_URL") || "postgresql://localhost:5432/disc_dev";
+    const defaultDbUrl = Ende.env.get("DATABASE_URL") || "postgresql://localhost:5432/disc_dev";
     assertEquals(defaultDbUrl, "postgresql://localhost:5432/disc_dev");
 
     /*** Test with DATABASE_URL ***/
     env.set("DATABASE_URL", "postgresql://custom:5432/custom_db");
-    const customDbUrl = Deno.env.get("DATABASE_URL");
+    const customDbUrl = Ende.env.get("DATABASE_URL");
     assertEquals(customDbUrl, "postgresql://custom:5432/custom_db");
   } finally {
     env.restore();
   }
 });
 
-Deno.test("CLI Commands - codegen config validation", () => {
+Ende.test("CLI Commands - codegen config validation", () => {
   /*** Test all no-* flags set to true ***/
   const restrictiveArgs = {
     "no-client": true,
@@ -353,43 +353,43 @@ Deno.test("CLI Commands - codegen config validation", () => {
 
 /*** --- Security-toggle CLI flags (gh/geldata#5234) --- ***/
 
-Deno.test("applySecurityToggleEnvVars — sets DISC_REQUIRE_AUTH when --require-auth is on", async () => {
+Ende.test("applySecurityToggleEnvVars — sets DISC_REQUIRE_AUTH when --require-auth is on", async () => {
   const { applySecurityToggleEnvVars } = await import("./commands.ts");
   const env = new EnvMock();
 
   try {
     applySecurityToggleEnvVars({ requireAuth: true });
-    assertEquals(Deno.env.get("DISC_REQUIRE_AUTH"), "true");
+    assertEquals(Ende.env.get("DISC_REQUIRE_AUTH"), "true");
   } finally {
     env.restore();
   }
 });
 
-Deno.test("applySecurityToggleEnvVars — sets DISC_READ_ONLY when --read-only is on", async () => {
+Ende.test("applySecurityToggleEnvVars — sets DISC_READ_ONLY when --read-only is on", async () => {
   const { applySecurityToggleEnvVars } = await import("./commands.ts");
   const env = new EnvMock();
 
   try {
     applySecurityToggleEnvVars({ readOnly: true });
-    assertEquals(Deno.env.get("DISC_READ_ONLY"), "true");
+    assertEquals(Ende.env.get("DISC_READ_ONLY"), "true");
   } finally {
     env.restore();
   }
 });
 
-Deno.test("applySecurityToggleEnvVars — sets DISC_TRUST_PROXY when --trust-proxy is on", async () => {
+Ende.test("applySecurityToggleEnvVars — sets DISC_TRUST_PROXY when --trust-proxy is on", async () => {
   const { applySecurityToggleEnvVars } = await import("./commands.ts");
   const env = new EnvMock();
 
   try {
     applySecurityToggleEnvVars({ trustProxy: true });
-    assertEquals(Deno.env.get("DISC_TRUST_PROXY"), "true");
+    assertEquals(Ende.env.get("DISC_TRUST_PROXY"), "true");
   } finally {
     env.restore();
   }
 });
 
-Deno.test("applySecurityToggleEnvVars — sets DISC_REQUIRE_EMAIL_VERIFICATION when --require-email-verification is on", async () => {
+Ende.test("applySecurityToggleEnvVars — sets DISC_REQUIRE_EMAIL_VERIFICATION when --require-email-verification is on", async () => {
   const { applySecurityToggleEnvVars } = await import("./commands.ts");
   const env = new EnvMock();
 
@@ -397,29 +397,29 @@ Deno.test("applySecurityToggleEnvVars — sets DISC_REQUIRE_EMAIL_VERIFICATION w
     env.clear("DISC_REQUIRE_EMAIL_VERIFICATION");
 
     applySecurityToggleEnvVars({}); /*** no flag: nothing set ***/
-    assertEquals(Deno.env.get("DISC_REQUIRE_EMAIL_VERIFICATION"), undefined);
+    assertEquals(Ende.env.get("DISC_REQUIRE_EMAIL_VERIFICATION"), undefined);
 
     applySecurityToggleEnvVars({ requireEmailVerification: true });
-    assertEquals(Deno.env.get("DISC_REQUIRE_EMAIL_VERIFICATION"), "true");
+    assertEquals(Ende.env.get("DISC_REQUIRE_EMAIL_VERIFICATION"), "true");
   } finally {
     env.restore();
   }
 });
 
-Deno.test("applySecurityToggleEnvVars — leaves env vars untouched when flags are absent or false", async () => {
+Ende.test("applySecurityToggleEnvVars — leaves env vars untouched when flags are absent or false", async () => {
   const { applySecurityToggleEnvVars } = await import("./commands.ts");
   const env = new EnvMock();
 
   try {
-    Deno.env.delete("DISC_REQUIRE_AUTH");
-    Deno.env.delete("DISC_READ_ONLY");
-    Deno.env.delete("DISC_TRUST_PROXY");
+    Ende.env.delete("DISC_REQUIRE_AUTH");
+    Ende.env.delete("DISC_READ_ONLY");
+    Ende.env.delete("DISC_TRUST_PROXY");
 
     applySecurityToggleEnvVars({}); /*** no flags ***/
 
-    assertEquals(Deno.env.get("DISC_REQUIRE_AUTH"), undefined);
-    assertEquals(Deno.env.get("DISC_READ_ONLY"), undefined);
-    assertEquals(Deno.env.get("DISC_TRUST_PROXY"), undefined);
+    assertEquals(Ende.env.get("DISC_REQUIRE_AUTH"), undefined);
+    assertEquals(Ende.env.get("DISC_READ_ONLY"), undefined);
+    assertEquals(Ende.env.get("DISC_TRUST_PROXY"), undefined);
 
     applySecurityToggleEnvVars({
       requireAuth: false,
@@ -427,31 +427,31 @@ Deno.test("applySecurityToggleEnvVars — leaves env vars untouched when flags a
       trustProxy: false
     });
 
-    assertEquals(Deno.env.get("DISC_REQUIRE_AUTH"), undefined);
-    assertEquals(Deno.env.get("DISC_READ_ONLY"), undefined);
-    assertEquals(Deno.env.get("DISC_TRUST_PROXY"), undefined);
+    assertEquals(Ende.env.get("DISC_REQUIRE_AUTH"), undefined);
+    assertEquals(Ende.env.get("DISC_READ_ONLY"), undefined);
+    assertEquals(Ende.env.get("DISC_TRUST_PROXY"), undefined);
   } finally {
     env.restore();
   }
 });
 
-Deno.test("applySecurityToggleEnvVars — forwards --service-token to DISC_SERVICE_TOKEN, leaves it alone otherwise", async () => {
+Ende.test("applySecurityToggleEnvVars — forwards --service-token to DISC_SERVICE_TOKEN, leaves it alone otherwise", async () => {
   const { applySecurityToggleEnvVars } = await import("./commands.ts");
   const env = new EnvMock();
 
   try {
     env.set("DISC_SERVICE_TOKEN", "from-the-environment-0123456789abcdef");
     applySecurityToggleEnvVars({}); /*** no flag: the env var stays ***/
-    assertEquals(Deno.env.get("DISC_SERVICE_TOKEN"), "from-the-environment-0123456789abcdef");
+    assertEquals(Ende.env.get("DISC_SERVICE_TOKEN"), "from-the-environment-0123456789abcdef");
 
     applySecurityToggleEnvVars({ serviceToken: "from-the-command-line-0123456789abcdef" });
-    assertEquals(Deno.env.get("DISC_SERVICE_TOKEN"), "from-the-command-line-0123456789abcdef");
+    assertEquals(Ende.env.get("DISC_SERVICE_TOKEN"), "from-the-command-line-0123456789abcdef");
   } finally {
     env.restore();
   }
 });
 
-Deno.test("applySecurityToggleEnvVars — combines multiple flags", async () => {
+Ende.test("applySecurityToggleEnvVars — combines multiple flags", async () => {
   const { applySecurityToggleEnvVars } = await import("./commands.ts");
   const env = new EnvMock();
 
@@ -462,9 +462,9 @@ Deno.test("applySecurityToggleEnvVars — combines multiple flags", async () => 
       trustProxy: true
     });
 
-    assertEquals(Deno.env.get("DISC_REQUIRE_AUTH"), "true");
-    assertEquals(Deno.env.get("DISC_READ_ONLY"), "true");
-    assertEquals(Deno.env.get("DISC_TRUST_PROXY"), "true");
+    assertEquals(Ende.env.get("DISC_REQUIRE_AUTH"), "true");
+    assertEquals(Ende.env.get("DISC_READ_ONLY"), "true");
+    assertEquals(Ende.env.get("DISC_TRUST_PROXY"), "true");
   } finally {
     env.restore();
   }
@@ -472,7 +472,7 @@ Deno.test("applySecurityToggleEnvVars — combines multiple flags", async () => 
 
 /*** --- Auth pre-flight --- ***/
 
-Deno.test("assertAuthSecretPresent — throws when --enable-auth has no secret", async () => {
+Ende.test("assertAuthSecretPresent — throws when --enable-auth has no secret", async () => {
   const { assertAuthSecretPresent } = await import("./commands.ts");
   const env = new EnvMock();
 
@@ -490,7 +490,7 @@ Deno.test("assertAuthSecretPresent — throws when --enable-auth has no secret",
   }
 });
 
-Deno.test("assertAuthSecretPresent — throws when DISC_ENABLE_AUTH is set with no secret", async () => {
+Ende.test("assertAuthSecretPresent — throws when DISC_ENABLE_AUTH is set with no secret", async () => {
   const { assertAuthSecretPresent } = await import("./commands.ts");
   const env = new EnvMock();
 
@@ -504,7 +504,7 @@ Deno.test("assertAuthSecretPresent — throws when DISC_ENABLE_AUTH is set with 
   }
 });
 
-Deno.test("assertAuthSecretPresent — accepts a secret from either the flag or the env", async () => {
+Ende.test("assertAuthSecretPresent — accepts a secret from either the flag or the env", async () => {
   const { assertAuthSecretPresent } = await import("./commands.ts");
   const env = new EnvMock();
 
@@ -521,7 +521,7 @@ Deno.test("assertAuthSecretPresent — accepts a secret from either the flag or 
   }
 });
 
-Deno.test("assertAuthSecretPresent — no-op when auth is off or explicitly disabled", async () => {
+Ende.test("assertAuthSecretPresent — no-op when auth is off or explicitly disabled", async () => {
   const { assertAuthSecretPresent } = await import("./commands.ts");
   const env = new EnvMock();
 
@@ -555,7 +555,7 @@ function createMockMigrateConfig(args: any): any {
   return {
     autoApprove: args["auto-approve"] || false,
     backupBeforeMigration: true,
-    databaseUrl: Deno.env.get("DATABASE_URL") || "postgresql://localhost:5432/disc_dev",
+    databaseUrl: Ende.env.get("DATABASE_URL") || "postgresql://localhost:5432/disc_dev",
     dryRun: args["dry-run"] || false,
     migrationsDir: "./migrations",
     rollbackOnError: true,

@@ -11,7 +11,7 @@
  * wiring stage doesn't have to re-derive expectations.
  */
 
-import { assertEquals, assertThrows } from "@std/assert";
+import { assertEquals, assertThrows } from "@ende/assert";
 import type { TypeInfo } from "./filter-compiler.ts";
 import { compileFilter } from "./filter-compiler.ts";
 import { and, not, or } from "./query-builder.ts";
@@ -36,13 +36,13 @@ const paymentInfo: TypeInfo = {
   }
 };
 
-Deno.test("compileFilter — bare value compiles to equality with cast + bound parameter", () => {
+Ende.test("compileFilter — bare value compiles to equality with cast + bound parameter", () => {
   const result = compileFilter("Payment", { status: "paid" }, paymentInfo);
   assertEquals(result.clause, ".status = <str>$p0");
   assertEquals(result.variables, { p0: "paid" });
 });
 
-Deno.test("compileFilter — multiple top-level keys are implicit AND", () => {
+Ende.test("compileFilter — multiple top-level keys are implicit AND", () => {
   const result = compileFilter(
     "Payment",
     { status: "paid", amount: 100 },
@@ -64,7 +64,7 @@ const channelInfo: TypeInfo = {
   }
 };
 
-Deno.test("compileFilter — computed tuple field compiles to a dotted path with the field cast", () => {
+Ende.test("compileFilter — computed tuple field compiles to a dotted path with the field cast", () => {
   const result = compileFilter(
     "Channel",
     { counts: { videos: { gte: 5 } } },
@@ -74,7 +74,7 @@ Deno.test("compileFilter — computed tuple field compiles to a dotted path with
   assertEquals(result.variables, { p0: 5 });
 });
 
-Deno.test("compileFilter — computed tuple coexists with scalar predicate", () => {
+Ende.test("compileFilter — computed tuple coexists with scalar predicate", () => {
   const result = compileFilter(
     "Channel",
     { name: "x", storage: { bytes: { gt: 1000 } } },
@@ -87,7 +87,7 @@ Deno.test("compileFilter — computed tuple coexists with scalar predicate", () 
   assertEquals(result.variables, { p0: "x", p1: 1000 });
 });
 
-Deno.test("compileFilter — undefined field value is skipped (no unbound placeholder)", () => {
+Ende.test("compileFilter — undefined field value is skipped (no unbound placeholder)", () => {
   // Pattern: filter by id OR slug, where one is undefined. The undefined
   // field must NOT emit a $param (which would have no bound value and break
   // parameter binding: "supplies 1 parameters, but ... requires 2").
@@ -100,13 +100,13 @@ Deno.test("compileFilter — undefined field value is skipped (no unbound placeh
   assertEquals(result.variables, { p0: 100 });
 });
 
-Deno.test("compileFilter — null is a real value, not skipped", () => {
+Ende.test("compileFilter — null is a real value, not skipped", () => {
   const result = compileFilter("Payment", { status: null }, paymentInfo);
   assertEquals(result.clause, ".status = <str>$p0");
   assertEquals(result.variables, { p0: null });
 });
 
-Deno.test("compileFilter — operator object emits one clause per op", () => {
+Ende.test("compileFilter — operator object emits one clause per op", () => {
   const result = compileFilter(
     "Payment",
     { amount: { gt: 100, lte: 1000 } },
@@ -119,7 +119,7 @@ Deno.test("compileFilter — operator object emits one clause per op", () => {
   assertEquals(result.variables, { p0: 100, p1: 1000 });
 });
 
-Deno.test("compileFilter — every operator maps to the right EdgeQL op", () => {
+Ende.test("compileFilter — every operator maps to the right EdgeQL op", () => {
   const cases: Array<[string, string]> = [
     ["eq", "="],
     ["ne", "!="],
@@ -140,7 +140,7 @@ Deno.test("compileFilter — every operator maps to the right EdgeQL op", () => 
   }
 });
 
-Deno.test("compileFilter — link recursion compiles to dotted path", () => {
+Ende.test("compileFilter — link recursion compiles to dotted path", () => {
   const result = compileFilter(
     "Payment",
     { merchant: { email: "a@b.c" } },
@@ -150,7 +150,7 @@ Deno.test("compileFilter — link recursion compiles to dotted path", () => {
   assertEquals(result.variables, { p0: "a@b.c" });
 });
 
-Deno.test("compileFilter — link recursion preserves outer scalar clauses", () => {
+Ende.test("compileFilter — link recursion preserves outer scalar clauses", () => {
   const result = compileFilter(
     "Payment",
     {
@@ -166,7 +166,7 @@ Deno.test("compileFilter — link recursion preserves outer scalar clauses", () 
   assertEquals(result.variables, { p0: "paid", p1: "a@b.c" });
 });
 
-Deno.test("compileFilter — or() across two Filter objects emits OR", () => {
+Ende.test("compileFilter — or() across two Filter objects emits OR", () => {
   const result = compileFilter(
     "Payment",
     or({ status: "paid" }, { status: "refunded" }),
@@ -181,7 +181,7 @@ Deno.test("compileFilter — or() across two Filter objects emits OR", () => {
   assertEquals(result.variables, { p0: "paid", p1: "refunded" });
 });
 
-Deno.test("compileFilter — and() makes implicit-AND across an object explicit when nested under or()", () => {
+Ende.test("compileFilter — and() makes implicit-AND across an object explicit when nested under or()", () => {
   const result = compileFilter(
     "Payment",
     or(
@@ -196,7 +196,7 @@ Deno.test("compileFilter — and() makes implicit-AND across an object explicit 
   );
 });
 
-Deno.test("compileFilter — not() wraps its argument", () => {
+Ende.test("compileFilter — not() wraps its argument", () => {
   const result = compileFilter(
     "Payment",
     not({ status: "paid" }),
@@ -206,7 +206,7 @@ Deno.test("compileFilter — not() wraps its argument", () => {
   assertEquals(result.variables, { p0: "paid" });
 });
 
-Deno.test("compileFilter — unknown operator inside an op-shaped object throws with field context", () => {
+Ende.test("compileFilter — unknown operator inside an op-shaped object throws with field context", () => {
   // The operator-object heuristic triggers when at least one key matches a
   // known op (`gt` here), then iterating finds the unknown key and throws.
   assertThrows(
@@ -221,7 +221,7 @@ Deno.test("compileFilter — unknown operator inside an op-shaped object throws 
   );
 });
 
-Deno.test("compileFilter — reserved keys (select/order_by/limit/offset) are skipped (Stage D adds them)", () => {
+Ende.test("compileFilter — reserved keys (select/order_by/limit/offset) are skipped (Stage D adds them)", () => {
   const result = compileFilter(
     "Payment",
     {
@@ -238,13 +238,13 @@ Deno.test("compileFilter — reserved keys (select/order_by/limit/offset) are sk
   assertEquals(result.variables, { p0: "paid" });
 });
 
-Deno.test("compileFilter — empty filter yields empty clause + no variables", () => {
+Ende.test("compileFilter — empty filter yields empty clause + no variables", () => {
   const result = compileFilter("Payment", {}, paymentInfo);
   assertEquals(result.clause, "");
   assertEquals(result.variables, {});
 });
 
-Deno.test("compileFilter — Date and bigint values pass through to variables verbatim", () => {
+Ende.test("compileFilter — Date and bigint values pass through to variables verbatim", () => {
   const when = new Date("2026-01-01T00:00:00Z");
   const result = compileFilter(
     "Payment",
@@ -257,7 +257,7 @@ Deno.test("compileFilter — Date and bigint values pass through to variables ve
 
 // --- Stage D: reserved keys (select / order_by / limit / offset) ---
 
-Deno.test("Stage D — selectShape: flat boolean shape compiles to { f1, f2 }", () => {
+Ende.test("Stage D — selectShape: flat boolean shape compiles to { f1, f2 }", () => {
   const result = compileFilter(
     "Payment",
     { select: { id: true, amount: true } },
@@ -266,7 +266,7 @@ Deno.test("Stage D — selectShape: flat boolean shape compiles to { f1, f2 }", 
   assertEquals(result.selectShape, "{ id, amount }");
 });
 
-Deno.test("Stage D — selectShape: false / undefined keys are excluded", () => {
+Ende.test("Stage D — selectShape: false / undefined keys are excluded", () => {
   const result = compileFilter(
     "Payment",
     { select: { id: true, amount: false, status: true } },
@@ -275,7 +275,7 @@ Deno.test("Stage D — selectShape: false / undefined keys are excluded", () => 
   assertEquals(result.selectShape, "{ id, status }");
 });
 
-Deno.test("Stage D — selectShape: nested link narrows sub-selection", () => {
+Ende.test("Stage D — selectShape: nested link narrows sub-selection", () => {
   const result = compileFilter(
     "Payment",
     { select: { id: true, merchant: { email: true } } },
@@ -284,7 +284,7 @@ Deno.test("Stage D — selectShape: nested link narrows sub-selection", () => {
   assertEquals(result.selectShape, "{ id, merchant: { email } }");
 });
 
-Deno.test("Stage D — selectShape: order_by on a link sub-shape orders that link", () => {
+Ende.test("Stage D — selectShape: order_by on a link sub-shape orders that link", () => {
   const result = compileFilter(
     "Payment",
     { select: { id: true, merchant: { email: true, order_by: ["-name"] } } },
@@ -296,7 +296,7 @@ Deno.test("Stage D — selectShape: order_by on a link sub-shape orders that lin
   );
 });
 
-Deno.test("Stage D — selectShape: order_by at the top level of select is ignored", () => {
+Ende.test("Stage D — selectShape: order_by at the top level of select is ignored", () => {
   // Top-level result ordering uses the sibling `order_by`, not one buried in
   // the select shape — the latter has no parent link to attach to.
   const result = compileFilter(
@@ -308,7 +308,7 @@ Deno.test("Stage D — selectShape: order_by at the top level of select is ignor
   assertEquals(result.orderBy, null);
 });
 
-Deno.test("Stage D — selectShape: link `order_by` coexists with top-level order_by", () => {
+Ende.test("Stage D — selectShape: link `order_by` coexists with top-level order_by", () => {
   const result = compileFilter(
     "Payment",
     {
@@ -321,7 +321,7 @@ Deno.test("Stage D — selectShape: link `order_by` coexists with top-level orde
   assertEquals(result.orderBy, "order by .amount desc");
 });
 
-Deno.test("Stage D — selectShape: limit / offset on a link sub-shape cap that link", () => {
+Ende.test("Stage D — selectShape: limit / offset on a link sub-shape cap that link", () => {
   const result = compileFilter(
     "Payment",
     { select: { id: true, merchant: { email: true, limit: 2, offset: 1, order_by: ["-name"] } } },
@@ -333,7 +333,7 @@ Deno.test("Stage D — selectShape: limit / offset on a link sub-shape cap that 
   );
 });
 
-Deno.test("Stage D — selectShape: limit / offset at the top level of select are ignored", () => {
+Ende.test("Stage D — selectShape: limit / offset at the top level of select are ignored", () => {
   // Top-level result paging uses the sibling `limit` / `offset`.
   const result = compileFilter(
     "Payment",
@@ -345,7 +345,7 @@ Deno.test("Stage D — selectShape: limit / offset at the top level of select ar
   assertEquals(result.offset, null);
 });
 
-Deno.test("Stage D — selectShape: a link sub-shape's limit must be a non-negative integer", () => {
+Ende.test("Stage D — selectShape: a link sub-shape's limit must be a non-negative integer", () => {
   assertThrows(
     () => compileFilter("Payment", { select: { merchant: { limit: -1 } } }, paymentInfo),
     Error,
@@ -353,7 +353,7 @@ Deno.test("Stage D — selectShape: a link sub-shape's limit must be a non-negat
   );
 });
 
-Deno.test("Stage D — selectShape: link as `true` pulls all fields (uses *)", () => {
+Ende.test("Stage D — selectShape: link as `true` pulls all fields (uses *)", () => {
   const result = compileFilter(
     "Payment",
     { select: { id: true, merchant: true } },
@@ -362,7 +362,7 @@ Deno.test("Stage D — selectShape: link as `true` pulls all fields (uses *)", (
   assertEquals(result.selectShape, "{ id, merchant: { * } }");
 });
 
-Deno.test("Stage D — selectShape: `*` splat key emits a bare splat", () => {
+Ende.test("Stage D — selectShape: `*` splat key emits a bare splat", () => {
   const result = compileFilter(
     "Payment",
     { select: { "*": true } },
@@ -371,7 +371,7 @@ Deno.test("Stage D — selectShape: `*` splat key emits a bare splat", () => {
   assertEquals(result.selectShape, "{ * }");
 });
 
-Deno.test("Stage D — selectShape: `*` splat combines with a nested link", () => {
+Ende.test("Stage D — selectShape: `*` splat combines with a nested link", () => {
   const result = compileFilter(
     "Payment",
     { select: { "*": true, merchant: true } },
@@ -380,7 +380,7 @@ Deno.test("Stage D — selectShape: `*` splat combines with a nested link", () =
   assertEquals(result.selectShape, "{ *, merchant: { * } }");
 });
 
-Deno.test("Stage D — selectShape: `*` splat is honored inside a nested link", () => {
+Ende.test("Stage D — selectShape: `*` splat is honored inside a nested link", () => {
   const result = compileFilter(
     "Payment",
     { select: { id: true, merchant: { "*": true } } },
@@ -389,7 +389,7 @@ Deno.test("Stage D — selectShape: `*` splat is honored inside a nested link", 
   assertEquals(result.selectShape, "{ id, merchant: { * } }");
 });
 
-Deno.test("Stage D — selectShape: `*` splat set to false is skipped", () => {
+Ende.test("Stage D — selectShape: `*` splat set to false is skipped", () => {
   const result = compileFilter(
     "Payment",
     { select: { "*": false, id: true } },
@@ -398,7 +398,7 @@ Deno.test("Stage D — selectShape: `*` splat set to false is skipped", () => {
   assertEquals(result.selectShape, "{ id }");
 });
 
-Deno.test("Stage D — selectShape: throws on unknown link in nested select", () => {
+Ende.test("Stage D — selectShape: throws on unknown link in nested select", () => {
   assertThrows(
     () =>
       compileFilter(
@@ -411,7 +411,7 @@ Deno.test("Stage D — selectShape: throws on unknown link in nested select", ()
   );
 });
 
-Deno.test("Stage D — selectShape rejects identifier-injection in keys", () => {
+Ende.test("Stage D — selectShape rejects identifier-injection in keys", () => {
   assertThrows(
     () =>
       compileFilter(
@@ -424,7 +424,7 @@ Deno.test("Stage D — selectShape rejects identifier-injection in keys", () => 
   );
 });
 
-Deno.test("Stage D — orderBy: bare string compiles to ascending order clause", () => {
+Ende.test("Stage D — orderBy: bare string compiles to ascending order clause", () => {
   const result = compileFilter(
     "Payment",
     { order_by: "amount" },
@@ -433,7 +433,7 @@ Deno.test("Stage D — orderBy: bare string compiles to ascending order clause",
   assertEquals(result.orderBy, "order by .amount");
 });
 
-Deno.test("Stage D — orderBy: leading minus sign means desc", () => {
+Ende.test("Stage D — orderBy: leading minus sign means desc", () => {
   const result = compileFilter(
     "Payment",
     { order_by: "-created" },
@@ -442,7 +442,7 @@ Deno.test("Stage D — orderBy: leading minus sign means desc", () => {
   assertEquals(result.orderBy, "order by .created desc");
 });
 
-Deno.test("Stage D — orderBy: array of strings joins with `then`", () => {
+Ende.test("Stage D — orderBy: array of strings joins with `then`", () => {
   const result = compileFilter(
     "Payment",
     { order_by: ["-created", "amount"] },
@@ -451,7 +451,7 @@ Deno.test("Stage D — orderBy: array of strings joins with `then`", () => {
   assertEquals(result.orderBy, "order by .created desc then .amount");
 });
 
-Deno.test("Stage D — orderBy: random() compiles to a random ordering", () => {
+Ende.test("Stage D — orderBy: random() compiles to a random ordering", () => {
   const result = compileFilter(
     "Payment",
     { order_by: "random()" },
@@ -460,7 +460,7 @@ Deno.test("Stage D — orderBy: random() compiles to a random ordering", () => {
   assertEquals(result.orderBy, "order by random()");
 });
 
-Deno.test("Stage D — orderBy: random() composes with field ordering via `then`", () => {
+Ende.test("Stage D — orderBy: random() composes with field ordering via `then`", () => {
   const result = compileFilter(
     "Payment",
     { order_by: ["-created", "random()"] },
@@ -469,7 +469,7 @@ Deno.test("Stage D — orderBy: random() composes with field ordering via `then`
   assertEquals(result.orderBy, "order by .created desc then random()");
 });
 
-Deno.test("Stage D — orderBy rejects unknown zero-arg functions", () => {
+Ende.test("Stage D — orderBy rejects unknown zero-arg functions", () => {
   assertThrows(
     () =>
       compileFilter(
@@ -482,7 +482,7 @@ Deno.test("Stage D — orderBy rejects unknown zero-arg functions", () => {
   );
 });
 
-Deno.test("Stage D — orderBy rejects identifier-injection", () => {
+Ende.test("Stage D — orderBy rejects identifier-injection", () => {
   assertThrows(
     () =>
       compileFilter(
@@ -495,7 +495,7 @@ Deno.test("Stage D — orderBy rejects identifier-injection", () => {
   );
 });
 
-Deno.test("Stage D — limit/offset surface as numbers; non-integers throw", () => {
+Ende.test("Stage D — limit/offset surface as numbers; non-integers throw", () => {
   const ok = compileFilter(
     "Payment",
     { limit: 10, offset: 20 },
@@ -516,7 +516,7 @@ Deno.test("Stage D — limit/offset surface as numbers; non-integers throw", () 
   );
 });
 
-Deno.test("Stage D — reserved keys at top-level coexist with predicate keys", () => {
+Ende.test("Stage D — reserved keys at top-level coexist with predicate keys", () => {
   const result = compileFilter(
     "Payment",
     {
@@ -538,7 +538,7 @@ Deno.test("Stage D — reserved keys at top-level coexist with predicate keys", 
   assertEquals(result.offset, null);
 });
 
-Deno.test("Stage D — reserved keys nested inside link object are NOT extracted (links carry no query options)", () => {
+Ende.test("Stage D — reserved keys nested inside link object are NOT extracted (links carry no query options)", () => {
   // A `select` inside a link object is treated as part of the link's
   // own filter recursion — not as a top-level shape directive. That
   // would be ambiguous and isn't supported. The compiler should still
@@ -555,7 +555,7 @@ Deno.test("Stage D — reserved keys nested inside link object are NOT extracted
   assertEquals(result.limit, null);
 });
 
-Deno.test("Stage D — combinator-only root has no reserved-key extraction", () => {
+Ende.test("Stage D — combinator-only root has no reserved-key extraction", () => {
   // `or(...)` at root → no reserved keys reachable. selectShape, orderBy,
   // limit, offset all stay null.
   const result = compileFilter(
@@ -571,7 +571,7 @@ Deno.test("Stage D — combinator-only root has no reserved-key extraction", () 
 
 // --- Stage E: in / not_in operators with array_unpack ---
 
-Deno.test("Stage E — in operator emits array_unpack with widened array cast", () => {
+Ende.test("Stage E — in operator emits array_unpack with widened array cast", () => {
   const result = compileFilter(
     "Payment",
     { status: { in: ["paid", "refunded"] } },
@@ -584,7 +584,7 @@ Deno.test("Stage E — in operator emits array_unpack with widened array cast", 
   assertEquals(result.variables, { p0: ["paid", "refunded"] });
 });
 
-Deno.test("Stage E — not_in operator emits `not in` with array_unpack", () => {
+Ende.test("Stage E — not_in operator emits `not in` with array_unpack", () => {
   const result = compileFilter(
     "Payment",
     { amount: { not_in: [0, -1] } },
@@ -597,7 +597,7 @@ Deno.test("Stage E — not_in operator emits `not in` with array_unpack", () => 
   assertEquals(result.variables, { p0: [0, -1] });
 });
 
-Deno.test("Stage E — in coexists with other ops on the same field", () => {
+Ende.test("Stage E — in coexists with other ops on the same field", () => {
   const result = compileFilter(
     "Payment",
     { amount: { gte: 100, in: [100, 200, 300] } },
@@ -642,7 +642,7 @@ const chanInfo: TypeInfo = {
   }
 };
 
-Deno.test("Stage F — select link `filter` narrows that link's set", () => {
+Ende.test("Stage F — select link `filter` narrows that link's set", () => {
   const result = compileFilter(
     "Channel",
     { select: { "*": true, videos: { "*": true, filter: { isDraft: 0n } } } },
@@ -657,7 +657,7 @@ Deno.test("Stage F — select link `filter` narrows that link's set", () => {
   assertEquals(result.clause, "");
 });
 
-Deno.test("Stage F — select link `filter` paths are relative to the target type", () => {
+Ende.test("Stage F — select link `filter` paths are relative to the target type", () => {
   // `.isDraft`, not `.videos.isDraft` — inside the sub-shape the scope is the
   // linked type, so the path prefix resets.
   const result = compileFilter(
@@ -671,7 +671,7 @@ Deno.test("Stage F — select link `filter` paths are relative to the target typ
   );
 });
 
-Deno.test("Stage F — select link `filter` supports operators and implicit AND", () => {
+Ende.test("Stage F — select link `filter` supports operators and implicit AND", () => {
   const result = compileFilter(
     "Channel",
     {
@@ -691,7 +691,7 @@ Deno.test("Stage F — select link `filter` supports operators and implicit AND"
   assertEquals(result.variables, { p0: 0n, p1: "%hi%" });
 });
 
-Deno.test("Stage F — select link `filter` accepts combinators", () => {
+Ende.test("Stage F — select link `filter` accepts combinators", () => {
   const result = compileFilter(
     "Channel",
     {
@@ -707,7 +707,7 @@ Deno.test("Stage F — select link `filter` accepts combinators", () => {
   );
 });
 
-Deno.test("Stage F — select link `filter` precedes order_by in clause order", () => {
+Ende.test("Stage F — select link `filter` precedes order_by in clause order", () => {
   const result = compileFilter(
     "Channel",
     {
@@ -723,7 +723,7 @@ Deno.test("Stage F — select link `filter` precedes order_by in clause order", 
   );
 });
 
-Deno.test("Stage F — sub-shape `filter` params are bound before where-clause params", () => {
+Ende.test("Stage F — sub-shape `filter` params are bound before where-clause params", () => {
   // The server binds Object.values(variables) positionally and the compiler
   // numbers parameters as it meets them — shape first, then where. If these
   // two orders ever diverge, every parameter binds to the wrong slot.
@@ -743,7 +743,7 @@ Deno.test("Stage F — sub-shape `filter` params are bound before where-clause p
   assertEquals(Object.keys(result.variables), ["p0", "p1"]);
 });
 
-Deno.test("Stage F — sub-shape `filter` coexists with a sibling link predicate", () => {
+Ende.test("Stage F — sub-shape `filter` coexists with a sibling link predicate", () => {
   // `videos:` at the root still filters Channels (EXISTS); the one in `select`
   // filters the returned videos. Both can appear in the same query.
   const result = compileFilter(
@@ -762,7 +762,7 @@ Deno.test("Stage F — sub-shape `filter` coexists with a sibling link predicate
   assertEquals(Object.keys(result.variables), ["p0", "p1"]);
 });
 
-Deno.test("Stage F — link sub-shape with only a `filter` falls back to { * }", () => {
+Ende.test("Stage F — link sub-shape with only a `filter` falls back to { * }", () => {
   const result = compileFilter(
     "Channel",
     { select: { videos: { filter: { isDraft: 0n } } } },
@@ -774,7 +774,7 @@ Deno.test("Stage F — link sub-shape with only a `filter` falls back to { * }",
   );
 });
 
-Deno.test("Stage F — nested links each carry their own `filter`", () => {
+Ende.test("Stage F — nested links each carry their own `filter`", () => {
   const nestedInfo: TypeInfo = {
     casts: { id: "<uuid>", slug: "<str>" },
     links: { videos: () => ({ ...videoInfo, links: { owners: () => ownerInfo } }) }
@@ -800,7 +800,7 @@ Deno.test("Stage F — nested links each carry their own `filter`", () => {
   assertEquals(Object.keys(result.variables), ["p0", "p1"]);
 });
 
-Deno.test("Stage F — `filter` at the top level of select is ignored", () => {
+Ende.test("Stage F — `filter` at the top level of select is ignored", () => {
   // Root narrowing uses the Filter object's own fields; a `filter` buried in
   // the select shape has no parent link to attach to.
   const result = compileFilter(
@@ -835,13 +835,13 @@ const memberInfo: TypeInfo = {
   multi: ["nicks", "posts"]
 };
 
-Deno.test("compileFilter — a multi property condition is any(<comparison>)", () => {
+Ende.test("compileFilter — a multi property condition is any(<comparison>)", () => {
   const result = compileFilter("Member", { nicks: "a1", name: "ann" }, memberInfo);
   assertEquals(result.clause, "any(.nicks = <str>$p0) and .name = <str>$p1");
   assertEquals(result.variables, { p0: "a1", p1: "ann" });
 });
 
-Deno.test("compileFilter — each operator on a multi property is its own any(<comparison>)", () => {
+Ende.test("compileFilter — each operator on a multi property is its own any(<comparison>)", () => {
   const result = compileFilter("Member", { nicks: { in: ["a1"], ne: "a2", like: "a%" } }, memberInfo);
   assertEquals(
     result.clause,
@@ -849,34 +849,34 @@ Deno.test("compileFilter — each operator on a multi property is its own any(<c
   );
 });
 
-Deno.test("compileFilter — not() of a multi property condition negates the any()", () => {
+Ende.test("compileFilter — not() of a multi property condition negates the any()", () => {
   const result = compileFilter("Member", not({ nicks: "a1" }), memberInfo);
   assertEquals(result.clause, "not (any(.nicks = <str>$p0))");
 });
 
-Deno.test("compileFilter — conditions through a multi link are each any(<comparison>)", () => {
+Ende.test("compileFilter — conditions through a multi link are each any(<comparison>)", () => {
   const result = compileFilter("Member", { posts: { title: "Hello", tags: { name: "t2" } } }, memberInfo);
   assertEquals(result.clause, "(any(.posts.title = <str>$p0) and (any(.posts.tags.name = <str>$p1)))");
 });
 
-Deno.test("compileFilter — combinators inside a multi link keep any() per condition", () => {
+Ende.test("compileFilter — combinators inside a multi link keep any() per condition", () => {
   const result = compileFilter("Member", { posts: or({ title: "a" }, not({ title: "b" })) }, memberInfo);
   assertEquals(result.clause, "((any(.posts.title = <str>$p0)) or (not (any(.posts.title = <str>$p1))))");
 });
 
-Deno.test("compileFilter — a single link to a type with a multi link wraps only the multi hop", () => {
+Ende.test("compileFilter — a single link to a type with a multi link wraps only the multi hop", () => {
   const result = compileFilter("Member", { best: { title: "Hello", tags: { name: "t1" } } }, memberInfo);
   assertEquals(result.clause, "(.best.title = <str>$p0 and (any(.best.tags.name = <str>$p1)))");
 });
 
-Deno.test("compileFilter — single properties and links are comparisons, `?? false` under or", () => {
+Ende.test("compileFilter — single properties and links are comparisons, `?? false` under or", () => {
   const result = compileFilter("Member", or({ visits: 3 }, not({ best: { title: "x" } })), memberInfo);
   assertEquals(result.clause, "((.visits = <int64>$p0) ?? false) or (((not (.best.title = <str>$p1)) ?? false))");
   assertEquals(compileFilter("Member", { visits: 3, best: { title: "x" } }, memberInfo).clause, ".visits = <int64>$p0 and (.best.title = <str>$p1)");
   assertEquals(compileFilter("Member", not({ visits: 3 }), memberInfo).clause, "not (.visits = <int64>$p0)");
 });
 
-Deno.test("compileFilter — not() moves inwards: of an and it is an or of the negated conditions, of an or an and", () => {
+Ende.test("compileFilter — not() moves inwards: of an and it is an or of the negated conditions, of an or an and", () => {
   assertEquals(
     compileFilter("Member", not(and({ visits: 3 }, { name: "x" })), memberInfo).clause,
     "((not (.visits = <int64>$p0)) ?? false) or ((not (.name = <str>$p1)) ?? false)"
@@ -893,7 +893,7 @@ Deno.test("compileFilter — not() moves inwards: of an and it is an or of the n
   );
 });
 
-Deno.test("compileFilter — a link's select filter reads the linked object: only its own multi paths are any()", () => {
+Ende.test("compileFilter — a link's select filter reads the linked object: only its own multi paths are any()", () => {
   const result = compileFilter(
     "Member",
     { select: { posts: { title: true, filter: { title: "x", tags: { name: "t" } } } } },

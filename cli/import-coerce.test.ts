@@ -3,7 +3,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -18,106 +18,106 @@ import {
 
 /*** --- parsePgComposite (state machine) --- ***/
 
-Deno.test("parsePgComposite - quoted-then-unquoted tuple value", () => {
+Ende.test("parsePgComposite - quoted-then-unquoted tuple value", () => {
   assertEquals(
     parsePgComposite("(\"Example Source\",https://example.test)"),
     ["Example Source", "https://example.test"]
   );
 });
 
-Deno.test("parsePgComposite - unquoted elements", () => {
+Ende.test("parsePgComposite - unquoted elements", () => {
   assertEquals(parsePgComposite("(a,b,c)"), ["a", "b", "c"]);
 });
 
-Deno.test("parsePgComposite - quoted element with embedded comma", () => {
+Ende.test("parsePgComposite - quoted element with embedded comma", () => {
   assertEquals(parsePgComposite("(\"a, b\",c)"), ["a, b", "c"]);
 });
 
-Deno.test("parsePgComposite - doubled-quote escaping", () => {
+Ende.test("parsePgComposite - doubled-quote escaping", () => {
   assertEquals(parsePgComposite("(\"say \"\"hi\"\"\",x)"), ["say \"hi\"", "x"]);
 });
 
-Deno.test("parsePgComposite - backslash escaping inside quotes", () => {
+Ende.test("parsePgComposite - backslash escaping inside quotes", () => {
   /*** PG doubles literal backslashes inside quoted composite fields. ***/
   assertEquals(parsePgComposite("(\"a\\\\b\",c)"), ["a\\b", "c"]);
 });
 
-Deno.test("parsePgComposite - NULL element (empty unquoted) vs empty string", () => {
+Ende.test("parsePgComposite - NULL element (empty unquoted) vs empty string", () => {
   /*** First element empty/unquoted => NULL; second is quoted empty string. ***/
   assertEquals(parsePgComposite("(,\"\")"), [null, ""]);
 });
 
-Deno.test("parsePgComposite - quoted element with parens", () => {
+Ende.test("parsePgComposite - quoted element with parens", () => {
   assertEquals(parsePgComposite("(\"a (b) c\",d)"), ["a (b) c", "d"]);
 });
 
-Deno.test("parsePgComposite - single element", () => {
+Ende.test("parsePgComposite - single element", () => {
   assertEquals(parsePgComposite("(x)"), ["x"]);
 });
 
 /*** --- parsePgArray (state machine) --- ***/
 
-Deno.test("parsePgArray - unquoted elements", () => {
+Ende.test("parsePgArray - unquoted elements", () => {
   assertEquals(parsePgArray("{a,b,c}"), ["a", "b", "c"]);
 });
 
-Deno.test("parsePgArray - quoted spaces and embedded commas", () => {
+Ende.test("parsePgArray - quoted spaces and embedded commas", () => {
   assertEquals(parsePgArray("{a,\"b c\",\"d,e\"}"), ["a", "b c", "d,e"]);
 });
 
-Deno.test("parsePgArray - empty array", () => {
+Ende.test("parsePgArray - empty array", () => {
   assertEquals(parsePgArray("{}"), []);
 });
 
-Deno.test("parsePgArray - unquoted NULL is null element", () => {
+Ende.test("parsePgArray - unquoted NULL is null element", () => {
   assertEquals(parsePgArray("{a,NULL,c}"), ["a", null, "c"]);
 });
 
-Deno.test("parsePgArray - quoted NULL is the literal string", () => {
+Ende.test("parsePgArray - quoted NULL is the literal string", () => {
   assertEquals(parsePgArray("{\"NULL\",b}"), ["NULL", "b"]);
 });
 
-Deno.test("parsePgArray - doubled-quote escaping", () => {
+Ende.test("parsePgArray - doubled-quote escaping", () => {
   assertEquals(parsePgArray("{\"say \"\"hi\"\"\"}"), ["say \"hi\""]);
 });
 
-Deno.test("parsePgArray - array of composite literals", () => {
+Ende.test("parsePgArray - array of composite literals", () => {
   assertEquals(parsePgArray("{\"(1,a)\",\"(2,b)\"}"), ["(1,a)", "(2,b)"]);
 });
 
 /*** --- coerceCell: empty cell handling --- ***/
 
-Deno.test("coerceCell - empty optional str => null", () => {
+Ende.test("coerceCell - empty optional str => null", () => {
   const t: EdgeQLTypeInfo = { hasDefault: false, required: false, type: "str" };
   assertEquals(coerceCell("", t), null);
 });
 
-Deno.test("coerceCell - empty required str with no default => empty string", () => {
+Ende.test("coerceCell - empty required str with no default => empty string", () => {
   const t: EdgeQLTypeInfo = { hasDefault: false, required: true, type: "str" };
   assertEquals(coerceCell("", t), "");
 });
 
-Deno.test("coerceCell - empty required str WITH default => null", () => {
+Ende.test("coerceCell - empty required str WITH default => null", () => {
   const t: EdgeQLTypeInfo = { hasDefault: true, required: true, type: "str" };
   assertEquals(coerceCell("", t), null);
 });
 
-Deno.test("coerceCell - empty int => null", () => {
+Ende.test("coerceCell - empty int => null", () => {
   const t: EdgeQLTypeInfo = { hasDefault: false, required: true, type: "int64" };
   assertEquals(coerceCell("", t), null);
 });
 
-Deno.test("coerceCell - empty datetime => null", () => {
+Ende.test("coerceCell - empty datetime => null", () => {
   const t: EdgeQLTypeInfo = { hasDefault: false, required: true, type: "datetime" };
   assertEquals(coerceCell("", t), null);
 });
 
-Deno.test("coerceCell - empty array<str> => null", () => {
+Ende.test("coerceCell - empty array<str> => null", () => {
   const t: EdgeQLTypeInfo = { hasDefault: false, required: false, type: "array<str>" };
   assertEquals(coerceCell("", t), null);
 });
 
-Deno.test("coerceCell - empty tuple => null", () => {
+Ende.test("coerceCell - empty tuple => null", () => {
   const t: EdgeQLTypeInfo = {
     hasDefault: false,
     required: false,
@@ -130,18 +130,18 @@ Deno.test("coerceCell - empty tuple => null", () => {
 
 /*** --- coerceCell: scalar passthrough --- ***/
 
-Deno.test("coerceCell - str passthrough", () => {
+Ende.test("coerceCell - str passthrough", () => {
   const t: EdgeQLTypeInfo = { hasDefault: false, required: false, type: "str" };
   assertEquals(coerceCell("hello world", t), "hello world");
 });
 
-Deno.test("coerceCell - uuid passthrough", () => {
+Ende.test("coerceCell - uuid passthrough", () => {
   const t: EdgeQLTypeInfo = { hasDefault: false, required: true, type: "uuid" };
   const id = "550e8400-e29b-41d4-a716-446655440000";
   assertEquals(coerceCell(id, t), id);
 });
 
-Deno.test("coerceCell - enum passthrough", () => {
+Ende.test("coerceCell - enum passthrough", () => {
   const t: EdgeQLTypeInfo = {
     hasDefault: false,
     isEnum: true,
@@ -152,7 +152,7 @@ Deno.test("coerceCell - enum passthrough", () => {
   assertEquals(coerceCell("public", t), "public");
 });
 
-Deno.test("coerceCell - datetime passthrough", () => {
+Ende.test("coerceCell - datetime passthrough", () => {
   const t: EdgeQLTypeInfo = { hasDefault: false, required: true, type: "datetime" };
   const v = "2025-12-14 21:50:49.119571+00";
   assertEquals(coerceCell(v, t), v);
@@ -160,34 +160,34 @@ Deno.test("coerceCell - datetime passthrough", () => {
 
 /*** --- coerceCell: numeric --- ***/
 
-Deno.test("coerceCell - int64 => number", () => {
+Ende.test("coerceCell - int64 => number", () => {
   const t: EdgeQLTypeInfo = { hasDefault: false, required: true, type: "int64" };
   assertEquals(coerceCell("17335929", t), 17335929);
 });
 
-Deno.test("coerceCell - bool-as-int64 stays integer, not boolean", () => {
+Ende.test("coerceCell - bool-as-int64 stays integer, not boolean", () => {
   const t: EdgeQLTypeInfo = { hasDefault: false, required: true, type: "int64" };
   assertEquals(coerceCell("0", t), 0);
 });
 
-Deno.test("coerceCell - float64 => number", () => {
+Ende.test("coerceCell - float64 => number", () => {
   const t: EdgeQLTypeInfo = { hasDefault: false, required: true, type: "float64" };
   assertEquals(coerceCell("8.976667", t), 8.976667);
 });
 
-Deno.test("coerceCell - decimal => number", () => {
+Ende.test("coerceCell - decimal => number", () => {
   const t: EdgeQLTypeInfo = { hasDefault: false, required: true, type: "decimal" };
   assertEquals(coerceCell("3.14", t), 3.14);
 });
 
 /*** --- coerceCell: array<scalar> --- ***/
 
-Deno.test("coerceCell - array<str> => JS array", () => {
+Ende.test("coerceCell - array<str> => JS array", () => {
   const t: EdgeQLTypeInfo = { hasDefault: false, required: false, type: "array<str>" };
   assertEquals(coerceCell("{a,\"b c\",\"d,e\"}", t), ["a", "b c", "d,e"]);
 });
 
-Deno.test("coerceCell - array<uuid> => JS array", () => {
+Ende.test("coerceCell - array<uuid> => JS array", () => {
   const t: EdgeQLTypeInfo = { hasDefault: false, required: false, type: "array<uuid>" };
   const a = "11111111-1111-1111-1111-111111111111";
   const b = "22222222-2222-2222-2222-222222222222";
@@ -195,14 +195,14 @@ Deno.test("coerceCell - array<uuid> => JS array", () => {
   assertEquals(coerceCell(`{${a},${b}}`, t), [a, b]);
 });
 
-Deno.test("coerceCell - array<str> with NULL element", () => {
+Ende.test("coerceCell - array<str> with NULL element", () => {
   const t: EdgeQLTypeInfo = { hasDefault: false, required: false, type: "array<str>" };
   assertEquals(coerceCell("{a,NULL,c}", t), ["a", null, "c"]);
 });
 
 /*** --- coerceCell: tuple => JSONB string --- ***/
 
-Deno.test("coerceCell - tuple => JSON string keyed by field names", () => {
+Ende.test("coerceCell - tuple => JSON string keyed by field names", () => {
   const t: EdgeQLTypeInfo = {
     hasDefault: false,
     required: true,
@@ -214,7 +214,7 @@ Deno.test("coerceCell - tuple => JSON string keyed by field names", () => {
   assertEquals(result, JSON.stringify({ name: "Example Source", url: "https://example.test" }));
 });
 
-Deno.test("coerceCell - tuple with NULL element => null value in object", () => {
+Ende.test("coerceCell - tuple with NULL element => null value in object", () => {
   const t: EdgeQLTypeInfo = {
     hasDefault: false,
     required: true,
@@ -228,7 +228,7 @@ Deno.test("coerceCell - tuple with NULL element => null value in object", () => 
 
 /*** --- coerceCell: array<tuple<...>> => JSONB string --- ***/
 
-Deno.test("coerceCell - array<tuple<...>> => JSON array of objects", () => {
+Ende.test("coerceCell - array<tuple<...>> => JSON array of objects", () => {
   const t: EdgeQLTypeInfo = {
     hasDefault: false,
     required: false,
@@ -247,7 +247,7 @@ Deno.test("coerceCell - array<tuple<...>> => JSON array of objects", () => {
   );
 });
 
-Deno.test("coerceCell - array<tuple<...>> with embedded comma in element", () => {
+Ende.test("coerceCell - array<tuple<...>> with embedded comma in element", () => {
   const t: EdgeQLTypeInfo = {
     hasDefault: false,
     required: false,

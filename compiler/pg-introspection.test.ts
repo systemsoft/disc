@@ -15,7 +15,7 @@
  * Set DISC_PG_TEST_URL or DISC_PG_AUTO=1 to enable them.
  */
 
-import { assertEquals, assertExists } from "@std/assert";
+import { assertEquals, assertExists } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { canRunPgTests, getTestDsn, makePool } from "../tests/pg-test-harness.ts";
 import { getBuiltinFunctions } from "./builtin-functions.ts";
@@ -117,7 +117,7 @@ function buildTestSchema(): Schema {
 // PG E2E: DESCRIBE TYPE returns valid JSON
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Introspection: DESCRIBE TYPE returns valid JSON for a type",
   ignore: !RUN_PG,
   fn: async () => {
@@ -150,7 +150,7 @@ Deno.test({
 // PG E2E: DESCRIBE SCHEMA returns all types
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Introspection: DESCRIBE SCHEMA returns all types",
   ignore: !RUN_PG,
   fn: async () => {
@@ -185,7 +185,7 @@ Deno.test({
 // PG E2E: DESCRIBE TYPE for unknown type returns error
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Introspection: DESCRIBE TYPE for unknown type returns compile error",
   ignore: !RUN_PG,
   fn: () => {
@@ -208,7 +208,7 @@ Deno.test({
 // PG E2E: DESCRIBE TYPE includes properties and links
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Introspection: DESCRIBE TYPE includes properties and links",
   ignore: !RUN_PG,
   fn: async () => {
@@ -248,7 +248,7 @@ Deno.test({
 // PG E2E: DESCRIBE SCHEMA includes module info
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Introspection: DESCRIBE SCHEMA includes module info",
   ignore: !RUN_PG,
   fn: async () => {

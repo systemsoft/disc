@@ -17,7 +17,7 @@
  *   first, as `PropertyDef.baseType`), in every emitted type and cast.
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 import type { Schema } from "../compiler/context.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import type { ObjectType, ShapeField, TypeRef } from "./ir.ts";
@@ -52,7 +52,7 @@ function insertField(name: string): ShapeField {
   return ticket().shapes.insert.fields.find(field => field.name === name)!;
 }
 
-Deno.test("codegen scalars - a user scalar has the type of the built-in it extends", () => {
+Ende.test("codegen scalars - a user scalar has the type of the built-in it extends", () => {
   const fields = new Map(ticket().fields.map(field => [field.name, field.type]));
 
   assertEquals(fields.get("title"), { kind: "scalar", scalar: "str" });
@@ -62,7 +62,7 @@ Deno.test("codegen scalars - a user scalar has the type of the built-in it exten
   assertEquals(fields.get("sub"), { kind: "scalar", scalar: "int64" });
 });
 
-Deno.test("codegen scalars - a required sequence property is optional on insert", () => {
+Ende.test("codegen scalars - a required sequence property is optional on insert", () => {
   assertEquals(insertField("number").optional, true);
   // A scalar extending a sequence scalar is a sequence too.
   assertEquals(insertField("sub").optional, true);
@@ -111,7 +111,7 @@ function sharedObject(name: string): ObjectType {
 const DECIMAL: TypeRef = { kind: "scalar", scalar: "decimal" };
 const INT64: TypeRef = { kind: "scalar", scalar: "int64" };
 
-Deno.test("codegen scalars - a scalar name two modules declare has its own module's base type", () => {
+Ende.test("codegen scalars - a scalar name two modules declare has its own module's base type", () => {
   const account = new Map(sharedObject("Account").fields.map(field => [field.name, field.type]));
   const entry = new Map(sharedObject("Entry").fields.map(field => [field.name, field.type]));
 
@@ -126,7 +126,7 @@ Deno.test("codegen scalars - a scalar name two modules declare has its own modul
   assertEquals(entry.get("code"), { kind: "scalar", scalar: "str" });
 });
 
-Deno.test("codegen scalars - link properties and shapes use the property's own module's scalar", () => {
+Ende.test("codegen scalars - link properties and shapes use the property's own module's scalar", () => {
   const entry = sharedObject("Entry");
   const accounts = entry.fields.find(field => field.name === "accounts")!;
 
@@ -139,7 +139,7 @@ Deno.test("codegen scalars - link properties and shapes use the property's own m
   assertEquals(entry.shapes.insert.fields.find(field => field.name === "code")?.optional, false);
 });
 
-Deno.test("codegen scalars - the TypeScript client types and casts a shared scalar name by its own module", () => {
+Ende.test("codegen scalars - the TypeScript client types and casts a shared scalar name by its own module", () => {
   const files = generateTypeScript(sharedSchema(), { outputDir: "client" }).files;
   const interfaces = files.find(file => file.type === "interfaces")!.content;
   const queries = files.find(file => file.type === "queries")!.content;

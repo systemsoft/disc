@@ -20,8 +20,8 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
-import { encodeBase64 } from "@std/encoding/base64";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
+import { encodeBase64 } from "@ende/encoding/base64";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { canRunPgTests, getTestDsn, resetTestDatabase } from "../tests/pg-test-harness.ts";
@@ -64,7 +64,7 @@ function sameBytes(actual: unknown, expected: Uint8Array): boolean {
   return actual instanceof Uint8Array && actual.length === expected.length && actual.every((byte, i) => byte === expected[i]);
 }
 
-Deno.test({
+Ende.test({
   name: "PG bytes wire format: base64 in, base64 out, on every response path, on a cache miss and on a cache hit",
   ignore: !canRunPgTests(),
   sanitizeOps: false,
@@ -87,10 +87,10 @@ Deno.test({
       config: { databaseUrl: dsn, enableCors: false, enableWebsockets: false, host: "127.0.0.1", maxConnections: 4, port: 0, requestTimeout: 30000 },
       protocolHandler: new EdgeQLProtocolHandler({ connectionPool: pool, schema })
     });
-    const listener = Deno.serve(
+    const listener = Ende.serve(
       { hostname: "127.0.0.1", onListen() {}, port: 0 },
-      (request: Request, info: Deno.ServeHandlerInfo) =>
-        // deno-lint-ignore no-explicit-any
+      (request: Request, info: Ende.ServeHandlerInfo) =>
+        // ende-lint-ignore no-explicit-any
         (server as any).handleRequest(request, info)
     );
 

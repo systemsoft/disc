@@ -13,7 +13,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assert, assertEquals, assertInstanceOf, assertRejects } from "@std/assert";
+import { assert, assertEquals, assertInstanceOf, assertRejects } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { BinaryProtocolServer, GEL_ERROR_CODES } from "../protocol/binary-server.ts";
@@ -44,7 +44,7 @@ const SDL = `module collab {
 
 const DETAIL = "violated constraint 'std::expression' on object type 'collab::XsComment'";
 
-Deno.test({
+Ende.test({
   name: "PG expression constraint violations: Gel's ConstraintViolationError over HTTP, the SDK and the binary protocol",
   ignore: !canRunPgTests(),
   sanitizeOps: false,
@@ -68,10 +68,10 @@ Deno.test({
       protocolHandler: handler,
       transactionPool: pool
     });
-    const listener = Deno.serve(
+    const listener = Ende.serve(
       { hostname: "127.0.0.1", onListen() {}, port: 0 },
-      (request: Request, info: Deno.ServeHandlerInfo) =>
-        // deno-lint-ignore no-explicit-any
+      (request: Request, info: Ende.ServeHandlerInfo) =>
+        // ende-lint-ignore no-explicit-any
         (http as any).handleRequest(request, info)
     );
     const baseUrl = `http://127.0.0.1:${listener.addr.port}`;
@@ -112,7 +112,7 @@ Deno.test({
       });
 
       await t.step("binary protocol: ConstraintViolationError with Gel's message and details", async () => {
-        const conn = await Deno.connect({ hostname: "127.0.0.1", port: binary.port });
+        const conn = await Ende.connect({ hostname: "127.0.0.1", port: binary.port });
         const client = new Client(conn);
         try {
           await client.send({
@@ -135,7 +135,7 @@ Deno.test({
       });
 
       await t.step("binary protocol: a scalar type's constraint names the scalar, as Gel does", async () => {
-        const conn = await Deno.connect({ hostname: "127.0.0.1", port: binary.port });
+        const conn = await Ende.connect({ hostname: "127.0.0.1", port: binary.port });
         const client = new Client(conn);
         try {
           await client.send({

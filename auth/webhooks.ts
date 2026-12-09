@@ -18,7 +18,7 @@
 
 /*** UTILITY ------------------------------------------ ***/
 
-import { encodeHex } from "@std/encoding";
+import { encodeHex } from "@ende/encoding";
 
 import { hmacSha256 } from "../lib/crypto.ts";
 import { getLogger } from "../lib/logger.ts";

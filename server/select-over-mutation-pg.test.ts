@@ -20,7 +20,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
 import { SQLCodeGenerator } from "../compiler/codegen.ts";
 import { EdgeQLCompiler } from "../compiler/compiler.ts";
 import { EdgeQLParser } from "../edgeql/parser.ts";
@@ -64,7 +64,7 @@ function oid(n: number): string {
   return n.toString(16).padStart(40, "0");
 }
 
-Deno.test({
+Ende.test({
   name: "PG select over mutation: Q1–Q3 as written — row sets, [] when nothing matched, 20-way races, cache hits, D14",
   ignore: !canRunPgTests(),
   sanitizeOps: false,
@@ -75,7 +75,7 @@ Deno.test({
     await pool.initialize();
     await resetTestDatabase(pool);
 
-    const fixture = await Deno.readTextFile(FIXTURE_URL);
+    const fixture = await Ende.readTextFile(FIXTURE_URL);
     const sdl = fixture.replace(/\}\s*$/, `${MULTI_LINK_TYPES}}\n`);
     assert(sdl !== fixture, "the multi-link types must have been appended to the fixture's module");
 
@@ -91,10 +91,10 @@ Deno.test({
       config: { databaseUrl: dsn, enableCors: false, enableWebsockets: false, host: "127.0.0.1", maxConnections: 8, port: 0, requestTimeout: 30000 },
       protocolHandler: new EdgeQLProtocolHandler({ connectionPool: pool, schema })
     });
-    const listener = Deno.serve(
+    const listener = Ende.serve(
       { hostname: "127.0.0.1", onListen() {}, port: 0 },
-      (request: Request, info: Deno.ServeHandlerInfo) =>
-        // deno-lint-ignore no-explicit-any
+      (request: Request, info: Ende.ServeHandlerInfo) =>
+        // ende-lint-ignore no-explicit-any
         (server as any).handleRequest(request, info)
     );
 

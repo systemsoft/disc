@@ -12,8 +12,8 @@
  * Requires PostgreSQL: set DISC_PG_TEST_URL or DISC_PG_AUTO=1.
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
-import { fromFileUrl, join } from "@std/path";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
+import { fromFileUrl, join } from "@ende/path";
 import { canRunPgTests, getTestDsn, tableExists } from "../tests/pg-test-harness.ts";
 import { cleanupTempDir, createTempDir } from "../tests/test-utils.ts";
 
@@ -33,17 +33,17 @@ async function runShell(args: string[], stdin = "", schema?: string): Promise<Sh
   const projectDir = await createTempDir();
 
   try {
-    await Deno.writeTextFile(
+    await Ende.writeTextFile(
       join(projectDir, "disc.toml"),
       `name = "shell-probe"\n\n[database]\nmanaged = false\nbackend_dsn = "${dsn}"\n`
     );
 
     if (schema) {
-      await Deno.mkdir(join(projectDir, "dbschema"));
-      await Deno.writeTextFile(join(projectDir, "dbschema", "default.esdl"), schema);
+      await Ende.mkdir(join(projectDir, "dbschema"));
+      await Ende.writeTextFile(join(projectDir, "dbschema", "default.esdl"), schema);
     }
 
-    const child = new Deno.Command(Deno.execPath(), {
+    const child = new Ende.Command(Ende.execPath(), {
       args: ["run", "--allow-all", "--no-check", "--config", CONFIG, MAIN, "shell", ...args],
       cwd: projectDir,
       stderr: "piped",
@@ -69,7 +69,7 @@ async function dropProbeTable(): Promise<void> {
   await runShell(["-e", "DROP TABLE IF EXISTS shell_exit_probe;"]);
 }
 
-Deno.test({
+Ende.test({
   name: "PG: disc shell -e exits 0 when the query succeeds",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -79,7 +79,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG: disc shell -e exits non-zero and reports the error when the query fails",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -90,7 +90,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG: disc shell --execute stops at the first failing statement",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -106,7 +106,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG: disc shell exits 0 on \\q",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -116,7 +116,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG: disc shell exits 0 on exit",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -126,7 +126,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG: disc shell exits 0 at end of input",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -136,7 +136,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG: disc shell with piped input stops and exits non-zero when a query fails",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -153,7 +153,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG: disc shell with piped input exits non-zero when an \\i file fails",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -161,7 +161,7 @@ Deno.test({
 
     try {
       const file = join(dir, "bad.edgeql");
-      await Deno.writeTextFile(file, "SELECT 1;\nSELECT * FROM shell_exit_missing;\n");
+      await Ende.writeTextFile(file, "SELECT 1;\nSELECT * FROM shell_exit_missing;\n");
 
       const { code, stderr } = await runShell([], `\\i ${file}\n\\q\n`);
 
@@ -187,7 +187,7 @@ async function assertMetaCommandStops(command: string, schema?: string): Promise
   return run;
 }
 
-Deno.test({
+Ende.test({
   name: "PG: disc shell with piped input stops and exits non-zero when \\c cannot connect",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -197,7 +197,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG: disc shell with piped input stops and exits non-zero on \\c without a database",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -205,7 +205,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG: disc shell with piped input stops and exits non-zero on an unknown command",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -215,7 +215,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG: disc shell with piped input stops and exits non-zero when \\d names an unknown type",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -225,7 +225,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG: disc shell with piped input stops and exits non-zero on \\d <Type> with no schema loaded",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -233,7 +233,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG: disc shell with piped input stops and exits non-zero when \\i names a missing file",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -243,7 +243,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG: disc shell with piped input stops and exits non-zero on \\i without a file",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -251,7 +251,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG: disc shell with piped input exits 0 when every meta-command succeeds",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -279,7 +279,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG: disc shell \\c switches the database of a DSN connection",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -295,7 +295,7 @@ async function runShellWithoutProject(args: string[], env: Record<string, string
   const dir = await createTempDir();
 
   try {
-    const { code, stderr, stdout } = await new Deno.Command(Deno.execPath(), {
+    const { code, stderr, stdout } = await new Ende.Command(Ende.execPath(), {
       args: ["run", "--allow-all", "--no-check", "--config", CONFIG, MAIN, "shell", ...args],
       cwd: dir,
       env,
@@ -312,7 +312,7 @@ async function runShellWithoutProject(args: string[], env: Record<string, string
   }
 }
 
-Deno.test({
+Ende.test({
   name: "PG: disc shell connects with --backend-dsn",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -322,7 +322,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG: disc shell connects with DATABASE_URL",
   ignore: !canRunPgTests(),
   fn: async () => {

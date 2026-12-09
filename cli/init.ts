@@ -1,7 +1,7 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-// deno-lint-ignore-file no-console
+// ende-lint-ignore-file no-console
 /**
  * CLI Init Command Implementation - Project initialization functionality
  */
@@ -57,7 +57,7 @@ export class InitCommand {
       `./${options.name}`;
 
     /*** Check if directory exists ***/
-    const exists = await Deno.stat(projectDir).then(() => true).catch(() => false);
+    const exists = await Ende.stat(projectDir).then(() => true).catch(() => false);
 
     if (exists && !options.force) {
       console.error(`[FAIL] Directory "${options.name}" already exists`);
@@ -76,7 +76,7 @@ export class InitCommand {
 
     try {
       /*** Create project directory ***/
-      await Deno.mkdir(projectDir, { recursive: true });
+      await Ende.mkdir(projectDir, { recursive: true });
 
       /*** Create files based on template (including disc.toml so the project is always resumable
            even if PG setup fails on this run) ***/
@@ -128,7 +128,7 @@ export class InitCommand {
       version: "0.1.0"
     };
 
-    await Deno.writeTextFile(`${projectDir}/deno.json`, JSON.stringify(denoConfig, null, 2));
+    await Ende.writeTextFile(`${projectDir}/deno.json`, JSON.stringify(denoConfig, null, 2));
   }
 
   private async createDiscToml(projectDir: string, options: InitOptions): Promise<void> {
@@ -157,7 +157,7 @@ export class InitCommand {
 
     lines.push("", `[server]`, `port = 5656`, `host = "localhost"`, "");
 
-    await Deno.writeTextFile(`${projectDir}/disc.toml`, lines.join("\n"));
+    await Ende.writeTextFile(`${projectDir}/disc.toml`, lines.join("\n"));
   }
 
   private async createEnvFile(projectDir: string, options: InitOptions): Promise<void> {
@@ -176,7 +176,7 @@ export class InitCommand {
         `# Set DATABASE_URL here only to override with an external database.\n${appConfig}`;
     }
 
-    await Deno.writeTextFile(`${projectDir}/.env`, envContent);
+    await Ende.writeTextFile(`${projectDir}/.env`, envContent);
   }
 
   private async createGitignore(projectDir: string): Promise<void> {
@@ -209,7 +209,7 @@ export class InitCommand {
       Thumbs.db
     `;
 
-    await Deno.writeTextFile(`${projectDir}/.gitignore`, gitignoreContent);
+    await Ende.writeTextFile(`${projectDir}/.gitignore`, gitignoreContent);
   }
 
   private async createModuleFile(projectDir: string, projectName: string): Promise<void> {
@@ -222,7 +222,7 @@ export class InitCommand {
       export {};
     `;
 
-    await Deno.writeTextFile(`${projectDir}/mod.ts`, modContent);
+    await Ende.writeTextFile(`${projectDir}/mod.ts`, modContent);
   }
 
   private async createProjectFiles(projectDir: string, options: InitOptions): Promise<void> {
@@ -243,8 +243,8 @@ export class InitCommand {
     /*** Create mod.ts ***/
     await this.createModuleFile(projectDir, options.name);
     /*** Create migrations directory ***/
-    await Deno.mkdir(`${projectDir}/migrations`, { recursive: true });
-    await Deno.writeTextFile(`${projectDir}/migrations/.gitkeep`, "");
+    await Ende.mkdir(`${projectDir}/migrations`, { recursive: true });
+    await Ende.writeTextFile(`${projectDir}/migrations/.gitkeep`, "");
   }
 
   private async createReadme(projectDir: string, options: InitOptions): Promise<void> {
@@ -309,7 +309,7 @@ export class InitCommand {
       - \`.env\` — environment overrides (copy to \`.env.local\` for local tweaks)
     `;
 
-    await Deno.writeTextFile(`${projectDir}/README.md`, readmeContent);
+    await Ende.writeTextFile(`${projectDir}/README.md`, readmeContent);
   }
 
   private async createSchemaFile(projectDir: string, template: string): Promise<void> {
@@ -379,8 +379,8 @@ export class InitCommand {
       }
     }
 
-    await Deno.mkdir(`${projectDir}/dbschema`, { recursive: true });
-    await Deno.writeTextFile(`${projectDir}/dbschema/default.disc`, schemaContent);
+    await Ende.mkdir(`${projectDir}/dbschema`, { recursive: true });
+    await Ende.writeTextFile(`${projectDir}/dbschema/default.disc`, schemaContent);
   }
 
   private async initializePostgres(projectName: string): Promise<void> {

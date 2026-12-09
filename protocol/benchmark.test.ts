@@ -1,7 +1,7 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-// deno-lint-ignore-file no-console
+// ende-lint-ignore-file no-console
 /**
  * Performance benchmarks for binary protocol implementation
  */
@@ -36,7 +36,7 @@ function benchmark(name: string, fn: () => void, iterations = 10000): void {
 //   console.log(`${name}: ${time.toFixed(2)}ms for ${iterations} iterations (${opsPerSecond} ops/sec)`);
 // }
 
-Deno.test("Benchmark - Message parsing", () => {
+Ende.test("Benchmark - Message parsing", () => {
   const builder = new ProtocolBuilder();
   const parser = new ProtocolParser();
 
@@ -80,7 +80,7 @@ Deno.test("Benchmark - Message parsing", () => {
   });
 });
 
-Deno.test("Benchmark - Message building", () => {
+Ende.test("Benchmark - Message building", () => {
   const builder = new ProtocolBuilder();
 
   const dataMessage: Types.DataMessage = {
@@ -133,7 +133,7 @@ Deno.test("Benchmark - Message building", () => {
   });
 });
 
-Deno.test("Benchmark - Buffer pooling", () => {
+Ende.test("Benchmark - Buffer pooling", () => {
   const pool = new BufferPool();
 
   console.log("\n=== Buffer Pool Performance ===");
@@ -161,7 +161,7 @@ Deno.test("Benchmark - Buffer pooling", () => {
   console.log("Pool stats after benchmark:", stats);
 });
 
-Deno.test("Benchmark - Message pooling", () => {
+Ende.test("Benchmark - Message pooling", () => {
   interface TestMessage {
     id: number;
     data: string;
@@ -195,7 +195,7 @@ Deno.test("Benchmark - Message pooling", () => {
   console.log("Pool size after benchmark:", pool.size);
 });
 
-Deno.test("Benchmark - Cached message builder", () => {
+Ende.test("Benchmark - Cached message builder", () => {
   const builder = new CachedMessageBuilder();
 
   console.log("\n=== Cached Message Builder Performance ===");
@@ -237,7 +237,7 @@ Deno.test("Benchmark - Cached message builder", () => {
   });
 });
 
-Deno.test("Benchmark - UUID conversion", () => {
+Ende.test("Benchmark - UUID conversion", () => {
   const uuid = "550e8400-e29b-41d4-a716-446655440000";
   const bytes = Types.uuidToBytes(uuid);
 
@@ -252,7 +252,7 @@ Deno.test("Benchmark - UUID conversion", () => {
   });
 });
 
-Deno.test("Benchmark - End-to-end message roundtrip", () => {
+Ende.test("Benchmark - End-to-end message roundtrip", () => {
   const builder = new ProtocolBuilder();
   const parser = new ProtocolParser();
 

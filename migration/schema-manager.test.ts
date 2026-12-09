@@ -8,7 +8,7 @@
  * and dry-run migration without requiring a live PostgreSQL instance.
  */
 
-import { assert, assertEquals, assertNotEquals } from "@std/assert";
+import { assert, assertEquals, assertNotEquals } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import {
   canRunPgTests,
@@ -20,7 +20,7 @@ import { SchemaManager } from "./schema-manager.ts";
 // ---------------------------------------------------------------------------
 // 1. parseSDL -- valid SDL produces Module[]
 // ---------------------------------------------------------------------------
-Deno.test("SchemaManager - parseSDL - valid SDL produces modules", () => {
+Ende.test("SchemaManager - parseSDL - valid SDL produces modules", () => {
   const manager = new SchemaManager({});
   const sdl = `
     type User {
@@ -48,7 +48,7 @@ Deno.test("SchemaManager - parseSDL - valid SDL produces modules", () => {
 // ---------------------------------------------------------------------------
 // 2. parseSDL -- invalid SDL returns error
 // ---------------------------------------------------------------------------
-Deno.test("SchemaManager - parseSDL - invalid SDL returns error", () => {
+Ende.test("SchemaManager - parseSDL - invalid SDL returns error", () => {
   const manager = new SchemaManager({});
   const sdl = "type { broken";
 
@@ -60,7 +60,7 @@ Deno.test("SchemaManager - parseSDL - invalid SDL returns error", () => {
   }
 });
 
-Deno.test("SchemaManager - parseSDL - reports multiple SDL errors at once (P2-06)", () => {
+Ende.test("SchemaManager - parseSDL - reports multiple SDL errors at once (P2-06)", () => {
   // Three malformed top-level declarations interleaved with one good.
   // parseSDL should now surface all three errors in a single message,
   // not just the first one — that's the user-facing payoff of
@@ -81,7 +81,7 @@ Deno.test("SchemaManager - parseSDL - reports multiple SDL errors at once (P2-06
   assertEquals(result.ok, false);
 });
 
-Deno.test("SchemaManager - parseSDL - lexable multi-error SDL surfaces every error", () => {
+Ende.test("SchemaManager - parseSDL - lexable multi-error SDL surfaces every error", () => {
   // Use only lexable bad input so parseWithRecovery actually runs and
   // the multi-error message path is exercised.
   const manager = new SchemaManager({});
@@ -106,7 +106,7 @@ Deno.test("SchemaManager - parseSDL - lexable multi-error SDL surfaces every err
 // ---------------------------------------------------------------------------
 // 3. modulesToSchema -- correct TypeDef with tableName, properties
 // ---------------------------------------------------------------------------
-Deno.test("SchemaManager - modulesToSchema - correct TypeDef with tableName and properties", () => {
+Ende.test("SchemaManager - modulesToSchema - correct TypeDef with tableName and properties", () => {
   const manager = new SchemaManager({});
   const sdl = `
     type User {
@@ -134,7 +134,7 @@ Deno.test("SchemaManager - modulesToSchema - correct TypeDef with tableName and 
 // ---------------------------------------------------------------------------
 // 4. modulesToSchema -- SDL type to SQL column type mapping
 // ---------------------------------------------------------------------------
-Deno.test("SchemaManager - modulesToSchema - SDL type to SQL column type mapping", () => {
+Ende.test("SchemaManager - modulesToSchema - SDL type to SQL column type mapping", () => {
   const manager = new SchemaManager({});
   const sdl = `
     type AllTypes {
@@ -187,7 +187,7 @@ Deno.test("SchemaManager - modulesToSchema - SDL type to SQL column type mapping
 // ---------------------------------------------------------------------------
 // 5. modulesToSchema -- single link gets columnName `_id`, multi link gets no columnName
 // ---------------------------------------------------------------------------
-Deno.test("SchemaManager - modulesToSchema - single link gets _id columnName, multi link gets undefined", () => {
+Ende.test("SchemaManager - modulesToSchema - single link gets _id columnName, multi link gets undefined", () => {
   const manager = new SchemaManager({});
   const sdl = `
     type Post {
@@ -230,7 +230,7 @@ Deno.test("SchemaManager - modulesToSchema - single link gets _id columnName, mu
 //     must land in `properties`, not `links`, otherwise codegen emits
 //     ghost `strQueryBuilder._typeInfo` thunks)
 // ---------------------------------------------------------------------------
-Deno.test("SchemaManager - modulesToSchema - arrow shorthand reclassifies scalar targets as properties", () => {
+Ende.test("SchemaManager - modulesToSchema - arrow shorthand reclassifies scalar targets as properties", () => {
   const manager = new SchemaManager({});
   const sdl = `
     module default {
@@ -312,7 +312,7 @@ Deno.test("SchemaManager - modulesToSchema - arrow shorthand reclassifies scalar
 // ---------------------------------------------------------------------------
 // 6. modulesToSchema -- implicit id property added
 // ---------------------------------------------------------------------------
-Deno.test("SchemaManager - modulesToSchema - implicit id property added", () => {
+Ende.test("SchemaManager - modulesToSchema - implicit id property added", () => {
   const manager = new SchemaManager({});
   const sdl = `
     type Widget {
@@ -341,7 +341,7 @@ Deno.test("SchemaManager - modulesToSchema - implicit id property added", () => 
 // ---------------------------------------------------------------------------
 // 6a. modulesToSchema -- computed property captures the EdgeQL expression
 // ---------------------------------------------------------------------------
-Deno.test("SchemaManager - modulesToSchema - computed property stores serialized expression", () => {
+Ende.test("SchemaManager - modulesToSchema - computed property stores serialized expression", () => {
   // Regression: a computed property like `expires := .created + ...` has
   // no physical column. The compiler must be able to re-parse the right-
   // hand side at query time, which requires PropertyDef.computedExpr to
@@ -381,7 +381,7 @@ Deno.test("SchemaManager - modulesToSchema - computed property stores serialized
 // ---------------------------------------------------------------------------
 // 6a-2. modulesToSchema -- computed backlink with type intersection
 // ---------------------------------------------------------------------------
-Deno.test("SchemaManager - modulesToSchema - computed backlink with [is X] round-trips", () => {
+Ende.test("SchemaManager - modulesToSchema - computed backlink with [is X] round-trips", () => {
   // Regression: `.<options[is PaymentRequirements]` is a backlink with a
   // type intersection. A naive `.`-join in the expression printer produces
   // `.<options.[is X]`, which the EdgeQL parser rejects with
@@ -418,7 +418,7 @@ Deno.test("SchemaManager - modulesToSchema - computed backlink with [is X] round
 // ---------------------------------------------------------------------------
 // 6a-3. modulesToSchema -- computed select round-trips as its source text
 // ---------------------------------------------------------------------------
-Deno.test("SchemaManager - modulesToSchema - computed select keeps its EdgeQL source", () => {
+Ende.test("SchemaManager - modulesToSchema - computed select keeps its EdgeQL source", () => {
   // Regression: the SDL parser keeps a `select …` computed as raw tokens,
   // which the expression printer joined with `.` — `select.<.post[.is.C.]…`,
   // with string literals unquoted — so the compiler could not re-parse it.
@@ -445,7 +445,7 @@ Deno.test("SchemaManager - modulesToSchema - computed select keeps its EdgeQL so
 // ---------------------------------------------------------------------------
 // 6a-4. modulesToSchema -- an object-valued computed is a computed link
 // ---------------------------------------------------------------------------
-Deno.test("SchemaManager - modulesToSchema - object-valued computeds become computed links", () => {
+Ende.test("SchemaManager - modulesToSchema - object-valued computeds become computed links", () => {
   // Gel models `auth := .author` as a computed link to the target type, with
   // the cardinality the expression infers (or `multi` declared). Classifying
   // it as a property typed `auto` made `auth: { name }` read a column
@@ -501,7 +501,7 @@ Deno.test("SchemaManager - modulesToSchema - object-valued computeds become comp
 // ---------------------------------------------------------------------------
 // 6a-5. parseSDL -- computed pointers with `link` / `property` and qualifiers
 // ---------------------------------------------------------------------------
-Deno.test("SchemaManager - parseSDL - computed pointers in every Gel SDL form", () => {
+Ende.test("SchemaManager - parseSDL - computed pointers in every Gel SDL form", () => {
   // Gel SDL: `[required] [single | multi] [link | property] name := expr;`,
   // and any expression (a set literal) on the right.
   const manager = new SchemaManager({});
@@ -556,7 +556,7 @@ Deno.test("SchemaManager - parseSDL - computed pointers in every Gel SDL form", 
   assertEquals(property("names"), { computedExpr: ".<post[is C].post.author.name", edgeqlType: "str", multi: true, required: false });
 });
 
-Deno.test("SchemaManager - parseSDL - rejects what Gel rejects on computed pointers", () => {
+Ende.test("SchemaManager - parseSDL - rejects what Gel rejects on computed pointers", () => {
   const manager = new SchemaManager({});
   const types = `
     type P { required title: str; }
@@ -580,7 +580,7 @@ Deno.test("SchemaManager - parseSDL - rejects what Gel rejects on computed point
 // ---------------------------------------------------------------------------
 // 6b. modulesToSchema -- camelCase property name → snake_case columnName
 // ---------------------------------------------------------------------------
-Deno.test("SchemaManager - modulesToSchema - camelCase property name → snake_case columnName", () => {
+Ende.test("SchemaManager - modulesToSchema - camelCase property name → snake_case columnName", () => {
   // The EdgeQL compiler emits SQL using PropertyDef.columnName. If this
   // diverges from the actual table column written by the DDL generator,
   // queries fail with "column does not exist". Both sides must agree on
@@ -620,7 +620,7 @@ Deno.test("SchemaManager - modulesToSchema - camelCase property name → snake_c
 // ---------------------------------------------------------------------------
 // 7. getSchema returns null before any load
 // ---------------------------------------------------------------------------
-Deno.test("SchemaManager - getSchema - returns null before any load", () => {
+Ende.test("SchemaManager - getSchema - returns null before any load", () => {
   const manager = new SchemaManager({});
   const schema = manager.getSchema();
 
@@ -630,7 +630,7 @@ Deno.test("SchemaManager - getSchema - returns null before any load", () => {
 // ---------------------------------------------------------------------------
 // 8. applySchema in dryRun mode -- no DB needed
 // ---------------------------------------------------------------------------
-Deno.test("SchemaManager - applySchema - dryRun mode returns ok without DB", async () => {
+Ende.test("SchemaManager - applySchema - dryRun mode returns ok without DB", async () => {
   const manager = new SchemaManager({ dryRun: true });
   await manager.initialize();
 
@@ -664,7 +664,7 @@ Deno.test("SchemaManager - applySchema - dryRun mode returns ok without DB", asy
 // 9. applySchema with skipHistory — applies DDL but does not record
 //    a row in disc_migrations. (gh/geldata#3761 — `disc db push`.)
 // ---------------------------------------------------------------------------
-Deno.test({
+Ende.test({
   name: "SchemaManager - applySchema with skipHistory leaves disc_migrations untouched (Bundle RR — gh/geldata#3761)",
   ignore: !canRunPgTests(),
   sanitizeResources: false,
@@ -756,7 +756,7 @@ Deno.test({
 // disc_migrations was dropped but the tables remain).
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "SchemaManager - re-applying a schema over an existing matching table no-ops (drift reconcile)",
   ignore: !canRunPgTests(),
   sanitizeResources: false,
@@ -818,7 +818,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "SchemaManager - re-applying a schema over a DRIFTED table fails with a descriptive error",
   ignore: !canRunPgTests(),
   sanitizeResources: false,
@@ -890,7 +890,7 @@ Deno.test({
 // what every `disc serve` boot after the first one looks like.
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "SchemaManager - hasPendingChanges tracks drift across manager instances",
   ignore: !canRunPgTests(),
   sanitizeResources: false,
@@ -984,7 +984,7 @@ Deno.test({
   }
 });
 
-Deno.test("SchemaManager - hasPendingChanges before initialize() is an error", () => {
+Ende.test("SchemaManager - hasPendingChanges before initialize() is an error", () => {
   const manager = new SchemaManager({});
   const result = manager.hasPendingChanges([]);
 
@@ -993,7 +993,7 @@ Deno.test("SchemaManager - hasPendingChanges before initialize() is an error", (
     assert(result.error.message.includes("not initialized"));
 });
 
-Deno.test("SchemaManager - parseSDL rejects semantically invalid schema", () => {
+Ende.test("SchemaManager - parseSDL rejects semantically invalid schema", () => {
   const mgr = new SchemaManager({ dryRun: true });
   // `Bogus` is never declared — semantic validation should reject it.
   const result = mgr.parseSDL(
@@ -1006,7 +1006,7 @@ Deno.test("SchemaManager - parseSDL rejects semantically invalid schema", () => 
   }
 });
 
-Deno.test("SchemaManager - parseSDL { validate: false } skips semantic checks", () => {
+Ende.test("SchemaManager - parseSDL { validate: false } skips semantic checks", () => {
   const mgr = new SchemaManager({ dryRun: true });
   const result = mgr.parseSDL(
     `module default { type Post { required author -> Bogus; } }`,
@@ -1015,7 +1015,7 @@ Deno.test("SchemaManager - parseSDL { validate: false } skips semantic checks", 
   assertEquals(result.ok, true);
 });
 
-Deno.test("SchemaManager - validateModules resolves cross-file references", () => {
+Ende.test("SchemaManager - validateModules resolves cross-file references", () => {
   const mgr = new SchemaManager({ dryRun: true });
   // Two fragments: User defined in one, referenced from the other. Each
   // parses without validation; the merged set must validate cleanly.
@@ -1035,7 +1035,7 @@ Deno.test("SchemaManager - validateModules resolves cross-file references", () =
   }
 });
 
-Deno.test("SchemaManager - rejects mutual stored multi-links with guidance", () => {
+Ende.test("SchemaManager - rejects mutual stored multi-links with guidance", () => {
   const mgr = new SchemaManager({ dryRun: true });
   const result = mgr.parseSDL(`module default {
     type A { required n -> str; multi bs -> B; }
@@ -1048,7 +1048,7 @@ Deno.test("SchemaManager - rejects mutual stored multi-links with guidance", () 
   }
 });
 
-Deno.test("SchemaManager - one stored multi + computed backlink is accepted", () => {
+Ende.test("SchemaManager - one stored multi + computed backlink is accepted", () => {
   const mgr = new SchemaManager({ dryRun: true });
   const result = mgr.parseSDL(`module default {
     type A { required n -> str; multi bs -> B; }
@@ -1057,7 +1057,7 @@ Deno.test("SchemaManager - one stored multi + computed backlink is accepted", ()
   assertEquals(result.ok, true);
 });
 
-Deno.test("SchemaManager - self-referential multi-links are not flagged as mutual", () => {
+Ende.test("SchemaManager - self-referential multi-links are not flagged as mutual", () => {
   const mgr = new SchemaManager({ dryRun: true });
   const result = mgr.parseSDL(`module default {
     type C { required n -> str; multi blocks -> C; multi mutes -> C; }

@@ -9,8 +9,8 @@
  * Phase 3: Config persistence (6 tests)
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
-import { assertThrows } from "@std/assert/throws";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
+import { assertThrows } from "@ende/assert/throws";
 import type { ConfigureQuery } from "../edgeql/ast.ts";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { ConfigurationError } from "../lib/errors.ts";
@@ -43,7 +43,7 @@ function parseConfig(source: string): ConfigureQuery {
 // PHASE 1: Parser — CONFIGURE AST and parsing
 // ===========================================================================
 
-Deno.test("CONFIGURE parser — SESSION SET parses", () => {
+Ende.test("CONFIGURE parser — SESSION SET parses", () => {
   const ast = parseConfig("CONFIGURE SESSION SET work_mem := '256MB'");
   assertEquals(ast.kind, "ConfigureQuery");
   assertEquals(ast.scope, "SESSION");
@@ -51,7 +51,7 @@ Deno.test("CONFIGURE parser — SESSION SET parses", () => {
   assertEquals(ast.key, "work_mem");
 });
 
-Deno.test("CONFIGURE parser — DATABASE SET parses", () => {
+Ende.test("CONFIGURE parser — DATABASE SET parses", () => {
   const ast = parseConfig(
     "CONFIGURE DATABASE SET query_execution_timeout := 30000"
   );
@@ -61,7 +61,7 @@ Deno.test("CONFIGURE parser — DATABASE SET parses", () => {
   assertEquals(ast.key, "query_execution_timeout");
 });
 
-Deno.test("CONFIGURE parser — INSTANCE SET parses", () => {
+Ende.test("CONFIGURE parser — INSTANCE SET parses", () => {
   const ast = parseConfig(
     "CONFIGURE INSTANCE SET max_connections := 100"
   );
@@ -71,7 +71,7 @@ Deno.test("CONFIGURE parser — INSTANCE SET parses", () => {
   assertEquals(ast.key, "max_connections");
 });
 
-Deno.test("CONFIGURE parser — SYSTEM SET parses", () => {
+Ende.test("CONFIGURE parser — SYSTEM SET parses", () => {
   const ast = parseConfig("CONFIGURE SYSTEM SET shared_buffers := '1GB'");
   assertEquals(ast.kind, "ConfigureQuery");
   assertEquals(ast.scope, "SYSTEM");
@@ -79,7 +79,7 @@ Deno.test("CONFIGURE parser — SYSTEM SET parses", () => {
   assertEquals(ast.key, "shared_buffers");
 });
 
-Deno.test("CONFIGURE parser — SESSION RESET parses", () => {
+Ende.test("CONFIGURE parser — SESSION RESET parses", () => {
   const ast = parseConfig("CONFIGURE SESSION RESET work_mem");
   assertEquals(ast.kind, "ConfigureQuery");
   assertEquals(ast.scope, "SESSION");
@@ -88,7 +88,7 @@ Deno.test("CONFIGURE parser — SESSION RESET parses", () => {
   assertEquals(ast.value, undefined);
 });
 
-Deno.test("CONFIGURE parser — SYSTEM RESET parses", () => {
+Ende.test("CONFIGURE parser — SYSTEM RESET parses", () => {
   const ast = parseConfig("CONFIGURE SYSTEM RESET shared_buffers");
   assertEquals(ast.kind, "ConfigureQuery");
   assertEquals(ast.scope, "SYSTEM");
@@ -96,14 +96,14 @@ Deno.test("CONFIGURE parser — SYSTEM RESET parses", () => {
   assertEquals(ast.key, "shared_buffers");
 });
 
-Deno.test("CONFIGURE parser — dotted key parses", () => {
+Ende.test("CONFIGURE parser — dotted key parses", () => {
   const ast = parseConfig("CONFIGURE SESSION SET query.timeout := 5000");
   assertEquals(ast.key, "query.timeout");
 });
 
 // Gel spells the database scope `configure current branch` (and, before
 // branches, `configure current database`): both are the DATABASE scope.
-Deno.test("CONFIGURE parser — CURRENT BRANCH / CURRENT DATABASE are the DATABASE scope", () => {
+Ende.test("CONFIGURE parser — CURRENT BRANCH / CURRENT DATABASE are the DATABASE scope", () => {
   for (const scopeText of ["current branch", "CURRENT BRANCH", "current database", "Current Database"]) {
     const set = parseConfig(`configure ${scopeText} set query_execution_timeout := <duration>'1s'`);
     assertEquals(set.kind, "ConfigureQuery", scopeText);
@@ -118,7 +118,7 @@ Deno.test("CONFIGURE parser — CURRENT BRANCH / CURRENT DATABASE are the DATABA
   }
 });
 
-Deno.test("CONFIGURE parser — CURRENT must be followed by BRANCH or DATABASE", () => {
+Ende.test("CONFIGURE parser — CURRENT must be followed by BRANCH or DATABASE", () => {
   assertThrows(
     () => parseConfig("configure current session set work_mem := '1MB'"),
     Error,
@@ -126,7 +126,7 @@ Deno.test("CONFIGURE parser — CURRENT must be followed by BRANCH or DATABASE",
   );
 });
 
-Deno.test("CONFIGURE parser — invalid scope throws", () => {
+Ende.test("CONFIGURE parser — invalid scope throws", () => {
   assertThrows(
     () => parseConfig("CONFIGURE INVALID SET foo := 1"),
     Error,
@@ -138,14 +138,14 @@ Deno.test("CONFIGURE parser — invalid scope throws", () => {
 // PHASE 2: Compilation — config key resolution
 // ===========================================================================
 
-Deno.test("CONFIGURE compile — SESSION SET compiles to SET LOCAL", () => {
+Ende.test("CONFIGURE compile — SESSION SET compiles to SET LOCAL", () => {
   const sql = compileEdgeQL("CONFIGURE SESSION SET lock_timeout := '5s'");
   assertStringIncludes(sql, "SET LOCAL");
   assertStringIncludes(sql, "lock_timeout");
   assertStringIncludes(sql, "'5s'");
 });
 
-Deno.test("CONFIGURE compile — SESSION SET maps known key", () => {
+Ende.test("CONFIGURE compile — SESSION SET maps known key", () => {
   const sql = compileEdgeQL(
     "CONFIGURE SESSION SET query_execution_timeout := 30000"
   );
@@ -154,19 +154,19 @@ Deno.test("CONFIGURE compile — SESSION SET maps known key", () => {
   assertStringIncludes(sql, "30000");
 });
 
-Deno.test("CONFIGURE compile — SYSTEM SET compiles to ALTER SYSTEM SET", () => {
+Ende.test("CONFIGURE compile — SYSTEM SET compiles to ALTER SYSTEM SET", () => {
   const sql = compileEdgeQL("CONFIGURE SYSTEM SET shared_buffers := '1GB'");
   assertStringIncludes(sql, "ALTER SYSTEM SET");
   assertStringIncludes(sql, "shared_buffers");
 });
 
-Deno.test("CONFIGURE compile — SESSION RESET compiles to RESET", () => {
+Ende.test("CONFIGURE compile — SESSION RESET compiles to RESET", () => {
   const sql = compileEdgeQL("CONFIGURE SESSION RESET lock_timeout");
   assertStringIncludes(sql, "RESET");
   assertStringIncludes(sql, "lock_timeout");
 });
 
-Deno.test("CONFIGURE compile — SYSTEM RESET compiles to ALTER SYSTEM RESET", () => {
+Ende.test("CONFIGURE compile — SYSTEM RESET compiles to ALTER SYSTEM RESET", () => {
   const sql = compileEdgeQL("CONFIGURE SYSTEM RESET shared_buffers");
   assertStringIncludes(sql, "ALTER SYSTEM RESET");
   assertStringIncludes(sql, "shared_buffers");
@@ -180,7 +180,7 @@ Deno.test("CONFIGURE compile — SYSTEM RESET compiles to ALTER SYSTEM RESET", (
 // per-database value (`ALTER DATABASE <current> SET`), which every new
 // connection to it starts with. The database is named at run time
 // (`current_database()`), so the statement runs through `EXECUTE`.
-Deno.test("CONFIGURE compile — DATABASE SET is ALTER DATABASE SET on the current database", () => {
+Ende.test("CONFIGURE compile — DATABASE SET is ALTER DATABASE SET on the current database", () => {
   const sql = compileEdgeQL("CONFIGURE DATABASE SET query_execution_timeout := '5s'");
   assertEquals(
     sql,
@@ -188,7 +188,7 @@ Deno.test("CONFIGURE compile — DATABASE SET is ALTER DATABASE SET on the curre
   );
 });
 
-Deno.test("CONFIGURE compile — DATABASE RESET is ALTER DATABASE RESET on the current database", () => {
+Ende.test("CONFIGURE compile — DATABASE RESET is ALTER DATABASE RESET on the current database", () => {
   const sql = compileEdgeQL("CONFIGURE DATABASE RESET default_statistics_target");
   assertEquals(
     sql,
@@ -196,7 +196,7 @@ Deno.test("CONFIGURE compile — DATABASE RESET is ALTER DATABASE RESET on the c
   );
 });
 
-Deno.test("CONFIGURE compile — DATABASE takes only known keys", () => {
+Ende.test("CONFIGURE compile — DATABASE takes only known keys", () => {
   assertThrows(
     () => compileEdgeQL("CONFIGURE DATABASE SET archive_command := 'x'"),
     ConfigurationError,
@@ -204,7 +204,7 @@ Deno.test("CONFIGURE compile — DATABASE takes only known keys", () => {
   );
 });
 
-Deno.test("CONFIGURE compile — a DATABASE value cannot end the statement's quoting", () => {
+Ende.test("CONFIGURE compile — a DATABASE value cannot end the statement's quoting", () => {
   assertThrows(
     () => compileEdgeQL("CONFIGURE DATABASE SET query_execution_timeout := '$disc_configure$; drop table x; --'"),
     ConfigurationError
@@ -214,25 +214,25 @@ Deno.test("CONFIGURE compile — a DATABASE value cannot end the statement's quo
 // Gel's `configure instance` is what `configure system` was renamed to (the
 // older name stays as an alias): the server-wide setting, here the backing
 // PostgreSQL's (`ALTER SYSTEM`).
-Deno.test("CONFIGURE compile — INSTANCE SET is CONFIGURE SYSTEM's ALTER SYSTEM SET", () => {
+Ende.test("CONFIGURE compile — INSTANCE SET is CONFIGURE SYSTEM's ALTER SYSTEM SET", () => {
   const sql = compileEdgeQL("CONFIGURE INSTANCE SET max_connections := 200");
   assertEquals(sql, compileEdgeQL("CONFIGURE SYSTEM SET max_connections := 200"));
   assertStringIncludes(sql, "ALTER SYSTEM SET max_connections = 200");
 });
 
-Deno.test("CONFIGURE compile — INSTANCE RESET is CONFIGURE SYSTEM's ALTER SYSTEM RESET", () => {
+Ende.test("CONFIGURE compile — INSTANCE RESET is CONFIGURE SYSTEM's ALTER SYSTEM RESET", () => {
   const sql = compileEdgeQL("CONFIGURE INSTANCE RESET max_connections");
   assertEquals(sql, "ALTER SYSTEM RESET max_connections");
 });
 
-Deno.test("CONFIGURE compile — INSTANCE of a session-level key is ALTER SYSTEM too", () => {
+Ende.test("CONFIGURE compile — INSTANCE of a session-level key is ALTER SYSTEM too", () => {
   assertStringIncludes(
     compileEdgeQL("CONFIGURE INSTANCE SET query_execution_timeout := '5s'"),
     "ALTER SYSTEM SET statement_timeout = '5s'"
   );
 });
 
-Deno.test("CONFIGURE compile — unknown key is rejected, not passed to PostgreSQL", () => {
+Ende.test("CONFIGURE compile — unknown key is rejected, not passed to PostgreSQL", () => {
   assertThrows(
     () => compileEdgeQL("CONFIGURE SESSION SET custom_setting := 42"),
     ConfigurationError,

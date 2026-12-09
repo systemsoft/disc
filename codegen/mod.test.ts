@@ -7,8 +7,8 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assertEquals, assertExists, assertStringIncludes } from "@std/assert";
-import { join } from "@std/path";
+import { assertEquals, assertExists, assertStringIncludes } from "@ende/assert";
+import { join } from "@ende/path";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -20,7 +20,7 @@ import { cleanupTempDir, createTempDir } from "../tests/test-utils.ts";
 
 /*** RUNTIME ------------------------------------------ ***/
 
-Deno.test("Codegen - generateTypeScript with default config", () => {
+Ende.test("Codegen - generateTypeScript with default config", () => {
   const schema = Context.createTestSchema();
   const result = Codegen.generateTypeScript(schema);
 
@@ -33,7 +33,7 @@ Deno.test("Codegen - generateTypeScript with default config", () => {
   assertEquals(hasTypesFile, true);
 });
 
-Deno.test("Codegen - generateRust emits a Cargo crate", () => {
+Ende.test("Codegen - generateRust emits a Cargo crate", () => {
   const schema = Context.createMultiModuleTestSchema();
   const result = Codegen.generateRust(schema);
 
@@ -48,7 +48,7 @@ Deno.test("Codegen - generateRust emits a Cargo crate", () => {
   assertStringIncludes(paths[0], "disc-client-rust");
 });
 
-Deno.test("Codegen - generateGo emits a Go module", () => {
+Ende.test("Codegen - generateGo emits a Go module", () => {
   const schema = Context.createMultiModuleTestSchema();
   const result = Codegen.generateGo(schema);
 
@@ -62,7 +62,7 @@ Deno.test("Codegen - generateGo emits a Go module", () => {
   assertStringIncludes(paths[0], "disc-client-go");
 });
 
-Deno.test("Codegen - generateTypeScript with custom config", () => {
+Ende.test("Codegen - generateTypeScript with custom config", () => {
   const schema = Context.createTestSchema();
 
   const config: Partial<Types.CodegenConfig> = {
@@ -86,7 +86,7 @@ Deno.test("Codegen - generateTypeScript with custom config", () => {
   assertEquals(hasQueryFile, false);
 });
 
-Deno.test("Codegen - generateTypeScript client target", () => {
+Ende.test("Codegen - generateTypeScript client target", () => {
   const schema = Context.createTestSchema();
 
   const config: Partial<Types.CodegenConfig> = {
@@ -108,7 +108,7 @@ Deno.test("Codegen - generateTypeScript client target", () => {
   assertEquals(hasQueryFile, true);
 });
 
-Deno.test("Codegen - generateTypeScript server target", () => {
+Ende.test("Codegen - generateTypeScript server target", () => {
   const schema = Context.createTestSchema();
 
   const config: Partial<Types.CodegenConfig> = {
@@ -129,7 +129,7 @@ Deno.test("Codegen - generateTypeScript server target", () => {
   assertEquals(hasClientFile, false);
 });
 
-Deno.test("Codegen - generateTypeScript both target", () => {
+Ende.test("Codegen - generateTypeScript both target", () => {
   const schema = Context.createTestSchema();
 
   const config: Partial<Types.CodegenConfig> = {
@@ -155,7 +155,7 @@ Deno.test("Codegen - generateTypeScript both target", () => {
   assertEquals(hasIndexFile, true);
 });
 
-Deno.test("Codegen - writeGeneratedFiles creates files", async () => {
+Ende.test("Codegen - writeGeneratedFiles creates files", async () => {
   const tempDir = await createTempDir();
 
   try {
@@ -166,10 +166,10 @@ Deno.test("Codegen - writeGeneratedFiles creates files", async () => {
     /*** Check that files were created ***/
     for (const file of result.files) {
       const fullPath = join(tempDir, file.path);
-      const stat = await Deno.stat(fullPath);
+      const stat = await Ende.stat(fullPath);
       assertEquals(stat.isFile, true);
 
-      const content = await Deno.readTextFile(fullPath);
+      const content = await Ende.readTextFile(fullPath);
       assertEquals(content, file.content);
     }
   } finally {
@@ -177,7 +177,7 @@ Deno.test("Codegen - writeGeneratedFiles creates files", async () => {
   }
 });
 
-Deno.test("Codegen - writeGeneratedFiles creates output directory", async () => {
+Ende.test("Codegen - writeGeneratedFiles creates output directory", async () => {
   const tempDir = await createTempDir();
 
   try {
@@ -187,14 +187,14 @@ Deno.test("Codegen - writeGeneratedFiles creates output directory", async () => 
 
     /*** Check that output directory was created ***/
     const outputDir = join(tempDir, "custom-dir");
-    const stat = await Deno.stat(outputDir);
+    const stat = await Ende.stat(outputDir);
     assertEquals(stat.isDirectory, true);
   } finally {
     await cleanupTempDir(tempDir);
   }
 });
 
-Deno.test("Codegen - DEFAULT_CONFIGS presets", () => {
+Ende.test("Codegen - DEFAULT_CONFIGS presets", () => {
   const clientConfig = Codegen.DEFAULT_CONFIGS.client();
   assertEquals(clientConfig.target, "client");
   assertEquals(clientConfig.includeQueryBuilders, true);
@@ -214,7 +214,7 @@ Deno.test("Codegen - DEFAULT_CONFIGS presets", () => {
   assertEquals(bothConfig.includeMutations, true);
 });
 
-Deno.test("Codegen - generated TypeScript content validation", () => {
+Ende.test("Codegen - generated TypeScript content validation", () => {
   const schema = Context.createTestSchema();
   const result = Codegen.generateTypeScript(schema);
   /*** Find the types file ***/
@@ -232,7 +232,7 @@ Deno.test("Codegen - generated TypeScript content validation", () => {
     assertStringIncludes(typesFile.content, schemaTypeNames[0]);
 });
 
-Deno.test("Codegen - generated client content validation", () => {
+Ende.test("Codegen - generated client content validation", () => {
   const schema = Context.createTestSchema();
 
   const config: Partial<Types.CodegenConfig> = {
@@ -251,7 +251,7 @@ Deno.test("Codegen - generated client content validation", () => {
   assertStringIncludes(clientFile.content, "constructor");
 });
 
-Deno.test("Codegen - generated index file validation", () => {
+Ende.test("Codegen - generated index file validation", () => {
   const schema = Context.createTestSchema();
   const result = Codegen.generateTypeScript(schema);
   /*** Find the index file ***/
@@ -270,7 +270,7 @@ Deno.test("Codegen - generated index file validation", () => {
     assertStringIncludes(indexFile.content, "./client");
 });
 
-Deno.test("Codegen - error handling for empty schema", () => {
+Ende.test("Codegen - error handling for empty schema", () => {
   /*** Create empty schema ***/
   const emptySchema: Context.Schema = {
     functions: new Map(),
@@ -288,7 +288,7 @@ Deno.test("Codegen - error handling for empty schema", () => {
   assertEquals(hasIndexFile, true);
 });
 
-Deno.test("Codegen - config merging with defaults", () => {
+Ende.test("Codegen - config merging with defaults", () => {
   const schema = Context.createTestSchema();
 
   const partialConfig: Partial<Types.CodegenConfig> = {
@@ -305,7 +305,7 @@ Deno.test("Codegen - config merging with defaults", () => {
   assertEquals(hasMutationsFile, false);
 });
 
-Deno.test("Codegen - file path generation", () => {
+Ende.test("Codegen - file path generation", () => {
   const schema = Context.createTestSchema();
   const config: Partial<Types.CodegenConfig> = { outputDir: "custom/nested/path" };
   const result = Codegen.generateTypeScript(schema, config);
@@ -318,7 +318,7 @@ Deno.test("Codegen - file path generation", () => {
 
 /*** --- Stage 15.5 integration tests --- ***/
 
-Deno.test("Codegen - full pipeline with enriched test schema", () => {
+Ende.test("Codegen - full pipeline with enriched test schema", () => {
   const schema = Context.createTestSchema();
 
   const result = Codegen.generateTypeScript(schema, {
@@ -400,7 +400,7 @@ Deno.test("Codegen - full pipeline with enriched test schema", () => {
   assertStringIncludes(queryContent, `createdAt: "<datetime>"`);
 });
 
-Deno.test("Codegen - backward compatibility with minimal PropertyDef", () => {
+Ende.test("Codegen - backward compatibility with minimal PropertyDef", () => {
   /*** Create a minimal schema with NO new fields (no edgeqlType, readonly, hasDefault, computed,
        constraints) to verify backward compat ***/
   const minimalSchema: Context.Schema = {
@@ -464,7 +464,7 @@ Deno.test("Codegen - backward compatibility with minimal PropertyDef", () => {
   assertStringIncludes(queryFile.content, `count: "<int32>"`);
 });
 
-Deno.test("Codegen - mixed schema with enum and object types", () => {
+Ende.test("Codegen - mixed schema with enum and object types", () => {
   const schema = Context.createTestSchema();
 
   const result = Codegen.generateTypeScript(schema, {
@@ -509,7 +509,7 @@ Deno.test("Codegen - mixed schema with enum and object types", () => {
 
 /*** --- Multi-module codegen integration tests --- ***/
 
-Deno.test("Codegen - multi-module schema generates namespaces", () => {
+Ende.test("Codegen - multi-module schema generates namespaces", () => {
   const schema = Context.createMultiModuleTestSchema();
 
   const result = Codegen.generateTypeScript(schema, {
@@ -531,7 +531,7 @@ Deno.test("Codegen - multi-module schema generates namespaces", () => {
   assertStringIncludes(content, "export namespace payment {");
 });
 
-Deno.test("Codegen - multi-module cross-module link references", () => {
+Ende.test("Codegen - multi-module cross-module link references", () => {
   const schema = Context.createMultiModuleTestSchema();
 
   const result = Codegen.generateTypeScript(schema, {
@@ -555,7 +555,7 @@ Deno.test("Codegen - multi-module cross-module link references", () => {
        already checked above via $default.Merchant) ***/
 });
 
-Deno.test("Codegen - multi-module enums inside namespaces", () => {
+Ende.test("Codegen - multi-module enums inside namespaces", () => {
   const schema = Context.createMultiModuleTestSchema();
 
   const result = Codegen.generateTypeScript(schema, {
@@ -575,7 +575,7 @@ Deno.test("Codegen - multi-module enums inside namespaces", () => {
   assertStringIncludes(content, `export type PaymentStatus = "pending" | "completed" | "failed" | "refunded"`);
 });
 
-Deno.test("Codegen - multi-module Insert/Update/FilterVars in namespaces", () => {
+Ende.test("Codegen - multi-module Insert/Update/FilterVars in namespaces", () => {
   const schema = Context.createMultiModuleTestSchema();
 
   const result = Codegen.generateTypeScript(schema, {
@@ -599,7 +599,7 @@ Deno.test("Codegen - multi-module Insert/Update/FilterVars in namespaces", () =>
   assertStringIncludes(content, "  export interface PaymentFilterVars");
 });
 
-Deno.test("Codegen - multi-module query builders use qualified EdgeQL names", () => {
+Ende.test("Codegen - multi-module query builders use qualified EdgeQL names", () => {
   const schema = Context.createMultiModuleTestSchema();
 
   const result = Codegen.generateTypeScript(schema, {
@@ -628,7 +628,7 @@ Deno.test("Codegen - multi-module query builders use qualified EdgeQL names", ()
   assertStringIncludes(content, `from "./interfaces.ts"`);
 });
 
-Deno.test("Codegen - multi-module index exports from interfaces.ts", () => {
+Ende.test("Codegen - multi-module index exports from interfaces.ts", () => {
   const schema = Context.createMultiModuleTestSchema();
 
   const result = Codegen.generateTypeScript(schema, {
@@ -643,7 +643,7 @@ Deno.test("Codegen - multi-module index exports from interfaces.ts", () => {
   assertStringIncludes(indexFile.content, "./interfaces.ts");
 });
 
-Deno.test("Codegen - backward compat: schema without module field generates flat types", () => {
+Ende.test("Codegen - backward compat: schema without module field generates flat types", () => {
   /*** createTestSchema() has NO module field on any type ***/
   const schema = Context.createTestSchema();
 
@@ -670,13 +670,13 @@ Deno.test("Codegen - backward compat: schema without module field generates flat
 
 /*** --- discoverSchemaFiles tests --- ***/
 
-Deno.test("Codegen - discoverSchemaFiles finds .disc files first", async () => {
+Ende.test("Codegen - discoverSchemaFiles finds .disc files first", async () => {
   const tempDir = await createTempDir();
 
   try {
     /*** Create .disc and .gel files ***/
-    await Deno.writeTextFile(`${tempDir}/default.disc`, "module default {}");
-    await Deno.writeTextFile(`${tempDir}/default.gel`, "module default {}");
+    await Ende.writeTextFile(`${tempDir}/default.disc`, "module default {}");
+    await Ende.writeTextFile(`${tempDir}/default.gel`, "module default {}");
 
     const files = await Codegen.discoverSchemaFiles(tempDir);
     assertEquals(files.length, 1);
@@ -686,12 +686,12 @@ Deno.test("Codegen - discoverSchemaFiles finds .disc files first", async () => {
   }
 });
 
-Deno.test("Codegen - discoverSchemaFiles falls back to .gel", async () => {
+Ende.test("Codegen - discoverSchemaFiles falls back to .gel", async () => {
   const tempDir = await createTempDir();
 
   try {
-    await Deno.writeTextFile(`${tempDir}/default.gel`, "module default {}");
-    await Deno.writeTextFile(`${tempDir}/api.gel`, "module api {}");
+    await Ende.writeTextFile(`${tempDir}/default.gel`, "module default {}");
+    await Ende.writeTextFile(`${tempDir}/api.gel`, "module api {}");
 
     const files = await Codegen.discoverSchemaFiles(tempDir);
     assertEquals(files.length, 2);
@@ -703,11 +703,11 @@ Deno.test("Codegen - discoverSchemaFiles falls back to .gel", async () => {
   }
 });
 
-Deno.test("Codegen - discoverSchemaFiles falls back to .disc", async () => {
+Ende.test("Codegen - discoverSchemaFiles falls back to .disc", async () => {
   const tempDir = await createTempDir();
 
   try {
-    await Deno.writeTextFile(`${tempDir}/schema.disc`, "module default {}");
+    await Ende.writeTextFile(`${tempDir}/schema.disc`, "module default {}");
 
     const files = await Codegen.discoverSchemaFiles(tempDir);
     assertEquals(files.length, 1);
@@ -717,7 +717,7 @@ Deno.test("Codegen - discoverSchemaFiles falls back to .disc", async () => {
   }
 });
 
-Deno.test("Codegen - discoverSchemaFiles returns empty for empty dir", async () => {
+Ende.test("Codegen - discoverSchemaFiles returns empty for empty dir", async () => {
   const tempDir = await createTempDir();
 
   try {
@@ -728,12 +728,12 @@ Deno.test("Codegen - discoverSchemaFiles returns empty for empty dir", async () 
   }
 });
 
-Deno.test("Codegen - discoverSchemaFiles returns empty for nonexistent dir", async () => {
+Ende.test("Codegen - discoverSchemaFiles returns empty for nonexistent dir", async () => {
   const files = await Codegen.discoverSchemaFiles("/nonexistent/dir/that/does/not/exist");
   assertEquals(files.length, 0);
 });
 
-Deno.test("Codegen - all features combined in single generated file", () => {
+Ende.test("Codegen - all features combined in single generated file", () => {
   const schema = Context.createTestSchema();
 
   const result = Codegen.generateTypeScript(schema, {

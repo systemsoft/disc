@@ -29,7 +29,7 @@
  * the descriptors and values.
  */
 
-import { assertEquals, assertNotEquals } from "@std/assert";
+import { assertEquals, assertNotEquals } from "@ende/assert";
 import type { Schema } from "../compiler/context.ts";
 import { objectTypeId } from "../lib/type-ids.ts";
 import { Client, type Answer, type Described, type DescribedField, type QueryOptions } from "../tests/binary-protocol-client.ts";
@@ -147,7 +147,7 @@ async function withClient(
     schema
   });
   server.start();
-  const conn = await Deno.connect({ hostname: "127.0.0.1", port: server.port });
+  const conn = await Ende.connect({ hostname: "127.0.0.1", port: server.port });
   try {
     const client = new Client(conn);
     await client.connect();
@@ -158,7 +158,7 @@ async function withClient(
   }
 }
 
-Deno.test("links in a shape are nested shapes; multi links, multi properties and computed sets are sets", async () => {
+Ende.test("links in a shape are nested shapes; multi links, multi properties and computed sets are sets", async () => {
   await withClient(async query => {
     assertEquals(await query("select Author { name, books: { title, tags }, best: { title } }"), {
       cardinality: Cardinality.MANY,
@@ -207,7 +207,7 @@ Deno.test("links in a shape are nested shapes; multi links, multi properties and
   });
 });
 
-Deno.test("group answers free objects of key, grouping and elements", async () => {
+Ende.test("group answers free objects of key, grouping and elements", async () => {
   await withClient(async query => {
     assertEquals(await query("group Book { title } by .title"), {
       cardinality: Cardinality.MANY,
@@ -253,7 +253,7 @@ Deno.test("group answers free objects of key, grouping and elements", async () =
   });
 });
 
-Deno.test("JSON output is one std::str: the result as an array, or each object when one is expected", async () => {
+Ende.test("JSON output is one std::str: the result as an array, or each object when one is expected", async () => {
   await withClient(async query => {
     const json = { outputFormat: OutputFormat.JSON };
     const str: Described = { kind: "scalar", type: "std::str" };
@@ -283,7 +283,7 @@ Deno.test("JSON output is one std::str: the result as an array, or each object w
   });
 });
 
-Deno.test("objects carry an implicit id, type id and type name as the client asks, as in Gel", async () => {
+Ende.test("objects carry an implicit id, type id and type name as the client asks, as in Gel", async () => {
   await withClient(async query => {
     const ids = { compilationFlags: CompilationFlag.INJECT_OUTPUT_OBJECT_IDS };
     const answer = await query("select Author { name, books: { title }, best }", ids);
@@ -340,7 +340,7 @@ Deno.test("objects carry an implicit id, type id and type name as the client ask
   });
 });
 
-Deno.test("link properties, splats, type intersections and object group keys are described with their types", async () => {
+Ende.test("link properties, splats, type intersections and object group keys are described with their types", async () => {
   await withClient(async query => {
     // Link properties follow the shape's pointers, flagged, named `@name` by the clients.
     const props = await query("select Author { books: { @rank, title, @next := @rank + 1 } }");
@@ -390,7 +390,7 @@ Deno.test("link properties, splats, type intersections and object group keys are
   });
 });
 
-Deno.test("output format NONE is described as the null type id, with no result", async () => {
+Ende.test("output format NONE is described as the null type id, with no result", async () => {
   await withClient(async query => {
     assertEquals(await query("select Author { name } order by .name", { outputFormat: OutputFormat.NONE }), {
       cardinality: Cardinality.NO_RESULT,
@@ -400,7 +400,7 @@ Deno.test("output format NONE is described as the null type id, with no result",
   });
 });
 
-Deno.test("a single result of more than one element is a ResultCardinalityMismatchError, as in Gel", async () => {
+Ende.test("a single result of more than one element is a ResultCardinalityMismatchError, as in Gel", async () => {
   await withClient(async (query, client) => {
     const mismatch = (cardinality: string) => [
       0x03030000,
@@ -428,7 +428,7 @@ Deno.test("a single result of more than one element is a ResultCardinalityMismat
   });
 });
 
-Deno.test("an object select has Gel's result cardinality, and a single result of many is refused when parsed", async () => {
+Ende.test("an object select has Gel's result cardinality, and a single result of many is refused when parsed", async () => {
   await withClient(async (query, client) => {
     // edb/edgeql/compiler/inference/cardinality.py: a filter on `.id`, an
     // exclusive property or every property of an exclusive constraint (each
@@ -463,7 +463,7 @@ Deno.test("an object select has Gel's result cardinality, and a single result of
   });
 });
 
-Deno.test("a query without parameters has Gel's null input type id and no input descriptor", async () => {
+Ende.test("a query without parameters has Gel's null input type id and no input descriptor", async () => {
   await withClient(async (query, client) => {
     // edb/server/compiler/sertypes.py `describe_params`: NULL_TYPE_ID, b''.
     assertEquals(await client.describeInput("select Author { name }"), { id: NOBODY, typedesc: new Uint8Array(0) });

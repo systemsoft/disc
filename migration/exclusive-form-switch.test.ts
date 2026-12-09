@@ -13,7 +13,7 @@
  * The PG tests require PostgreSQL: set DISC_PG_TEST_URL or DISC_PG_AUTO=1.
  */
 
-import { assertEquals, assertRejects, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertRejects, assertStringIncludes } from "@ende/assert";
 import type { ConnectionPool } from "../lib/connection-pool.ts";
 import { normalizeModules, SDLConverter, type Module } from "../schema/converter.ts";
 import { SDLParser } from "../schema/parser.ts";
@@ -39,23 +39,23 @@ function modules(sdl: string): Module[] {
   return normalizeModules(new SDLConverter().convertToModules(new SDLParser(sdl).parse()));
 }
 
-Deno.test("exclusive form switch - type-level to link-level exclusive diffs to nothing", () => {
+Ende.test("exclusive form switch - type-level to link-level exclusive diffs to nothing", () => {
   assertEquals(new SchemaDiffer().diff(modules(bug(LINK_TYPE_LEVEL)), modules(bug(LINK_LEVEL))), []);
 });
 
-Deno.test("exclusive form switch - link-level to type-level exclusive diffs to nothing", () => {
+Ende.test("exclusive form switch - link-level to type-level exclusive diffs to nothing", () => {
   assertEquals(new SchemaDiffer().diff(modules(bug(LINK_LEVEL)), modules(bug(LINK_TYPE_LEVEL))), []);
 });
 
-Deno.test("exclusive form switch - type-level to property-level exclusive diffs to nothing", () => {
+Ende.test("exclusive form switch - type-level to property-level exclusive diffs to nothing", () => {
   assertEquals(new SchemaDiffer().diff(modules(bug(PROPERTY_TYPE_LEVEL)), modules(bug(PROPERTY_LEVEL))), []);
 });
 
-Deno.test("exclusive form switch - property-level to type-level exclusive diffs to nothing", () => {
+Ende.test("exclusive form switch - property-level to type-level exclusive diffs to nothing", () => {
   assertEquals(new SchemaDiffer().diff(modules(bug(PROPERTY_LEVEL)), modules(bug(PROPERTY_TYPE_LEVEL))), []);
 });
 
-Deno.test("exclusive form switch - dropping a type-level exclusive on a link still drops its index", () => {
+Ende.test("exclusive form switch - dropping a type-level exclusive on a link still drops its index", () => {
   const ops = new SchemaDiffer().diff(modules(bug(LINK_TYPE_LEVEL)), modules(bug("required title: str; program: Program;")));
 
   assertEquals(ops, [{ indexName: "uk_bug_program_id", kind: "DropIndex" } as Types.DropIndexOperation]);
@@ -103,25 +103,25 @@ async function switchForms(from: string, to: string, row: (program: string) => [
 const linkRow = (program: string): [string, unknown[]] => [`INSERT INTO bug (title, program_id) VALUES ('t', $1)`, [program]];
 const propertyRow = (): [string, unknown[]] => [`INSERT INTO bug (title) VALUES ('same')`, []];
 
-Deno.test({
+Ende.test({
   name: "PG exclusive form switch: link, type-level to link-level",
   ignore: !canRunPgTests(),
   fn: () => switchForms(LINK_TYPE_LEVEL, LINK_LEVEL, linkRow, "uk_bug_program_id")
 });
 
-Deno.test({
+Ende.test({
   name: "PG exclusive form switch: link, link-level to type-level",
   ignore: !canRunPgTests(),
   fn: () => switchForms(LINK_LEVEL, LINK_TYPE_LEVEL, linkRow, "uk_bug_program_id")
 });
 
-Deno.test({
+Ende.test({
   name: "PG exclusive form switch: property, type-level to property-level",
   ignore: !canRunPgTests(),
   fn: () => switchForms(PROPERTY_TYPE_LEVEL, PROPERTY_LEVEL, propertyRow, "uk_bug_title")
 });
 
-Deno.test({
+Ende.test({
   name: "PG exclusive form switch: property, property-level to type-level",
   ignore: !canRunPgTests(),
   fn: () => switchForms(PROPERTY_LEVEL, PROPERTY_TYPE_LEVEL, propertyRow, "uk_bug_title")

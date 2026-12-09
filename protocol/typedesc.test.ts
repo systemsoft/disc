@@ -5,7 +5,7 @@
  * Tests for type descriptor encoding/decoding.
  */
 
-import { assertEquals, assertNotEquals } from "@std/assert";
+import { assertEquals, assertNotEquals } from "@ende/assert";
 import type { TypeDef } from "../compiler/context.ts";
 import { Cardinality } from "./enums.ts";
 import {
@@ -36,42 +36,42 @@ import { bytesToUuid, uuidToBytes } from "./types.ts";
 // Well-known type UUID lookups
 // ---------------------------------------------------------------------------
 
-Deno.test("WELL_KNOWN_TYPES - contains std::str", () => {
+Ende.test("WELL_KNOWN_TYPES - contains std::str", () => {
   const strId = WELL_KNOWN_TYPES.get("std::str");
   assertEquals(strId !== undefined, true);
   assertEquals(bytesToUuid(strId!), "00000000-0000-0000-0000-000000000101");
 });
 
-Deno.test("WELL_KNOWN_TYPES - contains std::int64", () => {
+Ende.test("WELL_KNOWN_TYPES - contains std::int64", () => {
   const id = WELL_KNOWN_TYPES.get("std::int64");
   assertEquals(id !== undefined, true);
   assertEquals(bytesToUuid(id!), "00000000-0000-0000-0000-000000000105");
 });
 
-Deno.test("WELL_KNOWN_TYPES - contains cal::local_date", () => {
+Ende.test("WELL_KNOWN_TYPES - contains cal::local_date", () => {
   const id = WELL_KNOWN_TYPES.get("cal::local_date");
   assertEquals(id !== undefined, true);
   assertEquals(bytesToUuid(id!), "00000000-0000-0000-0000-00000000010c");
 });
 
-Deno.test("UUID_TO_TYPE - reverse lookup works", () => {
+Ende.test("UUID_TO_TYPE - reverse lookup works", () => {
   const name = UUID_TO_TYPE.get("00000000-0000-0000-0000-000000000101");
   assertEquals(name, "std::str");
 });
 
-Deno.test("resolveWellKnownType - short name lookup", () => {
+Ende.test("resolveWellKnownType - short name lookup", () => {
   const id = resolveWellKnownType("str");
   assertEquals(id !== undefined, true);
   assertEquals(bytesToUuid(id!), "00000000-0000-0000-0000-000000000101");
 });
 
-Deno.test("resolveWellKnownType - qualified name lookup", () => {
+Ende.test("resolveWellKnownType - qualified name lookup", () => {
   const id = resolveWellKnownType("std::datetime");
   assertEquals(id !== undefined, true);
   assertEquals(bytesToUuid(id!), "00000000-0000-0000-0000-00000000010a");
 });
 
-Deno.test("resolveWellKnownType - returns undefined for unknown", () => {
+Ende.test("resolveWellKnownType - returns undefined for unknown", () => {
   assertEquals(resolveWellKnownType("not_a_type"), undefined);
 });
 
@@ -79,7 +79,7 @@ Deno.test("resolveWellKnownType - returns undefined for unknown", () => {
 // BaseScalar encode/decode round-trip
 // ---------------------------------------------------------------------------
 
-Deno.test("BaseScalar - encode/decode round-trip", () => {
+Ende.test("BaseScalar - encode/decode round-trip", () => {
   const desc: BaseScalarDescriptor = {
     tag: DescriptorTag.BASE_SCALAR,
     id: uuidToBytes("00000000-0000-0000-0000-000000000101")
@@ -100,7 +100,7 @@ Deno.test("BaseScalar - encode/decode round-trip", () => {
 // ObjectShape encode/decode with elements
 // ---------------------------------------------------------------------------
 
-Deno.test("ObjectShape - encode/decode with elements", () => {
+Ende.test("ObjectShape - encode/decode with elements", () => {
   const shapeId = uuidToBytes("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee");
   const strTypeId = uuidToBytes("00000000-0000-0000-0000-000000000101");
   const intTypeId = uuidToBytes("00000000-0000-0000-0000-000000000104");
@@ -145,7 +145,7 @@ Deno.test("ObjectShape - encode/decode with elements", () => {
 // Enum descriptor encode/decode
 // ---------------------------------------------------------------------------
 
-Deno.test("Enum - encode/decode round-trip", () => {
+Ende.test("Enum - encode/decode round-trip", () => {
   const desc: EnumDescriptor = {
     tag: DescriptorTag.ENUM,
     id: uuidToBytes("11111111-2222-3333-4444-555555555555"),
@@ -165,7 +165,7 @@ Deno.test("Enum - encode/decode round-trip", () => {
 // Array descriptor encode/decode
 // ---------------------------------------------------------------------------
 
-Deno.test("Array - encode/decode round-trip", () => {
+Ende.test("Array - encode/decode round-trip", () => {
   const desc: ArrayDescriptor = {
     tag: DescriptorTag.ARRAY,
     id: uuidToBytes("22222222-3333-4444-5555-666666666666"),
@@ -186,7 +186,7 @@ Deno.test("Array - encode/decode round-trip", () => {
   );
 });
 
-Deno.test("Array - multi-dimensional encode/decode", () => {
+Ende.test("Array - multi-dimensional encode/decode", () => {
   const desc: ArrayDescriptor = {
     tag: DescriptorTag.ARRAY,
     id: uuidToBytes("33333333-4444-5555-6666-777777777777"),
@@ -206,7 +206,7 @@ Deno.test("Array - multi-dimensional encode/decode", () => {
 // Tuple descriptor encode/decode
 // ---------------------------------------------------------------------------
 
-Deno.test("Tuple - encode/decode round-trip", () => {
+Ende.test("Tuple - encode/decode round-trip", () => {
   const strId = uuidToBytes("00000000-0000-0000-0000-000000000101");
   const intId = uuidToBytes("00000000-0000-0000-0000-000000000104");
   const boolId = uuidToBytes("00000000-0000-0000-0000-000000000109");
@@ -233,7 +233,7 @@ Deno.test("Tuple - encode/decode round-trip", () => {
 // NamedTuple descriptor encode/decode
 // ---------------------------------------------------------------------------
 
-Deno.test("NamedTuple - encode/decode round-trip", () => {
+Ende.test("NamedTuple - encode/decode round-trip", () => {
   const strId = uuidToBytes("00000000-0000-0000-0000-000000000101");
   const intId = uuidToBytes("00000000-0000-0000-0000-000000000104");
 
@@ -263,7 +263,7 @@ Deno.test("NamedTuple - encode/decode round-trip", () => {
 // Range / MultiRange encode/decode
 // ---------------------------------------------------------------------------
 
-Deno.test("Range - encode/decode round-trip", () => {
+Ende.test("Range - encode/decode round-trip", () => {
   const desc: RangeDescriptor = {
     tag: DescriptorTag.RANGE,
     id: uuidToBytes("66666666-7777-8888-9999-aaaaaaaaaaaa"),
@@ -282,7 +282,7 @@ Deno.test("Range - encode/decode round-trip", () => {
   );
 });
 
-Deno.test("MultiRange - encode/decode round-trip", () => {
+Ende.test("MultiRange - encode/decode round-trip", () => {
   const desc: MultiRangeDescriptor = {
     tag: DescriptorTag.MULTI_RANGE,
     id: uuidToBytes("77777777-8888-9999-aaaa-bbbbbbbbbbbb"),
@@ -305,7 +305,7 @@ Deno.test("MultiRange - encode/decode round-trip", () => {
 // Multiple descriptors in sequence
 // ---------------------------------------------------------------------------
 
-Deno.test("multiple descriptors - encode/decode sequence", () => {
+Ende.test("multiple descriptors - encode/decode sequence", () => {
   const strScalar: BaseScalarDescriptor = {
     tag: DescriptorTag.BASE_SCALAR,
     id: uuidToBytes("00000000-0000-0000-0000-000000000101")
@@ -362,7 +362,7 @@ Deno.test("multiple descriptors - encode/decode sequence", () => {
 // Set descriptor encode/decode
 // ---------------------------------------------------------------------------
 
-Deno.test("Set - encode/decode round-trip", () => {
+Ende.test("Set - encode/decode round-trip", () => {
   const desc: SetDescriptor = {
     tag: DescriptorTag.SET,
     id: uuidToBytes("88888888-9999-aaaa-bbbb-cccccccccccc"),
@@ -385,7 +385,7 @@ Deno.test("Set - encode/decode round-trip", () => {
 // buildResultDescriptors from TypeDef
 // ---------------------------------------------------------------------------
 
-Deno.test("buildResultDescriptors - simple object", () => {
+Ende.test("buildResultDescriptors - simple object", () => {
   const userType: TypeDef = {
     name: "User",
     kind: "object",
@@ -439,7 +439,7 @@ Deno.test("buildResultDescriptors - simple object", () => {
   assertEquals(bytesToUuid(result.rootId), bytesToUuid(set.id));
 });
 
-Deno.test("buildResultDescriptors - empty shape", () => {
+Ende.test("buildResultDescriptors - empty shape", () => {
   const emptyType: TypeDef = {
     name: "Empty",
     kind: "object",
@@ -460,7 +460,7 @@ Deno.test("buildResultDescriptors - empty shape", () => {
   assertEquals(result.descriptors[1].tag, DescriptorTag.SET);
 });
 
-Deno.test("buildResultDescriptors - mixed scalar types", () => {
+Ende.test("buildResultDescriptors - mixed scalar types", () => {
   const type: TypeDef = {
     name: "Mixed",
     kind: "object",
@@ -509,7 +509,7 @@ Deno.test("buildResultDescriptors - mixed scalar types", () => {
 // buildResultDescriptors - nested shape (object with links)
 // ---------------------------------------------------------------------------
 
-Deno.test("buildResultDescriptors - nested shape with links", () => {
+Ende.test("buildResultDescriptors - nested shape with links", () => {
   const postType: TypeDef = {
     name: "Post",
     kind: "object",
@@ -586,20 +586,20 @@ Deno.test("buildResultDescriptors - nested shape with links", () => {
 // generateDescriptorId
 // ---------------------------------------------------------------------------
 
-Deno.test("generateDescriptorId - deterministic for same content", async () => {
+Ende.test("generateDescriptorId - deterministic for same content", async () => {
   const content = new Uint8Array([1, 2, 3, 4, 5]);
   const id1 = await generateDescriptorId(content);
   const id2 = await generateDescriptorId(content);
   assertEquals(bytesToUuid(id1), bytesToUuid(id2));
 });
 
-Deno.test("generateDescriptorId - different for different content", async () => {
+Ende.test("generateDescriptorId - different for different content", async () => {
   const id1 = await generateDescriptorId(new Uint8Array([1, 2, 3]));
   const id2 = await generateDescriptorId(new Uint8Array([4, 5, 6]));
   assertNotEquals(bytesToUuid(id1), bytesToUuid(id2));
 });
 
-Deno.test("generateDescriptorIdSync - deterministic", () => {
+Ende.test("generateDescriptorIdSync - deterministic", () => {
   const content = new Uint8Array([10, 20, 30, 40]);
   const id1 = generateDescriptorIdSync(content);
   const id2 = generateDescriptorIdSync(content);
@@ -611,7 +611,7 @@ Deno.test("generateDescriptorIdSync - deterministic", () => {
 // Edge cases
 // ---------------------------------------------------------------------------
 
-Deno.test("ObjectShape - empty elements", () => {
+Ende.test("ObjectShape - empty elements", () => {
   const desc: ObjectShapeDescriptor = {
     tag: DescriptorTag.OBJECT_SHAPE,
     id: uuidToBytes("99999999-aaaa-bbbb-cccc-dddddddddddd"),
@@ -628,7 +628,7 @@ Deno.test("ObjectShape - empty elements", () => {
   );
 });
 
-Deno.test("Enum - empty members", () => {
+Ende.test("Enum - empty members", () => {
   const desc: EnumDescriptor = {
     tag: DescriptorTag.ENUM,
     id: uuidToBytes("aabbccdd-1122-3344-5566-778899aabbcc"),
@@ -642,7 +642,7 @@ Deno.test("Enum - empty members", () => {
   assertEquals((decoded[0] as EnumDescriptor).members.length, 0);
 });
 
-Deno.test("Tuple - empty elements", () => {
+Ende.test("Tuple - empty elements", () => {
   const desc: TupleDescriptor = {
     tag: DescriptorTag.TUPLE,
     id: uuidToBytes("dddddddd-eeee-ffff-0000-111111111111"),
@@ -659,7 +659,7 @@ Deno.test("Tuple - empty elements", () => {
   );
 });
 
-Deno.test("empty descriptor block - decode returns empty array", () => {
+Ende.test("empty descriptor block - decode returns empty array", () => {
   const decoded = decodeTypeDescriptors(new Uint8Array(0));
   assertEquals(decoded.length, 0);
 });

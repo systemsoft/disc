@@ -13,7 +13,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assert, assertEquals, assertRejects, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertRejects, assertStringIncludes } from "@ende/assert";
 import type { Schema } from "../compiler/context.ts";
 import { SQLCodeGenerator } from "../compiler/codegen.ts";
 import { EdgeQLCompiler } from "../compiler/compiler.ts";
@@ -89,7 +89,7 @@ const DEFAULTS = `module default {
   };
 }`;
 
-Deno.test({
+Ende.test({
   name: "PG SDL defaults: every default is EdgeQL compiled into the column's DEFAULT",
   ignore: !canRunPgTests(),
   sanitizeOps: false,
@@ -175,7 +175,7 @@ const INDEXES = `module default {
   };
 }`;
 
-Deno.test({
+Ende.test({
   name: "PG SDL indexes: an index on an expression is a PostgreSQL expression index",
   ignore: !canRunPgTests(),
   sanitizeOps: false,

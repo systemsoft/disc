@@ -23,7 +23,7 @@
  * Requires PostgreSQL: set DISC_PG_TEST_URL or DISC_PG_AUTO=1.
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 import type { ConnectionPool } from "../lib/connection-pool.ts";
 import { unwrapExactNumbers } from "../lib/exact-json.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
@@ -112,7 +112,7 @@ async function withHandler(fn: (handler: Handler) => Promise<void>): Promise<voi
   }
 }
 
-Deno.test({
+Ende.test({
   name: "PG another type in a shape or a filter is all of its objects",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -133,7 +133,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG a computed select of several objects is an array",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -150,7 +150,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG the subject named in its filter and order by is the current object",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -177,7 +177,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG update and delete: the type named in the filter is the updated or deleted object",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -194,7 +194,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG select of a path through links: the path is bound; naming its start is Gel's error",
   ignore: !canRunPgTests(),
   fn: async ({ step }) => {
@@ -228,7 +228,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG membership in a type's objects or a path's set",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -244,7 +244,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG multi-step paths from a with binding, a for variable or a mutation result in a filter",
   ignore: !canRunPgTests(),
   fn: async () => {

@@ -12,33 +12,33 @@
  *   - scheme and port must match exactly
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { matchCorsOrigin } from "./cors-matcher.ts";
 
 // --- exact match (back-compat with prior allowlist behavior) ---
 
-Deno.test("cors-matcher - exact-match allowed", () => {
+Ende.test("cors-matcher - exact-match allowed", () => {
   assertEquals(
     matchCorsOrigin("https://app.example.com", ["https://app.example.com"]),
     true
   );
 });
 
-Deno.test("cors-matcher - exact-match different host rejected", () => {
+Ende.test("cors-matcher - exact-match different host rejected", () => {
   assertEquals(
     matchCorsOrigin("https://evil.example.com", ["https://app.example.com"]),
     false
   );
 });
 
-Deno.test("cors-matcher - exact-match different scheme rejected", () => {
+Ende.test("cors-matcher - exact-match different scheme rejected", () => {
   assertEquals(
     matchCorsOrigin("http://app.example.com", ["https://app.example.com"]),
     false
   );
 });
 
-Deno.test("cors-matcher - exact-match different port rejected", () => {
+Ende.test("cors-matcher - exact-match different port rejected", () => {
   assertEquals(
     matchCorsOrigin(
       "https://app.example.com:8443",
@@ -48,7 +48,7 @@ Deno.test("cors-matcher - exact-match different port rejected", () => {
   );
 });
 
-Deno.test("cors-matcher - case-insensitive host comparison", () => {
+Ende.test("cors-matcher - case-insensitive host comparison", () => {
   assertEquals(
     matchCorsOrigin("https://APP.example.com", ["https://app.example.com"]),
     true
@@ -57,14 +57,14 @@ Deno.test("cors-matcher - case-insensitive host comparison", () => {
 
 // --- wildcard subdomain ---
 
-Deno.test("cors-matcher - wildcard matches one-label subdomain", () => {
+Ende.test("cors-matcher - wildcard matches one-label subdomain", () => {
   assertEquals(
     matchCorsOrigin("https://tenant1.example.com", ["https://*.example.com"]),
     true
   );
 });
 
-Deno.test("cors-matcher - wildcard does NOT match two-label subdomain", () => {
+Ende.test("cors-matcher - wildcard does NOT match two-label subdomain", () => {
   // `*.example.com` matches exactly one label deep — `a.b.example.com`
   // is two labels deep and must be rejected to keep the security
   // surface small (matches matchRedirectUri semantics).
@@ -74,7 +74,7 @@ Deno.test("cors-matcher - wildcard does NOT match two-label subdomain", () => {
   );
 });
 
-Deno.test("cors-matcher - wildcard does NOT match bare base host", () => {
+Ende.test("cors-matcher - wildcard does NOT match bare base host", () => {
   // `*.example.com` requires a subdomain label — bare `example.com` rejected.
   assertEquals(
     matchCorsOrigin("https://example.com", ["https://*.example.com"]),
@@ -82,21 +82,21 @@ Deno.test("cors-matcher - wildcard does NOT match bare base host", () => {
   );
 });
 
-Deno.test("cors-matcher - wildcard with mismatched scheme rejected", () => {
+Ende.test("cors-matcher - wildcard with mismatched scheme rejected", () => {
   assertEquals(
     matchCorsOrigin("http://tenant.example.com", ["https://*.example.com"]),
     false
   );
 });
 
-Deno.test("cors-matcher - wildcard with mismatched base host rejected", () => {
+Ende.test("cors-matcher - wildcard with mismatched base host rejected", () => {
   assertEquals(
     matchCorsOrigin("https://tenant.attacker.com", ["https://*.example.com"]),
     false
   );
 });
 
-Deno.test("cors-matcher - wildcard preserves port match", () => {
+Ende.test("cors-matcher - wildcard preserves port match", () => {
   assertEquals(
     matchCorsOrigin(
       "https://tenant.example.com:8443",
@@ -115,7 +115,7 @@ Deno.test("cors-matcher - wildcard preserves port match", () => {
 
 // --- mixed allowlist (literal + wildcard) ---
 
-Deno.test("cors-matcher - allowlist mixing exact and wildcard", () => {
+Ende.test("cors-matcher - allowlist mixing exact and wildcard", () => {
   const allowlist = [
     "https://app.example.com",
     "https://*.staging.example.com"
@@ -130,18 +130,18 @@ Deno.test("cors-matcher - allowlist mixing exact and wildcard", () => {
 
 // --- malformed input ---
 
-Deno.test("cors-matcher - malformed origin rejected", () => {
+Ende.test("cors-matcher - malformed origin rejected", () => {
   assertEquals(
     matchCorsOrigin("not a url", ["https://app.example.com"]),
     false
   );
 });
 
-Deno.test("cors-matcher - empty allowlist rejects everything", () => {
+Ende.test("cors-matcher - empty allowlist rejects everything", () => {
   assertEquals(matchCorsOrigin("https://app.example.com", []), false);
 });
 
-Deno.test("cors-matcher - origin with userinfo rejected", () => {
+Ende.test("cors-matcher - origin with userinfo rejected", () => {
   // Browsers don't send userinfo in Origin, but defense-in-depth.
   assertEquals(
     matchCorsOrigin(

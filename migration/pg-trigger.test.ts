@@ -12,8 +12,8 @@
  * Set DISC_PG_TEST_URL or DISC_PG_AUTO=1 to enable them.
  */
 
-import { assertEquals } from "@std/assert";
-import { Client } from "https://deno.land/x/postgres@v0.19.3/mod.ts";
+import { assertEquals } from "@ende/assert";
+import { Client } from "@db/postgres";
 import {
   canRunPgTests,
   execSQL,
@@ -60,7 +60,7 @@ async function cleanup(dsn: string, ...tableNames: string[]): Promise<void> {
 // Test 1: Trigger fires on INSERT (AFTER INSERT)
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "PG Trigger: AFTER INSERT trigger fires and inserts audit_log row",
   ignore: !RUN_PG,
   fn: async () => {
@@ -147,7 +147,7 @@ Deno.test({
 // Test 2: Trigger fires on UPDATE (AFTER UPDATE)
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "PG Trigger: AFTER UPDATE trigger fires and inserts audit_log row",
   ignore: !RUN_PG,
   fn: async () => {
@@ -255,7 +255,7 @@ Deno.test({
 // Test 3: Trigger fires on DELETE (BEFORE timing)
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "PG Trigger: BEFORE DELETE trigger fires and logs to audit_log before deletion",
   ignore: !RUN_PG,
   fn: async () => {
@@ -374,7 +374,7 @@ Deno.test({
 // Test 4: Trigger with multiple events (INSERT OR UPDATE OR DELETE)
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "PG Trigger: Multi-event trigger (INSERT OR UPDATE OR DELETE) fires for all operations",
   ignore: !RUN_PG,
   fn: async () => {
@@ -494,7 +494,7 @@ Deno.test({
 // Test 5: DDLGenerator produces valid trigger SQL that PG can execute
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "PG Trigger: DDLGenerator-produced trigger SQL executes and fires on INSERT",
   ignore: !RUN_PG,
   fn: async () => {

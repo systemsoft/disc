@@ -7,8 +7,8 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assertEquals, assertExists, assertRejects } from "@std/assert";
-import { parseArgs } from "@std/cli/parse-args";
+import { assertEquals, assertExists, assertRejects } from "@ende/assert";
+import { parseArgs } from "@ende/cli/parse-args";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -22,7 +22,7 @@ import {
 
 /*** RUNTIME ------------------------------------------ ***/
 
-Deno.test("CLI - parseArgs configuration", () => {
+Ende.test("CLI - parseArgs configuration", () => {
   const args = parseArgs(["codegen", "--output", "./test", "--target", "client"], {
     alias: {
       c: "config",
@@ -58,7 +58,7 @@ Deno.test("CLI - parseArgs configuration", () => {
   assertEquals(args.target, "client");
 });
 
-Deno.test("CLI - help flag parsing", () => {
+Ende.test("CLI - help flag parsing", () => {
   const args = parseArgs(["-h"], {
     alias: { h: "help", v: "version" },
     boolean: ["help", "version"]
@@ -67,7 +67,7 @@ Deno.test("CLI - help flag parsing", () => {
   assertEquals(args.help, true);
 });
 
-Deno.test("CLI - version flag parsing", () => {
+Ende.test("CLI - version flag parsing", () => {
   const args = parseArgs(["--version"], {
     alias: { h: "help", v: "version" },
     boolean: ["help", "version"]
@@ -78,8 +78,8 @@ Deno.test("CLI - version flag parsing", () => {
 
 /*** End-to-end check that `disc --version` (no subcommand) prints the version and exits — does NOT
      fall through to the help text branch. ***/
-Deno.test("CLI - `disc --version` prints version, not help", async () => {
-  const cmd = new Deno.Command(Deno.execPath(), {
+Ende.test("CLI - `disc --version` prints version, not help", async () => {
+  const cmd = new Ende.Command(Ende.execPath(), {
     args: [
       "run",
       "--allow-net",
@@ -104,8 +104,8 @@ Deno.test("CLI - `disc --version` prints version, not help", async () => {
   assertEquals(out.includes("USAGE:"), false, out);
 });
 
-Deno.test("CLI - `disc -v` short flag prints version", async () => {
-  const cmd = new Deno.Command(Deno.execPath(), {
+Ende.test("CLI - `disc -v` short flag prints version", async () => {
+  const cmd = new Ende.Command(Ende.execPath(), {
     args: [
       "run",
       "--allow-net",
@@ -127,7 +127,7 @@ Deno.test("CLI - `disc -v` short flag prints version", async () => {
   assertEquals(out.includes("USAGE:"), false, out);
 });
 
-Deno.test("CLI - codegen command arguments", () => {
+Ende.test("CLI - codegen command arguments", () => {
   const args = parseArgs([
     "codegen",
     "--schema",
@@ -152,7 +152,7 @@ Deno.test("CLI - codegen command arguments", () => {
   assertEquals(args["no-mutations"], false);
 });
 
-Deno.test("CLI - migrate command arguments", () => {
+Ende.test("CLI - migrate command arguments", () => {
   const args = parseArgs([
     "migrate",
     "--create",
@@ -172,7 +172,7 @@ Deno.test("CLI - migrate command arguments", () => {
   assertEquals(args.schema, "test.disc");
 });
 
-Deno.test("CLI - serve command arguments", () => {
+Ende.test("CLI - serve command arguments", () => {
   const args = parseArgs([
     "serve",
     "--port",
@@ -189,39 +189,39 @@ Deno.test("CLI - serve command arguments", () => {
 });
 
 /*** Test schema file reading utility ***/
-Deno.test("readSchemaFile - existing file", async () => {
+Ende.test("readSchemaFile - existing file", async () => {
   const tempDir = await createTempDir();
 
   try {
     const schemaPath = await createTestSchema(tempDir, SIMPLE_SCHEMA);
     /*** Import the readSchemaFile function - we’ll need to make it exportable For now, test that a
          file can be read ***/
-    const stat = await Deno.stat(schemaPath);
+    const stat = await Ende.stat(schemaPath);
     assertExists(stat);
     assertEquals(stat.isFile, true);
 
-    const content = await Deno.readTextFile(schemaPath);
+    const content = await Ende.readTextFile(schemaPath);
     assertEquals(content, SIMPLE_SCHEMA);
   } finally {
     await cleanupTempDir(tempDir);
   }
 });
 
-Deno.test("readSchemaFile - nonexistent file", async () => {
+Ende.test("readSchemaFile - nonexistent file", async () => {
   const nonExistentPath = "/does/not/exist/schema.disc";
 
   /*** Test that attempting to read a nonexistent file handles errors gracefully ***/
-  await assertRejects(() => Deno.stat(nonExistentPath), Deno.errors.NotFound);
+  await assertRejects(() => Ende.stat(nonExistentPath), Ende.errors.NotFound);
 });
 
 /*** Test environment variable handling ***/
-Deno.test("CLI - environment variable handling", () => {
+Ende.test("CLI - environment variable handling", () => {
   const env = new EnvMock();
 
   try {
     env.set("DATABASE_URL", "postgresql://test:test@localhost:5432/test_db");
 
-    const dbUrl = Deno.env.get("DATABASE_URL");
+    const dbUrl = Ende.env.get("DATABASE_URL");
     assertEquals(dbUrl, "postgresql://test:test@localhost:5432/test_db");
   } finally {
     env.restore();
@@ -229,7 +229,7 @@ Deno.test("CLI - environment variable handling", () => {
 });
 
 /*** Test default values ***/
-Deno.test("CLI - default configuration values", () => {
+Ende.test("CLI - default configuration values", () => {
   const args = parseArgs(["codegen"], {
     string: ["output", "schema", "target"]
   });
@@ -245,7 +245,7 @@ Deno.test("CLI - default configuration values", () => {
 });
 
 /*** Test boolean flag combinations ***/
-Deno.test("CLI - boolean flag combinations", () => {
+Ende.test("CLI - boolean flag combinations", () => {
   const args = parseArgs([
     "codegen",
     "--no-queries",
@@ -263,7 +263,7 @@ Deno.test("CLI - boolean flag combinations", () => {
 });
 
 /*** Test migration config construction ***/
-Deno.test("CLI - migration config construction", () => {
+Ende.test("CLI - migration config construction", () => {
   const env = new EnvMock();
 
   try {
@@ -279,7 +279,7 @@ Deno.test("CLI - migration config construction", () => {
     const config = {
       autoApprove: args["auto-approve"] || false,
       backupBeforeMigration: true,
-      databaseUrl: Deno.env.get("DATABASE_URL") || "postgresql://localhost:5432/disc_dev",
+      databaseUrl: Ende.env.get("DATABASE_URL") || "postgresql://localhost:5432/disc_dev",
       dryRun: args["dry-run"] || false,
       migrationsDir: "./migrations",
       rollbackOnError: true,
@@ -298,7 +298,7 @@ Deno.test("CLI - migration config construction", () => {
 });
 
 /*** Test codegen config construction ***/
-Deno.test("CLI - codegen config construction", () => {
+Ende.test("CLI - codegen config construction", () => {
   const args = {
     "no-client": true,
     "no-format": false,
@@ -327,7 +327,7 @@ Deno.test("CLI - codegen config construction", () => {
 });
 
 /*** Test alias handling ***/
-Deno.test("CLI - alias flag handling", () => {
+Ende.test("CLI - alias flag handling", () => {
   const args = parseArgs([
     "codegen",
     "-o",
@@ -352,7 +352,7 @@ Deno.test("CLI - alias flag handling", () => {
 
 /*** gh/geldata#1030: `-H` is hostname (Unix convention) while lowercase `-h` stays as help. Verify
      both with the same alias map main.ts uses. ***/
-Deno.test("CLI - -H short flag maps to --host", () => {
+Ende.test("CLI - -H short flag maps to --host", () => {
   const args = parseArgs([
     "shell",
     "-H",
@@ -365,7 +365,7 @@ Deno.test("CLI - -H short flag maps to --host", () => {
   assertEquals(args.host, "db.example.com");
 });
 
-Deno.test("CLI - -h still triggers help (not host) with -H alias present", () => {
+Ende.test("CLI - -h still triggers help (not host) with -H alias present", () => {
   const args = parseArgs(["-h"], {
     alias: { h: "help", H: "host" },
     boolean: ["help"],
@@ -376,7 +376,7 @@ Deno.test("CLI - -h still triggers help (not host) with -H alias present", () =>
   assertEquals(args.host, undefined);
 });
 
-Deno.test("CLI - long --host still works alongside -H", () => {
+Ende.test("CLI - long --host still works alongside -H", () => {
   const args = parseArgs([
     "serve",
     "--host",
@@ -391,8 +391,8 @@ Deno.test("CLI - long --host still works alongside -H", () => {
 
 /*** Integration: spawn `disc shell --help` to confirm short -h triggers command-specific help.
      Mirrors the `--version` short-flag test above. ***/
-Deno.test("CLI - `disc shell -h` short flag prints shell help", async () => {
-  const cmd = new Deno.Command(Deno.execPath(), {
+Ende.test("CLI - `disc shell -h` short flag prints shell help", async () => {
+  const cmd = new Ende.Command(Ende.execPath(), {
     args: [
       "run",
       "--allow-net",

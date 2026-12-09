@@ -9,7 +9,7 @@
  * formatting (the parser normalizes whitespace).
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { getBuiltinFunctions } from "./builtin-functions.ts";
 import type { LinkDef, PropertyDef, Schema, TypeDef } from "./context.ts";
@@ -48,7 +48,7 @@ function reparse(sdl: string): Schema {
 // Single-type rendering — simple cases
 // =========================================================================
 
-Deno.test("sdl-serializer - object type with required scalar properties", () => {
+Ende.test("sdl-serializer - object type with required scalar properties", () => {
   const t: TypeDef = {
     name: "User",
     kind: "object",
@@ -79,7 +79,7 @@ Deno.test("sdl-serializer - object type with required scalar properties", () => 
   assertStringIncludes(sdl, "required email: str;");
 });
 
-Deno.test("sdl-serializer - optional scalar property omits 'required'", () => {
+Ende.test("sdl-serializer - optional scalar property omits 'required'", () => {
   const t: TypeDef = {
     name: "User",
     kind: "object",
@@ -102,7 +102,7 @@ Deno.test("sdl-serializer - optional scalar property omits 'required'", () => {
   assertEquals(sdl.includes("required nickname"), false);
 });
 
-Deno.test("sdl-serializer - multi link renders 'multi'", () => {
+Ende.test("sdl-serializer - multi link renders 'multi'", () => {
   const t: TypeDef = {
     name: "User",
     kind: "object",
@@ -121,7 +121,7 @@ Deno.test("sdl-serializer - multi link renders 'multi'", () => {
   assertStringIncludes(sdl, "multi link posts -> Post;");
 });
 
-Deno.test("sdl-serializer - abstract object type renders 'abstract'", () => {
+Ende.test("sdl-serializer - abstract object type renders 'abstract'", () => {
   const t: TypeDef = {
     name: "Timestamped",
     kind: "object",
@@ -143,7 +143,7 @@ Deno.test("sdl-serializer - abstract object type renders 'abstract'", () => {
   assertStringIncludes(sdl, "abstract type Timestamped");
 });
 
-Deno.test("sdl-serializer - extending parents renders extending clause", () => {
+Ende.test("sdl-serializer - extending parents renders extending clause", () => {
   const t: TypeDef = {
     name: "User",
     kind: "object",
@@ -156,7 +156,7 @@ Deno.test("sdl-serializer - extending parents renders extending clause", () => {
   assertStringIncludes(sdl, "type User extending Timestamped, Authored");
 });
 
-Deno.test("sdl-serializer - enum scalar renders extending enum<...>", () => {
+Ende.test("sdl-serializer - enum scalar renders extending enum<...>", () => {
   const t: TypeDef = {
     name: "Status",
     kind: "enum",
@@ -176,7 +176,7 @@ Deno.test("sdl-serializer - enum scalar renders extending enum<...>", () => {
 // Property body — constraints, defaults, annotations, readonly
 // =========================================================================
 
-Deno.test("sdl-serializer - property with exclusive constraint", () => {
+Ende.test("sdl-serializer - property with exclusive constraint", () => {
   const t: TypeDef = {
     name: "User",
     kind: "object",
@@ -199,7 +199,7 @@ Deno.test("sdl-serializer - property with exclusive constraint", () => {
   assertStringIncludes(sdl, "constraint exclusive;");
 });
 
-Deno.test("sdl-serializer - property with parameterised constraint", () => {
+Ende.test("sdl-serializer - property with parameterised constraint", () => {
   const t: TypeDef = {
     name: "User",
     kind: "object",
@@ -221,7 +221,7 @@ Deno.test("sdl-serializer - property with parameterised constraint", () => {
   assertStringIncludes(sdl, "constraint max_length(255);");
 });
 
-Deno.test("sdl-serializer - readonly property emits 'readonly := true'", () => {
+Ende.test("sdl-serializer - readonly property emits 'readonly := true'", () => {
   const t: TypeDef = {
     name: "User",
     kind: "object",
@@ -243,7 +243,7 @@ Deno.test("sdl-serializer - readonly property emits 'readonly := true'", () => {
   assertStringIncludes(sdl, "readonly := true;");
 });
 
-Deno.test("sdl-serializer - property with annotation renders annotation block", () => {
+Ende.test("sdl-serializer - property with annotation renders annotation block", () => {
   const t: TypeDef = {
     name: "User",
     kind: "object",
@@ -266,7 +266,7 @@ Deno.test("sdl-serializer - property with annotation renders annotation block", 
   assertStringIncludes(sdl, "annotation secret := 'true';");
 });
 
-Deno.test("sdl-serializer - type-level annotation rendered before properties", () => {
+Ende.test("sdl-serializer - type-level annotation rendered before properties", () => {
   const t: TypeDef = {
     name: "User",
     kind: "object",
@@ -283,7 +283,7 @@ Deno.test("sdl-serializer - type-level annotation rendered before properties", (
 // Module grouping
 // =========================================================================
 
-Deno.test("sdl-serializer - groups types into module blocks", () => {
+Ende.test("sdl-serializer - groups types into module blocks", () => {
   const a: TypeDef = {
     name: "default::A",
     kind: "object",
@@ -305,7 +305,7 @@ Deno.test("sdl-serializer - groups types into module blocks", () => {
   assertStringIncludes(sdl, "module billing {");
 });
 
-Deno.test("sdl-serializer - types without explicit module land in 'default'", () => {
+Ende.test("sdl-serializer - types without explicit module land in 'default'", () => {
   const t: TypeDef = {
     name: "User",
     kind: "object",
@@ -322,7 +322,7 @@ Deno.test("sdl-serializer - types without explicit module land in 'default'", ()
 // Round-trip — serialize(testSchema) → re-parse → equivalent
 // =========================================================================
 
-Deno.test("sdl-serializer - round-trips createTestSchema's User type", () => {
+Ende.test("sdl-serializer - round-trips createTestSchema's User type", () => {
   const original = createTestSchema();
   const sdl = serializeSchema(original);
   const reparsed = reparse(sdl);
@@ -353,7 +353,7 @@ Deno.test("sdl-serializer - round-trips createTestSchema's User type", () => {
   assertEquals(origUser.properties.get("email")?.required, true);
 });
 
-Deno.test("sdl-serializer - round-trips enum scalar Status", () => {
+Ende.test("sdl-serializer - round-trips enum scalar Status", () => {
   const original = createTestSchema();
   const sdl = serializeSchema(original);
   // Verify the enum-values list made it into the SDL text — the
@@ -372,7 +372,7 @@ Deno.test("sdl-serializer - round-trips enum scalar Status", () => {
   assertEquals(status!.kind, "enum");
 });
 
-Deno.test("sdl-serializer - round-trips computed links and properties with their cardinality", () => {
+Ende.test("sdl-serializer - round-trips computed links and properties with their cardinality", () => {
   const mgr = new SchemaManager({ dryRun: true });
   const parse = (sdl: string): Schema => {
     const r = mgr.parseSDL(sdl);

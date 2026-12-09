@@ -13,7 +13,7 @@
  * - End-to-end: SDL parse -> differ -> operations
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 import { Module } from "../schema/converter.ts";
 import { SDLParser } from "../schema/parser.ts";
 import { SchemaValidator } from "../schema/validator.ts";
@@ -76,7 +76,7 @@ function makeModuleWithAlias(
 // Differ Tests
 // ============================================================
 
-Deno.test("Differ - detects new alias (CreateAlias)", () => {
+Ende.test("Differ - detects new alias (CreateAlias)", () => {
   const differ = new SchemaDiffer();
   const oldModules: Module[] = [{ name: "default", items: [] }];
   const newModules = makeModuleWithAlias([{
@@ -95,7 +95,7 @@ Deno.test("Differ - detects new alias (CreateAlias)", () => {
   assertStringIncludes(createAlias.expression, "User");
 });
 
-Deno.test("Differ - detects removed alias (DropAlias)", () => {
+Ende.test("Differ - detects removed alias (DropAlias)", () => {
   const differ = new SchemaDiffer();
   const oldModules = makeModuleWithAlias([{
     name: "ActiveUsers",
@@ -112,7 +112,7 @@ Deno.test("Differ - detects removed alias (DropAlias)", () => {
   assertEquals(dropAlias.aliasName, "ActiveUsers");
 });
 
-Deno.test("Differ - detects modified alias (DropAlias + CreateAlias)", () => {
+Ende.test("Differ - detects modified alias (DropAlias + CreateAlias)", () => {
   const differ = new SchemaDiffer();
   const oldModules = makeModuleWithAlias([{
     name: "ActiveUsers",
@@ -151,7 +151,7 @@ Deno.test("Differ - detects modified alias (DropAlias + CreateAlias)", () => {
   );
 });
 
-Deno.test("Differ - no change when alias is identical", () => {
+Ende.test("Differ - no change when alias is identical", () => {
   const differ = new SchemaDiffer();
   const modules = makeModuleWithAlias([{
     name: "ActiveUsers",
@@ -170,7 +170,7 @@ Deno.test("Differ - no change when alias is identical", () => {
 // DDL Tests
 // ============================================================
 
-Deno.test("DDL - CreateAlias generates no-op comment", () => {
+Ende.test("DDL - CreateAlias generates no-op comment", () => {
   const operation: Types.CreateAliasOperation = {
     kind: "CreateAlias",
     aliasName: "ActiveUsers",
@@ -186,7 +186,7 @@ Deno.test("DDL - CreateAlias generates no-op comment", () => {
   assertStringIncludes(statements[0], "--");
 });
 
-Deno.test("DDL - DropAlias generates no-op comment", () => {
+Ende.test("DDL - DropAlias generates no-op comment", () => {
   const operation: Types.DropAliasOperation = {
     kind: "DropAlias",
     aliasName: "ActiveUsers"
@@ -200,7 +200,7 @@ Deno.test("DDL - DropAlias generates no-op comment", () => {
   assertStringIncludes(statements[0], "--");
 });
 
-Deno.test("DDL - Rollback generates no-op comment for alias operations", () => {
+Ende.test("DDL - Rollback generates no-op comment for alias operations", () => {
   const createOp: Types.CreateAliasOperation = {
     kind: "CreateAlias",
     aliasName: "ActiveUsers",
@@ -228,7 +228,7 @@ Deno.test("DDL - Rollback generates no-op comment for alias operations", () => {
 // End-to-end: SDL parse -> differ -> operations
 // ============================================================
 
-Deno.test("End-to-end - SDL with alias produces CreateAlias operation via parser", () => {
+Ende.test("End-to-end - SDL with alias produces CreateAlias operation via parser", () => {
   const modules = parseToModules(`
     module default {
       type User {

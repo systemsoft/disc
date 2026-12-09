@@ -18,7 +18,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assertEquals, assertRejects } from "@std/assert";
+import { assertEquals, assertRejects } from "@ende/assert";
 import type { Schema } from "./context.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { canRunPgTests, getTestDsn, makePool } from "../tests/pg-test-harness.ts";
@@ -101,7 +101,7 @@ async function rows(pool: Pool, schema: Schema, query: string): Promise<Record<s
 }
 
 function pgTest(name: string, fn: (pool: Pool, schema: Schema) => Promise<void>): void {
-  Deno.test({
+  Ende.test({
     name: `PG computed expressions: ${name}`,
     ignore: !RUN_PG,
     fn: async () => {

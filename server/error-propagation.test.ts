@@ -8,7 +8,7 @@
  * with mock data when a real connection pool is configured.
  */
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { DatabaseExecutionError } from "../lib/errors.ts";
 import { EdgeQLProtocolHandler } from "./edgeql-protocol.ts";
@@ -49,7 +49,7 @@ function makeFaultyPool(errorMessage: string): ConnectionPool {
 
 // --- DatabaseExecutionError unit tests ---
 
-Deno.test(
+Ende.test(
   "DatabaseExecutionError - wraps original error and includes SQL",
   () => {
     const originalError = new Error("relation \"users\" does not exist");
@@ -75,7 +75,7 @@ Deno.test(
 
 // --- EdgeQLProtocolHandler (full compiler) ---
 
-Deno.test(
+Ende.test(
   "EdgeQLProtocolHandler - pool error propagates as EXECUTION_ERROR, not mock data",
   async () => {
     const faultyPool = makeFaultyPool(
@@ -107,7 +107,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "EdgeQLProtocolHandler - no pool returns mock data (dev mode preserved)",
   async () => {
     // No connectionPool, no databaseUrl → mock path
@@ -142,7 +142,7 @@ function makePostgresErrorPool(fields: Record<string, string | undefined>): Conn
   } as unknown as ConnectionPool;
 }
 
-Deno.test("EdgeQLProtocolHandler - a unique violation reports sqlState, constraint, table and detail in extensions", async () => {
+Ende.test("EdgeQLProtocolHandler - a unique violation reports sqlState, constraint, table and detail in extensions", async () => {
   const handler = new EdgeQLProtocolHandler({
     connectionPool: makePostgresErrorPool({
       code: "23505",
@@ -166,7 +166,7 @@ Deno.test("EdgeQLProtocolHandler - a unique violation reports sqlState, constrai
   assertStringIncludes(response.errors[0].message, "duplicate key");
 });
 
-Deno.test("EdgeQLProtocolHandler - an access policy violation (SQLSTATE 42501) is an ACCESS_POLICY_ERROR", async () => {
+Ende.test("EdgeQLProtocolHandler - an access policy violation (SQLSTATE 42501) is an ACCESS_POLICY_ERROR", async () => {
   const handler = new EdgeQLProtocolHandler({
     connectionPool: makePostgresErrorPool({
       code: "42501",
@@ -183,7 +183,7 @@ Deno.test("EdgeQLProtocolHandler - an access policy violation (SQLSTATE 42501) i
   assertStringIncludes(response.errors[0].message, "access policy violation on insert of default::User");
 });
 
-Deno.test("EdgeQLProtocolHandler - a serialization failure carries only the fields PostgreSQL sent", async () => {
+Ende.test("EdgeQLProtocolHandler - a serialization failure carries only the fields PostgreSQL sent", async () => {
   const handler = new EdgeQLProtocolHandler({
     connectionPool: makePostgresErrorPool({ code: "40001", message: "could not serialize access due to concurrent update", severity: "ERROR" })
   });
@@ -197,7 +197,7 @@ Deno.test("EdgeQLProtocolHandler - a serialization failure carries only the fiel
   assertEquals("detail" in extensions, false);
 });
 
-Deno.test("EdgeQLProtocolHandler - an error without PostgreSQL fields has no sqlState", async () => {
+Ende.test("EdgeQLProtocolHandler - an error without PostgreSQL fields has no sqlState", async () => {
   const handler = new EdgeQLProtocolHandler({ connectionPool: makeFaultyPool("connection refused") });
 
   const response = await handler.handleRequest({ query: "select User { name }", variables: {} }, makeContext());
@@ -207,7 +207,7 @@ Deno.test("EdgeQLProtocolHandler - an error without PostgreSQL fields has no sql
   assertEquals("sqlState" in extensions, false);
 });
 
-Deno.test("SimpleEdgeQLProtocolHandler - a unique violation reports sqlState too", async () => {
+Ende.test("SimpleEdgeQLProtocolHandler - a unique violation reports sqlState too", async () => {
   const handler = new SimpleEdgeQLProtocolHandler({
     connectionPool: makePostgresErrorPool({ code: "23505", constraint: "uk_x", message: "duplicate key", severity: "ERROR" })
   });
@@ -222,7 +222,7 @@ Deno.test("SimpleEdgeQLProtocolHandler - a unique violation reports sqlState too
 
 // --- SimpleEdgeQLProtocolHandler ---
 
-Deno.test(
+Ende.test(
   "SimpleEdgeQLProtocolHandler - pool error propagates as EXECUTION_ERROR, not mock data",
   async () => {
     const faultyPool = makeFaultyPool(
@@ -254,7 +254,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "SimpleEdgeQLProtocolHandler - no pool returns mock data (dev mode preserved)",
   async () => {
     // No connectionPool, no databaseUrl → mock path

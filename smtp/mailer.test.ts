@@ -6,8 +6,8 @@
  * encoded-words, and the no-op fallback.
  */
 
-import { assert, assertEquals, assertMatch } from "@std/assert";
-import { decodeBase64 } from "@std/encoding/base64";
+import { assert, assertEquals, assertMatch } from "@ende/assert";
+import { decodeBase64 } from "@ende/encoding/base64";
 import { _testing, createMailer, NoopMailer, SmtpMailer } from "./mailer.ts";
 import type { SmtpConn, SmtpConnectImpl } from "./types.ts";
 
@@ -15,7 +15,7 @@ const { buildMimeMessage, encodeHeaderValue, extractAddr, newMessageId } = _test
 
 // ── createMailer / NoopMailer ──────────────────────────────────────────
 
-Deno.test("createMailer(undefined) returns a NoopMailer", async () => {
+Ende.test("createMailer(undefined) returns a NoopMailer", async () => {
   const mailer = createMailer(undefined);
   assert(mailer instanceof NoopMailer);
 
@@ -30,7 +30,7 @@ Deno.test("createMailer(undefined) returns a NoopMailer", async () => {
   assertMatch(result.messageId, /^[0-9a-f-]+@/);
 });
 
-Deno.test("NoopMailer normalizes string-or-array to: list", async () => {
+Ende.test("NoopMailer normalizes string-or-array to: list", async () => {
   const mailer = new NoopMailer();
   const r1 = await mailer.send({
     to: ["a@x", "b@x"],
@@ -45,7 +45,7 @@ Deno.test("NoopMailer normalizes string-or-array to: list", async () => {
 
 // ── header / body construction ─────────────────────────────────────────
 
-Deno.test("buildMimeMessage - text-only email has expected headers", () => {
+Ende.test("buildMimeMessage - text-only email has expected headers", () => {
   const msg = buildMimeMessage({
     date: new Date(Date.UTC(2026, 0, 15, 10, 30, 0)),
     email: { to: "a@x", subject: "hello", text: "world" },
@@ -64,7 +64,7 @@ Deno.test("buildMimeMessage - text-only email has expected headers", () => {
   assert(msg.endsWith("world"));
 });
 
-Deno.test("buildMimeMessage - html email is multipart/alternative with both parts", () => {
+Ende.test("buildMimeMessage - html email is multipart/alternative with both parts", () => {
   const msg = buildMimeMessage({
     date: new Date(),
     email: {
@@ -91,11 +91,11 @@ Deno.test("buildMimeMessage - html email is multipart/alternative with both part
   assert(msg.includes(`--${boundary}--`));
 });
 
-Deno.test("encodeHeaderValue - ASCII passes through unchanged", () => {
+Ende.test("encodeHeaderValue - ASCII passes through unchanged", () => {
   assertEquals(encodeHeaderValue("Hello World"), "Hello World");
 });
 
-Deno.test("encodeHeaderValue - non-ASCII encoded as RFC 2047 encoded-word", () => {
+Ende.test("encodeHeaderValue - non-ASCII encoded as RFC 2047 encoded-word", () => {
   const encoded = encodeHeaderValue("café ☕");
   assertMatch(encoded, /^=\?utf-8\?B\?[A-Za-z0-9+/=]+\?=$/);
   // Round-trip the base64 segment to confirm it decodes to the input.
@@ -105,17 +105,17 @@ Deno.test("encodeHeaderValue - non-ASCII encoded as RFC 2047 encoded-word", () =
   assertEquals(decoded, "café ☕");
 });
 
-Deno.test("extractAddr - strips display name from 'Name <addr>'", () => {
+Ende.test("extractAddr - strips display name from 'Name <addr>'", () => {
   assertEquals(extractAddr("Disc <no-reply@disc.dev>"), "no-reply@disc.dev");
   assertEquals(extractAddr("bare@x"), "bare@x");
 });
 
-Deno.test("newMessageId - uses domain from address, fallback to disc.local", () => {
+Ende.test("newMessageId - uses domain from address, fallback to disc.local", () => {
   assertMatch(newMessageId("user@example.com"), /@example\.com$/);
   assertMatch(newMessageId("nodomain"), /@disc\.local$/);
 });
 
-Deno.test("buildMimeMessage - extra headers merged but don't overwrite defaults", () => {
+Ende.test("buildMimeMessage - extra headers merged but don't overwrite defaults", () => {
   const msg = buildMimeMessage({
     date: new Date(Date.UTC(2026, 0, 1)),
     email: {
@@ -173,7 +173,7 @@ function makeRecordingSocket(): {
         tick();
       });
     },
-    // deno-lint-ignore require-await
+    // ende-lint-ignore require-await
     async write(p: Uint8Array): Promise<number> {
       const chunk = decoder.decode(p);
       writes.push(chunk);
@@ -215,14 +215,14 @@ function appendBytes(a: Uint8Array, b: Uint8Array): Uint8Array {
 
 function makeConnectImpl(socket: { conn: SmtpConn; }): SmtpConnectImpl {
   return {
-    // deno-lint-ignore require-await
+    // ende-lint-ignore require-await
     connect: async () => socket.conn,
-    // deno-lint-ignore require-await
+    // ende-lint-ignore require-await
     startTls: async c => c
   };
 }
 
-Deno.test("SmtpMailer.send - returns accepted/rejected and a Message-ID", async () => {
+Ende.test("SmtpMailer.send - returns accepted/rejected and a Message-ID", async () => {
   const socket = makeRecordingSocket();
   const mailer = new SmtpMailer(
     {
@@ -251,7 +251,7 @@ Deno.test("SmtpMailer.send - returns accepted/rejected and a Message-ID", async 
   assert(wire.includes("Message-ID: <"));
 });
 
-Deno.test("SmtpMailer.send - non-ASCII subject is RFC 2047 encoded on the wire", async () => {
+Ende.test("SmtpMailer.send - non-ASCII subject is RFC 2047 encoded on the wire", async () => {
   const socket = makeRecordingSocket();
   const mailer = new SmtpMailer(
     {
@@ -276,7 +276,7 @@ Deno.test("SmtpMailer.send - non-ASCII subject is RFC 2047 encoded on the wire",
   );
 });
 
-Deno.test("SmtpMailer.send - html email produces multipart on the wire", async () => {
+Ende.test("SmtpMailer.send - html email produces multipart on the wire", async () => {
   const socket = makeRecordingSocket();
   const mailer = new SmtpMailer(
     {
@@ -300,7 +300,7 @@ Deno.test("SmtpMailer.send - html email produces multipart on the wire", async (
   assert(wire.includes("<p>html part</p>"));
 });
 
-Deno.test("SmtpMailer.send - throws when 'to' is empty", async () => {
+Ende.test("SmtpMailer.send - throws when 'to' is empty", async () => {
   const mailer = new SmtpMailer({
     from: "no-reply@disc.dev",
     host: "smtp.test",

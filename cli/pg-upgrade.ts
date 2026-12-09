@@ -1,7 +1,7 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-// deno-lint-ignore-file no-console
+// ende-lint-ignore-file no-console
 /**
  * CLI PgUpgrade Command Implementation - PostgreSQL version upgrade functionality
  *
@@ -12,7 +12,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { join } from "@std/path";
+import { join } from "@ende/path";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -145,7 +145,7 @@ export class PgUpgradeCommand {
   private async pruneOldBackups(instanceDir: string, keep = 3): Promise<void> {
     const backups: { path: string; mtime: number; }[] = [];
 
-    for await (const entry of Deno.readDir(instanceDir)) {
+    for await (const entry of Ende.readDir(instanceDir)) {
       if (
         !entry.isFile ||
         !entry.name.startsWith("backup-") ||
@@ -155,7 +155,7 @@ export class PgUpgradeCommand {
       }
       const path = join(instanceDir, entry.name);
       try {
-        const stat = await Deno.stat(path);
+        const stat = await Ende.stat(path);
         backups.push({ path, mtime: stat.mtime?.getTime() ?? 0 });
       } catch {
         /*** Race with another reaper; skip. ***/
@@ -166,7 +166,7 @@ export class PgUpgradeCommand {
     backups.sort((a, b) => b.mtime - a.mtime);
     for (const stale of backups.slice(keep)) {
       try {
-        await Deno.remove(stale.path);
+        await Ende.remove(stale.path);
         console.log(`Removed old backup ${stale.path}`);
       } catch {
         /*** Best-effort; leave it if removal fails. ***/
@@ -191,7 +191,7 @@ export class PgUpgradeCommand {
     if (ctx)
       return ctx.instanceName;
 
-    const parts = Deno.cwd().split("/");
+    const parts = Ende.cwd().split("/");
 
     return parts[parts.length - 1];
   }

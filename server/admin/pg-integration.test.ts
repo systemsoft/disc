@@ -15,8 +15,8 @@
  *     without `?force=true` and succeeds with it.
  */
 
-import { assertEquals } from "@std/assert";
-import { Client } from "https://deno.land/x/postgres@v0.19.3/mod.ts";
+import { assertEquals } from "@ende/assert";
+import { Client } from "@db/postgres";
 import { canRunPgTests, getTestDsn, parseDsn } from "../../tests/pg-test-harness.ts";
 import { handleSchemaApply } from "./schema-apply.ts";
 
@@ -29,13 +29,13 @@ async function withTempSdl(
   initial: string,
   fn: (path: string) => Promise<void>
 ): Promise<void> {
-  const tmp = await Deno.makeTempFile({ suffix: `_${SUFFIX}.disc` });
-  await Deno.writeTextFile(tmp, initial);
+  const tmp = await Ende.makeTempFile({ suffix: `_${SUFFIX}.disc` });
+  await Ende.writeTextFile(tmp, initial);
   try {
     await fn(tmp);
   } finally {
     try {
-      await Deno.remove(tmp);
+      await Ende.remove(tmp);
     } catch {
       // best-effort
     }
@@ -87,7 +87,7 @@ async function clearMigrationHistory(dsn: string): Promise<void> {
   }
 }
 
-Deno.test({
+Ende.test({
   name: "Bundle K — apply happy path: new type via /admin/schema-apply creates the PG table",
   ignore: !RUN_PG,
   sanitizeOps: false,
@@ -122,7 +122,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Bundle K — apply gate refuses unsafe drop without force=true, accepts with force",
   ignore: !RUN_PG,
   sanitizeOps: false,

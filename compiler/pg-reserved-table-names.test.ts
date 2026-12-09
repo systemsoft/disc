@@ -15,7 +15,7 @@
  * set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
 import {
   canRunPgTests,
   getTestDsn,
@@ -52,7 +52,7 @@ function unwrap(row: Record<string, unknown>): Record<string, unknown> {
   return (row.jsonb_build_object ?? row) as Record<string, unknown>;
 }
 
-Deno.test("reserved table names are quoted in compiled SQL", () => {
+Ende.test("reserved table names are quoted in compiled SQL", () => {
   const schema = {
     functions: new Map(),
     types: new Map([[
@@ -88,7 +88,7 @@ Deno.test("reserved table names are quoted in compiled SQL", () => {
   );
 });
 
-Deno.test({
+Ende.test({
   name: "PG reserved table names: insert/select/update/delete round-trip on User",
   ignore: !RUN_PG,
   fn: async () => {

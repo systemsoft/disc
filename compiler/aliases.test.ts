@@ -7,7 +7,7 @@
  * binding of its expression ahead of the query naming it.
  */
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
 import type * as EdgeQLAST from "../edgeql/ast.ts";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { modulesToSchema } from "../migration/runtime-schema.ts";
@@ -42,7 +42,7 @@ function sql(edgeql: string): string {
   return new SQLCodeGenerator().generate(result.value);
 }
 
-Deno.test("aliases - an alias of values is a with binding of its expression", () => {
+Ende.test("aliases - an alias of values is a with binding of its expression", () => {
   const { query } = bindAliases(new EdgeQLParser("select Tiers").parse(), schema());
   assertEquals(query.kind, "WithBlock");
   const block = query as EdgeQLAST.WithBlock;
@@ -51,7 +51,7 @@ Deno.test("aliases - an alias of values is a with binding of its expression", ()
   assertStringIncludes(sql("select Tiers"), "UNION ALL");
 });
 
-Deno.test("aliases - an alias of a type's shaped objects is a view type with its computeds", () => {
+Ende.test("aliases - an alias of a type's shaped objects is a view type with its computeds", () => {
   const bound = bindAliases(new EdgeQLParser("select Named { loud }").parse(), schema());
   const view = bound.schema.types.get("Named");
   assertEquals(view?.tableName, "u");
@@ -62,19 +62,19 @@ Deno.test("aliases - an alias of a type's shaped objects is a view type with its
   assertEquals(schema().types.has("Named"), false);
 });
 
-Deno.test("aliases - an alias naming another is bound after it", () => {
+Ende.test("aliases - an alias naming another is bound after it", () => {
   const { query } = bindAliases(new EdgeQLParser("select Counted").parse(), schema());
   assertEquals((query as EdgeQLAST.WithBlock).bindings.map(binding => binding.name.name), ["__alias_Tiers", "__alias_Counted"]);
   sql("select Loud { name, loud }");
   sql("select People { name }");
 });
 
-Deno.test("aliases - a name a with binding binds is the binding's", () => {
+Ende.test("aliases - a name a with binding binds is the binding's", () => {
   const query = new EdgeQLParser("with Tiers := {'a'} select Tiers").parse();
   assertEquals(bindAliases(query, schema()).query, query);
 });
 
-Deno.test("aliases - a binary result descriptor describes the alias's values", () => {
+Ende.test("aliases - a binary result descriptor describes the alias's values", () => {
   const { query, schema: bound } = bindAliases(new EdgeQLParser("select Tiers").parse(), schema());
   const shape = inferOutputShape(query, bound, { aliases: new Map() });
   assertEquals(shape.typeName, "str");

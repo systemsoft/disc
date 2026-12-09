@@ -1,7 +1,7 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-// deno-lint-ignore-file
+// ende-lint-ignore-file
 /**
  * Production E2E: Server Lifecycle and Endpoint Behavior Tests
  *
@@ -16,7 +16,7 @@ import {
   assertEquals,
   assertExists,
   assertStringIncludes
-} from "@std/assert";
+} from "@ende/assert";
 import type { AuthRoutes } from "../../auth/integration.ts";
 import { HttpServer } from "../../server/http.ts";
 import type { HttpServerOptions } from "../../server/http.ts";
@@ -120,7 +120,7 @@ function withTestServer(
   port: number;
   cleanup: () => Promise<void>;
   server: HttpServer;
-  testServer: Deno.HttpServer<Deno.NetAddr>;
+  testServer: Ende.HttpServer<Ende.NetAddr>;
   abortController: AbortController;
 } {
   const config = createTestConfig(configOverrides);
@@ -131,14 +131,14 @@ function withTestServer(
   });
 
   const abortController = new AbortController();
-  const testServer = Deno.serve(
+  const testServer = Ende.serve(
     {
       hostname: "127.0.0.1",
       port: 0,
       signal: abortController.signal,
       onListen() {}
     },
-    (request: Request, info: Deno.ServeHandlerInfo) => {
+    (request: Request, info: Ende.ServeHandlerInfo) => {
       return (server as any).handleRequest(request, info);
     }
   );
@@ -158,7 +158,7 @@ function withTestServer(
 // Tests
 // ---------------------------------------------------------------------------
 
-Deno.test(
+Ende.test(
   "Production E2E: Root endpoint lists all configured endpoints",
   async () => {
     const handler = createBasicProtocolHandler();
@@ -182,7 +182,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "Production E2E: Root endpoint omits metrics when disabled",
   async () => {
     const handler = createBasicProtocolHandler();
@@ -201,7 +201,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "Production E2E: Root endpoint includes auth endpoints when auth routes configured",
   async () => {
     const handler = createBasicProtocolHandler();
@@ -249,7 +249,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "Production E2E: /health/live returns 200 always",
   async () => {
     const handler = createBasicProtocolHandler();
@@ -269,7 +269,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "Production E2E: /health/ready returns 503 during shutdown drain",
   async () => {
     const handler = createBasicProtocolHandler();
@@ -298,7 +298,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "Production E2E: /stats tracks request counts after queries",
   async () => {
     const handler = createBasicProtocolHandler();
@@ -333,7 +333,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "Production E2E: /stats includes subscription stats key",
   async () => {
     const handler = createBasicProtocolHandler();
@@ -351,7 +351,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "Production E2E: /metrics returns Prometheus text format with expected metric names",
   async () => {
     const handler = createBasicProtocolHandler();
@@ -375,7 +375,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "Production E2E: /metrics Content-Type is text/plain; version=0.0.4; charset=utf-8",
   async () => {
     const handler = createBasicProtocolHandler();
@@ -397,7 +397,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "Production E2E: Graceful shutdown drains in-flight requests",
   async () => {
     // Handler takes 500ms to respond
@@ -433,7 +433,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "Production E2E: Shutdown rejects new requests with 503",
   async () => {
     const handler = createBasicProtocolHandler();
@@ -459,7 +459,7 @@ Deno.test(
   }
 );
 
-Deno.test({
+Ende.test({
   name: "Production E2E: (PG) /health/ready with real PG handler returns 200 healthy",
   ignore: !canRunPgTests(),
   fn: async () => {

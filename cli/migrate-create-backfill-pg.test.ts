@@ -12,8 +12,8 @@
  * Requires PostgreSQL: set DISC_PG_TEST_URL or DISC_PG_AUTO=1.
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
-import { fromFileUrl } from "@std/path";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
+import { fromFileUrl } from "@ende/path";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { canRunPgTests, getTestDsn, makePool, resetTestDatabase } from "../tests/pg-test-harness.ts";
 import { cleanupTempDir, ConsoleCapture, createTempDir } from "../tests/test-utils.ts";
@@ -21,7 +21,7 @@ import { CLICommands } from "./commands.ts";
 
 const FIXTURE = fromFileUrl(new URL("../tests/fixtures/git-forge.disc", import.meta.url));
 
-Deno.test({
+Ende.test({
   name: "PG: disc migrate --create previews the unique indexes a recorded baseline is missing",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -30,7 +30,7 @@ Deno.test({
     await pool.initialize();
 
     const capture = new ConsoleCapture();
-    const cwd = Deno.cwd();
+    const cwd = Ende.cwd();
     /*** Run from an empty directory: no disc.toml above it, so the CLI can only reach `--backend-dsn`. ***/
     const tempDir = await createTempDir();
 
@@ -39,12 +39,12 @@ Deno.test({
 
       const manager = new SchemaManager({ pool });
       await manager.initialize();
-      const applied = await manager.applySchema(await Deno.readTextFile(FIXTURE));
+      const applied = await manager.applySchema(await Ende.readTextFile(FIXTURE));
       await manager.close();
       assertEquals(applied.ok, true, applied.ok ? "" : applied.error.message);
       await pool.query(`DROP INDEX uk_git_ref_program_id_name`);
 
-      Deno.chdir(tempDir);
+      Ende.chdir(tempDir);
       capture.start();
       await new CLICommands().migrate({ _: ["migrate"], "backend-dsn": dsn, create: true, schema: FIXTURE });
       capture.stop();
@@ -56,7 +56,7 @@ Deno.test({
       assertEquals(index.rows.length, 0, "a preview creates nothing");
     } finally {
       capture.stop();
-      Deno.chdir(cwd);
+      Ende.chdir(cwd);
       await cleanupTempDir(tempDir);
       await resetTestDatabase(pool);
       await pool.close();

@@ -10,7 +10,7 @@
  * separately in `rest-pg.test.ts` against a live PG instance.
  */
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 import type { Schema, TypeDef } from "../../compiler/context.ts";
 import { EdgeQLParser } from "../../edgeql/parser.ts";
 import type * as Types from "../types.ts";
@@ -142,7 +142,7 @@ function makeContext(): Types.QueryContext {
 // dispatch detection
 // ---------------------------------------------------------------------------
 
-Deno.test("dispatchRest returns null for non-/api/* paths", async () => {
+Ende.test("dispatchRest returns null for non-/api/* paths", async () => {
   const { handler } = makeStubHandler();
   const result = await dispatchRest({
     request: new Request("http://localhost/health"),
@@ -153,7 +153,7 @@ Deno.test("dispatchRest returns null for non-/api/* paths", async () => {
   assertEquals(result, null);
 });
 
-Deno.test("dispatchRest returns 404 for unknown type", async () => {
+Ende.test("dispatchRest returns 404 for unknown type", async () => {
   const { handler } = makeStubHandler();
   const result = await dispatchRest({
     request: new Request("http://localhost/api/Nonexistent"),
@@ -169,7 +169,7 @@ Deno.test("dispatchRest returns 404 for unknown type", async () => {
 // GET list
 // ---------------------------------------------------------------------------
 
-Deno.test("GET /api/User compiles a SELECT with default shape (no hidden fields)", async () => {
+Ende.test("GET /api/User compiles a SELECT with default shape (no hidden fields)", async () => {
   const { handler, captured } = makeStubHandler(() => [
     { id: "1", name: "Ada" },
     { id: "2", name: "Billie" }
@@ -192,7 +192,7 @@ Deno.test("GET /api/User compiles a SELECT with default shape (no hidden fields)
   assert(!q.includes("email"), `expected 'email' suppressed, got: ${q}`);
 });
 
-Deno.test("GET /api/User?name=Ada produces a filter clause", async () => {
+Ende.test("GET /api/User?name=Ada produces a filter clause", async () => {
   const { handler, captured } = makeStubHandler(() => []);
   await dispatchRest({
     request: new Request("http://localhost/api/User?name=Ada"),
@@ -206,7 +206,7 @@ Deno.test("GET /api/User?name=Ada produces a filter clause", async () => {
   assert(q.includes("Ada"), `expected 'Ada' in filter, got: ${q}`);
 });
 
-Deno.test("GET /api/User?limit=10&offset=5&order_by=-name applies pagination", async () => {
+Ende.test("GET /api/User?limit=10&offset=5&order_by=-name applies pagination", async () => {
   const { handler, captured } = makeStubHandler(() => []);
   await dispatchRest({
     request: new Request(
@@ -222,7 +222,7 @@ Deno.test("GET /api/User?limit=10&offset=5&order_by=-name applies pagination", a
   assert(/order by\s+\.name\s+desc/i.test(q), `expected DESC order, got: ${q}`);
 });
 
-Deno.test("GET /api/User?email__in=a,b uses 'in' operator", async () => {
+Ende.test("GET /api/User?email__in=a,b uses 'in' operator", async () => {
   const { handler, captured } = makeStubHandler(() => []);
   await dispatchRest({
     request: new Request(
@@ -238,7 +238,7 @@ Deno.test("GET /api/User?email__in=a,b uses 'in' operator", async () => {
   assert(q.includes("b@y.com"));
 });
 
-Deno.test("GET /api/User rejects unknown filter field with 400", async () => {
+Ende.test("GET /api/User rejects unknown filter field with 400", async () => {
   const { handler } = makeStubHandler();
   const result = await dispatchRest({
     request: new Request("http://localhost/api/User?nonexistent=foo"),
@@ -276,7 +276,7 @@ function stringLiterals(edgeql: string): string[] {
 // EdgeQL escapes a quote in a string with a backslash; `''` is two strings
 // (or, at the start, a triple-quoted one), so values quoted that way could
 // end their literal early and be read as query text.
-Deno.test("GET /api/User filter values are EdgeQL string literals holding exactly the value", async () => {
+Ende.test("GET /api/User filter values are EdgeQL string literals holding exactly the value", async () => {
   const values = ["a'b", "''", "'''x", "c\\", "d\\'e", "\"f\""];
   for (const value of values) {
     const { handler, captured } = makeStubHandler(() => []);
@@ -293,7 +293,7 @@ Deno.test("GET /api/User filter values are EdgeQL string literals holding exactl
   }
 });
 
-Deno.test("POST /api/User body strings are EdgeQL string literals holding exactly the value", async () => {
+Ende.test("POST /api/User body strings are EdgeQL string literals holding exactly the value", async () => {
   const { handler, captured } = makeStubHandler(() => [{ id: "1" }]);
   await dispatchRest({
     request: new Request("http://localhost/api/User", {
@@ -312,7 +312,7 @@ Deno.test("POST /api/User body strings are EdgeQL string literals holding exactl
 // GET single
 // ---------------------------------------------------------------------------
 
-Deno.test("GET /api/User/<uuid> filters by id and returns single object", async () => {
+Ende.test("GET /api/User/<uuid> filters by id and returns single object", async () => {
   const id = "11111111-2222-3333-4444-555555555555";
   const { handler, captured } = makeStubHandler(() => [
     { id, name: "Ada" }
@@ -333,7 +333,7 @@ Deno.test("GET /api/User/<uuid> filters by id and returns single object", async 
   assertEquals(body.name, "Ada");
 });
 
-Deno.test("GET /api/User/<id> returns 404 when row missing", async () => {
+Ende.test("GET /api/User/<id> returns 404 when row missing", async () => {
   const id = "11111111-2222-3333-4444-555555555555";
   const { handler } = makeStubHandler(() => []);
   const result = await dispatchRest({
@@ -346,7 +346,7 @@ Deno.test("GET /api/User/<id> returns 404 when row missing", async () => {
   assertEquals(result.status, 404);
 });
 
-Deno.test("GET /api/User rejects malformed UUID id with 400", async () => {
+Ende.test("GET /api/User rejects malformed UUID id with 400", async () => {
   const { handler } = makeStubHandler();
   const result = await dispatchRest({
     request: new Request("http://localhost/api/User/not-a-uuid"),

@@ -3,8 +3,8 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assertEquals, assertStringIncludes, assertThrows } from "@std/assert";
-import { fromFileUrl, join } from "@std/path";
+import { assertEquals, assertStringIncludes, assertThrows } from "@ende/assert";
+import { fromFileUrl, join } from "@ende/path";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -24,64 +24,64 @@ import {
 
 /*** RUNTIME ------------------------------------------ ***/
 
-Deno.test("shouldRebuildUi - false for a routine build (no flag, no env)", () => {
+Ende.test("shouldRebuildUi - false for a routine build (no flag, no env)", () => {
   assertEquals(shouldRebuildUi({}, () => undefined), false);
   assertEquals(shouldRebuildUi({ release: false }, () => undefined), false);
 });
 
-Deno.test("shouldRebuildUi - true when --release is set", () => {
+Ende.test("shouldRebuildUi - true when --release is set", () => {
   assertEquals(shouldRebuildUi({ release: true }, () => undefined), true);
 });
 
-Deno.test("shouldRebuildUi - true when DISC_BUILD_REBUILD_UI=1 (CI opt-in)", () => {
+Ende.test("shouldRebuildUi - true when DISC_BUILD_REBUILD_UI=1 (CI opt-in)", () => {
   const env = (key: string) => (key === "DISC_BUILD_REBUILD_UI" ? "1" : undefined);
   assertEquals(shouldRebuildUi({}, env), true);
 });
 
-Deno.test("shouldRebuildUi - env values other than \"1\" do not trigger a rebuild", () => {
+Ende.test("shouldRebuildUi - env values other than \"1\" do not trigger a rebuild", () => {
   const env = (key: string) => (key === "DISC_BUILD_REBUILD_UI" ? "true" : undefined);
   assertEquals(shouldRebuildUi({}, env), false);
 });
 
-Deno.test("BuildCommand - maps linux-x64 to x86_64-unknown-linux-gnu", () => {
+Ende.test("BuildCommand - maps linux-x64 to x86_64-unknown-linux-gnu", () => {
   const command = new BuildCommand();
   assertEquals(command.mapPlatform("linux-x64"), "x86_64-unknown-linux-gnu");
 });
 
-Deno.test("BuildCommand - maps darwin-arm64 to aarch64-apple-darwin", () => {
+Ende.test("BuildCommand - maps darwin-arm64 to aarch64-apple-darwin", () => {
   const command = new BuildCommand();
   assertEquals(command.mapPlatform("darwin-arm64"), "aarch64-apple-darwin");
 });
 
-Deno.test("BuildCommand - maps windows-x64 to x86_64-pc-windows-msvc", () => {
+Ende.test("BuildCommand - maps windows-x64 to x86_64-pc-windows-msvc", () => {
   const command = new BuildCommand();
   assertEquals(command.mapPlatform("windows-x64"), "x86_64-pc-windows-msvc");
 });
 
-Deno.test("BuildCommand - rejects invalid platform with helpful message", () => {
+Ende.test("BuildCommand - rejects invalid platform with helpful message", () => {
   const command = new BuildCommand();
   /*** windows-arm64 is intentionally unsupported: Zonky ships no windows-arm64 PG. ***/
   assertThrows(() => command.validatePlatform("windows-arm64"), Error, "Invalid platform");
 });
 
-Deno.test("BuildCommand - rejects darwin-x64, since Ende has no x86_64-apple-darwin runtime", () => {
+Ende.test("BuildCommand - rejects darwin-x64, since Ende has no x86_64-apple-darwin runtime", () => {
   const command = new BuildCommand();
   assertThrows(() => command.validatePlatform("darwin-x64"), Error, "Invalid platform");
 });
 
-Deno.test("BuildCommand - default output path is ./disc", () => {
+Ende.test("BuildCommand - default output path is ./disc", () => {
   const command = new BuildCommand();
   const path = command.resolveOutputPath(undefined, undefined);
   assertEquals(path, "./disc");
 });
 
-Deno.test("BuildCommand - output path includes platform suffix when cross-compiling", () => {
+Ende.test("BuildCommand - output path includes platform suffix when cross-compiling", () => {
   const command = new BuildCommand();
   const path = command.resolveOutputPath(undefined, "linux-x64");
   assertEquals(path, "./disc-linux-x64");
 });
 
-Deno.test("BuildCommand - windows output path gets a .exe suffix", () => {
+Ende.test("BuildCommand - windows output path gets a .exe suffix", () => {
   const command = new BuildCommand();
   /*** `deno compile --target x86_64-pc-windows-msvc` writes a `.exe`; the resolved path must match
        so the size report and CI artifact name line up with the real file. ***/
@@ -89,7 +89,7 @@ Deno.test("BuildCommand - windows output path gets a .exe suffix", () => {
   assertEquals(path, "./disc-windows-x64.exe");
 });
 
-Deno.test("BuildCommand - available platforms list contains all 4 platforms", () => {
+Ende.test("BuildCommand - available platforms list contains all 4 platforms", () => {
   assertEquals(AVAILABLE_PLATFORMS.length, 4);
   assertEquals(AVAILABLE_PLATFORMS.includes("darwin-arm64"), true);
   assertEquals(AVAILABLE_PLATFORMS.includes("linux-arm64"), true);
@@ -97,15 +97,15 @@ Deno.test("BuildCommand - available platforms list contains all 4 platforms", ()
   assertEquals(AVAILABLE_PLATFORMS.includes("windows-x64"), true);
 });
 
-Deno.test("generateUiManifest - emits manifest from build dir contents", async () => {
-  const tmp = await Deno.makeTempDir({ prefix: "disc-ui-manifest-" });
+Ende.test("generateUiManifest - emits manifest from build dir contents", async () => {
+  const tmp = await Ende.makeTempDir({ prefix: "disc-ui-manifest-" });
 
   try {
     const buildDir = join(tmp, "ui", "build");
-    await Deno.mkdir(join(buildDir, "_app", "immutable"), { recursive: true });
-    await Deno.writeTextFile(join(buildDir, "index.html"), "<html/>");
-    await Deno.writeTextFile(join(buildDir, "_app", "version.json"), "{}");
-    await Deno.writeTextFile(join(buildDir, "_app", "immutable", "app.abc.js"), "/*js*/");
+    await Ende.mkdir(join(buildDir, "_app", "immutable"), { recursive: true });
+    await Ende.writeTextFile(join(buildDir, "index.html"), "<html/>");
+    await Ende.writeTextFile(join(buildDir, "_app", "version.json"), "{}");
+    await Ende.writeTextFile(join(buildDir, "_app", "immutable", "app.abc.js"), "/*js*/");
 
     const generated = await generateUiManifest(buildDir);
 
@@ -115,7 +115,7 @@ Deno.test("generateUiManifest - emits manifest from build dir contents", async (
     assertStringIncludes(generated, "UI_ASSET_MANIFEST");
     assertStringIncludes(generated, "UI_ASSET_SET");
   } finally {
-    await Deno.remove(tmp, { recursive: true });
+    await Ende.remove(tmp, { recursive: true });
   }
 });
 
@@ -131,19 +131,19 @@ Deno.test("generateUiManifest - emits manifest from build dir contents", async (
 const UI_BUILD_DIR = fromFileUrl(new URL("../ui/build", import.meta.url));
 const UI_BUILD_AVAILABLE = await (async () => {
   try {
-    await Deno.stat(join(UI_BUILD_DIR, "index.html"));
+    await Ende.stat(join(UI_BUILD_DIR, "index.html"));
     return true;
   } catch {
     return false;
   }
 })();
 
-Deno.test({
+Ende.test({
   name: "generateUiManifest - checked-in manifest matches the current ui/build",
   ignore: !UI_BUILD_AVAILABLE,
   fn: async () => {
     const expected = await generateUiManifest(UI_BUILD_DIR);
-    const actual = await Deno.readTextFile(
+    const actual = await Ende.readTextFile(
       fromFileUrl(new URL("../server/ui-asset-manifest.ts", import.meta.url))
     );
 
@@ -157,48 +157,48 @@ Deno.test({
   }
 });
 
-Deno.test("runUiBuild - skips cleanly when ui/ directory is missing", async () => {
-  const tmp = await Deno.makeTempDir({ prefix: "disc-ui-build-no-ui-" });
+Ende.test("runUiBuild - skips cleanly when ui/ directory is missing", async () => {
+  const tmp = await Ende.makeTempDir({ prefix: "disc-ui-build-no-ui-" });
 
   try {
     const result = await runUiBuild(tmp);
     assertEquals(result.ran, false);
     assertStringIncludes(result.reason ?? "", "ui directory not found");
   } finally {
-    await Deno.remove(tmp, { recursive: true });
+    await Ende.remove(tmp, { recursive: true });
   }
 });
 
-Deno.test("runUiBuild - skips cleanly when bun is not on PATH", async () => {
-  const tmp = await Deno.makeTempDir({ prefix: "disc-ui-build-no-bun-" });
+Ende.test("runUiBuild - skips cleanly when bun is not on PATH", async () => {
+  const tmp = await Ende.makeTempDir({ prefix: "disc-ui-build-no-bun-" });
 
   try {
     /*** Create a `ui/` dir so we get past the first guard, then nuke PATH so the bun lookup fails
          deterministically — covers the "bun missing on a clean CI image" case without depending on
          the host’s PATH content. ***/
-    await Deno.mkdir(join(tmp, "ui"));
-    const originalPath = Deno.env.get("PATH") ?? "";
-    Deno.env.set("PATH", "");
+    await Ende.mkdir(join(tmp, "ui"));
+    const originalPath = Ende.env.get("PATH") ?? "";
+    Ende.env.set("PATH", "");
 
     try {
       const result = await runUiBuild(tmp);
       assertEquals(result.ran, false);
       assertStringIncludes(result.reason ?? "", "bun");
     } finally {
-      Deno.env.set("PATH", originalPath);
+      Ende.env.set("PATH", originalPath);
     }
   } finally {
-    await Deno.remove(tmp, { recursive: true });
+    await Ende.remove(tmp, { recursive: true });
   }
 });
 
-Deno.test("generateUiManifest - throws when build dir is empty", async () => {
-  const tmp = await Deno.makeTempDir({ prefix: "disc-ui-manifest-empty-" });
+Ende.test("generateUiManifest - throws when build dir is empty", async () => {
+  const tmp = await Ende.makeTempDir({ prefix: "disc-ui-manifest-empty-" });
 
   try {
     const buildDir = join(tmp, "ui", "build");
     let threw = false;
-    await Deno.mkdir(buildDir, { recursive: true });
+    await Ende.mkdir(buildDir, { recursive: true });
 
     try {
       await generateUiManifest(buildDir);
@@ -209,12 +209,12 @@ Deno.test("generateUiManifest - throws when build dir is empty", async () => {
 
     assertEquals(threw, true);
   } finally {
-    await Deno.remove(tmp, { recursive: true });
+    await Ende.remove(tmp, { recursive: true });
   }
 });
 
-Deno.test("generateEmbeddedPgManifest - empty manifest when source dir absent", async () => {
-  const tmp = await Deno.makeTempDir({ prefix: "disc-embed-pg-empty-" });
+Ende.test("generateEmbeddedPgManifest - empty manifest when source dir absent", async () => {
+  const tmp = await Ende.makeTempDir({ prefix: "disc-embed-pg-empty-" });
 
   try {
     const generated = await generateEmbeddedPgManifest({
@@ -226,21 +226,21 @@ Deno.test("generateEmbeddedPgManifest - empty manifest when source dir absent", 
     assertStringIncludes(generated, "EMBEDDED_PG_MANIFEST");
     assertStringIncludes(generated, "[]");
   } finally {
-    await Deno.remove(tmp, { recursive: true });
+    await Ende.remove(tmp, { recursive: true });
   }
 });
 
-Deno.test("generateEmbeddedPgManifest - emits import.meta.resolve URLs + correct mode", async () => {
-  const tmp = await Deno.makeTempDir({ prefix: "disc-embed-pg-list-" });
+Ende.test("generateEmbeddedPgManifest - emits import.meta.resolve URLs + correct mode", async () => {
+  const tmp = await Ende.makeTempDir({ prefix: "disc-embed-pg-list-" });
 
   try {
     const sourceDir = join(tmp, "pg");
     const manifestDir = join(tmp, "postgres");
-    await Deno.mkdir(join(sourceDir, "bin"), { recursive: true });
-    await Deno.mkdir(join(sourceDir, "share"), { recursive: true });
-    await Deno.mkdir(manifestDir, { recursive: true });
-    await Deno.writeTextFile(join(sourceDir, "bin", "postgres"), "fake");
-    await Deno.writeTextFile(join(sourceDir, "share", "tz.txt"), "fake");
+    await Ende.mkdir(join(sourceDir, "bin"), { recursive: true });
+    await Ende.mkdir(join(sourceDir, "share"), { recursive: true });
+    await Ende.mkdir(manifestDir, { recursive: true });
+    await Ende.writeTextFile(join(sourceDir, "bin", "postgres"), "fake");
+    await Ende.writeTextFile(join(sourceDir, "share", "tz.txt"), "fake");
 
     const generated = await generateEmbeddedPgManifest({
       manifestDir,
@@ -264,21 +264,21 @@ Deno.test("generateEmbeddedPgManifest - emits import.meta.resolve URLs + correct
     /*** The old absolute-file:// form must be gone. ***/
     assertEquals(generated.includes(`file://${sourceDir}`), false);
   } finally {
-    await Deno.remove(tmp, { recursive: true });
+    await Ende.remove(tmp, { recursive: true });
   }
 });
 
-Deno.test("generateEmbeddedPgManifest - emits symlink entries with linkTarget, not bytes", async () => {
-  const tmp = await Deno.makeTempDir({ prefix: "disc-embed-pg-link-" });
+Ende.test("generateEmbeddedPgManifest - emits symlink entries with linkTarget, not bytes", async () => {
+  const tmp = await Ende.makeTempDir({ prefix: "disc-embed-pg-link-" });
 
   try {
     const sourceDir = join(tmp, "pg");
     const manifestDir = join(tmp, "postgres");
-    await Deno.mkdir(join(sourceDir, "lib"), { recursive: true });
-    await Deno.mkdir(manifestDir, { recursive: true });
+    await Ende.mkdir(join(sourceDir, "lib"), { recursive: true });
+    await Ende.mkdir(manifestDir, { recursive: true });
     /*** A versioned ICU lib plus the unversioned symlink PG loads by name. ***/
-    await Deno.writeTextFile(join(sourceDir, "lib", "libicudata.77.1.dylib"), "icu");
-    await Deno.symlink(
+    await Ende.writeTextFile(join(sourceDir, "lib", "libicudata.77.1.dylib"), "icu");
+    await Ende.symlink(
       "libicudata.77.1.dylib",
       join(sourceDir, "lib", "libicudata.77.dylib")
     );
@@ -297,11 +297,11 @@ Deno.test("generateEmbeddedPgManifest - emits symlink entries with linkTarget, n
     /*** The symlink path itself must NOT be embedded as a file. ***/
     assertEquals(generated.includes(`import.meta.resolve("../pg/lib/libicudata.77.dylib")`), false);
   } finally {
-    await Deno.remove(tmp, { recursive: true });
+    await Ende.remove(tmp, { recursive: true });
   }
 });
 
-Deno.test("BuildCommand.buildCompileArgs - includes PG paths when supplied", () => {
+Ende.test("BuildCommand.buildCompileArgs - includes PG paths when supplied", () => {
   const command = new BuildCommand();
 
   const args = command.buildCompileArgs({}, [
@@ -319,13 +319,13 @@ Deno.test("BuildCommand.buildCompileArgs - includes PG paths when supplied", () 
   }
 });
 
-Deno.test("BuildCommand.buildCompileArgs - --no-check flag is set", () => {
+Ende.test("BuildCommand.buildCompileArgs - --no-check flag is set", () => {
   const command = new BuildCommand();
   const args = command.buildCompileArgs({});
   assertEquals(args.includes("--no-check"), true);
 });
 
-Deno.test("BuildCommand.buildCompileArgs - --lite skips ui/build but PG paths still included", () => {
+Ende.test("BuildCommand.buildCompileArgs - --lite skips ui/build but PG paths still included", () => {
   const command = new BuildCommand();
   const args = command.buildCompileArgs({ lite: true }, ["/pg/bin/postgres"]);
   assertEquals(args.includes("ui/build"), false);
@@ -335,25 +335,25 @@ Deno.test("BuildCommand.buildCompileArgs - --lite skips ui/build but PG paths st
 /*** The bcrypt worker is loaded through `new Worker(new URL(…))`, so nothing in the static module
      graph references it. Drop this --include and every compiled binary throws "Module not found"
      on the first password hash — a failure only reproducible in release builds. ***/
-Deno.test("BuildCommand.buildCompileArgs - embeds the bcrypt worker", () => {
+Ende.test("BuildCommand.buildCompileArgs - embeds the bcrypt worker", () => {
   const command = new BuildCommand();
   assertEquals(command.buildCompileArgs({}).includes("auth/bcrypt-worker.ts"), true);
 });
 
-Deno.test("BuildCommand.buildCompileArgs - embeds the bcrypt worker in --lite builds too", () => {
+Ende.test("BuildCommand.buildCompileArgs - embeds the bcrypt worker in --lite builds too", () => {
   const command = new BuildCommand();
   assertEquals(command.buildCompileArgs({ lite: true }).includes("auth/bcrypt-worker.ts"), true);
 });
 
-Deno.test("generateUiManifest - emits sorted, posix-style paths even on backslashed inputs", async () => {
-  const tmp = await Deno.makeTempDir({ prefix: "disc-ui-manifest-sort-" });
+Ende.test("generateUiManifest - emits sorted, posix-style paths even on backslashed inputs", async () => {
+  const tmp = await Ende.makeTempDir({ prefix: "disc-ui-manifest-sort-" });
 
   try {
     const buildDir = join(tmp, "ui", "build");
-    await Deno.mkdir(join(buildDir, "z"), { recursive: true });
-    await Deno.mkdir(join(buildDir, "a"), { recursive: true });
-    await Deno.writeTextFile(join(buildDir, "z", "z.js"), "");
-    await Deno.writeTextFile(join(buildDir, "a", "a.js"), "");
+    await Ende.mkdir(join(buildDir, "z"), { recursive: true });
+    await Ende.mkdir(join(buildDir, "a"), { recursive: true });
+    await Ende.writeTextFile(join(buildDir, "z", "z.js"), "");
+    await Ende.writeTextFile(join(buildDir, "a", "a.js"), "");
 
     const generated = await generateUiManifest(buildDir);
     const aIdx = generated.indexOf("\"a/a.js\"");
@@ -361,18 +361,18 @@ Deno.test("generateUiManifest - emits sorted, posix-style paths even on backslas
     assertEquals(aIdx > 0, true);
     assertEquals(zIdx > aIdx, true);
   } finally {
-    await Deno.remove(tmp, { recursive: true });
+    await Ende.remove(tmp, { recursive: true });
   }
 });
 
 /*** --- Bundle I follow-up — cross-platform reproducible builds --- ***/
 
-Deno.test("platformPgStagingDir - returns dist/embedded-pg/<platform>/<version>/", () => {
+Ende.test("platformPgStagingDir - returns dist/embedded-pg/<platform>/<version>/", () => {
   const path = platformPgStagingDir("/repo", "linux-x64", "16.4");
   assertEquals(path, "/repo/dist/embedded-pg/linux-x64/16.4");
 });
 
-Deno.test("platformPgStagingDir - composes for every supported platform", () => {
+Ende.test("platformPgStagingDir - composes for every supported platform", () => {
   for (const platform of AVAILABLE_PLATFORMS) {
     const path = platformPgStagingDir("/r", platform, "17.0");
     assertEquals(path.endsWith(`/${platform}/17.0`), true);
@@ -400,7 +400,7 @@ function fakePgPaths(stagingDir: string, fileCount: number): string[] {
   return paths;
 }
 
-Deno.test("assertEmbeddedPgPresent - throws when --platform set and 0 files staged", () => {
+Ende.test("assertEmbeddedPgPresent - throws when --platform set and 0 files staged", () => {
   const command = new BuildCommand();
   let threw = false;
 
@@ -416,7 +416,7 @@ Deno.test("assertEmbeddedPgPresent - throws when --platform set and 0 files stag
   assertEquals(threw, true, "assertEmbeddedPgPresent must throw when --platform is set and 0 files were staged.");
 });
 
-Deno.test("assertEmbeddedPgPresent - throws when --platform set and bin/postgres missing", () => {
+Ende.test("assertEmbeddedPgPresent - throws when --platform set and bin/postgres missing", () => {
   const command = new BuildCommand();
   /*** Plenty of files but bin/postgres absent — partial extraction. The embedded PG is useless
        without the postgres binary itself. ***/
@@ -438,7 +438,7 @@ Deno.test("assertEmbeddedPgPresent - throws when --platform set and bin/postgres
   assertEquals(threw, true, "assertEmbeddedPgPresent must throw when bin/postgres is missing from the embedded paths.");
 });
 
-Deno.test("assertEmbeddedPgPresent - throws when --platform set and file count below threshold", () => {
+Ende.test("assertEmbeddedPgPresent - throws when --platform set and file count below threshold", () => {
   const command = new BuildCommand();
   /*** bin/postgres present but only 3 files total — partial extract. A real PG distribution has
        hundreds of files (timezone data, extensions, locale data); 3 means most of share/
@@ -463,13 +463,13 @@ Deno.test("assertEmbeddedPgPresent - throws when --platform set and file count b
   assertEquals(threw, true, "assertEmbeddedPgPresent must throw when file count is far below a real PG distribution’s count.");
 });
 
-Deno.test("assertEmbeddedPgPresent - no-op when --platform set and full PG distribution", () => {
+Ende.test("assertEmbeddedPgPresent - no-op when --platform set and full PG distribution", () => {
   const command = new BuildCommand();
   /*** No throw expected — bin/postgres present + ample files. ***/
   command.assertEmbeddedPgPresent({ platform: "linux-x64" }, fakePgPaths("/staging", 137), "/staging");
 });
 
-Deno.test("assertEmbeddedPgPresent - accepts bin/postgres.exe for a windows target", () => {
+Ende.test("assertEmbeddedPgPresent - accepts bin/postgres.exe for a windows target", () => {
   const command = new BuildCommand();
   /*** Windows PG ships `bin/postgres.exe`, not `bin/postgres`; the gate must recognize it or every
        windows-x64 release build would fail the "missing bin/postgres" check. ***/
@@ -486,7 +486,7 @@ Deno.test("assertEmbeddedPgPresent - accepts bin/postgres.exe for a windows targ
   command.assertEmbeddedPgPresent({ platform: "windows-x64" }, paths, "/staging");
 });
 
-Deno.test("assertEmbeddedPgPresent - no-op when no --platform (host build)", () => {
+Ende.test("assertEmbeddedPgPresent - no-op when no --platform (host build)", () => {
   const command = new BuildCommand();
   /*** Host builds should never throw — local dev without PG cache is expected (the binary downloads
        PG on first run). ***/
@@ -496,29 +496,29 @@ Deno.test("assertEmbeddedPgPresent - no-op when no --platform (host build)", () 
   command.assertEmbeddedPgPresent({}, ["/just/one/file"], "/partial");
 });
 
-Deno.test("assertEmbeddedPgPresent - no-op when --lite even with --platform", () => {
+Ende.test("assertEmbeddedPgPresent - no-op when --lite even with --platform", () => {
   const command = new BuildCommand();
   /*** --lite explicitly opts out of PG embedding, so any path list is fine. ***/
   command.assertEmbeddedPgPresent({ lite: true, platform: "linux-x64" }, [], "/dist/embedded-pg/linux-x64/16.4");
 });
 
-Deno.test("assertEmbeddedPgPresent - no-op when DISC_BUILD_NO_BUNDLE_PG=1 even with --platform", () => {
+Ende.test("assertEmbeddedPgPresent - no-op when DISC_BUILD_NO_BUNDLE_PG=1 even with --platform", () => {
   const command = new BuildCommand();
-  const prev = Deno.env.get("DISC_BUILD_NO_BUNDLE_PG");
-  Deno.env.set("DISC_BUILD_NO_BUNDLE_PG", "1");
+  const prev = Ende.env.get("DISC_BUILD_NO_BUNDLE_PG");
+  Ende.env.set("DISC_BUILD_NO_BUNDLE_PG", "1");
 
   try {
     /*** Explicit opt-out via env: 0 files is correct. ***/
     command.assertEmbeddedPgPresent({ platform: "linux-x64" }, [], "/dist/embedded-pg/linux-x64/16.4");
   } finally {
     if (prev === undefined)
-      Deno.env.delete("DISC_BUILD_NO_BUNDLE_PG");
+      Ende.env.delete("DISC_BUILD_NO_BUNDLE_PG");
     else
-      Deno.env.set("DISC_BUILD_NO_BUNDLE_PG", prev);
+      Ende.env.set("DISC_BUILD_NO_BUNDLE_PG", prev);
   }
 });
 
-Deno.test("assertEmbeddedSdkPresent - throws when --platform set and 0 files staged", () => {
+Ende.test("assertEmbeddedSdkPresent - throws when --platform set and 0 files staged", () => {
   const command = new BuildCommand();
   let threw = false;
 
@@ -531,7 +531,7 @@ Deno.test("assertEmbeddedSdkPresent - throws when --platform set and 0 files sta
   assertEquals(threw, true, "assertEmbeddedSdkPresent must throw when --platform is set and 0 SDK files were staged.");
 });
 
-Deno.test("assertEmbeddedSdkPresent - throws when sdk/mod.ts is missing", () => {
+Ende.test("assertEmbeddedSdkPresent - throws when sdk/mod.ts is missing", () => {
   const command = new BuildCommand();
   /*** 11 files but mod.ts absent — generated client imports ./sdk/mod.ts, so the embed is unusable
        without it. ***/
@@ -559,7 +559,7 @@ Deno.test("assertEmbeddedSdkPresent - throws when sdk/mod.ts is missing", () => 
   assertEquals(threw, true, "assertEmbeddedSdkPresent must throw when sdk/mod.ts is missing from the embedded paths.");
 });
 
-Deno.test("assertEmbeddedSdkPresent - throws when file count below threshold", () => {
+Ende.test("assertEmbeddedSdkPresent - throws when file count below threshold", () => {
   const command = new BuildCommand();
   /*** mod.ts present but only 3 files total — partial tree. ***/
   const paths = [
@@ -579,7 +579,7 @@ Deno.test("assertEmbeddedSdkPresent - throws when file count below threshold", (
   assertEquals(threw, true, "assertEmbeddedSdkPresent must throw when file count is below the SDK source threshold.");
 });
 
-Deno.test("assertEmbeddedSdkPresent - no-op when --platform set and full SDK tree", () => {
+Ende.test("assertEmbeddedSdkPresent - no-op when --platform set and full SDK tree", () => {
   const command = new BuildCommand();
   const paths = [
     "/repo/sdk/auth.ts",
@@ -598,61 +598,61 @@ Deno.test("assertEmbeddedSdkPresent - no-op when --platform set and full SDK tre
   command.assertEmbeddedSdkPresent({ platform: "linux-x64" }, paths);
 });
 
-Deno.test("assertEmbeddedSdkPresent - no-op when no --platform (host build)", () => {
+Ende.test("assertEmbeddedSdkPresent - no-op when no --platform (host build)", () => {
   const command = new BuildCommand();
   command.assertEmbeddedSdkPresent({}, []);
   command.assertEmbeddedSdkPresent({}, ["/just/one/file"]);
 });
 
-Deno.test("assertEmbeddedSdkPresent - no-op when DISC_BUILD_NO_BUNDLE_SDK=1 even with --platform", () => {
+Ende.test("assertEmbeddedSdkPresent - no-op when DISC_BUILD_NO_BUNDLE_SDK=1 even with --platform", () => {
   const command = new BuildCommand();
-  const prev = Deno.env.get("DISC_BUILD_NO_BUNDLE_SDK");
-  Deno.env.set("DISC_BUILD_NO_BUNDLE_SDK", "1");
+  const prev = Ende.env.get("DISC_BUILD_NO_BUNDLE_SDK");
+  Ende.env.set("DISC_BUILD_NO_BUNDLE_SDK", "1");
 
   try {
     command.assertEmbeddedSdkPresent({ platform: "linux-x64" }, []);
   } finally {
     if (prev === undefined)
-      Deno.env.delete("DISC_BUILD_NO_BUNDLE_SDK");
+      Ende.env.delete("DISC_BUILD_NO_BUNDLE_SDK");
     else
-      Deno.env.set("DISC_BUILD_NO_BUNDLE_SDK", prev);
+      Ende.env.set("DISC_BUILD_NO_BUNDLE_SDK", prev);
   }
 });
 
-Deno.test("refreshEmbeddedPgManifest - honors pgSourceDirOverride for cross-compile staging", async () => {
+Ende.test("refreshEmbeddedPgManifest - honors pgSourceDirOverride for cross-compile staging", async () => {
   /*** Stage a fake PG distribution under a per-platform dir and confirm the manifest emitter
        sources from THAT path, not from <DISC_HOME>. ***/
-  const tmp = await Deno.makeTempDir({ prefix: "disc-pg-staging-" });
+  const tmp = await Ende.makeTempDir({ prefix: "disc-pg-staging-" });
 
   try {
     const stagingDir = join(tmp, "dist", "embedded-pg", "linux-x64", "16.4");
-    await Deno.mkdir(join(stagingDir, "bin"), { recursive: true });
-    await Deno.writeTextFile(join(stagingDir, "bin", "postgres"), "fake");
-    await Deno.chmod(join(stagingDir, "bin", "postgres"), 0o755);
+    await Ende.mkdir(join(stagingDir, "bin"), { recursive: true });
+    await Ende.writeTextFile(join(stagingDir, "bin", "postgres"), "fake");
+    await Ende.chmod(join(stagingDir, "bin", "postgres"), 0o755);
 
     /*** refreshEmbeddedPgManifest writes its output under
          `<rootDir>/postgres/embedded-pg-manifest.ts`. Use a tmp rootDir so we don’t clobber the
          real manifest. ***/
-    const fakeRoot = await Deno.makeTempDir({ prefix: "disc-pg-root-" });
+    const fakeRoot = await Ende.makeTempDir({ prefix: "disc-pg-root-" });
 
     try {
-      await Deno.mkdir(join(fakeRoot, "postgres"), { recursive: true });
+      await Ende.mkdir(join(fakeRoot, "postgres"), { recursive: true });
       const result = await refreshEmbeddedPgManifest(fakeRoot, "16.4", stagingDir);
       assertEquals(result.pgSourceDir, stagingDir);
       assertEquals(result.fileCount, 1);
       assertEquals(result.includePaths[0], join(stagingDir, "bin", "postgres"));
     } finally {
-      await Deno.remove(fakeRoot, { recursive: true });
+      await Ende.remove(fakeRoot, { recursive: true });
     }
   } finally {
-    await Deno.remove(tmp, { recursive: true });
+    await Ende.remove(tmp, { recursive: true });
   }
 });
 
 /*** --- Embedded SDK manifest — Caddy-style self-contained codegen --- ***/
 
-Deno.test("generateEmbeddedSdkManifest - empty manifest when source dir absent", async () => {
-  const tmp = await Deno.makeTempDir({ prefix: "disc-embed-sdk-empty-" });
+Ende.test("generateEmbeddedSdkManifest - empty manifest when source dir absent", async () => {
+  const tmp = await Ende.makeTempDir({ prefix: "disc-embed-sdk-empty-" });
 
   try {
     const generated = await generateEmbeddedSdkManifest({
@@ -663,22 +663,22 @@ Deno.test("generateEmbeddedSdkManifest - empty manifest when source dir absent",
     assertStringIncludes(generated, "EMBEDDED_SDK_MANIFEST");
     assertStringIncludes(generated, "[]");
   } finally {
-    await Deno.remove(tmp, { recursive: true });
+    await Ende.remove(tmp, { recursive: true });
   }
 });
 
-Deno.test("generateEmbeddedSdkManifest - emits import.meta.resolve URLs and skips .test.ts", async () => {
-  const tmp = await Deno.makeTempDir({ prefix: "disc-embed-sdk-list-" });
+Ende.test("generateEmbeddedSdkManifest - emits import.meta.resolve URLs and skips .test.ts", async () => {
+  const tmp = await Ende.makeTempDir({ prefix: "disc-embed-sdk-list-" });
 
   try {
     const sourceDir = join(tmp, "sdk");
     const manifestDir = join(tmp, "codegen");
-    await Deno.mkdir(sourceDir, { recursive: true });
-    await Deno.mkdir(manifestDir, { recursive: true });
-    await Deno.writeTextFile(join(sourceDir, "client.ts"), "export {};");
-    await Deno.writeTextFile(join(sourceDir, "mod.ts"), "export {};");
-    await Deno.writeTextFile(join(sourceDir, "client.test.ts"), "// test");
-    await Deno.writeTextFile(join(sourceDir, "README.md"), "# sdk");
+    await Ende.mkdir(sourceDir, { recursive: true });
+    await Ende.mkdir(manifestDir, { recursive: true });
+    await Ende.writeTextFile(join(sourceDir, "client.ts"), "export {};");
+    await Ende.writeTextFile(join(sourceDir, "mod.ts"), "export {};");
+    await Ende.writeTextFile(join(sourceDir, "client.test.ts"), "// test");
+    await Ende.writeTextFile(join(sourceDir, "README.md"), "# sdk");
 
     const generated = await generateEmbeddedSdkManifest({ manifestDir, sourceDir });
 
@@ -699,22 +699,22 @@ Deno.test("generateEmbeddedSdkManifest - emits import.meta.resolve URLs and skip
     /*** The old absolute-file:// form must be gone. ***/
     assertEquals(generated.includes(`file://${sourceDir}`), false);
   } finally {
-    await Deno.remove(tmp, { recursive: true });
+    await Ende.remove(tmp, { recursive: true });
   }
 });
 
-Deno.test("refreshEmbeddedSdkManifest - writes manifest under codegen/", async () => {
-  const tmp = await Deno.makeTempDir({ prefix: "disc-refresh-sdk-" });
+Ende.test("refreshEmbeddedSdkManifest - writes manifest under codegen/", async () => {
+  const tmp = await Ende.makeTempDir({ prefix: "disc-refresh-sdk-" });
 
   try {
     /*** Stand up a fake repo root with sdk/ + codegen/. ***/
     const sdkDir = join(tmp, "sdk");
     const codegenDir = join(tmp, "codegen");
-    await Deno.mkdir(sdkDir, { recursive: true });
-    await Deno.mkdir(codegenDir, { recursive: true });
-    await Deno.writeTextFile(join(sdkDir, "mod.ts"), "export {};");
-    await Deno.writeTextFile(join(sdkDir, "client.ts"), "export {};");
-    await Deno.writeTextFile(join(sdkDir, "client.test.ts"), "// test");
+    await Ende.mkdir(sdkDir, { recursive: true });
+    await Ende.mkdir(codegenDir, { recursive: true });
+    await Ende.writeTextFile(join(sdkDir, "mod.ts"), "export {};");
+    await Ende.writeTextFile(join(sdkDir, "client.ts"), "export {};");
+    await Ende.writeTextFile(join(sdkDir, "client.test.ts"), "// test");
 
     const result = await refreshEmbeddedSdkManifest(tmp);
 
@@ -727,7 +727,7 @@ Deno.test("refreshEmbeddedSdkManifest - writes manifest under codegen/", async (
     assertEquals(result.includePaths.includes(join(sdkDir, "client.ts")), true);
 
     /*** Manifest file written + readable. ***/
-    const manifestText = await Deno.readTextFile(join(codegenDir, "embedded-sdk-manifest.ts"));
+    const manifestText = await Ende.readTextFile(join(codegenDir, "embedded-sdk-manifest.ts"));
     assertStringIncludes(manifestText, "EMBEDDED_SDK_MANIFEST");
     assertStringIncludes(manifestText, "\"mod.ts\"");
     assertStringIncludes(manifestText, "\"client.ts\"");
@@ -738,11 +738,11 @@ Deno.test("refreshEmbeddedSdkManifest - writes manifest under codegen/", async (
     assertEquals(second.wrote, false);
     assertEquals(second.fileCount, 2);
   } finally {
-    await Deno.remove(tmp, { recursive: true });
+    await Ende.remove(tmp, { recursive: true });
   }
 });
 
-Deno.test("BuildCommand.buildCompileArgs - includes SDK paths when supplied", () => {
+Ende.test("BuildCommand.buildCompileArgs - includes SDK paths when supplied", () => {
   const command = new BuildCommand();
   const args = command.buildCompileArgs({}, [], ["/abs/sdk/mod.ts", "/abs/sdk/client.ts"]);
   assertEquals(args.includes("/abs/sdk/mod.ts"), true);

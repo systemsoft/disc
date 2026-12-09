@@ -679,12 +679,12 @@ export class DiscServer {
         this.stop();
       };
 
-      Deno.addSignalListener("SIGINT", this.signal_handler);
-      Deno.addSignalListener("SIGTERM", this.signal_handler);
+      Ende.addSignalListener("SIGINT", this.signal_handler);
+      Ende.addSignalListener("SIGTERM", this.signal_handler);
 
       // SIGHUP is POSIX-only — Deno's signal API throws on Windows for
       // unsupported signals. Skip registration there and log a hint.
-      if (Deno.build.os !== "windows") {
+      if (Ende.build.os !== "windows") {
         this.sighup_handler = () => {
           // Don't await — signal handlers must return quickly. The reload
           // runs as its own task; errors are caught + logged inside.
@@ -694,7 +694,7 @@ export class DiscServer {
           });
         };
 
-        Deno.addSignalListener("SIGHUP", this.sighup_handler);
+        Ende.addSignalListener("SIGHUP", this.sighup_handler);
         logger.debug("SIGHUP handler registered; send SIGHUP to reload safe-to-change config without restart");
       } else {
         logger.debug("SIGHUP config reload is not available on Windows; restart required for config changes");
@@ -727,8 +727,8 @@ export class DiscServer {
     // Remove signal handlers
     if (this.signal_handler) {
       try {
-        Deno.removeSignalListener("SIGINT", this.signal_handler);
-        Deno.removeSignalListener("SIGTERM", this.signal_handler);
+        Ende.removeSignalListener("SIGINT", this.signal_handler);
+        Ende.removeSignalListener("SIGTERM", this.signal_handler);
       } catch {
         // Ignore errors from removing listeners (e.g. in test environments)
       }
@@ -737,7 +737,7 @@ export class DiscServer {
 
     if (this.sighup_handler) {
       try {
-        Deno.removeSignalListener("SIGHUP", this.sighup_handler);
+        Ende.removeSignalListener("SIGHUP", this.sighup_handler);
       } catch {
         // Ignore errors from removing listeners (e.g. in test environments)
       }
@@ -1182,7 +1182,7 @@ export function createDefaultConfig(): Types.ServerConfig {
   return {
     host: "localhost",
     port: 5656,
-    databaseUrl: Deno.env.get("DATABASE_URL") ||
+    databaseUrl: Ende.env.get("DATABASE_URL") ||
       "postgresql://localhost:5432/disc",
     maxConnections: 100,
     requestTimeout: 30000,
@@ -1204,46 +1204,46 @@ export function buildEnvOptions(
   schema?: Schema,
   extensions?: Extension[]
 ): DiscServerOptions {
-  const enableAuth = Deno.env.get("DISC_ENABLE_AUTH");
-  const enableAccessPolicies = Deno.env.get("DISC_ENABLE_ACCESS_POLICIES");
+  const enableAuth = Ende.env.get("DISC_ENABLE_AUTH");
+  const enableAccessPolicies = Ende.env.get("DISC_ENABLE_ACCESS_POLICIES");
   const config: DiscServerOptions = {
-    host: Deno.env.get("DISC_HOST") || "localhost",
-    port: parseInt(Deno.env.get("DISC_PORT") || "5656"),
-    databaseUrl: Deno.env.get("DATABASE_URL") || undefined,
-    maxConnections: parseInt(Deno.env.get("DISC_MAX_CONNECTIONS") || "100"),
-    requestTimeout: parseInt(Deno.env.get("DISC_REQUEST_TIMEOUT") || "30000"),
-    enableCors: Deno.env.get("DISC_ENABLE_CORS") !== "false",
-    enableWebsockets: Deno.env.get("DISC_ENABLE_WEBSOCKETS") !== "false",
-    jwtSecret: Deno.env.get("DISC_JWT_SECRET"),
-    serviceToken: Deno.env.get("DISC_SERVICE_TOKEN"),
+    host: Ende.env.get("DISC_HOST") || "localhost",
+    port: parseInt(Ende.env.get("DISC_PORT") || "5656"),
+    databaseUrl: Ende.env.get("DATABASE_URL") || undefined,
+    maxConnections: parseInt(Ende.env.get("DISC_MAX_CONNECTIONS") || "100"),
+    requestTimeout: parseInt(Ende.env.get("DISC_REQUEST_TIMEOUT") || "30000"),
+    enableCors: Ende.env.get("DISC_ENABLE_CORS") !== "false",
+    enableWebsockets: Ende.env.get("DISC_ENABLE_WEBSOCKETS") !== "false",
+    jwtSecret: Ende.env.get("DISC_JWT_SECRET"),
+    serviceToken: Ende.env.get("DISC_SERVICE_TOKEN"),
     enableAuth: enableAuth !== undefined ? enableAuth !== "false" : undefined,
     enableAccessPolicies: enableAccessPolicies !== undefined ?
       enableAccessPolicies !== "false" :
       undefined,
-    cacheMaxSize: parseInt(Deno.env.get("DISC_CACHE_MAX_SIZE") || "1000"),
+    cacheMaxSize: parseInt(Ende.env.get("DISC_CACHE_MAX_SIZE") || "1000"),
     explainCacheTtlMs: parseInt(
-      Deno.env.get("DISC_EXPLAIN_CACHE_TTL") || "300000"
+      Ende.env.get("DISC_EXPLAIN_CACHE_TTL") || "300000"
     ),
     slowQueryThresholdMs: parseInt(
-      Deno.env.get("DISC_SLOW_QUERY_MS") || "1000"
+      Ende.env.get("DISC_SLOW_QUERY_MS") || "1000"
     ),
-    enableMetrics: Deno.env.get("DISC_ENABLE_METRICS") === "true",
-    rateLimitRpm: parseInt(Deno.env.get("DISC_RATE_LIMIT_RPM") || "0") ||
+    enableMetrics: Ende.env.get("DISC_ENABLE_METRICS") === "true",
+    rateLimitRpm: parseInt(Ende.env.get("DISC_RATE_LIMIT_RPM") || "0") ||
       undefined,
-    rateLimitBurst: parseInt(Deno.env.get("DISC_RATE_LIMIT_BURST") || "0") ||
+    rateLimitBurst: parseInt(Ende.env.get("DISC_RATE_LIMIT_BURST") || "0") ||
       undefined,
     postgresInstance,
     // Default to the full EdgeQL compiler. The "simple" path is a hand-rolled
     // stub that omits FROM/LIMIT/ORDER and bypasses the real compiler — kept
     // around for tests that assert against simulated SQL strings, but not
     // suitable for serving real queries. Set DISC_PROTOCOL=simple to opt in.
-    protocol: Deno.env.get("DISC_PROTOCOL") === "simple" ? "simple" : "full",
+    protocol: Ende.env.get("DISC_PROTOCOL") === "simple" ? "simple" : "full",
     schema,
     extensions
   };
 
   // Parse CORS origins if provided
-  const corsOriginsEnv = Deno.env.get("DISC_CORS_ORIGINS");
+  const corsOriginsEnv = Ende.env.get("DISC_CORS_ORIGINS");
   if (corsOriginsEnv) {
     config.corsOrigins = corsOriginsEnv.split(",").map(origin => origin.trim());
   }
@@ -1253,7 +1253,7 @@ export function buildEnvOptions(
   // the only way to set the drain window was the programmatic surface
   // (`DiscServerOptions.shutdownDrainTimeout`). Closes Bundle G follow-up
   // (gh/geldata#5234, #7563).
-  const drainTimeoutRaw = Deno.env.get("DISC_SHUTDOWN_DRAIN_TIMEOUT");
+  const drainTimeoutRaw = Ende.env.get("DISC_SHUTDOWN_DRAIN_TIMEOUT");
   if (drainTimeoutRaw !== undefined) {
     const parsed = parseInt(drainTimeoutRaw, 10);
     if (Number.isFinite(parsed) && parsed >= 0) {
@@ -1278,7 +1278,7 @@ export function buildEnvOptions(
   // `POST /query` body cap. disc.toml's `max_request_body_bytes` is applied
   // over this by the serve command, so the file still wins; the default (4 MiB)
   // lives where the limit is enforced (`handle_query`).
-  const maxRequestBodyBytesRaw = Deno.env.get("DISC_MAX_REQUEST_BODY_BYTES");
+  const maxRequestBodyBytesRaw = Ende.env.get("DISC_MAX_REQUEST_BODY_BYTES");
   if (maxRequestBodyBytesRaw !== undefined) {
     const parsed = parseInt(maxRequestBodyBytesRaw, 10);
     if (Number.isFinite(parsed) && parsed > 0) {
@@ -1318,8 +1318,8 @@ export function buildEnvOptions(
     config.tls = {
       certFile: tlsCert,
       keyFile: tlsKey,
-      redirect: Deno.env.get("DISC_TLS_REDIRECT") === "true",
-      redirectPort: parseInt(Deno.env.get("DISC_TLS_REDIRECT_PORT") || "80")
+      redirect: Ende.env.get("DISC_TLS_REDIRECT") === "true",
+      redirectPort: parseInt(Ende.env.get("DISC_TLS_REDIRECT_PORT") || "80")
     };
   }
 
@@ -1337,14 +1337,14 @@ export function buildEnvOptions(
   }
 
   // Binary protocol — port + SCRAM password.
-  const binaryPortRaw = Deno.env.get("DISC_BINARY_PORT");
+  const binaryPortRaw = Ende.env.get("DISC_BINARY_PORT");
   if (binaryPortRaw !== undefined) {
     const parsed = parseInt(binaryPortRaw, 10);
     if (Number.isFinite(parsed) && parsed > 0) {
       config.binaryPort = parsed;
     }
   }
-  const binaryPassword = Deno.env.get("DISC_BINARY_PASSWORD");
+  const binaryPassword = Ende.env.get("DISC_BINARY_PASSWORD");
   if (binaryPassword !== undefined) {
     config.binaryPassword = binaryPassword;
   }
@@ -1366,7 +1366,7 @@ export function buildEnvOptions(
  * value wins.
  */
 function parseBoolEnv(key: string): boolean | undefined {
-  const raw = Deno.env.get(key);
+  const raw = Ende.env.get(key);
   if (raw === undefined || raw === "") {
     return undefined;
   }
@@ -1401,7 +1401,7 @@ type AuthEmailEnv = Pick<Types.AuthServerConfig, "branding" | "emailBaseUrl" | "
  */
 export function readAuthEmailEnv(): AuthEmailEnv {
   const read = (key: string): string | undefined => {
-    const value = Deno.env.get(key)?.trim();
+    const value = Ende.env.get(key)?.trim();
     return value ? value : undefined;
   };
 
@@ -1410,7 +1410,7 @@ export function readAuthEmailEnv(): AuthEmailEnv {
   const secureRaw = read("DISC_SMTP_SECURE");
   const user = read("DISC_SMTP_USER");
   /*** Not trimmed: whitespace can be part of a password. ***/
-  const pass = Deno.env.get("DISC_SMTP_PASSWORD") || undefined;
+  const pass = Ende.env.get("DISC_SMTP_PASSWORD") || undefined;
   const from = read("DISC_SMTP_FROM");
   const emailBaseUrl = read("DISC_EMAIL_BASE_URL");
   const appName = read("DISC_AUTH_APP_NAME");
@@ -1441,7 +1441,7 @@ export function readAuthEmailEnv(): AuthEmailEnv {
 
     if (requireVerification === undefined) {
       throw new Error(
-        `DISC_REQUIRE_EMAIL_VERIFICATION must be true/false (or 1/0, yes/no); got ${JSON.stringify(Deno.env.get("DISC_REQUIRE_EMAIL_VERIFICATION"))}.`
+        `DISC_REQUIRE_EMAIL_VERIFICATION must be true/false (or 1/0, yes/no); got ${JSON.stringify(Ende.env.get("DISC_REQUIRE_EMAIL_VERIFICATION"))}.`
       );
     }
 
@@ -1548,27 +1548,27 @@ function resolveTlsMaterial(
   pathKey: string,
   envKey: string
 ): string | undefined {
-  const direct = Deno.env.get(pathKey);
+  const direct = Ende.env.get(pathKey);
   if (direct) {
     return direct;
   }
-  const indirectName = Deno.env.get(envKey);
+  const indirectName = Ende.env.get(envKey);
   if (!indirectName) {
     return undefined;
   }
-  const pem = Deno.env.get(indirectName);
+  const pem = Ende.env.get(indirectName);
   if (!pem) {
     return undefined;
   }
-  const tempFile = Deno.makeTempFileSync({
+  const tempFile = Ende.makeTempFileSync({
     prefix: "disc-tls-",
     suffix: ".pem"
   });
-  Deno.writeTextFileSync(tempFile, pem);
+  Ende.writeTextFileSync(tempFile, pem);
   // Best-effort lock down the perms; failure is logged elsewhere.
   try {
-    if (Deno.build.os !== "windows") {
-      Deno.chmodSync(tempFile, 0o600);
+    if (Ende.build.os !== "windows") {
+      Ende.chmodSync(tempFile, 0o600);
     }
   } catch {
     // ignore
@@ -1586,7 +1586,7 @@ const tlsTempFiles = new Set<string>();
 function cleanupTlsTempFiles(): void {
   for (const path of tlsTempFiles) {
     try {
-      Deno.removeSync(path);
+      Ende.removeSync(path);
     } catch {
       // Best-effort: already gone, or never created. Ignore.
     }
@@ -1602,12 +1602,12 @@ function readLoggingEnv(): {
   format: "json" | "text";
   level: "DEBUG" | "INFO" | "WARN" | "ERROR";
 } {
-  const level = (Deno.env.get("DISC_LOG_LEVEL") || "INFO").toUpperCase() as
+  const level = (Ende.env.get("DISC_LOG_LEVEL") || "INFO").toUpperCase() as
     | "DEBUG"
     | "INFO"
     | "WARN"
     | "ERROR";
-  const format = (Deno.env.get("DISC_LOG_FORMAT") || "text") as "json" | "text";
+  const format = (Ende.env.get("DISC_LOG_FORMAT") || "text") as "json" | "text";
   return { format, level };
 }
 

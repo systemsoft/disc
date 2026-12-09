@@ -8,7 +8,7 @@
  * to PostgreSQL CHECK constraints in the generated DDL.
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 import { Module } from "../schema/converter.ts";
 import { DDLGenerator } from "./ddl.ts";
 import { SchemaDiffer } from "./differ.ts";
@@ -18,7 +18,7 @@ import * as Types from "./types.ts";
 // DDL Generator: CHECK constraint generation from operations
 // ============================================================
 
-Deno.test("DDL Generator - max_len_value generates CHECK with length <=", () => {
+Ende.test("DDL Generator - max_len_value generates CHECK with length <=", () => {
   const generator = new DDLGenerator();
   const operation: Types.CreateTypeOperation = {
     kind: "CreateType",
@@ -44,7 +44,7 @@ Deno.test("DDL Generator - max_len_value generates CHECK with length <=", () => 
   assertStringIncludes(checkStatements[0], "chk_user_name_max_len_value_255_");
 });
 
-Deno.test("DDL Generator - min_len_value generates CHECK with length >=", () => {
+Ende.test("DDL Generator - min_len_value generates CHECK with length >=", () => {
   const generator = new DDLGenerator();
   const operation: Types.CreateTypeOperation = {
     kind: "CreateType",
@@ -69,7 +69,7 @@ Deno.test("DDL Generator - min_len_value generates CHECK with length >=", () => 
   assertStringIncludes(checkStatements[0], "CHECK (length(username) >= 3)");
 });
 
-Deno.test("DDL Generator - max_value generates CHECK with <=", () => {
+Ende.test("DDL Generator - max_value generates CHECK with <=", () => {
   const generator = new DDLGenerator();
   const operation: Types.CreateTypeOperation = {
     kind: "CreateType",
@@ -94,7 +94,7 @@ Deno.test("DDL Generator - max_value generates CHECK with <=", () => {
   assertStringIncludes(checkStatements[0], "CHECK (price <= 9999)");
 });
 
-Deno.test("DDL Generator - min_value generates CHECK with >=", () => {
+Ende.test("DDL Generator - min_value generates CHECK with >=", () => {
   const generator = new DDLGenerator();
   const operation: Types.CreateTypeOperation = {
     kind: "CreateType",
@@ -119,7 +119,7 @@ Deno.test("DDL Generator - min_value generates CHECK with >=", () => {
   assertStringIncludes(checkStatements[0], "CHECK (quantity >= 0)");
 });
 
-Deno.test("DDL Generator - regexp generates CHECK with ~ operator", () => {
+Ende.test("DDL Generator - regexp generates CHECK with ~ operator", () => {
   const generator = new DDLGenerator();
   const operation: Types.CreateTypeOperation = {
     kind: "CreateType",
@@ -147,7 +147,7 @@ Deno.test("DDL Generator - regexp generates CHECK with ~ operator", () => {
   assertStringIncludes(checkStatements[0], "@[a-zA-Z0-9.-]+");
 });
 
-Deno.test("DDL Generator - exclusive constraint does NOT generate CHECK", () => {
+Ende.test("DDL Generator - exclusive constraint does NOT generate CHECK", () => {
   const generator = new DDLGenerator();
   const operation: Types.CreateTypeOperation = {
     kind: "CreateType",
@@ -174,7 +174,7 @@ Deno.test("DDL Generator - exclusive constraint does NOT generate CHECK", () => 
   assertEquals(uniqueStatements.length >= 1, true);
 });
 
-Deno.test("DDL Generator - multiple constraints on one property generate multiple CHECKs", () => {
+Ende.test("DDL Generator - multiple constraints on one property generate multiple CHECKs", () => {
   const generator = new DDLGenerator();
   const operation: Types.CreateTypeOperation = {
     kind: "CreateType",
@@ -200,7 +200,7 @@ Deno.test("DDL Generator - multiple constraints on one property generate multipl
   assertStringIncludes(checkStatements[1], "CHECK (length(username) <= 50)");
 });
 
-Deno.test("DDL Generator - multiple properties each with constraints", () => {
+Ende.test("DDL Generator - multiple properties each with constraints", () => {
   const generator = new DDLGenerator();
   const operation: Types.CreateTypeOperation = {
     kind: "CreateType",
@@ -235,7 +235,7 @@ Deno.test("DDL Generator - multiple properties each with constraints", () => {
   assertStringIncludes(checkStatements[2], "price <= 99999");
 });
 
-Deno.test("DDL Generator - constraint with no args generates no CHECK", () => {
+Ende.test("DDL Generator - constraint with no args generates no CHECK", () => {
   const generator = new DDLGenerator();
   const operation: Types.CreateTypeOperation = {
     kind: "CreateType",
@@ -260,7 +260,7 @@ Deno.test("DDL Generator - constraint with no args generates no CHECK", () => {
   assertEquals(checkStatements.length, 0);
 });
 
-Deno.test("DDL Generator - CHECK constraints also generated on AddProperty", () => {
+Ende.test("DDL Generator - CHECK constraints also generated on AddProperty", () => {
   const generator = new DDLGenerator();
   const operation: Types.AlterTypeOperation = {
     kind: "AlterType",
@@ -291,7 +291,7 @@ Deno.test("DDL Generator - CHECK constraints also generated on AddProperty", () 
 // Schema Differ: constraint extraction with arguments
 // ============================================================
 
-Deno.test("Schema Differ - extractConstraints includes arguments in constraint string", () => {
+Ende.test("Schema Differ - extractConstraints includes arguments in constraint string", () => {
   const differ = new SchemaDiffer();
 
   const schema: Module[] = [
@@ -338,7 +338,7 @@ Deno.test("Schema Differ - extractConstraints includes arguments in constraint s
   assertEquals(createOp.properties[0].constraints, ["max_len_value(255)"]);
 });
 
-Deno.test("Schema Differ - constraint without args remains just the name", () => {
+Ende.test("Schema Differ - constraint without args remains just the name", () => {
   const differ = new SchemaDiffer();
 
   const schema: Module[] = [
@@ -377,7 +377,7 @@ Deno.test("Schema Differ - constraint without args remains just the name", () =>
   assertEquals(createOp.properties[0].constraints, ["exclusive"]);
 });
 
-Deno.test("Schema Differ - multiple constraint args separated by commas", () => {
+Ende.test("Schema Differ - multiple constraint args separated by commas", () => {
   const differ = new SchemaDiffer();
 
   const schema: Module[] = [
@@ -423,7 +423,7 @@ Deno.test("Schema Differ - multiple constraint args separated by commas", () => 
 // End-to-end: Schema with constraints -> DDL with CHECK
 // ============================================================
 
-Deno.test("End-to-end - Schema with constraints produces correct DDL", () => {
+Ende.test("End-to-end - Schema with constraints produces correct DDL", () => {
   const differ = new SchemaDiffer();
   const generator = new DDLGenerator();
 
@@ -527,7 +527,7 @@ Deno.test("End-to-end - Schema with constraints produces correct DDL", () => {
   assertEquals(maxValCheck !== undefined, true);
 });
 
-Deno.test("DDL Generator - regexp constraint escapes single quotes in pattern", () => {
+Ende.test("DDL Generator - regexp constraint escapes single quotes in pattern", () => {
   const generator = new DDLGenerator();
   const operation: Types.CreateTypeOperation = {
     kind: "CreateType",
@@ -557,7 +557,7 @@ Deno.test("DDL Generator - regexp constraint escapes single quotes in pattern", 
 // Stage 25: New constraint types
 // ============================================================
 
-Deno.test("DDL Generator - max_ex_value generates CHECK with strict less-than", () => {
+Ende.test("DDL Generator - max_ex_value generates CHECK with strict less-than", () => {
   const generator = new DDLGenerator();
   const operation: Types.CreateTypeOperation = {
     kind: "CreateType",
@@ -582,7 +582,7 @@ Deno.test("DDL Generator - max_ex_value generates CHECK with strict less-than", 
   assertStringIncludes(checkStatements[0], "CHECK (amount < 1000000)");
 });
 
-Deno.test("DDL Generator - min_ex_value generates CHECK with strict greater-than", () => {
+Ende.test("DDL Generator - min_ex_value generates CHECK with strict greater-than", () => {
   const generator = new DDLGenerator();
   const operation: Types.CreateTypeOperation = {
     kind: "CreateType",
@@ -607,7 +607,7 @@ Deno.test("DDL Generator - min_ex_value generates CHECK with strict greater-than
   assertStringIncludes(checkStatements[0], "CHECK (kelvin > 0)");
 });
 
-Deno.test("DDL Generator - one_of generates CHECK with IN clause for string values", () => {
+Ende.test("DDL Generator - one_of generates CHECK with IN clause for string values", () => {
   const generator = new DDLGenerator();
   const operation: Types.CreateTypeOperation = {
     kind: "CreateType",
@@ -635,7 +635,7 @@ Deno.test("DDL Generator - one_of generates CHECK with IN clause for string valu
   );
 });
 
-Deno.test("DDL Generator - one_of generates CHECK with IN clause for numeric values", () => {
+Ende.test("DDL Generator - one_of generates CHECK with IN clause for numeric values", () => {
   const generator = new DDLGenerator();
   const operation: Types.CreateTypeOperation = {
     kind: "CreateType",
@@ -666,7 +666,7 @@ Deno.test("DDL Generator - one_of generates CHECK with IN clause for numeric val
 // An `expression on` constraint compiles through the EdgeQL compiler into an
 // AddCheck operation (see migration/expression-constraints.test.ts); the DDL
 // generator no longer pastes its text into SQL with `__subject__` swapped.
-Deno.test("DDL Generator - expression_on in a property's constraints emits no CHECK of its own", () => {
+Ende.test("DDL Generator - expression_on in a property's constraints emits no CHECK of its own", () => {
   const generator = new DDLGenerator();
   const operation: Types.CreateTypeOperation = {
     kind: "CreateType",
@@ -692,7 +692,7 @@ Deno.test("DDL Generator - expression_on in a property's constraints emits no CH
   assertEquals(checkStatements, []);
 });
 
-Deno.test("DDL Generator - combined exclusive and value constraints on same property", () => {
+Ende.test("DDL Generator - combined exclusive and value constraints on same property", () => {
   const generator = new DDLGenerator();
   const operation: Types.CreateTypeOperation = {
     kind: "CreateType",
@@ -725,7 +725,7 @@ Deno.test("DDL Generator - combined exclusive and value constraints on same prop
 // Constraint differ: add/drop detection
 // ============================================================
 
-Deno.test("Schema Differ - detects added constraint on existing property", () => {
+Ende.test("Schema Differ - detects added constraint on existing property", () => {
   const differ = new SchemaDiffer();
 
   const makeSchema = (constraints: any[]): Module[] => [{
@@ -768,7 +768,7 @@ Deno.test("Schema Differ - detects added constraint on existing property", () =>
   assertEquals(alterProp.changes[0].newValue, "max_len_value(255)");
 });
 
-Deno.test("Schema Differ - detects dropped constraint on existing property", () => {
+Ende.test("Schema Differ - detects dropped constraint on existing property", () => {
   const differ = new SchemaDiffer();
 
   const makeSchema = (constraints: any[]): Module[] => [{
@@ -810,7 +810,7 @@ Deno.test("Schema Differ - detects dropped constraint on existing property", () 
   assertEquals(alterProp.changes[0].oldValue, "max_len_value(255)");
 });
 
-Deno.test("Schema Differ - detects constraint modification (value change)", () => {
+Ende.test("Schema Differ - detects constraint modification (value change)", () => {
   const differ = new SchemaDiffer();
 
   const makeSchema = (maxLen: number): Module[] => [{
@@ -860,7 +860,7 @@ Deno.test("Schema Differ - detects constraint modification (value change)", () =
 // Schema Differ: expression on constraint serialization
 // ============================================================
 
-Deno.test("Schema Differ - expression on constraint serialized as expression_on(...)", () => {
+Ende.test("Schema Differ - expression on constraint serialized as expression_on(...)", () => {
   const differ = new SchemaDiffer();
 
   const schema: Module[] = [{
@@ -920,7 +920,7 @@ Deno.test("Schema Differ - expression on constraint serialized as expression_on(
 // DDL: AddConstraint/DropConstraint on AlterProperty
 // ============================================================
 
-Deno.test("DDL Generator - AddConstraint generates ALTER TABLE ADD CONSTRAINT", () => {
+Ende.test("DDL Generator - AddConstraint generates ALTER TABLE ADD CONSTRAINT", () => {
   const generator = new DDLGenerator();
   const operation: Types.AlterTypeOperation = {
     kind: "AlterType",
@@ -945,7 +945,7 @@ Deno.test("DDL Generator - AddConstraint generates ALTER TABLE ADD CONSTRAINT", 
   assertStringIncludes(checkStatements[0], "CHECK (age >= 0)");
 });
 
-Deno.test("DDL Generator - DropConstraint generates ALTER TABLE DROP CONSTRAINT", () => {
+Ende.test("DDL Generator - DropConstraint generates ALTER TABLE DROP CONSTRAINT", () => {
   const generator = new DDLGenerator();
   const operation: Types.AlterTypeOperation = {
     kind: "AlterType",

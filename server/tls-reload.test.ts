@@ -6,62 +6,62 @@
  * Ports geldata/gel#4297 (gh/geldata#4277).
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { TlsCertWatcher, validatePemEnvelope } from "./tls-reload.ts";
 
 // ── validatePemEnvelope ────────────────────────────────────────────────
 
-Deno.test("validatePemEnvelope - accepts well-formed certificate", () => {
+Ende.test("validatePemEnvelope - accepts well-formed certificate", () => {
   const cert = `-----BEGIN CERTIFICATE-----
 MIIBaAA...
 -----END CERTIFICATE-----`;
   assertEquals(validatePemEnvelope(cert, "cert"), true);
 });
 
-Deno.test("validatePemEnvelope - rejects empty cert content", () => {
+Ende.test("validatePemEnvelope - rejects empty cert content", () => {
   assertEquals(validatePemEnvelope("", "cert"), false);
 });
 
-Deno.test("validatePemEnvelope - rejects cert without END marker", () => {
+Ende.test("validatePemEnvelope - rejects cert without END marker", () => {
   assertEquals(
     validatePemEnvelope("-----BEGIN CERTIFICATE-----\nABC\n", "cert"),
     false
   );
 });
 
-Deno.test("validatePemEnvelope - accepts plain RSA private key", () => {
+Ende.test("validatePemEnvelope - accepts plain RSA private key", () => {
   const key = `-----BEGIN PRIVATE KEY-----
 MIIE...
 -----END PRIVATE KEY-----`;
   assertEquals(validatePemEnvelope(key, "key"), true);
 });
 
-Deno.test("validatePemEnvelope - accepts RSA-prefixed private key", () => {
+Ende.test("validatePemEnvelope - accepts RSA-prefixed private key", () => {
   const key = `-----BEGIN RSA PRIVATE KEY-----
 MIIE...
 -----END RSA PRIVATE KEY-----`;
   assertEquals(validatePemEnvelope(key, "key"), true);
 });
 
-Deno.test("validatePemEnvelope - accepts EC private key", () => {
+Ende.test("validatePemEnvelope - accepts EC private key", () => {
   const key = `-----BEGIN EC PRIVATE KEY-----
 MHcCAQEE...
 -----END EC PRIVATE KEY-----`;
   assertEquals(validatePemEnvelope(key, "key"), true);
 });
 
-Deno.test("validatePemEnvelope - accepts encrypted private key", () => {
+Ende.test("validatePemEnvelope - accepts encrypted private key", () => {
   const key = `-----BEGIN ENCRYPTED PRIVATE KEY-----
 MIIF...
 -----END ENCRYPTED PRIVATE KEY-----`;
   assertEquals(validatePemEnvelope(key, "key"), true);
 });
 
-Deno.test("validatePemEnvelope - rejects junk as a key", () => {
+Ende.test("validatePemEnvelope - rejects junk as a key", () => {
   assertEquals(validatePemEnvelope("not a key", "key"), false);
 });
 
-Deno.test("validatePemEnvelope - rejects cert content passed as a key", () => {
+Ende.test("validatePemEnvelope - rejects cert content passed as a key", () => {
   const cert = `-----BEGIN CERTIFICATE-----
 MIIBaAA...
 -----END CERTIFICATE-----`;
@@ -75,27 +75,27 @@ async function makeTempPair(): Promise<{
   keyFile: string;
   cleanup: () => Promise<void>;
 }> {
-  const dir = await Deno.makeTempDir({ prefix: "disc-tls-reload-test-" });
+  const dir = await Ende.makeTempDir({ prefix: "disc-tls-reload-test-" });
   const certFile = `${dir}/cert.pem`;
   const keyFile = `${dir}/key.pem`;
   // Seed with a structurally-valid PEM envelope. Crypto isn't checked
   // here; the watcher only inspects the envelope.
-  await Deno.writeTextFile(
+  await Ende.writeTextFile(
     certFile,
     "-----BEGIN CERTIFICATE-----\nseed\n-----END CERTIFICATE-----\n"
   );
-  await Deno.writeTextFile(
+  await Ende.writeTextFile(
     keyFile,
     "-----BEGIN PRIVATE KEY-----\nseed\n-----END PRIVATE KEY-----\n"
   );
   return {
     certFile,
     keyFile,
-    cleanup: () => Deno.remove(dir, { recursive: true })
+    cleanup: () => Ende.remove(dir, { recursive: true })
   };
 }
 
-Deno.test("TlsCertWatcher - fires onReload after debounce when cert is rewritten", async () => {
+Ende.test("TlsCertWatcher - fires onReload after debounce when cert is rewritten", async () => {
   const { certFile, keyFile, cleanup } = await makeTempPair();
   let callCount = 0;
   let lastCert: string | undefined;
@@ -119,7 +119,7 @@ Deno.test("TlsCertWatcher - fires onReload after debounce when cert is rewritten
   // Give the watcher a tick to subscribe.
   await new Promise(r => setTimeout(r, 50));
 
-  await Deno.writeTextFile(
+  await Ende.writeTextFile(
     certFile,
     "-----BEGIN CERTIFICATE-----\nnew-cert\n-----END CERTIFICATE-----\n"
   );
@@ -146,7 +146,7 @@ Deno.test("TlsCertWatcher - fires onReload after debounce when cert is rewritten
   await cleanup();
 });
 
-Deno.test("TlsCertWatcher - debounces a burst of writes into a single reload", async () => {
+Ende.test("TlsCertWatcher - debounces a burst of writes into a single reload", async () => {
   const { certFile, keyFile, cleanup } = await makeTempPair();
   let callCount = 0;
   const fired = Promise.withResolvers<void>();
@@ -167,14 +167,14 @@ Deno.test("TlsCertWatcher - debounces a burst of writes into a single reload", a
 
   // Three rapid rewrites — should collapse to one reload.
   for (let i = 0; i < 3; i++) {
-    await Deno.writeTextFile(
+    await Ende.writeTextFile(
       certFile,
       `-----BEGIN CERTIFICATE-----\nrev${i}\n-----END CERTIFICATE-----\n`
     );
     await new Promise(r => setTimeout(r, 20));
   }
   for (let i = 0; i < 3; i++) {
-    await Deno.writeTextFile(
+    await Ende.writeTextFile(
       keyFile,
       `-----BEGIN PRIVATE KEY-----\nrev${i}\n-----END PRIVATE KEY-----\n`
     );
@@ -203,7 +203,7 @@ Deno.test("TlsCertWatcher - debounces a burst of writes into a single reload", a
   await cleanup();
 });
 
-Deno.test("TlsCertWatcher - skips reload when cert content is invalid PEM", async () => {
+Ende.test("TlsCertWatcher - skips reload when cert content is invalid PEM", async () => {
   const { certFile, keyFile, cleanup } = await makeTempPair();
   let callCount = 0;
 
@@ -220,7 +220,7 @@ Deno.test("TlsCertWatcher - skips reload when cert content is invalid PEM", asyn
   watcher.start();
   await new Promise(r => setTimeout(r, 50));
 
-  await Deno.writeTextFile(certFile, "not a pem cert");
+  await Ende.writeTextFile(certFile, "not a pem cert");
   // Wait well beyond debounce window.
   await new Promise(r => setTimeout(r, 400));
 
@@ -229,7 +229,7 @@ Deno.test("TlsCertWatcher - skips reload when cert content is invalid PEM", asyn
   await cleanup();
 });
 
-Deno.test("TlsCertWatcher - stop() is idempotent", async () => {
+Ende.test("TlsCertWatcher - stop() is idempotent", async () => {
   const { certFile, keyFile, cleanup } = await makeTempPair();
   const watcher = new TlsCertWatcher({
     certFile,

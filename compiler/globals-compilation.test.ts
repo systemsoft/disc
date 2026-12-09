@@ -14,7 +14,7 @@
  * - Global ref used in a filter expression
  */
 
-import { assertStringIncludes } from "@std/assert";
+import { assertStringIncludes } from "@ende/assert";
 import { SQLCodeGenerator } from "./codegen.ts";
 import { EdgeQLCompiler } from "./compiler.ts";
 import { createTestSchema, GlobalDef, Schema } from "./context.ts";
@@ -44,7 +44,7 @@ function createSchemaWithGlobals(
 // Tests: Global ref compiles to current_setting with cast
 // ---------------------------------------------------------------------------
 
-Deno.test("Globals Compilation - global ref compiles to current_setting with cast", () => {
+Ende.test("Globals Compilation - global ref compiles to current_setting with cast", () => {
   const schema = createTestSchema();
 
   // The base test schema already includes default::current_user_id (uuid)
@@ -83,7 +83,7 @@ Deno.test("Globals Compilation - global ref compiles to current_setting with cas
 // Tests: Qualified global ref resolves correctly
 // ---------------------------------------------------------------------------
 
-Deno.test("Globals Compilation - qualified global ref resolves correctly", () => {
+Ende.test("Globals Compilation - qualified global ref resolves correctly", () => {
   const schema = createTestSchema();
 
   const ast: import("../edgeql/ast.ts").SelectQuery = {
@@ -112,7 +112,7 @@ Deno.test("Globals Compilation - qualified global ref resolves correctly", () =>
 // Tests: SET GLOBAL compiles to SET LOCAL
 // ---------------------------------------------------------------------------
 
-Deno.test("Globals Compilation - SET GLOBAL compiles to SET LOCAL", () => {
+Ende.test("Globals Compilation - SET GLOBAL compiles to SET LOCAL", () => {
   const schema = createTestSchema();
 
   const ast: import("../edgeql/ast.ts").SetGlobalQuery = {
@@ -147,7 +147,7 @@ Deno.test("Globals Compilation - SET GLOBAL compiles to SET LOCAL", () => {
 // Tests: SET on readonly global throws CompilationError
 // ---------------------------------------------------------------------------
 
-Deno.test("Globals Compilation - SET on readonly global throws CompilationError", () => {
+Ende.test("Globals Compilation - SET on readonly global throws CompilationError", () => {
   const globals = new Map<string, GlobalDef>([
     ["default::app_version", {
       name: "app_version",
@@ -185,7 +185,7 @@ Deno.test("Globals Compilation - SET on readonly global throws CompilationError"
 // Tests: Unknown global reference throws CompilationError
 // ---------------------------------------------------------------------------
 
-Deno.test("Globals Compilation - unknown global throws CompilationError", () => {
+Ende.test("Globals Compilation - unknown global throws CompilationError", () => {
   const schema = createTestSchema();
 
   const ast: import("../edgeql/ast.ts").SelectQuery = {
@@ -209,7 +209,7 @@ Deno.test("Globals Compilation - unknown global throws CompilationError", () => 
 // Tests: Global ref used in a filter expression
 // ---------------------------------------------------------------------------
 
-Deno.test("Globals Compilation - global ref in filter expression", () => {
+Ende.test("Globals Compilation - global ref in filter expression", () => {
   const schema = createTestSchema();
 
   // SELECT User FILTER .id = global current_user_id

@@ -19,7 +19,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 import type { Schema } from "../compiler/context.ts";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
@@ -65,7 +65,7 @@ interface GeneratedClient {
 
 /** Generate the typed client into a temp directory and import it, with its SDK import pointed at this repo's `sdk/`. */
 async function withGeneratedClient(schema: Schema, baseUrl: string, fn: (client: GeneratedClient) => Promise<void>): Promise<void> {
-  const outputDir = await Deno.makeTempDir({ prefix: "disc-single-link-client-" });
+  const outputDir = await Ende.makeTempDir({ prefix: "disc-single-link-client-" });
 
   try {
     const files = emitTypeScript(schemaToIR(schema), {
@@ -80,7 +80,7 @@ async function withGeneratedClient(schema: Schema, baseUrl: string, fn: (client:
     });
 
     for (const file of files)
-      await Deno.writeTextFile(file.path, file.content);
+      await Ende.writeTextFile(file.path, file.content);
 
     const generated = await import(new URL(`file://${outputDir}/client.ts`).href) as {
       DiscClient: new(config: { baseUrl: string; }) => GeneratedClient;
@@ -88,7 +88,7 @@ async function withGeneratedClient(schema: Schema, baseUrl: string, fn: (client:
 
     await fn(new generated.DiscClient({ baseUrl }));
   } finally {
-    await Deno.remove(outputDir, { recursive: true });
+    await Ende.remove(outputDir, { recursive: true });
   }
 }
 
@@ -109,7 +109,7 @@ const typedSchema = defineSchema({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG single links arrive as one-element arrays (null when an optional one is empty)",
   ignore: !canRunPgTests(),
   sanitizeOps: false,
@@ -131,10 +131,10 @@ Deno.test({
       config: { databaseUrl: dsn, enableCors: false, enableWebsockets: false, host: "127.0.0.1", maxConnections: 4, port: 0, requestTimeout: 30000 },
       protocolHandler: new EdgeQLProtocolHandler({ connectionPool: pool, schema })
     });
-    const listener = Deno.serve(
+    const listener = Ende.serve(
       { hostname: "127.0.0.1", onListen() {}, port: 0 },
-      (request: Request, info: Deno.ServeHandlerInfo) =>
-        // deno-lint-ignore no-explicit-any
+      (request: Request, info: Ende.ServeHandlerInfo) =>
+        // ende-lint-ignore no-explicit-any
         (server as any).handleRequest(request, info)
     );
     const baseUrl = `http://127.0.0.1:${listener.addr.port}`;

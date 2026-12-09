@@ -53,7 +53,7 @@
  * (lib/database.ts), whose text never needs quoting in an array.
  */
 
-import { encodeBase64 } from "@std/encoding/base64";
+import { encodeBase64 } from "@ende/encoding/base64";
 import { rawJsonNumber } from "../lib/exact-json.ts";
 
 const MAX_SAFE = BigInt(Number.MAX_SAFE_INTEGER);

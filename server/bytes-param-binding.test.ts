@@ -15,7 +15,7 @@
  * runs twice, so the second run is a compiled-query cache hit.
  */
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { configureLogging } from "../lib/logger.ts";
 import { EdgeQLProtocolHandler } from "./edgeql-protocol.ts";
@@ -57,7 +57,7 @@ function makeContext(): Types.QueryContext {
 const ONE = "select <bytes>$content";
 const MANY = "select <array<bytes>>$chunks";
 
-Deno.test("bytes parameter - base64 is decoded to the bytes it stands for, on a cache miss and on a cache hit", async () => {
+Ende.test("bytes parameter - base64 is decoded to the bytes it stands for, on a cache miss and on a cache hit", async () => {
   const { calls, handler } = makeHandler();
 
   for (const round of ["cache miss", "cache hit"]) {
@@ -68,7 +68,7 @@ Deno.test("bytes parameter - base64 is decoded to the bytes it stands for, on a 
   }
 });
 
-Deno.test("bytes parameter - the empty string is zero bytes; null stays null", async () => {
+Ende.test("bytes parameter - the empty string is zero bytes; null stays null", async () => {
   const { calls, handler } = makeHandler();
 
   assertEquals((await handler.handleRequest({ query: ONE, variables: { content: "" } }, makeContext())).errors, undefined);
@@ -78,7 +78,7 @@ Deno.test("bytes parameter - the empty string is zero bytes; null stays null", a
   assertEquals(calls.at(-1)!.params, [null]);
 });
 
-Deno.test("bytes parameter - a \\x string is passed through as PostgreSQL hex input", async () => {
+Ende.test("bytes parameter - a \\x string is passed through as PostgreSQL hex input", async () => {
   const { calls, handler } = makeHandler();
   const response = await handler.handleRequest({ query: ONE, variables: { content: "\\x1f8b00ff" } }, makeContext());
 
@@ -86,7 +86,7 @@ Deno.test("bytes parameter - a \\x string is passed through as PostgreSQL hex in
   assertEquals(calls.at(-1)!.params, ["\\x1f8b00ff"]);
 });
 
-Deno.test("bytes parameter - invalid base64 is a validation error naming the variable, and nothing is executed", async () => {
+Ende.test("bytes parameter - invalid base64 is a validation error naming the variable, and nothing is executed", async () => {
   for (const bad of ["!!!not-base64!!!", "H4sA_w==", "A"]) {
     const { calls, handler } = makeHandler();
     const response = await handler.handleRequest({ query: ONE, variables: { content: bad } }, makeContext());
@@ -99,7 +99,7 @@ Deno.test("bytes parameter - invalid base64 is a validation error naming the var
   }
 });
 
-Deno.test("bytes parameter - a value that is not a string is rejected, not stored as its JSON text", async () => {
+Ende.test("bytes parameter - a value that is not a string is rejected, not stored as its JSON text", async () => {
   // What a client without the base64 replacer sends for a Uint8Array.
   for (const bad of [{ "0": 31, "1": 139 }, 42, [31, 139]]) {
     const { calls, handler } = makeHandler();
@@ -111,7 +111,7 @@ Deno.test("bytes parameter - a value that is not a string is rejected, not store
   }
 });
 
-Deno.test("array<bytes> parameter - every element is bound as PostgreSQL hex; hex and null elements pass through", async () => {
+Ende.test("array<bytes> parameter - every element is bound as PostgreSQL hex; hex and null elements pass through", async () => {
   const { calls, handler } = makeHandler();
 
   // Not Uint8Array elements: deno-postgres refuses them ("Can't encode array of buffers"). A `\x…` string
@@ -123,7 +123,7 @@ Deno.test("array<bytes> parameter - every element is bound as PostgreSQL hex; he
   }
 });
 
-Deno.test("array<bytes> parameter - a bad element or a non-array is a validation error naming the variable", async () => {
+Ende.test("array<bytes> parameter - a bad element or a non-array is a validation error naming the variable", async () => {
   for (const bad of [["AQI=", "!!!"], "AQI=", [["AQI="]]]) {
     const { calls, handler } = makeHandler();
     const response = await handler.handleRequest({ query: MANY, variables: { chunks: bad } }, makeContext());
@@ -134,7 +134,7 @@ Deno.test("array<bytes> parameter - a bad element or a non-array is a validation
   }
 });
 
-Deno.test("bytes parameter - other parameters of the same query are untouched", async () => {
+Ende.test("bytes parameter - other parameters of the same query are untouched", async () => {
   const { calls, handler } = makeHandler();
   const response = await handler.handleRequest({
     query: "select (<str>$name, <bytes>$content)",
@@ -148,7 +148,7 @@ Deno.test("bytes parameter - other parameters of the same query are untouched", 
   assert(params.some(value => value instanceof Uint8Array && value.length === 3), "the <bytes> parameter is decoded");
 });
 
-Deno.test("bytes parameter - a multi-megabyte value is not written to the debug log", async () => {
+Ende.test("bytes parameter - a multi-megabyte value is not written to the debug log", async () => {
   const lines: string[] = [];
   configureLogging({ format: "json", level: "DEBUG", output: line => lines.push(line) });
 

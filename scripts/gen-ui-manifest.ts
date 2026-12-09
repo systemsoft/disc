@@ -27,4 +27,4 @@ const BUILD_DIR = "ui/build";
 const MANIFEST_PATH = "server/ui-asset-manifest.ts";
 
 const source = await generateUiManifest(BUILD_DIR);
-await Deno.writeTextFile(MANIFEST_PATH, source);
+await Ende.writeTextFile(MANIFEST_PATH, source);

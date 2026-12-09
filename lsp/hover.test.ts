@@ -5,7 +5,7 @@
  * Hover provider tests (#7411 + #655 — Phase 2)
  */
 
-import { assertEquals, assertExists, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertExists, assertStringIncludes } from "@ende/assert";
 import { provideHover } from "./hover.ts";
 import type { Position } from "./protocol.ts";
 
@@ -37,7 +37,7 @@ function findPos(haystack: string, needle: string): Position {
 // Hover on a known scalar type
 // =========================================================================
 
-Deno.test("provideHover - hovering 'str' returns the str scalar description", () => {
+Ende.test("provideHover - hovering 'str' returns the str scalar description", () => {
   const text = `module default {
   type User {
     required name: str;
@@ -51,7 +51,7 @@ Deno.test("provideHover - hovering 'str' returns the str scalar description", ()
   assertEquals(hover!.contents.kind, "markdown");
 });
 
-Deno.test("provideHover - hovering 'datetime' returns its description", () => {
+Ende.test("provideHover - hovering 'datetime' returns its description", () => {
   const text = `module default {
   type User {
     required createdAt: datetime;
@@ -67,7 +67,7 @@ Deno.test("provideHover - hovering 'datetime' returns its description", () => {
 // Hover on a user-defined type
 // =========================================================================
 
-Deno.test("provideHover - hovering a user-defined type name shows its summary", () => {
+Ende.test("provideHover - hovering a user-defined type name shows its summary", () => {
   const text = `module default {
   type User {
     required name: str;
@@ -101,7 +101,7 @@ Deno.test("provideHover - hovering a user-defined type name shows its summary", 
 // Hover on whitespace / unrelated text returns null
 // =========================================================================
 
-Deno.test("provideHover - hovering whitespace returns null", () => {
+Ende.test("provideHover - hovering whitespace returns null", () => {
   const text = `module default {
   type User {
     required name: str;
@@ -112,7 +112,7 @@ Deno.test("provideHover - hovering whitespace returns null", () => {
   assertEquals(hover, null);
 });
 
-Deno.test("provideHover - hovering an unknown token returns null", () => {
+Ende.test("provideHover - hovering an unknown token returns null", () => {
   const text = `module default {
   type User {
     required name: notARealType;
@@ -128,7 +128,7 @@ Deno.test("provideHover - hovering an unknown token returns null", () => {
 // Out-of-range positions are handled gracefully
 // =========================================================================
 
-Deno.test("provideHover - position past EOF returns null without throwing", () => {
+Ende.test("provideHover - position past EOF returns null without throwing", () => {
   const text = `module default {}`;
   const hover = provideHover(text, { line: 999, character: 999 });
   assertEquals(hover, null);

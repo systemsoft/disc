@@ -17,7 +17,7 @@
  *   cal::date_duration    -> PG interval
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 import * as Types from "../codegen/types.ts";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { DDLGenerator } from "../migration/ddl.ts";
@@ -78,7 +78,7 @@ const CAL_SDL = `
 
 const calSchema = createSchemaFromSDL(CAL_SDL);
 
-Deno.test("Compiler type mapping - schema has cal-typed properties", () => {
+Ende.test("Compiler type mapping - schema has cal-typed properties", () => {
   const eventType = calSchema.types.get("Event");
   assertEquals(eventType !== undefined, true);
 
@@ -90,38 +90,38 @@ Deno.test("Compiler type mapping - schema has cal-typed properties", () => {
   assertEquals(props.has("event_date_duration"), true);
 });
 
-Deno.test("Compiler type mapping - cal::local_date property has edgeqlType set", () => {
+Ende.test("Compiler type mapping - cal::local_date property has edgeqlType set", () => {
   const prop = calSchema.types.get("Event")!.properties.get("event_date")!;
   assertEquals(prop.edgeqlType, "cal::local_date");
 });
 
-Deno.test("Compiler type mapping - cal::local_time property has edgeqlType set", () => {
+Ende.test("Compiler type mapping - cal::local_time property has edgeqlType set", () => {
   const prop = calSchema.types.get("Event")!.properties.get("event_time")!;
   assertEquals(prop.edgeqlType, "cal::local_time");
 });
 
-Deno.test("Compiler type mapping - cal::local_datetime property has edgeqlType set", () => {
+Ende.test("Compiler type mapping - cal::local_datetime property has edgeqlType set", () => {
   const prop = calSchema.types.get("Event")!.properties.get(
     "event_datetime"
   )!;
   assertEquals(prop.edgeqlType, "cal::local_datetime");
 });
 
-Deno.test("Compiler type mapping - cal::relative_duration property has edgeqlType set", () => {
+Ende.test("Compiler type mapping - cal::relative_duration property has edgeqlType set", () => {
   const prop = calSchema.types.get("Event")!.properties.get(
     "event_rel_duration"
   )!;
   assertEquals(prop.edgeqlType, "cal::relative_duration");
 });
 
-Deno.test("Compiler type mapping - cal::date_duration property has edgeqlType set", () => {
+Ende.test("Compiler type mapping - cal::date_duration property has edgeqlType set", () => {
   const prop = calSchema.types.get("Event")!.properties.get(
     "event_date_duration"
   )!;
   assertEquals(prop.edgeqlType, "cal::date_duration");
 });
 
-Deno.test("Compiler type mapping - SELECT with cal-typed properties compiles to valid SQL", () => {
+Ende.test("Compiler type mapping - SELECT with cal-typed properties compiles to valid SQL", () => {
   const sql = compileWithSchema(
     calSchema,
     `
@@ -140,7 +140,7 @@ Deno.test("Compiler type mapping - SELECT with cal-typed properties compiles to 
   assertStringIncludes(sql, "'event_datetime'");
 });
 
-Deno.test("Compiler type mapping - SELECT with duration-typed properties compiles to valid SQL", () => {
+Ende.test("Compiler type mapping - SELECT with duration-typed properties compiles to valid SQL", () => {
   const sql = compileWithSchema(
     calSchema,
     `
@@ -159,7 +159,7 @@ Deno.test("Compiler type mapping - SELECT with duration-typed properties compile
 // 2. DDL generation
 // ============================================================
 
-Deno.test("DDL Generator - cal::local_date generates DATE column", () => {
+Ende.test("DDL Generator - cal::local_date generates DATE column", () => {
   const generator = new DDLGenerator();
   const operation: MigrationTypes.CreateTypeOperation = {
     kind: "CreateType",
@@ -183,7 +183,7 @@ Deno.test("DDL Generator - cal::local_date generates DATE column", () => {
   assertStringIncludes(createTable!, "DATE");
 });
 
-Deno.test("DDL Generator - cal::local_time generates TIME WITHOUT TIME ZONE column", () => {
+Ende.test("DDL Generator - cal::local_time generates TIME WITHOUT TIME ZONE column", () => {
   const generator = new DDLGenerator();
   const operation: MigrationTypes.CreateTypeOperation = {
     kind: "CreateType",
@@ -207,7 +207,7 @@ Deno.test("DDL Generator - cal::local_time generates TIME WITHOUT TIME ZONE colu
   assertStringIncludes(createTable!, "TIME WITHOUT TIME ZONE");
 });
 
-Deno.test("DDL Generator - cal::local_datetime generates TIMESTAMP WITHOUT TIME ZONE column", () => {
+Ende.test("DDL Generator - cal::local_datetime generates TIMESTAMP WITHOUT TIME ZONE column", () => {
   const generator = new DDLGenerator();
   const operation: MigrationTypes.CreateTypeOperation = {
     kind: "CreateType",
@@ -231,7 +231,7 @@ Deno.test("DDL Generator - cal::local_datetime generates TIMESTAMP WITHOUT TIME 
   assertStringIncludes(createTable!, "TIMESTAMP WITHOUT TIME ZONE");
 });
 
-Deno.test("DDL Generator - cal::relative_duration generates INTERVAL column", () => {
+Ende.test("DDL Generator - cal::relative_duration generates INTERVAL column", () => {
   const generator = new DDLGenerator();
   const operation: MigrationTypes.CreateTypeOperation = {
     kind: "CreateType",
@@ -255,7 +255,7 @@ Deno.test("DDL Generator - cal::relative_duration generates INTERVAL column", ()
   assertStringIncludes(createTable!, "INTERVAL");
 });
 
-Deno.test("DDL Generator - cal::date_duration generates INTERVAL column", () => {
+Ende.test("DDL Generator - cal::date_duration generates INTERVAL column", () => {
   const generator = new DDLGenerator();
   const operation: MigrationTypes.CreateTypeOperation = {
     kind: "CreateType",
@@ -279,7 +279,7 @@ Deno.test("DDL Generator - cal::date_duration generates INTERVAL column", () => 
   assertStringIncludes(createTable!, "INTERVAL");
 });
 
-Deno.test("DDL Generator - type with all five cal types generates correct columns", () => {
+Ende.test("DDL Generator - type with all five cal types generates correct columns", () => {
   const generator = new DDLGenerator();
   const operation: MigrationTypes.CreateTypeOperation = {
     kind: "CreateType",
@@ -344,77 +344,77 @@ Deno.test("DDL Generator - type with all five cal types generates correct column
 // ============================================================
 
 // A local datetime has no zone; a `Date` (an instant) would give it the reader's.
-Deno.test("Codegen - cal::local_datetime maps to string (required)", () => {
+Ende.test("Codegen - cal::local_datetime maps to string (required)", () => {
   assertEquals(
     Types.mapEdgeQLTypeToTypeScript("cal::local_datetime", true, false),
     "string"
   );
 });
 
-Deno.test("Codegen - cal::local_datetime maps to string | null (optional)", () => {
+Ende.test("Codegen - cal::local_datetime maps to string | null (optional)", () => {
   assertEquals(
     Types.mapEdgeQLTypeToTypeScript("cal::local_datetime", false, false),
     "string | null"
   );
 });
 
-Deno.test("Codegen - cal::local_date maps to string (required)", () => {
+Ende.test("Codegen - cal::local_date maps to string (required)", () => {
   assertEquals(
     Types.mapEdgeQLTypeToTypeScript("cal::local_date", true, false),
     "string"
   );
 });
 
-Deno.test("Codegen - cal::local_date maps to string | null (optional)", () => {
+Ende.test("Codegen - cal::local_date maps to string | null (optional)", () => {
   assertEquals(
     Types.mapEdgeQLTypeToTypeScript("cal::local_date", false, false),
     "string | null"
   );
 });
 
-Deno.test("Codegen - cal::local_time maps to string (required)", () => {
+Ende.test("Codegen - cal::local_time maps to string (required)", () => {
   assertEquals(
     Types.mapEdgeQLTypeToTypeScript("cal::local_time", true, false),
     "string"
   );
 });
 
-Deno.test("Codegen - cal::local_time maps to string[] (multi)", () => {
+Ende.test("Codegen - cal::local_time maps to string[] (multi)", () => {
   assertEquals(
     Types.mapEdgeQLTypeToTypeScript("cal::local_time", true, true),
     "string[]"
   );
 });
 
-Deno.test("Codegen - cal::relative_duration maps to string (required)", () => {
+Ende.test("Codegen - cal::relative_duration maps to string (required)", () => {
   assertEquals(
     Types.mapEdgeQLTypeToTypeScript("cal::relative_duration", true, false),
     "string"
   );
 });
 
-Deno.test("Codegen - cal::relative_duration maps to string[] (multi)", () => {
+Ende.test("Codegen - cal::relative_duration maps to string[] (multi)", () => {
   assertEquals(
     Types.mapEdgeQLTypeToTypeScript("cal::relative_duration", true, true),
     "string[]"
   );
 });
 
-Deno.test("Codegen - cal::date_duration maps to string (required)", () => {
+Ende.test("Codegen - cal::date_duration maps to string (required)", () => {
   assertEquals(
     Types.mapEdgeQLTypeToTypeScript("cal::date_duration", true, false),
     "string"
   );
 });
 
-Deno.test("Codegen - cal::date_duration maps to string | null (optional)", () => {
+Ende.test("Codegen - cal::date_duration maps to string | null (optional)", () => {
   assertEquals(
     Types.mapEdgeQLTypeToTypeScript("cal::date_duration", false, false),
     "string | null"
   );
 });
 
-Deno.test("Codegen - getTypeMapping returns mappings for all five cal types", () => {
+Ende.test("Codegen - getTypeMapping returns mappings for all five cal types", () => {
   const calTypes = [
     "cal::local_date",
     "cal::local_time",
@@ -438,35 +438,35 @@ Deno.test("Codegen - getTypeMapping returns mappings for all five cal types", ()
 // 4. Cast map
 // ============================================================
 
-Deno.test("Cast map - cal::local_date casts to <cal::local_date>", () => {
+Ende.test("Cast map - cal::local_date casts to <cal::local_date>", () => {
   assertEquals(
     Types.mapEdgeQLTypeToEdgeQLCast("cal::local_date"),
     "<cal::local_date>"
   );
 });
 
-Deno.test("Cast map - cal::local_time casts to <cal::local_time>", () => {
+Ende.test("Cast map - cal::local_time casts to <cal::local_time>", () => {
   assertEquals(
     Types.mapEdgeQLTypeToEdgeQLCast("cal::local_time"),
     "<cal::local_time>"
   );
 });
 
-Deno.test("Cast map - cal::local_datetime casts to <cal::local_datetime>", () => {
+Ende.test("Cast map - cal::local_datetime casts to <cal::local_datetime>", () => {
   assertEquals(
     Types.mapEdgeQLTypeToEdgeQLCast("cal::local_datetime"),
     "<cal::local_datetime>"
   );
 });
 
-Deno.test("Cast map - cal::relative_duration casts to <cal::relative_duration>", () => {
+Ende.test("Cast map - cal::relative_duration casts to <cal::relative_duration>", () => {
   assertEquals(
     Types.mapEdgeQLTypeToEdgeQLCast("cal::relative_duration"),
     "<cal::relative_duration>"
   );
 });
 
-Deno.test("Cast map - cal::date_duration casts to <cal::date_duration>", () => {
+Ende.test("Cast map - cal::date_duration casts to <cal::date_duration>", () => {
   assertEquals(
     Types.mapEdgeQLTypeToEdgeQLCast("cal::date_duration"),
     "<cal::date_duration>"
@@ -477,7 +477,7 @@ Deno.test("Cast map - cal::date_duration casts to <cal::date_duration>", () => {
 // 5. Schema validation
 // ============================================================
 
-Deno.test("Schema validation - cal::local_date is recognized as valid built-in type", () => {
+Ende.test("Schema validation - cal::local_date is recognized as valid built-in type", () => {
   const sdl = `type Meeting { required start_date: cal::local_date; }`;
   const parser = new SDLParser(sdl);
   const doc = parser.parse();
@@ -486,7 +486,7 @@ Deno.test("Schema validation - cal::local_date is recognized as valid built-in t
   assertEquals(result.ok, true);
 });
 
-Deno.test("Schema validation - cal::local_time is recognized as valid built-in type", () => {
+Ende.test("Schema validation - cal::local_time is recognized as valid built-in type", () => {
   const sdl = `type Meeting { required start_time: cal::local_time; }`;
   const parser = new SDLParser(sdl);
   const doc = parser.parse();
@@ -495,7 +495,7 @@ Deno.test("Schema validation - cal::local_time is recognized as valid built-in t
   assertEquals(result.ok, true);
 });
 
-Deno.test("Schema validation - cal::local_datetime is recognized as valid built-in type", () => {
+Ende.test("Schema validation - cal::local_datetime is recognized as valid built-in type", () => {
   const sdl = `type Meeting { required scheduled_at: cal::local_datetime; }`;
   const parser = new SDLParser(sdl);
   const doc = parser.parse();
@@ -504,7 +504,7 @@ Deno.test("Schema validation - cal::local_datetime is recognized as valid built-
   assertEquals(result.ok, true);
 });
 
-Deno.test("Schema validation - cal::relative_duration is recognized as valid built-in type", () => {
+Ende.test("Schema validation - cal::relative_duration is recognized as valid built-in type", () => {
   const sdl = `type Meeting { duration: cal::relative_duration; }`;
   const parser = new SDLParser(sdl);
   const doc = parser.parse();
@@ -513,7 +513,7 @@ Deno.test("Schema validation - cal::relative_duration is recognized as valid bui
   assertEquals(result.ok, true);
 });
 
-Deno.test("Schema validation - cal::date_duration is recognized as valid built-in type", () => {
+Ende.test("Schema validation - cal::date_duration is recognized as valid built-in type", () => {
   const sdl = `type Subscription { period: cal::date_duration; }`;
   const parser = new SDLParser(sdl);
   const doc = parser.parse();
@@ -522,7 +522,7 @@ Deno.test("Schema validation - cal::date_duration is recognized as valid built-i
   assertEquals(result.ok, true);
 });
 
-Deno.test("Schema validation - all five cal types in one type are valid", () => {
+Ende.test("Schema validation - all five cal types in one type are valid", () => {
   const sdl = `
     type CalendarEvent {
       required event_date: cal::local_date;
@@ -539,7 +539,7 @@ Deno.test("Schema validation - all five cal types in one type are valid", () => 
   assertEquals(result.ok, true);
 });
 
-Deno.test("Schema validation - min_value constraint allowed on cal::local_date", () => {
+Ende.test("Schema validation - min_value constraint allowed on cal::local_date", () => {
   const sdl = `
     type Booking {
       required check_in: cal::local_date {
@@ -554,7 +554,7 @@ Deno.test("Schema validation - min_value constraint allowed on cal::local_date",
   assertEquals(result.ok, true);
 });
 
-Deno.test("Schema validation - max_value constraint allowed on cal::local_datetime", () => {
+Ende.test("Schema validation - max_value constraint allowed on cal::local_datetime", () => {
   const sdl = `
     type Reservation {
       required deadline: cal::local_datetime {
@@ -573,7 +573,7 @@ Deno.test("Schema validation - max_value constraint allowed on cal::local_dateti
 // 6. SDL_TO_SQL_TYPE_MAP via sdlTypeToSqlType (schema-manager)
 // ============================================================
 
-Deno.test("sdlTypeToSqlType - cal::local_date maps to date", () => {
+Ende.test("sdlTypeToSqlType - cal::local_date maps to date", () => {
   const manager = new SchemaManager({ dryRun: true });
   const parseResult = manager.parseSDL(
     `type T { required d: cal::local_date; }`
@@ -587,7 +587,7 @@ Deno.test("sdlTypeToSqlType - cal::local_date maps to date", () => {
   assertEquals(prop.type, "date");
 });
 
-Deno.test("sdlTypeToSqlType - cal::local_time maps to time", () => {
+Ende.test("sdlTypeToSqlType - cal::local_time maps to time", () => {
   const manager = new SchemaManager({ dryRun: true });
   const parseResult = manager.parseSDL(
     `type T { required t: cal::local_time; }`
@@ -601,7 +601,7 @@ Deno.test("sdlTypeToSqlType - cal::local_time maps to time", () => {
   assertEquals(prop.type, "time");
 });
 
-Deno.test("sdlTypeToSqlType - cal::local_datetime maps to timestamp", () => {
+Ende.test("sdlTypeToSqlType - cal::local_datetime maps to timestamp", () => {
   const manager = new SchemaManager({ dryRun: true });
   const parseResult = manager.parseSDL(
     `type T { required dt: cal::local_datetime; }`
@@ -615,7 +615,7 @@ Deno.test("sdlTypeToSqlType - cal::local_datetime maps to timestamp", () => {
   assertEquals(prop.type, "timestamp");
 });
 
-Deno.test("sdlTypeToSqlType - cal::relative_duration maps to interval", () => {
+Ende.test("sdlTypeToSqlType - cal::relative_duration maps to interval", () => {
   const manager = new SchemaManager({ dryRun: true });
   const parseResult = manager.parseSDL(
     `type T { required rd: cal::relative_duration; }`
@@ -629,7 +629,7 @@ Deno.test("sdlTypeToSqlType - cal::relative_duration maps to interval", () => {
   assertEquals(prop.type, "interval");
 });
 
-Deno.test("sdlTypeToSqlType - cal::date_duration maps to interval", () => {
+Ende.test("sdlTypeToSqlType - cal::date_duration maps to interval", () => {
   const manager = new SchemaManager({ dryRun: true });
   const parseResult = manager.parseSDL(
     `type T { required dd: cal::date_duration; }`

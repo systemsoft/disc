@@ -5,7 +5,7 @@
  * Tests for EdgeQL Parser
  */
 
-import { assertEquals, assertThrows } from "@std/assert";
+import { assertEquals, assertThrows } from "@ende/assert";
 import { SyntaxError } from "../lib/errors.ts";
 import { EdgeQLAnalyzer } from "./analyzer.ts";
 import type { Expression, SelectQuery } from "./ast.ts";
@@ -13,7 +13,7 @@ import { EdgeQLLexer } from "./lexer.ts";
 import { EdgeQLParser } from "./parser.ts";
 import { TokenType } from "./tokens.ts";
 
-Deno.test("EdgeQL Parser - Simple SELECT", () => {
+Ende.test("EdgeQL Parser - Simple SELECT", () => {
   const source = `SELECT User`;
 
   const parser = new EdgeQLParser(source);
@@ -28,7 +28,7 @@ Deno.test("EdgeQL Parser - Simple SELECT", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - SELECT with Shape", () => {
+Ende.test("EdgeQL Parser - SELECT with Shape", () => {
   const source = `
     SELECT User {
       name,
@@ -47,7 +47,7 @@ Deno.test("EdgeQL Parser - SELECT with Shape", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - SELECT with Nested Shape", () => {
+Ende.test("EdgeQL Parser - SELECT with Nested Shape", () => {
   const source = `
     SELECT User {
       name,
@@ -69,7 +69,7 @@ Deno.test("EdgeQL Parser - SELECT with Nested Shape", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - link sub-shape with ORDER BY", () => {
+Ende.test("EdgeQL Parser - link sub-shape with ORDER BY", () => {
   const source = `
     SELECT User {
       name,
@@ -95,7 +95,7 @@ Deno.test("EdgeQL Parser - link sub-shape with ORDER BY", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - SELECT with FILTER", () => {
+Ende.test("EdgeQL Parser - SELECT with FILTER", () => {
   const source = `
     SELECT User {
       name,
@@ -116,7 +116,7 @@ Deno.test("EdgeQL Parser - SELECT with FILTER", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - SELECT with ORDER BY and LIMIT", () => {
+Ende.test("EdgeQL Parser - SELECT with ORDER BY and LIMIT", () => {
   const source = `
     SELECT User {
       name
@@ -136,7 +136,7 @@ Deno.test("EdgeQL Parser - SELECT with ORDER BY and LIMIT", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - Computed Properties", () => {
+Ende.test("EdgeQL Parser - Computed Properties", () => {
   const source = `
     SELECT User {
       name,
@@ -156,7 +156,7 @@ Deno.test("EdgeQL Parser - Computed Properties", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - INSERT Query", () => {
+Ende.test("EdgeQL Parser - INSERT Query", () => {
   const source = `
     INSERT User {
       name := "Ada",
@@ -174,7 +174,7 @@ Deno.test("EdgeQL Parser - INSERT Query", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - INSERT with UNLESS CONFLICT", () => {
+Ende.test("EdgeQL Parser - INSERT with UNLESS CONFLICT", () => {
   const source = `
     INSERT User {
       name := "Billie",
@@ -196,7 +196,7 @@ Deno.test("EdgeQL Parser - INSERT with UNLESS CONFLICT", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - UPDATE Query", () => {
+Ende.test("EdgeQL Parser - UPDATE Query", () => {
   const source = `
     UPDATE User
     FILTER .id = <uuid>$userId
@@ -217,7 +217,7 @@ Deno.test("EdgeQL Parser - UPDATE Query", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - UPDATE set := defaults operator", () => {
+Ende.test("EdgeQL Parser - UPDATE set := defaults operator", () => {
   const source = `
     UPDATE User
     SET {
@@ -236,7 +236,7 @@ Deno.test("EdgeQL Parser - UPDATE set := defaults operator", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - UPDATE set += operator", () => {
+Ende.test("EdgeQL Parser - UPDATE set += operator", () => {
   const source = `
     UPDATE Channel
     FILTER .id = <uuid>$id
@@ -256,7 +256,7 @@ Deno.test("EdgeQL Parser - UPDATE set += operator", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - UPDATE set -= operator", () => {
+Ende.test("EdgeQL Parser - UPDATE set -= operator", () => {
   const source = `
     UPDATE Channel
     FILTER .id = <uuid>$id
@@ -276,7 +276,7 @@ Deno.test("EdgeQL Parser - UPDATE set -= operator", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - INSERT shape element defaults to := operator", () => {
+Ende.test("EdgeQL Parser - INSERT shape element defaults to := operator", () => {
   const source = `
     INSERT User {
       name := <str>$n
@@ -294,7 +294,7 @@ Deno.test("EdgeQL Parser - INSERT shape element defaults to := operator", () => 
   }
 });
 
-Deno.test("EdgeQL Parser - DELETE Query", () => {
+Ende.test("EdgeQL Parser - DELETE Query", () => {
   const source = `
     DELETE User
     FILTER .email = "old@example.com"
@@ -310,7 +310,7 @@ Deno.test("EdgeQL Parser - DELETE Query", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - FOR Query", () => {
+Ende.test("EdgeQL Parser - FOR Query", () => {
   const source = `
     FOR name IN {"Ada", "Billie", "Cher"}
     UNION (
@@ -329,7 +329,7 @@ Deno.test("EdgeQL Parser - FOR Query", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - WITH Block", () => {
+Ende.test("EdgeQL Parser - WITH Block", () => {
   const source = `
     WITH
       active_users := (SELECT User FILTER .active = true),
@@ -348,7 +348,7 @@ Deno.test("EdgeQL Parser - WITH Block", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - Path Expressions", () => {
+Ende.test("EdgeQL Parser - Path Expressions", () => {
   const source = `
     SELECT User.posts.title
   `;
@@ -365,7 +365,7 @@ Deno.test("EdgeQL Parser - Path Expressions", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - Backward Links", () => {
+Ende.test("EdgeQL Parser - Backward Links", () => {
   const source = `
     SELECT Issue {
       title,
@@ -385,7 +385,7 @@ Deno.test("EdgeQL Parser - Backward Links", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - Type Cast", () => {
+Ende.test("EdgeQL Parser - Type Cast", () => {
   const source = `
     SELECT <str>42
   `;
@@ -400,7 +400,7 @@ Deno.test("EdgeQL Parser - Type Cast", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - Function Calls", () => {
+Ende.test("EdgeQL Parser - Function Calls", () => {
   const source = `
     SELECT count(User)
   `;
@@ -415,7 +415,7 @@ Deno.test("EdgeQL Parser - Function Calls", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - Set Operations", () => {
+Ende.test("EdgeQL Parser - Set Operations", () => {
   const source = `
     SELECT User FILTER .role = "admin"
     UNION
@@ -435,7 +435,7 @@ Deno.test("EdgeQL Parser - Set Operations", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - the right operand of a union may be any expression", () => {
+Ende.test("EdgeQL Parser - the right operand of a union may be any expression", () => {
   // The select of each operand: [left, right] of the union.
   const operands = (source: string): (SelectQuery | undefined)[] => {
     const ast = new EdgeQLParser(source).parse();
@@ -450,7 +450,7 @@ Deno.test("EdgeQL Parser - the right operand of a union may be any expression", 
   assertEquals([shaped?.expr.kind, shaped?.shape?.elements.length], ["TypeName", 1]);
 });
 
-Deno.test("EdgeQL Parser - Conditional Expression", () => {
+Ende.test("EdgeQL Parser - Conditional Expression", () => {
   const source = `
     SELECT User {
       name,
@@ -470,7 +470,7 @@ Deno.test("EdgeQL Parser - Conditional Expression", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - Complex Filter", () => {
+Ende.test("EdgeQL Parser - Complex Filter", () => {
   const source = `
     SELECT User
     FILTER .age >= 18 AND .email LIKE "%@example.com"
@@ -491,7 +491,7 @@ Deno.test("EdgeQL Parser - Complex Filter", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - Array and Set Literals", () => {
+Ende.test("EdgeQL Parser - Array and Set Literals", () => {
   const source = `
     SELECT {1, 2, 3}
   `;
@@ -505,7 +505,7 @@ Deno.test("EdgeQL Parser - Array and Set Literals", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - Tuple Expression", () => {
+Ende.test("EdgeQL Parser - Tuple Expression", () => {
   const source = `
     SELECT ("Ada", 25, true)
   `;
@@ -519,7 +519,7 @@ Deno.test("EdgeQL Parser - Tuple Expression", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - Named Tuple", () => {
+Ende.test("EdgeQL Parser - Named Tuple", () => {
   const source = `
     SELECT (name := "Ada", age := 25)
   `;
@@ -534,7 +534,7 @@ Deno.test("EdgeQL Parser - Named Tuple", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - DISTINCT", () => {
+Ende.test("EdgeQL Parser - DISTINCT", () => {
   const source = `
     SELECT DISTINCT User.name
   `;
@@ -548,7 +548,7 @@ Deno.test("EdgeQL Parser - DISTINCT", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - EXISTS", () => {
+Ende.test("EdgeQL Parser - EXISTS", () => {
   const source = `
     SELECT User
     FILTER EXISTS .posts
@@ -563,7 +563,7 @@ Deno.test("EdgeQL Parser - EXISTS", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - Syntax Error", () => {
+Ende.test("EdgeQL Parser - Syntax Error", () => {
   const source = `
     SELECT User {
       name
@@ -581,7 +581,7 @@ Deno.test("EdgeQL Parser - Syntax Error", () => {
   );
 });
 
-Deno.test("EdgeQL Parser - GROUP BY simple property", () => {
+Ende.test("EdgeQL Parser - GROUP BY simple property", () => {
   const source = `GROUP User BY .active`;
 
   const parser = new EdgeQLParser(source);
@@ -595,7 +595,7 @@ Deno.test("EdgeQL Parser - GROUP BY simple property", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - GROUP BY multiple expressions", () => {
+Ende.test("EdgeQL Parser - GROUP BY multiple expressions", () => {
   const source = `GROUP User BY .active, .age`;
 
   const parser = new EdgeQLParser(source);
@@ -607,7 +607,7 @@ Deno.test("EdgeQL Parser - GROUP BY multiple expressions", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - GROUP with USING binding", () => {
+Ende.test("EdgeQL Parser - GROUP with USING binding", () => {
   const source = `GROUP User USING dept := .department BY dept`;
 
   const parser = new EdgeQLParser(source);
@@ -622,7 +622,7 @@ Deno.test("EdgeQL Parser - GROUP with USING binding", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - GROUP BY with FILTER (HAVING)", () => {
+Ende.test("EdgeQL Parser - GROUP BY with FILTER (HAVING)", () => {
   const source = `GROUP User BY .department FILTER count(User) > 2`;
 
   const parser = new EdgeQLParser(source);
@@ -652,7 +652,7 @@ Deno.test("EdgeQL Parser - GROUP BY with FILTER (HAVING)", () => {
 // Window Function Parsing
 // =========================================================================
 
-Deno.test("EdgeQL Parser - Window function: row_number() OVER (PARTITION BY ... ORDER BY ...)", () => {
+Ende.test("EdgeQL Parser - Window function: row_number() OVER (PARTITION BY ... ORDER BY ...)", () => {
   const source = `
     SELECT User {
       name,
@@ -682,7 +682,7 @@ Deno.test("EdgeQL Parser - Window function: row_number() OVER (PARTITION BY ... 
   }
 });
 
-Deno.test("EdgeQL Parser - Aggregate as window: sum(.salary) OVER (PARTITION BY .department)", () => {
+Ende.test("EdgeQL Parser - Aggregate as window: sum(.salary) OVER (PARTITION BY .department)", () => {
   const source = `
     SELECT User {
       name,
@@ -708,7 +708,7 @@ Deno.test("EdgeQL Parser - Aggregate as window: sum(.salary) OVER (PARTITION BY 
   }
 });
 
-Deno.test("EdgeQL Parser - Window function with frame spec", () => {
+Ende.test("EdgeQL Parser - Window function with frame spec", () => {
   const source = `
     SELECT User {
       name,
@@ -739,7 +739,7 @@ Deno.test("EdgeQL Parser - Window function with frame spec", () => {
   }
 });
 
-Deno.test("EdgeQL Analyzer - Type Checking", () => {
+Ende.test("EdgeQL Analyzer - Type Checking", () => {
   const source = `
     SELECT User {
       name,
@@ -758,7 +758,7 @@ Deno.test("EdgeQL Analyzer - Type Checking", () => {
   assertEquals(Array.isArray(errors), true);
 });
 
-Deno.test("frame exclusion parsing - EXCLUDE CURRENT ROW", () => {
+Ende.test("frame exclusion parsing - EXCLUDE CURRENT ROW", () => {
   const source = `
     SELECT User {
       name,
@@ -787,7 +787,7 @@ Deno.test("frame exclusion parsing - EXCLUDE CURRENT ROW", () => {
   }
 });
 
-Deno.test("frame exclusion parsing - EXCLUDE GROUP", () => {
+Ende.test("frame exclusion parsing - EXCLUDE GROUP", () => {
   const source = `
     SELECT User {
       name,
@@ -810,7 +810,7 @@ Deno.test("frame exclusion parsing - EXCLUDE GROUP", () => {
   }
 });
 
-Deno.test("frame exclusion parsing - EXCLUDE TIES", () => {
+Ende.test("frame exclusion parsing - EXCLUDE TIES", () => {
   const source = `
     SELECT User {
       name,
@@ -833,7 +833,7 @@ Deno.test("frame exclusion parsing - EXCLUDE TIES", () => {
   }
 });
 
-Deno.test("frame exclusion parsing - EXCLUDE NO OTHERS", () => {
+Ende.test("frame exclusion parsing - EXCLUDE NO OTHERS", () => {
   const source = `
     SELECT User {
       name,
@@ -860,7 +860,7 @@ Deno.test("frame exclusion parsing - EXCLUDE NO OTHERS", () => {
 // Recursive CTE Parsing
 // =========================================================================
 
-Deno.test("EdgeQL Parser - WITH RECURSIVE binding", () => {
+Ende.test("EdgeQL Parser - WITH RECURSIVE binding", () => {
   const source = `WITH RECURSIVE nums := (SELECT User) SELECT nums`;
 
   const parser = new EdgeQLParser(source);
@@ -875,7 +875,7 @@ Deno.test("EdgeQL Parser - WITH RECURSIVE binding", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - WITH non-recursive default", () => {
+Ende.test("EdgeQL Parser - WITH non-recursive default", () => {
   const source = `WITH active := (SELECT User) SELECT active`;
 
   const parser = new EdgeQLParser(source);
@@ -890,7 +890,7 @@ Deno.test("EdgeQL Parser - WITH non-recursive default", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - WITH mixed recursive and non-recursive", () => {
+Ende.test("EdgeQL Parser - WITH mixed recursive and non-recursive", () => {
   const source = `
     WITH
       RECURSIVE tree := (SELECT User),
@@ -914,7 +914,7 @@ Deno.test("EdgeQL Parser - WITH mixed recursive and non-recursive", () => {
 // Error recovery (P2-06): parseWithRecovery() collects every error and skips
 // to the next plausible statement boundary instead of throwing on the first.
 
-Deno.test("EdgeQL Parser - parseWithRecovery: clean source has zero errors", () => {
+Ende.test("EdgeQL Parser - parseWithRecovery: clean source has zero errors", () => {
   const source = `SELECT User; SELECT Post`;
 
   const { queries, errors } = new EdgeQLParser(source).parseWithRecovery();
@@ -923,7 +923,7 @@ Deno.test("EdgeQL Parser - parseWithRecovery: clean source has zero errors", () 
   assertEquals(queries.length, 2);
 });
 
-Deno.test("EdgeQL Parser - parseWithRecovery: collects multiple errors in one pass", () => {
+Ende.test("EdgeQL Parser - parseWithRecovery: collects multiple errors in one pass", () => {
   // Three statements: bad / good / bad. The first and third use lex-valid
   // tokens that don't form a valid query (top-level WHERE, INSERT-without-
   // type), so the parser errors but the lexer doesn't throw. Recovery
@@ -939,7 +939,7 @@ Deno.test("EdgeQL Parser - parseWithRecovery: collects multiple errors in one pa
   assertEquals(errors.length >= 2, true);
 });
 
-Deno.test("EdgeQL Parser - parseWithRecovery: never throws on grammar-malformed input", () => {
+Ende.test("EdgeQL Parser - parseWithRecovery: never throws on grammar-malformed input", () => {
   // Lex-valid but parse-invalid sources. Lexer-level recovery is out of
   // scope for P2-06 — the lexer throws on stray punctuation, and that's
   // a separate concern handled by callers wrapping the constructor.
@@ -961,7 +961,7 @@ Deno.test("EdgeQL Parser - parseWithRecovery: never throws on grammar-malformed 
   }
 });
 
-Deno.test("EdgeQL Parser - parseWithRecovery: recovers across malformed → good", () => {
+Ende.test("EdgeQL Parser - parseWithRecovery: recovers across malformed → good", () => {
   // The first statement is bogus; recovery should land on `SELECT Post`
   // and produce a clean query for it.
   const source = `WHERE wat; SELECT Post`;
@@ -973,7 +973,7 @@ Deno.test("EdgeQL Parser - parseWithRecovery: recovers across malformed → good
   assertEquals(queries[0].kind, "SelectQuery");
 });
 
-Deno.test("EdgeQL Parser - parse() still throws on first error (backward compat)", () => {
+Ende.test("EdgeQL Parser - parse() still throws on first error (backward compat)", () => {
   assertThrows(
     () => new EdgeQLParser("SELECT @@@").parse(),
     SyntaxError
@@ -982,7 +982,7 @@ Deno.test("EdgeQL Parser - parse() still throws on first error (backward compat)
 
 // --- Gap #1: { * } splat shape ---
 
-Deno.test("EdgeQL Parser - SELECT with { * } splat shape", () => {
+Ende.test("EdgeQL Parser - SELECT with { * } splat shape", () => {
   const ast = new EdgeQLParser("SELECT User { * }").parse();
   assertEquals(ast.kind, "SelectQuery");
   if (ast.kind === "SelectQuery") {
@@ -992,7 +992,7 @@ Deno.test("EdgeQL Parser - SELECT with { * } splat shape", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - { * } splat coexists with FILTER and ORDER BY", () => {
+Ende.test("EdgeQL Parser - { * } splat coexists with FILTER and ORDER BY", () => {
   const ast = new EdgeQLParser(
     "SELECT User { * } FILTER .active = true ORDER BY .name"
   )
@@ -1007,7 +1007,7 @@ Deno.test("EdgeQL Parser - { * } splat coexists with FILTER and ORDER BY", () =>
 
 // --- Gap #2: LIMIT and OFFSET together (in either order) ---
 
-Deno.test("EdgeQL Parser - SELECT with LIMIT then OFFSET", () => {
+Ende.test("EdgeQL Parser - SELECT with LIMIT then OFFSET", () => {
   const ast = new EdgeQLParser(
     "SELECT User { id } LIMIT 10 OFFSET 20"
   )
@@ -1019,7 +1019,7 @@ Deno.test("EdgeQL Parser - SELECT with LIMIT then OFFSET", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - SELECT with OFFSET then LIMIT", () => {
+Ende.test("EdgeQL Parser - SELECT with OFFSET then LIMIT", () => {
   const ast = new EdgeQLParser(
     "SELECT User { id } OFFSET 20 LIMIT 10"
   )
@@ -1033,7 +1033,7 @@ Deno.test("EdgeQL Parser - SELECT with OFFSET then LIMIT", () => {
 
 // --- Gap #3: multi-key ORDER BY with `then` ---
 
-Deno.test("EdgeQL Parser - ORDER BY with multiple keys joined by THEN", () => {
+Ende.test("EdgeQL Parser - ORDER BY with multiple keys joined by THEN", () => {
   const ast = new EdgeQLParser(
     "SELECT User { id } ORDER BY .createdAt DESC THEN .name"
   )
@@ -1046,7 +1046,7 @@ Deno.test("EdgeQL Parser - ORDER BY with multiple keys joined by THEN", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - ORDER BY with three keys via THEN", () => {
+Ende.test("EdgeQL Parser - ORDER BY with three keys via THEN", () => {
   const ast = new EdgeQLParser(
     "SELECT User { id } ORDER BY .a THEN .b DESC THEN .c"
   )
@@ -1059,7 +1059,7 @@ Deno.test("EdgeQL Parser - ORDER BY with three keys via THEN", () => {
 
 // --- Gap #4: <array<T>> nested generic types in casts ---
 
-Deno.test("EdgeQL Parser - cast with <array<str>> nested generic type", () => {
+Ende.test("EdgeQL Parser - cast with <array<str>> nested generic type", () => {
   const ast = new EdgeQLParser(
     "SELECT User { id } FILTER .name IN array_unpack(<array<str>>$names)"
   )
@@ -1067,7 +1067,7 @@ Deno.test("EdgeQL Parser - cast with <array<str>> nested generic type", () => {
   assertEquals(ast.kind, "SelectQuery");
 });
 
-Deno.test("EdgeQL Parser - parseTypeName captures subtypes on <array<int64>>", () => {
+Ende.test("EdgeQL Parser - parseTypeName captures subtypes on <array<int64>>", () => {
   // The shape we care about: TypeName for "array" with one subtype "int64".
   // Use a bare cast so we can inspect the AST shape directly.
   const ast = new EdgeQLParser(
@@ -1084,7 +1084,7 @@ Deno.test("EdgeQL Parser - parseTypeName captures subtypes on <array<int64>>", (
 
 // --- Named-tuple casts: <tuple<name: str, url: str>> ---
 
-Deno.test("EdgeQL Parser - named-tuple cast parses and captures field names", () => {
+Ende.test("EdgeQL Parser - named-tuple cast parses and captures field names", () => {
   const ast = new EdgeQLParser(
     "SELECT <tuple<name: str, url: str>>$c"
   )
@@ -1102,7 +1102,7 @@ Deno.test("EdgeQL Parser - named-tuple cast parses and captures field names", ()
 
 // `when` is a keyword (CASE WHEN) but still a valid tuple field name, bare
 // or backtick-quoted, as it already is in named tuple literals and paths.
-Deno.test("EdgeQL Parser - named-tuple cast accepts `when` as a field name", () => {
+Ende.test("EdgeQL Parser - named-tuple cast accepts `when` as a field name", () => {
   for (const field of ["when", "`when`"]) {
     const ast = new EdgeQLParser(`SELECT <tuple<n: int64, ${field}: datetime>>$c`).parse();
     assertEquals(ast.kind, "SelectQuery");
@@ -1115,7 +1115,7 @@ Deno.test("EdgeQL Parser - named-tuple cast accepts `when` as a field name", () 
   }
 });
 
-Deno.test("EdgeQL Parser - positional tuple cast still parses without field names", () => {
+Ende.test("EdgeQL Parser - positional tuple cast still parses without field names", () => {
   const ast = new EdgeQLParser(
     "SELECT <tuple<str, int64>>$c"
   )
@@ -1128,7 +1128,7 @@ Deno.test("EdgeQL Parser - positional tuple cast still parses without field name
   }
 });
 
-Deno.test("EdgeQL Parser - array of named tuple cast parses", () => {
+Ende.test("EdgeQL Parser - array of named tuple cast parses", () => {
   const ast = new EdgeQLParser(
     "SELECT <array<tuple<title: str, url: str>>>$links"
   )
@@ -1146,7 +1146,7 @@ Deno.test("EdgeQL Parser - array of named tuple cast parses", () => {
 // A nested `(select …)` must not change how the enclosing select's operand is
 // parsed: the shape after `select (insert … { link := (select …) })` belongs
 // to the outer select, exactly as it does without the nested select.
-Deno.test("EdgeQL Parser - shape after a mutation operand stays on the select when the mutation nests a select", () => {
+Ende.test("EdgeQL Parser - shape after a mutation operand stays on the select when the mutation nests a select", () => {
   const plain = new EdgeQLParser("select (insert GitRef { name := <str>$n }) { id }").parse();
   const nested = new EdgeQLParser(
     "select (insert GitRef { program := (select Program filter .id = <uuid>$p), name := <str>$n }) { id }"
@@ -1165,7 +1165,7 @@ Deno.test("EdgeQL Parser - shape after a mutation operand stays on the select wh
 // The link properties a mutation operand sets on a target
 // (`(select …) { @rank := 1 }`) are the target's shape, not dropped (`+=`)
 // or a syntax error (a set of targets) because the select keeps its shape.
-Deno.test("EdgeQL Parser - a mutation operand keeps the shapes of its assignments' values", () => {
+Ende.test("EdgeQL Parser - a mutation operand keeps the shapes of its assignments' values", () => {
   for (
     const edgeql of [
       "select (update Cart set { items += (select Item filter .name = 'a') { @rank := 1 } }) { id }",
@@ -1183,7 +1183,7 @@ Deno.test("EdgeQL Parser - a mutation operand keeps the shapes of its assignment
   }
 });
 
-Deno.test("EdgeQL Parser - a nested select still parses its own shape and trailing clauses", () => {
+Ende.test("EdgeQL Parser - a nested select still parses its own shape and trailing clauses", () => {
   const ast = new EdgeQLParser("select (select User { name } filter .name = 'a') { name } limit 1").parse();
 
   assertEquals(ast.kind, "SelectQuery");
@@ -1211,14 +1211,14 @@ function castOperand(source: string): { cast: string; operand: Expression; } {
   return { cast: expr.type.name.parts.join("::"), operand: expr.expr };
 }
 
-Deno.test("EdgeQL Parser - cast precedence: <str>x['k'] casts the subscript", () => {
+Ende.test("EdgeQL Parser - cast precedence: <str>x['k'] casts the subscript", () => {
   const { cast, operand } = castOperand("<str>x['k']");
 
   assertEquals(cast, "str");
   assertEquals(operand.kind, "IndexExpression");
 });
 
-Deno.test("EdgeQL Parser - cast precedence: <array<str>>x['k'] casts the subscript", () => {
+Ende.test("EdgeQL Parser - cast precedence: <array<str>>x['k'] casts the subscript", () => {
   const expr = new EdgeQLParser("<array<str>>x['k']").parseExpressionOnly();
 
   assertEquals(expr.kind, "TypeCast");
@@ -1228,13 +1228,13 @@ Deno.test("EdgeQL Parser - cast precedence: <array<str>>x['k'] casts the subscri
   }
 });
 
-Deno.test("EdgeQL Parser - cast precedence: <str>f(x) casts the call", () => {
+Ende.test("EdgeQL Parser - cast precedence: <str>f(x) casts the call", () => {
   const { operand } = castOperand("<str>json_get(x, 'k')");
 
   assertEquals(operand.kind, "FunctionCall");
 });
 
-Deno.test("EdgeQL Parser - cast precedence: <str>a.b and <str>.a.b cast the path", () => {
+Ende.test("EdgeQL Parser - cast precedence: <str>a.b and <str>.a.b cast the path", () => {
   for (const source of ["<str>a.b", "<str>.a.b"]) {
     const { operand } = castOperand(source);
 
@@ -1245,7 +1245,7 @@ Deno.test("EdgeQL Parser - cast precedence: <str>a.b and <str>.a.b cast the path
   }
 });
 
-Deno.test("EdgeQL Parser - cast precedence: a cast does not swallow a binary operator", () => {
+Ende.test("EdgeQL Parser - cast precedence: a cast does not swallow a binary operator", () => {
   const expr = new EdgeQLParser("<str>x ++ 'a'").parseExpressionOnly();
 
   assertEquals(expr.kind, "BinaryOp");
@@ -1256,7 +1256,7 @@ Deno.test("EdgeQL Parser - cast precedence: a cast does not swallow a binary ope
   }
 });
 
-Deno.test("EdgeQL Parser - cast precedence: comparison and arithmetic stay outside the cast", () => {
+Ende.test("EdgeQL Parser - cast precedence: comparison and arithmetic stay outside the cast", () => {
   const comparison = new EdgeQLParser("<int64>x['n'] + 1 = <int64>$y").parseExpressionOnly();
 
   assertEquals(comparison.kind, "BinaryOp");
@@ -1267,7 +1267,7 @@ Deno.test("EdgeQL Parser - cast precedence: comparison and arithmetic stay outsi
   }
 });
 
-Deno.test("EdgeQL Parser - cast precedence: chained casts nest right to left", () => {
+Ende.test("EdgeQL Parser - cast precedence: chained casts nest right to left", () => {
   const { cast, operand } = castOperand("<Program><uuid>item['p']");
 
   assertEquals(cast, "Program");
@@ -1277,7 +1277,7 @@ Deno.test("EdgeQL Parser - cast precedence: chained casts nest right to left", (
   }
 });
 
-Deno.test("EdgeQL Parser - cast precedence: a parenthesized cast can still be subscripted", () => {
+Ende.test("EdgeQL Parser - cast precedence: a parenthesized cast can still be subscripted", () => {
   const expr = new EdgeQLParser("(<json>$x)['a']").parseExpressionOnly();
 
   assertEquals(expr.kind, "IndexExpression");
@@ -1286,7 +1286,7 @@ Deno.test("EdgeQL Parser - cast precedence: a parenthesized cast can still be su
   }
 });
 
-Deno.test("EdgeQL Parser - cast precedence: a shape after a cast operand stays on the select", () => {
+Ende.test("EdgeQL Parser - cast precedence: a shape after a cast operand stays on the select", () => {
   const ast = new EdgeQLParser("select User { name } filter .id = <uuid>$id").parse();
 
   assertEquals(ast.kind, "SelectQuery");
@@ -1297,7 +1297,7 @@ Deno.test("EdgeQL Parser - cast precedence: a shape after a cast operand stays o
 
 // --- Function arguments with select clauses: count(X filter …) ---
 
-Deno.test("EdgeQL Parser - a function argument can carry filter / order by / limit", () => {
+Ende.test("EdgeQL Parser - a function argument can carry filter / order by / limit", () => {
   const expr = new EdgeQLParser("count(User filter .active order by .name limit 5)").parseExpressionOnly();
 
   assertEquals(expr.kind, "FunctionCall");
@@ -1314,7 +1314,7 @@ Deno.test("EdgeQL Parser - a function argument can carry filter / order by / lim
   }
 });
 
-Deno.test("EdgeQL Parser - a filtered function argument is followed by more arguments", () => {
+Ende.test("EdgeQL Parser - a filtered function argument is followed by more arguments", () => {
   const expr = new EdgeQLParser("f(User filter .active, 2)").parseExpressionOnly();
 
   assertEquals(expr.kind, "FunctionCall");
@@ -1325,7 +1325,7 @@ Deno.test("EdgeQL Parser - a filtered function argument is followed by more argu
 
 // --- Cardinality casts: <optional T>$x / <required T>$x ---
 
-Deno.test("EdgeQL Parser - <optional str>$x is a str cast marked optional", () => {
+Ende.test("EdgeQL Parser - <optional str>$x is a str cast marked optional", () => {
   const expr = new EdgeQLParser("<optional str>$x").parseExpressionOnly();
 
   assertEquals(expr.kind, "TypeCast");
@@ -1336,7 +1336,7 @@ Deno.test("EdgeQL Parser - <optional str>$x is a str cast marked optional", () =
   }
 });
 
-Deno.test("EdgeQL Parser - <required T> and generic optional casts parse", () => {
+Ende.test("EdgeQL Parser - <required T> and generic optional casts parse", () => {
   const required = new EdgeQLParser("<required int64>$n").parseExpressionOnly();
   assertEquals(required.kind === "TypeCast" && required.cardinality?.required, true);
 
@@ -1369,7 +1369,7 @@ function grouping(expr: Expression): string {
   }
 }
 
-Deno.test("EdgeQL Parser - a cast applies to a prefix-operator operand", () => {
+Ende.test("EdgeQL Parser - a cast applies to a prefix-operator operand", () => {
   const cases: [string, string][] = [
     ["<int64>-7", "(<int64>(- 7))"],
     ["<decimal>-7.5", "(<decimal>(- 7.5))"],
@@ -1385,7 +1385,7 @@ Deno.test("EdgeQL Parser - a cast applies to a prefix-operator operand", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - a cast over a prefix operator binds tighter than a binary operator", () => {
+Ende.test("EdgeQL Parser - a cast over a prefix operator binds tighter than a binary operator", () => {
   const cases: [string, string][] = [
     // The prefix operator's own precedence decides how far its operand
     // reaches; the cast then applies to that, as in Gel's grammar.
@@ -1407,7 +1407,7 @@ Deno.test("EdgeQL Parser - a cast over a prefix operator binds tighter than a bi
 
 // --- Numeric literal suffixes: 10n is a bigint, 1.5n a decimal ---
 
-Deno.test("EdgeQL Lexer - n-suffixed numbers are bigint and decimal tokens", () => {
+Ende.test("EdgeQL Lexer - n-suffixed numbers are bigint and decimal tokens", () => {
   const tokens = (source: string): [string, string][] => new EdgeQLLexer(source).tokenize().filter(t => t.type !== TokenType.EOF).map(t => [t.type, t.value]);
 
   assertEquals(tokens("10n"), [[TokenType.BIGINT, "10"]]);
@@ -1420,7 +1420,7 @@ Deno.test("EdgeQL Lexer - n-suffixed numbers are bigint and decimal tokens", () 
   assertEquals(tokens("1.5"), [[TokenType.FLOAT, "1.5"]]);
 });
 
-Deno.test("EdgeQL Parser - bigint and decimal literals keep their digits as text", () => {
+Ende.test("EdgeQL Parser - bigint and decimal literals keep their digits as text", () => {
   const cases: [string, Expression][] = [
     ["10n", { kind: "Literal", type: "bigint", value: "10" }],
     ["12345678901234567890n", { kind: "Literal", type: "bigint", value: "12345678901234567890" }],
@@ -1433,14 +1433,14 @@ Deno.test("EdgeQL Parser - bigint and decimal literals keep their digits as text
   }
 });
 
-Deno.test("EdgeQL Parser - a path from a name is rooted there, a relative path is not", () => {
+Ende.test("EdgeQL Parser - a path from a name is rooted there, a relative path is not", () => {
   const rooted = new EdgeQLParser("User.posts.title").parseExpressionOnly();
   assertEquals(rooted.kind === "Path" && [rooted.rooted, rooted.steps.map(step => step.name)], [true, ["User", "posts", "title"]]);
   const relative = new EdgeQLParser(".posts.title").parseExpressionOnly();
   assertEquals(relative.kind === "Path" && [relative.rooted, relative.steps.map(step => step.name)], [undefined, ["posts", "title"]]);
 });
 
-Deno.test("EdgeQL Parser - a backlink from a name keeps the name as the path's root", () => {
+Ende.test("EdgeQL Parser - a backlink from a name keeps the name as the path's root", () => {
   const path = new EdgeQLParser("User.<author[is Post].title").parseExpressionOnly();
   assertEquals(path.kind, "Path");
   if (path.kind === "Path") {
@@ -1449,7 +1449,7 @@ Deno.test("EdgeQL Parser - a backlink from a name keeps the name as the path's r
   }
 });
 
-Deno.test("EdgeQL Parser - path steps record where they are", () => {
+Ende.test("EdgeQL Parser - path steps record where they are", () => {
   const path = new EdgeQLParser("User\n  .posts.<author[is Post]").parseExpressionOnly();
   assertEquals(path.kind, "Path");
   if (path.kind === "Path") {
@@ -1457,7 +1457,7 @@ Deno.test("EdgeQL Parser - path steps record where they are", () => {
   }
 });
 
-Deno.test("EdgeQL Parser - a for body may be any expression", () => {
+Ende.test("EdgeQL Parser - a for body may be any expression", () => {
   const bare = new EdgeQLParser("for x in User union x.name").parse();
   assertEquals(bare.kind === "ForQuery" && bare.body.kind === "SelectQuery" && bare.body.expr.kind, "Path");
 
@@ -1471,7 +1471,7 @@ Deno.test("EdgeQL Parser - a for body may be any expression", () => {
   assertEquals(statement.kind === "ForQuery" && statement.body.kind, "InsertQuery");
 });
 
-Deno.test("EdgeQL Parser - a shaped computed path takes a filter and an order by", () => {
+Ende.test("EdgeQL Parser - a shaped computed path takes a filter and an order by", () => {
   const ast = new EdgeQLParser("select Person { r := .<manager[is Person] { name } filter .name != '' order by .name desc }").parse();
   assertEquals(ast.kind, "SelectQuery");
   if (ast.kind === "SelectQuery") {
@@ -1482,7 +1482,7 @@ Deno.test("EdgeQL Parser - a shaped computed path takes a filter and an order by
   }
 });
 
-Deno.test("EdgeQL Parser - a named select expression is a with binding the select reads", () => {
+Ende.test("EdgeQL Parser - a named select expression is a with binding the select reads", () => {
   const ast = new EdgeQLParser("select u := User { name } filter u.name = 'a' order by u.name").parse();
   assertEquals(ast.kind, "WithBlock");
   if (ast.kind === "WithBlock") {
@@ -1498,7 +1498,7 @@ Deno.test("EdgeQL Parser - a named select expression is a with binding the selec
   }
 });
 
-Deno.test("EdgeQL Parser - a named select expression: scalars, distinct, subqueries and an enclosing with", () => {
+Ende.test("EdgeQL Parser - a named select expression: scalars, distinct, subqueries and an enclosing with", () => {
   const scalar = new EdgeQLParser("select n := 1 + 1").parse();
   assertEquals(scalar.kind === "WithBlock" && scalar.bindings[0].value.kind, "BinaryOp");
   assertEquals(scalar.kind === "WithBlock" && scalar.body.kind === "SelectQuery" && scalar.body.expr.kind, "Identifier");
@@ -1518,7 +1518,7 @@ Deno.test("EdgeQL Parser - a named select expression: scalars, distinct, subquer
 // Gel's set operators join expressions wherever one stands alone: a bare
 // expression (a schema computed's), a parenthesized one, a call's argument,
 // a shape element's value. `intersect` binds tighter than `union`.
-Deno.test("Parser - union, except and intersect in expression position", () => {
+Ende.test("Parser - union, except and intersect in expression position", () => {
   const union = new EdgeQLParser(".a union .b").parseExpressionOnly();
   assertEquals(union.kind === "BinaryOp" ? union.op : union.kind, "UNION");
   const mixed = new EdgeQLParser("{1, 2} union {3} intersect {3}").parseExpressionOnly();
@@ -1530,7 +1530,7 @@ Deno.test("Parser - union, except and intersect in expression position", () => {
   }
 });
 
-Deno.test("Parser - ^ is a power: tighter than unary minus, right-associative, over a negated exponent", () => {
+Ende.test("Parser - ^ is a power: tighter than unary minus, right-associative, over a negated exponent", () => {
   const render = (expr: Expression): string =>
     expr.kind === "BinaryOp" ?
       `(${render(expr.left)} ${expr.op} ${render(expr.right)})` :
@@ -1545,7 +1545,7 @@ Deno.test("Parser - ^ is a power: tighter than unary minus, right-associative, o
   assertEquals(render(new EdgeQLParser("2 ^ -1").parseExpressionOnly()), "(2 ^ (-1))");
 });
 
-Deno.test("Parser - not like and not ilike", () => {
+Ende.test("Parser - not like and not ilike", () => {
   const notLike = new EdgeQLParser("'abc' not like 'a%'").parseExpressionOnly();
   assertEquals(notLike.kind === "BinaryOp" ? notLike.op : notLike.kind, "NOT LIKE");
   const notIlike = new EdgeQLParser("'abc' not ilike 'A%' and true").parseExpressionOnly();
@@ -1556,7 +1556,7 @@ Deno.test("Parser - not like and not ilike", () => {
   assertEquals(new EdgeQLParser("not 'a' like 'b'").parseExpressionOnly().kind, "UnaryOp");
 });
 
-Deno.test("Parser - a path off a parenthesized select is the path from its objects", () => {
+Ende.test("Parser - a path off a parenthesized select is the path from its objects", () => {
   const expr = new EdgeQLParser("(select .teams order by .name limit 1).name.first").parseExpressionOnly();
   assertEquals(expr.kind, "Subquery");
   const block = expr.kind === "Subquery" && expr.query.kind === "WithBlock" ? expr.query : undefined;
@@ -1565,6 +1565,6 @@ Deno.test("Parser - a path off a parenthesized select is the path from its objec
   assertEquals(body?.kind === "Path" ? body.steps.map(step => step.name) : body, ["__path_root__", "name", "first"]);
 });
 
-Deno.test("Parser - `**` is not an EdgeQL operator; exponentiation is `^`", () => {
+Ende.test("Parser - `**` is not an EdgeQL operator; exponentiation is `^`", () => {
   assertThrows(() => new EdgeQLParser("select 2 ** 10").parse(), SyntaxError, "use '^' for exponentiation");
 });

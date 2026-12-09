@@ -34,7 +34,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import type { ConnectionPool } from "../lib/connection-pool.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
@@ -284,7 +284,7 @@ async function column(pool: ConnectionPool, sql: string): Promise<unknown[]> {
   return (await pool.query(sql)).rows.map(row => Object.values(row)[0]);
 }
 
-Deno.test({
+Ende.test({
   name: "PG access policy reads: the top-level select is filtered (baseline)",
   ignore: !RUN_PG,
   fn: () =>
@@ -294,7 +294,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy reads: a with binding holds only the objects the policy shows",
   ignore: !RUN_PG,
   fn: () =>
@@ -308,7 +308,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy reads: a for over objects iterates only the objects the policy shows",
   ignore: !RUN_PG,
   fn: () =>
@@ -324,7 +324,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy reads: an update or delete body of a for honours its own policy",
   ignore: !RUN_PG,
   fn: () =>
@@ -338,7 +338,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy reads: a path's root, intermediate and reached objects are all filtered",
   ignore: !RUN_PG,
   fn: () =>
@@ -357,7 +357,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy reads: computed paths and link or backlink sub-shapes are filtered",
   ignore: !RUN_PG,
   fn: () =>
@@ -394,7 +394,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy reads: aggregates and exists count only visible objects",
   ignore: !RUN_PG,
   fn: () =>
@@ -416,7 +416,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy reads: set literals, groups and casts of subqueries are filtered",
   ignore: !RUN_PG,
   fn: () =>
@@ -432,7 +432,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy reads: a filter over a path does not see hidden objects",
   ignore: !RUN_PG,
   fn: () =>
@@ -449,7 +449,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy reads: a mutation's link subquery and returning shape do not see hidden objects",
   ignore: !RUN_PG,
   fn: () =>
@@ -477,7 +477,7 @@ async function inSession(pool: ConnectionPool, schema: Schema, ...edgeql: string
   });
 }
 
-Deno.test({
+Ende.test({
   name: "PG access policy writes: update and delete reach only objects the select policy shows",
   ignore: !RUN_PG,
   fn: () =>
@@ -494,7 +494,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy writes: objects that cannot be selected cannot be updated or deleted",
   ignore: !RUN_PG,
   fn: () =>
@@ -505,7 +505,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy writes: a for body updates and deletes only selectable objects",
   ignore: !RUN_PG,
   fn: () =>
@@ -521,7 +521,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy writes: an upsert's else branch updates only a selectable, updatable conflicting object",
   ignore: !RUN_PG,
   fn: () =>
@@ -536,7 +536,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy writes: a multi-link update writes links only from selectable, updatable objects",
   ignore: !RUN_PG,
   fn: () =>
@@ -550,7 +550,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy inheritance: a subtype is filtered by its parent's policies and its own",
   ignore: !RUN_PG,
   fn: () =>
@@ -566,7 +566,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy inheritance: an update or delete of the abstract parent answers to each subtype's policies",
   ignore: !RUN_PG,
   fn: () =>
@@ -582,7 +582,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy inheritance: writes to a subtype answer to its parent's policies",
   ignore: !RUN_PG,
   fn: () =>
@@ -596,7 +596,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy globals: a row policy over a custom uuid global filters by the value set",
   ignore: !RUN_PG,
   fn: () =>
@@ -609,7 +609,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy globals: an unset global with a default reads as its default, in policies and queries",
   ignore: !RUN_PG,
   fn: () =>
@@ -625,7 +625,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy globals: a policy in another module reads that module's global",
   ignore: !RUN_PG,
   fn: () =>

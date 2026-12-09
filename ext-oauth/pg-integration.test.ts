@@ -11,7 +11,7 @@
  * Set DISC_PG_TEST_URL or DISC_PG_AUTO=1 to enable these tests.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { bootstrapStdlib } from "../lib/stdlib-sql.ts";
 import {
   canRunPgTests,
@@ -48,7 +48,7 @@ function makeOAuthExt(): OAuthExtension {
 // Test 1: Create OAuth tables and verify they exist in information_schema
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "OAuth PG - getDatabaseSetup() creates both OAuth tables",
   ignore: !RUN_PG,
   fn: async () => {
@@ -93,7 +93,7 @@ Deno.test({
 // Test 2: Insert and read back a row from disc_oauth_states
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "OAuth PG - insert and read back OAuth state row",
   ignore: !RUN_PG,
   fn: async () => {
@@ -144,7 +144,7 @@ Deno.test({
 // Test 3: Insert and read back a row from disc_oauth_identities
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "OAuth PG - insert and read back OAuth identity row",
   ignore: !RUN_PG,
   fn: async () => {
@@ -205,7 +205,7 @@ Deno.test({
 // Test 4: Teardown SQL drops both tables
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "OAuth PG - teardownSql removes both OAuth tables",
   ignore: !RUN_PG,
   fn: async () => {

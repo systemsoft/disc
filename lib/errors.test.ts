@@ -8,7 +8,7 @@
  * to every message (ports geldata/gel#930).
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 import {
   gelErrorMessage,
   INTERNAL_ERROR_ISSUE_URL,
@@ -16,7 +16,7 @@ import {
   QueryError
 } from "./errors.ts";
 
-Deno.test("InternalError appends file-an-issue hint to message", () => {
+Ende.test("InternalError appends file-an-issue hint to message", () => {
   const err = new InternalError("something broke");
   assertStringIncludes(err.message, "something broke");
   assertStringIncludes(err.message, "this is a bug");
@@ -24,14 +24,14 @@ Deno.test("InternalError appends file-an-issue hint to message", () => {
   assertStringIncludes(err.message, INTERNAL_ERROR_ISSUE_URL);
 });
 
-Deno.test("InternalError hint URL points to systemsoft/disc issues", () => {
+Ende.test("InternalError hint URL points to systemsoft/disc issues", () => {
   assertEquals(
     INTERNAL_ERROR_ISSUE_URL,
     "https://github.com/systemsoft/disc/issues"
   );
 });
 
-Deno.test("InternalError hint append is idempotent across re-wrapping", () => {
+Ende.test("InternalError hint append is idempotent across re-wrapping", () => {
   const inner = new InternalError("bottom of the stack");
   const wrapped = new InternalError(inner.message);
   // The marker should appear exactly once even though we constructed
@@ -40,7 +40,7 @@ Deno.test("InternalError hint append is idempotent across re-wrapping", () => {
   assertEquals(matches?.length, 1);
 });
 
-Deno.test("InternalError still inherits DiscError formatting", () => {
+Ende.test("InternalError still inherits DiscError formatting", () => {
   const err = new InternalError("bad state", {
     location: { line: 3, column: 5, offset: 0, file: "x.esdl" }
   });
@@ -50,7 +50,7 @@ Deno.test("InternalError still inherits DiscError formatting", () => {
   assertStringIncludes(formatted, "x.esdl:3:5");
 });
 
-Deno.test("Other DiscError subclasses do NOT get the issue hint", () => {
+Ende.test("Other DiscError subclasses do NOT get the issue hint", () => {
   const q = new QueryError("invalid path");
   assertEquals(q.message, "invalid path");
   assertEquals(q.message.includes("please file an issue"), false);
@@ -61,7 +61,7 @@ function pgError(message: string, code: string, routine = "scanint8"): Error {
   return Object.assign(new Error(message), { fields: { code, message, routine } });
 }
 
-Deno.test("gelErrorMessage names Gel's types before the first colon, as Gel's translate_pgtype does", () => {
+Ende.test("gelErrorMessage names Gel's types before the first colon, as Gel's translate_pgtype does", () => {
   assertEquals(gelErrorMessage(pgError(`invalid input syntax for type bigint: "bigint"`, "22P02")), `invalid input syntax for type std::int64: "bigint"`);
   assertEquals(gelErrorMessage(pgError(`invalid input syntax for type double precision: "x"`, "22P02")), `invalid input syntax for type std::float64: "x"`);
   assertEquals(gelErrorMessage(pgError(`value "99999" is out of range for type smallint`, "22003")), `value "99999" is out of range for type std::int16`);
@@ -76,14 +76,14 @@ Deno.test("gelErrorMessage names Gel's types before the first colon, as Gel's tr
   );
 });
 
-Deno.test("gelErrorMessage names an enum by its Gel name, quoted, as Gel does", () => {
+Ende.test("gelErrorMessage names an enum by its Gel name, quoted, as Gel does", () => {
   const names = new Map([["disc_enum_color", "default::Color"]]);
   const error = pgError(`invalid input value for enum disc_enum_color: "Purple"`, "22P02");
   assertEquals(gelErrorMessage(error, names), `invalid input value for enum 'default::Color': "Purple"`);
   assertEquals(gelErrorMessage(error), `invalid input value for enum disc_enum_color: "Purple"`);
 });
 
-Deno.test("gelErrorMessage keeps other messages: another SQLSTATE, Disc's own RAISE, no PostgreSQL error", () => {
+Ende.test("gelErrorMessage keeps other messages: another SQLSTATE, Disc's own RAISE, no PostgreSQL error", () => {
   assertEquals(gelErrorMessage(pgError(`column "date" does not exist`, "42703")), `column "date" does not exist`);
   assertEquals(
     gelErrorMessage(pgError("missing required time zone in format: 'HH24'", "22007", "exec_stmt_raise")),

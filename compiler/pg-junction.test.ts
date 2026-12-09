@@ -14,7 +14,7 @@
  * Set DISC_PG_TEST_URL or DISC_PG_AUTO=1 to enable them.
  */
 
-import { assertEquals, assertExists } from "@std/assert";
+import { assertEquals, assertExists } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
@@ -114,7 +114,7 @@ const STUDENT_TABLE = "test_student";
 const COURSE_TABLE = "test_course";
 const JUNCTION_TABLE = "test_student_courses";
 
-Deno.test({
+Ende.test({
   name: "PG Junction: SDL with reciprocal multi-links creates junction table and supports many-to-many queries",
   ignore: !RUN_PG,
   fn: async () => {
@@ -197,7 +197,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Junction: Reverse direction query through junction table returns correct results",
   ignore: !RUN_PG,
   fn: async () => {
@@ -270,7 +270,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Junction: mutual stored multi-links are rejected (bidirectional M2M must use a computed backlink)",
   ignore: !RUN_PG,
   fn: async () => {
@@ -324,7 +324,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Junction: One-to-many with backlink still works after junction table changes",
   ignore: !RUN_PG,
   fn: async () => {
@@ -391,7 +391,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Junction: FOR batch INSERT with merged multi-row VALUES works",
   ignore: !RUN_PG,
   fn: async () => {
@@ -448,7 +448,7 @@ Deno.test({
 // Multi-link writes round-trip: INSERT set, UPDATE := / += / -=
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Junction: multi-link INSERT/UPDATE round-trip (set, replace, add, remove)",
   ignore: !RUN_PG,
   fn: async () => {
@@ -589,7 +589,7 @@ Deno.test({
 // `User.teams -> multi Team`.
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Junction (Stage 4 e2e): generated-client EdgeQL forms round-trip multi-link via array params",
   ignore: !RUN_PG,
   fn: async () => {

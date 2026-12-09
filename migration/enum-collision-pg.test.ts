@@ -14,7 +14,7 @@
  * Requires PostgreSQL: set DISC_PG_TEST_URL or DISC_PG_AUTO=1.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { canRunPgTests, getTestDsn, makePool, resetTestDatabase } from "../tests/pg-test-harness.ts";
 import { SchemaManager } from "./schema-manager.ts";
@@ -77,7 +77,7 @@ async function columnType(pool: ConnectionPool, table: string, column: string): 
   return result.rows[0].udt_name as string;
 }
 
-Deno.test({
+Ende.test({
   name: "PG enum collision: same-named enums in two modules migrate to two types",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -100,7 +100,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG enum collision: adding then removing a same-named default enum renames the existing type, keeping rows",
   ignore: !canRunPgTests(),
   fn: async () => {

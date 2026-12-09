@@ -15,7 +15,7 @@
  * Real-PG coverage lives in `migration/enum-array-property-pg.test.ts`.
  */
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 import { SDLConverter } from "../schema/converter.ts";
 import { SDLParser } from "../schema/parser.ts";
 import { DDLGenerator } from "./ddl.ts";
@@ -65,13 +65,13 @@ function ddl(before: string | null, after: string): string {
   return statements.value.map(s => s.replace(/\s+/g, " ")).join("\n");
 }
 
-Deno.test("array<Enum> property - a new type's column is the enum's array type", () => {
+Ende.test("array<Enum> property - a new type's column is the enum's array type", () => {
   const all = ddl(null, TASKS);
 
   assert(all.includes("tags disc_enum_priority[]"), all);
 });
 
-Deno.test("array<Enum> property - an enum of another module, bare and qualified", () => {
+Ende.test("array<Enum> property - an enum of another module, bare and qualified", () => {
   const all = ddl(
     null,
     `${AGENTS}\nmodule default {
@@ -85,7 +85,7 @@ Deno.test("array<Enum> property - an enum of another module, bare and qualified"
   assert(all.includes("states disc_enum_agentstatus[]"), all);
 });
 
-Deno.test("array<Enum> property - a same-named enum of another module gets its qualified type", () => {
+Ende.test("array<Enum> property - a same-named enum of another module gets its qualified type", () => {
   const all = ddl(
     null,
     `module default {
@@ -106,21 +106,21 @@ module agents {
   assert(/CREATE TABLE agent \(.*history disc_enum_agents__status\[\]/.test(all), all);
 });
 
-Deno.test("array<Enum> property - adding the property adds an enum array column", () => {
+Ende.test("array<Enum> property - adding the property adds an enum array column", () => {
   const before = TASKS.replace("tags: array<Priority>;", "");
   const all = ddl(before, TASKS);
 
   assert(all.includes("ALTER TABLE task ADD COLUMN tags disc_enum_priority[]"), all);
 });
 
-Deno.test("array<Enum> property - changing a property's type to array<Enum> alters it to the enum array type", () => {
+Ende.test("array<Enum> property - changing a property's type to array<Enum> alters it to the enum array type", () => {
   const before = TASKS.replace("tags: array<Priority>;", "tags: array<str>;");
   const all = ddl(before, TASKS);
 
   assert(all.includes("ALTER TABLE task ALTER COLUMN tags TYPE disc_enum_priority[]"), all);
 });
 
-Deno.test("array<Enum> property - a link property's junction column is the enum's array type", () => {
+Ende.test("array<Enum> property - a link property's junction column is the enum's array type", () => {
   const all = ddl(
     null,
     `module default {
@@ -139,7 +139,7 @@ Deno.test("array<Enum> property - a link property's junction column is the enum'
   assert(/CREATE TABLE team_members \(.*roles disc_enum_priority\[\]/.test(all), all);
 });
 
-Deno.test("SchemaDiffer.declaredColumns - properties and link properties typed array<Enum>, with their enum's type", () => {
+Ende.test("SchemaDiffer.declaredColumns - properties and link properties typed array<Enum>, with their enum's type", () => {
   const schema = parseModules(`${AGENTS}\nmodule default {
   scalar type Priority extending enum<Low, High>;
   type Task {
@@ -169,7 +169,7 @@ Deno.test("SchemaDiffer.declaredColumns - properties and link properties typed a
   );
 });
 
-Deno.test("reconcileTextColumns - converts only existing TEXT columns", async () => {
+Ende.test("reconcileTextColumns - converts only existing TEXT columns", async () => {
   const declared: Types.DeclaredColumn[] = [
     { columnName: "tags", pgType: "disc_enum_priority[]", propertyType: "array<Priority>", tableName: "task" },
     { columnName: "history", pgType: "disc_enum_status[]", propertyType: "array<Status>", tableName: "agent" },
@@ -188,7 +188,7 @@ Deno.test("reconcileTextColumns - converts only existing TEXT columns", async ()
   ]);
 });
 
-Deno.test("ConvertTextColumn - checks every stored value, rewrites JSON arrays, then converts the column", () => {
+Ende.test("ConvertTextColumn - checks every stored value, rewrites JSON arrays, then converts the column", () => {
   const op: Types.ConvertTextColumnOperation = {
     columnName: "tags",
     kind: "ConvertTextColumn",
@@ -206,7 +206,7 @@ Deno.test("ConvertTextColumn - checks every stored value, rewrites JSON arrays, 
   assertEquals(statements[2], "ALTER TABLE task ALTER COLUMN tags TYPE disc_enum_priority[] USING tags::disc_enum_priority[];");
 });
 
-Deno.test("ConvertTextColumn - rollback returns the column to text", () => {
+Ende.test("ConvertTextColumn - rollback returns the column to text", () => {
   const op: Types.ConvertTextColumnOperation = {
     columnName: "tags",
     kind: "ConvertTextColumn",

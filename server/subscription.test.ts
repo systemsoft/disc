@@ -5,7 +5,7 @@
  * Subscription handler tests
  */
 
-import { assert, assertEquals, assertExists } from "@std/assert";
+import { assert, assertEquals, assertExists } from "@ende/assert";
 import { SubscriptionHandler } from "./subscription-handler.ts";
 import * as Types from "./types.ts";
 
@@ -50,7 +50,7 @@ function createTestContext(): Types.QueryContext {
   };
 }
 
-Deno.test("Subscription Handler - Basic Subscription", async () => {
+Ende.test("Subscription Handler - Basic Subscription", async () => {
   const handler = new SubscriptionHandler();
   const websocket = new MockWebSocket() as unknown as WebSocket;
   const context = createTestContext();
@@ -78,7 +78,7 @@ Deno.test("Subscription Handler - Basic Subscription", async () => {
   }
 });
 
-Deno.test("Subscription Handler - Validation Errors", async () => {
+Ende.test("Subscription Handler - Validation Errors", async () => {
   const handler = new SubscriptionHandler();
   const websocket = new MockWebSocket() as unknown as WebSocket;
   const context = createTestContext();
@@ -110,7 +110,7 @@ Deno.test("Subscription Handler - Validation Errors", async () => {
   }
 });
 
-Deno.test("Subscription Handler - Forbidden Operations", async () => {
+Ende.test("Subscription Handler - Forbidden Operations", async () => {
   const handler = new SubscriptionHandler();
   const websocket = new MockWebSocket() as unknown as WebSocket;
   const context = createTestContext();
@@ -142,7 +142,7 @@ Deno.test("Subscription Handler - Forbidden Operations", async () => {
   }
 });
 
-Deno.test("Subscription Handler - Stop Subscription", async () => {
+Ende.test("Subscription Handler - Stop Subscription", async () => {
   const handler = new SubscriptionHandler();
   const websocket = new MockWebSocket() as unknown as WebSocket;
   const context = createTestContext();
@@ -170,7 +170,7 @@ Deno.test("Subscription Handler - Stop Subscription", async () => {
   }
 });
 
-Deno.test("Subscription Handler - Connection Cleanup", async () => {
+Ende.test("Subscription Handler - Connection Cleanup", async () => {
   const handler = new SubscriptionHandler();
   const websocket = new MockWebSocket() as unknown as WebSocket;
   const context = createTestContext();
@@ -204,7 +204,7 @@ Deno.test("Subscription Handler - Connection Cleanup", async () => {
   }
 });
 
-Deno.test("Subscription Handler - Subscription Limits", async () => {
+Ende.test("Subscription Handler - Subscription Limits", async () => {
   const handler = new SubscriptionHandler({
     maxSubscriptionsPerConnection: 2
   });
@@ -244,7 +244,7 @@ Deno.test("Subscription Handler - Subscription Limits", async () => {
   }
 });
 
-Deno.test("Subscription Handler - Statistics", async () => {
+Ende.test("Subscription Handler - Statistics", async () => {
   const handler = new SubscriptionHandler();
   const websocket = new MockWebSocket() as unknown as WebSocket;
 
@@ -286,7 +286,7 @@ Deno.test("Subscription Handler - Statistics", async () => {
   }
 });
 
-Deno.test("Subscription Handler - Mock Data Generation", async () => {
+Ende.test("Subscription Handler - Mock Data Generation", async () => {
   const handler = new SubscriptionHandler();
   const websocket = new MockWebSocket() as unknown as WebSocket;
   const context = createTestContext();
@@ -336,7 +336,7 @@ Deno.test("Subscription Handler - Mock Data Generation", async () => {
   }
 });
 
-Deno.test("Subscription Handler - WebSocket State Handling", async () => {
+Ende.test("Subscription Handler - WebSocket State Handling", async () => {
   const handler = new SubscriptionHandler();
   const websocket = new MockWebSocket();
   const context = createTestContext();

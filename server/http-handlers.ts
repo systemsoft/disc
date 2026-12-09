@@ -253,7 +253,7 @@ export abstract class HttpRouteHandlers extends HttpServerBase {
 
   protected async handle_query(
     request: Request,
-    info: Deno.ServeHandlerInfo,
+    info: Ende.ServeHandlerInfo,
     requestId: string,
     caller: ResolvedCaller
   ): Promise<Response> {
@@ -828,10 +828,10 @@ export abstract class HttpRouteHandlers extends HttpServerBase {
 
   protected handle_websocket_upgrade(
     request: Request,
-    info: Deno.ServeHandlerInfo
+    info: Ende.ServeHandlerInfo
   ): Response {
     // Read everything we need off the request/info BEFORE upgrading. As of
-    // Deno 2.8.3, `Deno.upgradeWebSocket()` consumes the request — any
+    // Deno 2.8.3, `Ende.upgradeWebSocket()` consumes the request — any
     // subsequent access to `request.headers` or `info.remoteAddr` throws
     // `TypeError: Request closed`, which would bubble up as a failed upgrade
     // ("Upgrade response was not returned from callback") and hang every WS
@@ -841,7 +841,7 @@ export abstract class HttpRouteHandlers extends HttpServerBase {
       "unknown";
     const userAgent = request.headers.get("user-agent") || undefined;
 
-    const { socket, response } = Deno.upgradeWebSocket(request);
+    const { socket, response } = Ende.upgradeWebSocket(request);
 
     const connection = this.connection_manager.createConnection(
       "websocket",
@@ -987,7 +987,7 @@ export abstract class HttpRouteHandlers extends HttpServerBase {
     request: Request,
     url: URL,
     authContext?: import("../auth/middleware.ts").AuthContext | null,
-    info?: Deno.ServeHandlerInfo
+    info?: Ende.ServeHandlerInfo
   ): Promise<Response> {
     // Parse /ext/<name>/<path>
     const parts = url.pathname.slice(5).split("/"); // strip "/ext/"

@@ -5,7 +5,7 @@
  * Database connection utilities for Disc
  */
 
-import { Client } from "https://deno.land/x/postgres@v0.19.3/mod.ts";
+import { Client } from "@db/postgres";
 import { logger } from "../postgres/logger.ts";
 import { parseExactJson } from "./exact-json.ts";
 
@@ -59,7 +59,7 @@ interface ParsedConnection {
   user: string;
   password: string;
   database: string;
-  // deno-lint-ignore camelcase
+  // ende-lint-ignore camelcase
   host_type?: "socket" | "tcp";
   /**
    * `sslmode` query parameter. Supported values mirror libpq + the
@@ -366,17 +366,17 @@ export class DatabaseConnection {
  * Create a database connection from environment variables
  */
 export function createConnectionFromEnv(): DatabaseConnection {
-  const connectionString = Deno.env.get("DATABASE_URL");
+  const connectionString = Ende.env.get("DATABASE_URL");
   if (connectionString) {
     return new DatabaseConnection(connectionString);
   }
 
   return new DatabaseConnection({
-    host: Deno.env.get("DB_HOST") || "localhost",
-    port: parseInt(Deno.env.get("DB_PORT") || "5432"),
-    database: Deno.env.get("DB_NAME") || "disc",
-    user: Deno.env.get("DB_USER") || "disc",
-    password: Deno.env.get("DB_PASSWORD") || ""
+    host: Ende.env.get("DB_HOST") || "localhost",
+    port: parseInt(Ende.env.get("DB_PORT") || "5432"),
+    database: Ende.env.get("DB_NAME") || "disc",
+    user: Ende.env.get("DB_USER") || "disc",
+    password: Ende.env.get("DB_PASSWORD") || ""
   });
 }
 

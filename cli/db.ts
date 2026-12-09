@@ -1,7 +1,7 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-// deno-lint-ignore-file no-console
+// ende-lint-ignore-file no-console
 /**
  * CLI DbCommand Implementation - Database management functionality
  *
@@ -167,7 +167,7 @@ export class DbCommand {
     const args = buildPgDumpArgs(resolved.socketDir, pgDatabaseName, fmt);
 
     /*** stderr → terminal so the user sees pg_dump progress/errors directly. ***/
-    const child = new Deno.Command(pgToolPath(resolved.pgBinDir, "pg_dump"), {
+    const child = new Ende.Command(pgToolPath(resolved.pgBinDir, "pg_dump"), {
       args,
       stderr: "inherit",
       stdin: "null",
@@ -179,7 +179,7 @@ export class DbCommand {
          when the stream ends. For process stdout we set preventClose so we don’t close the parent
          process’s stdout when pg_dump finishes. ***/
     if (output && output !== "-") {
-      const file = await Deno.open(output, {
+      const file = await Ende.open(output, {
         create: true,
         truncate: true,
         write: true
@@ -187,7 +187,7 @@ export class DbCommand {
 
       await child.stdout.pipeTo(file.writable);
     } else {
-      await child.stdout.pipeTo(Deno.stdout.writable, { preventClose: true });
+      await child.stdout.pipeTo(Ende.stdout.writable, { preventClose: true });
     }
 
     const status = await child.status;
@@ -263,10 +263,10 @@ export class DbCommand {
     let source: ReadableStream<Uint8Array>;
 
     if (input && input !== "-") {
-      const inputFile = await Deno.open(input, { read: true });
+      const inputFile = await Ende.open(input, { read: true });
       source = inputFile.readable;
     } else {
-      source = Deno.stdin.readable;
+      source = Ende.stdin.readable;
     }
 
     const { peek, rest } = await peekBytes(source, 5);
@@ -277,7 +277,7 @@ export class DbCommand {
       buildPgRestoreArgs(resolved.socketDir, pgDatabaseName) :
       buildPsqlArgs(resolved.socketDir, pgDatabaseName);
 
-    const child = new Deno.Command(pgToolPath(resolved.pgBinDir, binary), {
+    const child = new Ende.Command(pgToolPath(resolved.pgBinDir, binary), {
       args,
       stderr: "piped",
       stdin: "piped",

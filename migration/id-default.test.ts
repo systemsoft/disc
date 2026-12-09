@@ -11,7 +11,7 @@
  * produces well-formed, time-ordered v7 UUIDs.
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 import { DDLGenerator } from "./ddl.ts";
 import * as Types from "./types.ts";
 import { bootstrapStdlib } from "../lib/stdlib-sql.ts";
@@ -40,7 +40,7 @@ function createTypeOp(typeName: string): Types.CreateTypeOperation {
   };
 }
 
-Deno.test("id default — generated CREATE TABLE uses disc_uuidv7()", () => {
+Ende.test("id default — generated CREATE TABLE uses disc_uuidv7()", () => {
   const statements = new DDLGenerator().generateDDL([createTypeOp("Widget")]);
   const createTable = statements.find(s => s.includes("CREATE TABLE"));
   if (!createTable)
@@ -52,7 +52,7 @@ Deno.test("id default — generated CREATE TABLE uses disc_uuidv7()", () => {
   assertEquals(createTable.includes("gen_random_uuid()"), false);
 });
 
-Deno.test({
+Ende.test({
   name: "id default — disc_uuidv7() emits well-formed, time-ordered v7 UUIDs",
   ignore: !canRunPgTests(),
   fn: async () => {

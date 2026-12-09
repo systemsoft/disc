@@ -1,15 +1,15 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-// deno-lint-ignore-file no-console
+// ende-lint-ignore-file no-console
 /**
  * Server Integration Module - Serves the built UI from Disc server
  */
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { exists } from "@std/fs";
-import { join } from "@std/path";
+import { exists } from "@ende/fs";
+import { join } from "@ende/path";
 
 /*** EXPORT ------------------------------------------- ***/
 
@@ -66,12 +66,12 @@ export class UIServer {
 
       try {
         /*** Check if file exists ***/
-        const fileInfo = await Deno.stat(fullPath);
+        const fileInfo = await Ende.stat(fullPath);
 
         if (fileInfo.isDirectory) {
           /*** Try to serve index.html from directory ***/
           const indexPath = join(fullPath, "index.html");
-          const file = await Deno.readFile(indexPath);
+          const file = await Ende.readFile(indexPath);
 
           return new Response(file, {
             headers: {
@@ -81,7 +81,7 @@ export class UIServer {
         }
 
         /*** Read and serve the file ***/
-        const file = await Deno.readFile(fullPath);
+        const file = await Ende.readFile(fullPath);
         const contentType = this.getContentType(filePath);
 
         return new Response(file, {
@@ -94,10 +94,10 @@ export class UIServer {
         });
       } catch (error) {
         /*** If file not found and it’s a route, serve index.html (SPA fallback) ***/
-        if (error instanceof Deno.errors.NotFound && !filePath.includes(".")) {
+        if (error instanceof Ende.errors.NotFound && !filePath.includes(".")) {
           try {
             const indexPath = join(this.buildPath, "index.html");
-            const file = await Deno.readFile(indexPath);
+            const file = await Ende.readFile(indexPath);
 
             return new Response(file, {
               headers: {
@@ -133,7 +133,7 @@ export class UIServer {
       windows: ["cmd", "/c", "start", url]
     };
 
-    const cmd = commands[Deno.build.os];
+    const cmd = commands[Ende.build.os];
 
     if (!cmd) {
       console.log(`Open browser manually: ${url}`);
@@ -141,7 +141,7 @@ export class UIServer {
     }
 
     try {
-      const process = new Deno.Command(cmd[0], { args: cmd.slice(1) });
+      const process = new Ende.Command(cmd[0], { args: cmd.slice(1) });
       await process.output();
       console.log(`UI opened in browser: ${url}`);
     } catch {

@@ -7,7 +7,7 @@
  * rows are checked against PostgreSQL in pg-computed-link-paths.test.ts).
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { compileEdgeQL } from "./test-helpers.ts";
@@ -40,12 +40,12 @@ for (
     "select P { bodies } filter 'c2' in .bodies"
   ]
 ) {
-  Deno.test(`computed link paths - compiles: ${query}`, () => {
+  Ende.test(`computed link paths - compiles: ${query}`, () => {
     compileEdgeQL(query, schema);
   });
 }
 
-Deno.test("computed link paths - a sub-shape parses offset and limit after filter and order by", () => {
+Ende.test("computed link paths - a sub-shape parses offset and limit after filter and order by", () => {
   const query = new EdgeQLParser("select P { recent: { body } filter .body != 'x' order by .created offset 1 limit 2 }").parse();
   const select = query.kind === "SelectQuery" ? query : undefined;
   const element = select?.shape?.elements[0];
@@ -55,7 +55,7 @@ Deno.test("computed link paths - a sub-shape parses offset and limit after filte
   assertEquals(element?.limit?.kind, "Literal");
 });
 
-Deno.test("computed link paths - a computed property is its expression in a filter, not a column", () => {
+Ende.test("computed link paths - a computed property is its expression in a filter, not a column", () => {
   const sql = compileEdgeQL("select P { title } filter .title2 = 'p1!'", schema);
   assertEquals(sql.includes(".title2"), false, sql);
   assertStringIncludes(sql, "||");

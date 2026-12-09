@@ -11,7 +11,7 @@
  *   - schema::types(), schema::get_type(), schema::functions() built-in functions
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { getBuiltinFunctions } from "../compiler/builtin-functions.ts";
 import { SQLCodeGenerator } from "../compiler/codegen.ts";
 import { EdgeQLCompiler } from "../compiler/compiler.ts";
@@ -56,7 +56,7 @@ function compileEdgeQL(edgeql: string, s: Schema = schema): string {
 // GET /schema
 // =========================================================================
 
-Deno.test("GET /schema - returns full schema with types and functions", async () => {
+Ende.test("GET /schema - returns full schema with types and functions", async () => {
   const ctx = makeCtx();
   const response = handleGetSchema(ctx);
 
@@ -70,14 +70,14 @@ Deno.test("GET /schema - returns full schema with types and functions", async ()
   assertEquals(body.functions.length > 0, true);
 });
 
-Deno.test("GET /schema - returns JSON content-type", () => {
+Ende.test("GET /schema - returns JSON content-type", () => {
   const ctx = makeCtx();
   const response = handleGetSchema(ctx);
 
   assertEquals(response.headers.get("Content-Type"), "application/json");
 });
 
-Deno.test("GET /schema - returns empty schema when no types defined", async () => {
+Ende.test("GET /schema - returns empty schema when no types defined", async () => {
   const emptySchema: Schema = {
     types: new Map(),
     functions: new Map()
@@ -97,7 +97,7 @@ Deno.test("GET /schema - returns empty schema when no types defined", async () =
 // GET /schema/types
 // =========================================================================
 
-Deno.test("GET /schema/types - returns all types as array", async () => {
+Ende.test("GET /schema/types - returns all types as array", async () => {
   const ctx = makeCtx();
   const url = new URL("http://localhost/schema/types");
   const response = handleGetSchemaTypes(ctx, url);
@@ -109,7 +109,7 @@ Deno.test("GET /schema/types - returns all types as array", async () => {
   assertEquals(body.length >= 3, true);
 });
 
-Deno.test("GET /schema/types - each type has name and properties", async () => {
+Ende.test("GET /schema/types - each type has name and properties", async () => {
   const ctx = makeCtx();
   const url = new URL("http://localhost/schema/types");
   const response = handleGetSchemaTypes(ctx, url);
@@ -123,7 +123,7 @@ Deno.test("GET /schema/types - each type has name and properties", async () => {
   assertEquals(userType.properties.length > 0, true);
 });
 
-Deno.test("GET /schema/types - filtered by module query param", async () => {
+Ende.test("GET /schema/types - filtered by module query param", async () => {
   // Create a schema with types in different modules
   const otherType: TypeDef = {
     name: "other::Widget",
@@ -162,7 +162,7 @@ Deno.test("GET /schema/types - filtered by module query param", async () => {
 // GET /schema/types/:name
 // =========================================================================
 
-Deno.test("GET /schema/types/:name - returns type description for valid name", async () => {
+Ende.test("GET /schema/types/:name - returns type description for valid name", async () => {
   const ctx = makeCtx();
   const response = handleGetSchemaType(ctx, "User");
 
@@ -175,7 +175,7 @@ Deno.test("GET /schema/types/:name - returns type description for valid name", a
   assertEquals(Array.isArray(body.links), true);
 });
 
-Deno.test("GET /schema/types/:name - returns 404 for unknown type", async () => {
+Ende.test("GET /schema/types/:name - returns 404 for unknown type", async () => {
   const ctx = makeCtx();
   const response = handleGetSchemaType(ctx, "UnknownType");
 
@@ -185,7 +185,7 @@ Deno.test("GET /schema/types/:name - returns 404 for unknown type", async () => 
   assertEquals(body.error.includes("not found"), true);
 });
 
-Deno.test("GET /schema/types/:name - includes properties, links, constraints", async () => {
+Ende.test("GET /schema/types/:name - includes properties, links, constraints", async () => {
   const ctx = makeCtx();
   const response = handleGetSchemaType(ctx, "User");
 
@@ -204,7 +204,7 @@ Deno.test("GET /schema/types/:name - includes properties, links, constraints", a
   assertEquals(postsLink.cardinality, "multi");
 });
 
-Deno.test("GET /schema/types/:name - handles qualified names (default::User)", async () => {
+Ende.test("GET /schema/types/:name - handles qualified names (default::User)", async () => {
   // Add User under its qualified name
   const qualifiedSchema: Schema = {
     types: new Map([
@@ -240,7 +240,7 @@ Deno.test("GET /schema/types/:name - handles qualified names (default::User)", a
 // schema:: built-in functions
 // =========================================================================
 
-Deno.test("schema::types() - returns type name array", () => {
+Ende.test("schema::types() - returns type name array", () => {
   const sql = compileEdgeQL("select schema::types()");
   assertEquals(sql.includes("SELECT"), true);
   assertEquals(sql.includes("::jsonb"), true);
@@ -255,7 +255,7 @@ Deno.test("schema::types() - returns type name array", () => {
   assertEquals(json.includes("Status"), true);
 });
 
-Deno.test("schema::get_type('User') - returns type description", () => {
+Ende.test("schema::get_type('User') - returns type description", () => {
   const sql = compileEdgeQL("select schema::get_type(\"User\")");
   assertEquals(sql.includes("SELECT"), true);
   assertEquals(sql.includes("::jsonb"), true);
@@ -268,7 +268,7 @@ Deno.test("schema::get_type('User') - returns type description", () => {
   assertEquals(Array.isArray(json.links), true);
 });
 
-Deno.test("schema::get_type('Unknown') - returns compilation error", () => {
+Ende.test("schema::get_type('Unknown') - returns compilation error", () => {
   const parser = new EdgeQLParser("select schema::get_type(\"Unknown\")");
   const ast = parser.parse();
   const compiler = new EdgeQLCompiler(schema, { enableAccessControl: false });
@@ -280,7 +280,7 @@ Deno.test("schema::get_type('Unknown') - returns compilation error", () => {
   }
 });
 
-Deno.test("schema::functions() - returns function name array", () => {
+Ende.test("schema::functions() - returns function name array", () => {
   const sql = compileEdgeQL("select schema::functions()");
   assertEquals(sql.includes("SELECT"), true);
   assertEquals(sql.includes("::jsonb"), true);
@@ -293,7 +293,7 @@ Deno.test("schema::functions() - returns function name array", () => {
   assertEquals(json.includes("len"), true);
 });
 
-Deno.test("schema:: functions are registered in builtin registry", () => {
+Ende.test("schema:: functions are registered in builtin registry", () => {
   const builtins = getBuiltinFunctions();
 
   const typesFunc = builtins.get("schema::types");

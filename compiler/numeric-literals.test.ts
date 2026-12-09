@@ -14,7 +14,7 @@
  * See pg-numeric-literals.test.ts for the values PostgreSQL returns.
  */
 
-import { assertStringIncludes, assertThrows } from "@std/assert";
+import { assertStringIncludes, assertThrows } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { CompilationError } from "../lib/errors.ts";
 import { SQLCodeGenerator } from "./codegen.ts";
@@ -34,28 +34,28 @@ function compileEdgeQL(source: string): string {
   return codegen.generate(result.value).replace(/\s+/g, " ");
 }
 
-Deno.test("numeric literals: 10n is a numeric bigint, keeping every digit", () => {
+Ende.test("numeric literals: 10n is a numeric bigint, keeping every digit", () => {
   assertStringIncludes(compileEdgeQL("select 10n"), "CAST(10 AS numeric)");
   assertStringIncludes(compileEdgeQL("select 12345678901234567890n"), "CAST(12345678901234567890 AS numeric)");
 });
 
-Deno.test("numeric literals: 1.5n is a numeric decimal, keeping its scale", () => {
+Ende.test("numeric literals: 1.5n is a numeric decimal, keeping its scale", () => {
   assertStringIncludes(compileEdgeQL("select 1.5n"), "CAST(1.5 AS numeric)");
   assertStringIncludes(compileEdgeQL("select 1.50n"), "CAST(1.50 AS numeric)");
 });
 
-Deno.test("numeric literals: an int64 past 2^53 keeps every digit", () => {
+Ende.test("numeric literals: an int64 past 2^53 keeps every digit", () => {
   assertStringIncludes(compileEdgeQL("select 9007199254740993"), "SELECT 9007199254740993");
   assertStringIncludes(compileEdgeQL("select 9223372036854775807"), "SELECT 9223372036854775807");
 });
 
-Deno.test("numeric literals: bigint and decimal literals divide as decimals", () => {
+Ende.test("numeric literals: bigint and decimal literals divide as decimals", () => {
   assertStringIncludes(compileEdgeQL("select 10n / 4n"), "CAST(10 AS numeric) / CAST(4 AS numeric)");
   assertStringIncludes(compileEdgeQL("select 10n // 4n"), "FLOOR(CAST(10 AS numeric) / CAST(4 AS numeric))");
   assertStringIncludes(compileEdgeQL("select 7.5n / 2"), "CAST(7.5 AS numeric) / 2");
 });
 
-Deno.test("numeric set literals: ints mix with bigints and decimals, floats with neither", () => {
+Ende.test("numeric set literals: ints mix with bigints and decimals, floats with neither", () => {
   // PostgreSQL resolves the union's column to numeric, the common type.
   assertStringIncludes(compileEdgeQL("select {1, 2n}"), "SELECT 1 UNION ALL SELECT CAST(2 AS numeric)");
   assertStringIncludes(compileEdgeQL("select {1, 2.5n}"), "SELECT 1 UNION ALL SELECT CAST(2.5 AS numeric)");
@@ -67,7 +67,7 @@ Deno.test("numeric set literals: ints mix with bigints and decimals, floats with
   assertThrows(() => compileEdgeQL("select {<float32>1, 2n}"), CompilationError, "'std::float32' and 'std::bigint'");
 });
 
-Deno.test("casts over prefix operators compile to a cast of the negated value", () => {
+Ende.test("casts over prefix operators compile to a cast of the negated value", () => {
   assertStringIncludes(compileEdgeQL("select <decimal>-7"), "CAST(-7 AS numeric)");
   assertStringIncludes(compileEdgeQL("select <int64>-7 + 1"), "CAST(-7 AS bigint) + 1");
 });

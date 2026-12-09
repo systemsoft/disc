@@ -357,7 +357,7 @@ export class SelectChain<T = unknown> implements PromiseLike<T> {
   }
 
   /** PromiseLike: `await chain` is sugar for `chain.run()`. */
-  // deno-lint-ignore no-explicit-any
+  // ende-lint-ignore no-explicit-any
   then<TResult1 = T, TResult2 = never>(
     onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | null,
     onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | null
@@ -436,7 +436,7 @@ export type TypedSelectChain<
     run(options?: QueryOptions<Sel[]>): Promise<Sel[]>;
     then<TResult1 = Sel[], TResult2 = never>(
       onfulfilled?: ((value: Sel[]) => TResult1 | PromiseLike<TResult1>) | null,
-      // deno-lint-ignore no-explicit-any
+      // ende-lint-ignore no-explicit-any
       onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | null
     ): Promise<TResult1 | TResult2>;
   };
@@ -463,7 +463,7 @@ export function createQueryBuilder<S extends SchemaSpec>(
 export function createQueryBuilder(
   client: QueryRunner,
   schema?: DiscSchema<SchemaSpec>
-  // deno-lint-ignore no-explicit-any
+  // ende-lint-ignore no-explicit-any
 ): any {
   const typeInfos = schema ? schemaTypeInfos(schema.spec) : null;
   return new Proxy({} as QueryBuilder, {

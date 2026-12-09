@@ -4,11 +4,11 @@
 /**
  * Production WebSocket end-to-end scenario tests for Disc server.
  *
- * Uses a random-port test server (via Deno.serve with port 0) to avoid
+ * Uses a random-port test server (via Ende.serve with port 0) to avoid
  * conflicts with other tests or running instances.
  */
 
-import { assert, assertEquals, assertExists } from "@std/assert";
+import { assert, assertEquals, assertExists } from "@ende/assert";
 import { HttpServer } from "./http.ts";
 import type {
   ProtocolHandler,
@@ -62,7 +62,7 @@ function withTestServer(
   port: number;
   cleanup: () => Promise<void>;
   server: HttpServer;
-  testServer: Deno.HttpServer<Deno.NetAddr>;
+  testServer: Ende.HttpServer<Ende.NetAddr>;
 } {
   const config = createTestConfig(configOverrides);
   const server = new HttpServer({
@@ -70,13 +70,13 @@ function withTestServer(
     protocolHandler: handler
   });
 
-  const testServer = Deno.serve(
+  const testServer = Ende.serve(
     {
       hostname: "127.0.0.1",
       port: 0,
       onListen() {}
     },
-    (request: Request, info: Deno.ServeHandlerInfo) => {
+    (request: Request, info: Ende.ServeHandlerInfo) => {
       return (server as any).handleRequest(request, info);
     }
   );
@@ -84,7 +84,7 @@ function withTestServer(
   const port = testServer.addr.port;
 
   // Graceful teardown. This previously stopped the listener via
-  // `abortController.abort()`, but on Linux CI that fires Deno.serve's
+  // `abortController.abort()`, but on Linux CI that fires Ende.serve's
   // internal abort listener, which closes an already-released listener
   // resource and throws BadResource from *inside* the event callback — an
   // uncaught error that fails the whole module (and poisons later WS test
@@ -217,7 +217,7 @@ class WebSocketTestClient {
 
 // --- Tests ---
 
-Deno.test({
+Ende.test({
   name: "Production E2E: Subscribe then unsubscribe returns subscription_stopped",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -264,7 +264,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Production E2E: Unsubscribe with missing subscriptionId returns error",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -296,7 +296,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Production E2E: Multiple subscriptions on one connection",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -359,7 +359,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Production E2E: Connection close cleans up subscriptions cleanly",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -413,7 +413,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Production E2E: Query over WS works without auth configured",
   sanitizeResources: false,
   sanitizeOps: false,

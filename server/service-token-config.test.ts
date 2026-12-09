@@ -10,7 +10,7 @@
  * rejects it or the one that says it cannot be reloaded.
  */
 
-import { assert, assertEquals, assertRejects, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertRejects, assertStringIncludes } from "@ende/assert";
 import { configureLogging } from "../lib/logger.ts";
 import { EnvMock } from "../tests/test-utils.ts";
 import { HttpServer } from "./http.ts";
@@ -44,7 +44,7 @@ function stubHandler(): ProtocolHandler {
   };
 }
 
-Deno.test("service token config: buildEnvOptions reads DISC_SERVICE_TOKEN and nothing else", () => {
+Ende.test("service token config: buildEnvOptions reads DISC_SERVICE_TOKEN and nothing else", () => {
   const env = new EnvMock();
   try {
     env.clear("DISC_SERVICE_TOKEN");
@@ -57,13 +57,13 @@ Deno.test("service token config: buildEnvOptions reads DISC_SERVICE_TOKEN and no
   }
 });
 
-Deno.test("service token config: the option lands on the server config", () => {
+Ende.test("service token config: the option lands on the server config", () => {
   const server = new DiscServer({ serviceToken: TOKEN_A });
   assertEquals(server.get_config().serviceToken, TOKEN_A);
   assertEquals(new DiscServer().get_config().serviceToken, undefined);
 });
 
-Deno.test("service token config: checkServiceToken rejects a token under 32 bytes without echoing it", () => {
+Ende.test("service token config: checkServiceToken rejects a token under 32 bytes without echoing it", () => {
   let message = "";
   try {
     checkServiceToken({ serviceToken: TINY });
@@ -76,7 +76,7 @@ Deno.test("service token config: checkServiceToken rejects a token under 32 byte
   assert(!message.includes(TINY), "the rejected token must not appear in the error message");
 });
 
-Deno.test("service token config: checkServiceToken measures bytes, not characters", () => {
+Ende.test("service token config: checkServiceToken measures bytes, not characters", () => {
   // 31 characters, 33 UTF-8 bytes: passes the byte rule; 31 ASCII does not.
   checkServiceToken({ enableAccessPolicies: true, serviceToken: "é" + "a".repeat(30) + "é" });
   let threw = false;
@@ -88,13 +88,13 @@ Deno.test("service token config: checkServiceToken measures bytes, not character
   assertEquals(threw, true);
 });
 
-Deno.test("service token config: no token configured is fine, and an empty one counts as none", () => {
+Ende.test("service token config: no token configured is fine, and an empty one counts as none", () => {
   checkServiceToken({});
   checkServiceToken({ serviceToken: undefined });
   checkServiceToken({ serviceToken: "" });
 });
 
-Deno.test("service token config: start() refuses to boot on a short token before touching anything", async () => {
+Ende.test("service token config: start() refuses to boot on a short token before touching anything", async () => {
   const server = new DiscServer({ dryRun: true, protocol: "full", serviceToken: TINY });
   const lines = await captureLogs(async () => {
     await assertRejects(() => server.start(), Error, "at least 32 bytes");
@@ -105,7 +105,7 @@ Deno.test("service token config: start() refuses to boot on a short token before
   }
 });
 
-Deno.test("service token config: warns at boot when a token is set while access policies are off", async () => {
+Ende.test("service token config: warns at boot when a token is set while access policies are off", async () => {
   const lines = await captureLogs(() => {
     checkServiceToken({ serviceToken: TOKEN_A });
   });
@@ -120,7 +120,7 @@ Deno.test("service token config: warns at boot when a token is set while access 
   assertEquals(quiet.filter(line => /service token/i.test(line)), []);
 });
 
-Deno.test("service token config: SIGHUP reload neither changes nor drops the token, and redacts it in the log", async () => {
+Ende.test("service token config: SIGHUP reload neither changes nor drops the token, and redacts it in the log", async () => {
   const env = new EnvMock();
   try {
     env.set("DISC_SERVICE_TOKEN", TOKEN_A);

@@ -16,7 +16,7 @@
  * See server/object-values-pg.test.ts for the same queries against PostgreSQL.
  */
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { SQLCodeGenerator } from "./codegen.ts";
@@ -93,13 +93,13 @@ function whereOf(sql: string): string {
   return sql.slice(sql.lastIndexOf(" WHERE "));
 }
 
-Deno.test("object values - a single link compared with a select of objects compares ids", async () => {
+Ende.test("object values - a single link compared with a select of objects compares ids", async () => {
   const sql = await sqlOf("select Post { title } filter .author = (select User filter .email = <str>$e)");
 
   assert(/WHERE post_1\.author_id = \( SELECT (user_\d+)\.id FROM "user" AS \1 WHERE \1\.email = CAST\(\$1 AS text\) \)$/.test(sql), sql);
 });
 
-Deno.test("object values - a select of objects on either side, and under !=, ?=, in and not in", async () => {
+Ende.test("object values - a select of objects on either side, and under !=, ?=, in and not in", async () => {
   const reversed = await sqlOf("select Post { title } filter (select User filter .email = <str>$e) = .author");
   assert(/WHERE \( SELECT (user_\d+)\.id FROM "user" AS \1 WHERE \1\.email = CAST\(\$1 AS text\) \) = post_1\.author_id$/.test(reversed), reversed);
 
@@ -109,7 +109,7 @@ Deno.test("object values - a select of objects on either side, and under !=, ?=,
   }
 });
 
-Deno.test("object values - a multi link compared with a select of objects compares its targets' ids", async () => {
+Ende.test("object values - a multi link compared with a select of objects compares its targets' ids", async () => {
   const equal = await sqlOf("select Post { title } filter .tags = (select Tag filter .name = <str>$n)");
   assertStringIncludes(
     equal,
@@ -120,7 +120,7 @@ Deno.test("object values - a multi link compared with a select of objects compar
   assertStringIncludes(member, `"__j_tags"."target_id" IN ( SELECT tag_2.id FROM tag AS tag_2 WHERE tag_2.name = CAST($1 AS text) ))`);
 });
 
-Deno.test("object values - a multi link compared with a with-bound select, and a path through links", async () => {
+Ende.test("object values - a multi link compared with a with-bound select, and a path through links", async () => {
   const bound = await sqlOf("with t := (select Tag filter .name = <str>$n) select Post { title } filter .tags = t");
   assert(!whereOf(bound).includes("jsonb_build_object"), bound);
   assertStringIncludes(bound, "= ( SELECT id FROM t )");
@@ -129,7 +129,7 @@ Deno.test("object values - a multi link compared with a with-bound select, and a
   assert(/ = \( SELECT (user_\d+)\.id FROM "user" AS \1 WHERE \1\.email = CAST\(\$1 AS text\) \)$/.test(through), through);
 });
 
-Deno.test("object values - a detached select assigned to a link is its objects' ids", async () => {
+Ende.test("object values - a detached select assigned to a link is its objects' ids", async () => {
   const single = await sqlOf(`insert User { name := 'b', email := 'b@x', best_friend := (select detached User filter .email = <str>$e) }`);
   assert(/VALUES \('b', 'b@x', \( SELECT (user_\d+)\.id FROM "user" AS \1 WHERE \1\.email = CAST\(\$1 AS text\) \)\)/.test(single), single);
 
@@ -141,7 +141,7 @@ Deno.test("object values - a detached select assigned to a link is its objects' 
   assertStringIncludes(many, "possibly more than one element returned by an expression for a link 'best_friend' declared as 'single'");
 });
 
-Deno.test("object values - a path from a with binding of possibly several objects is refused as a single value", async () => {
+Ende.test("object values - a path from a with binding of possibly several objects is refused as a single value", async () => {
   const refused = [
     `with n := (select Counter filter .last > 0) insert Post { title := 'x', ${AUTHOR}, number := n.last }`,
     `with n := (select Counter) insert Post { title := 'x', ${AUTHOR}, number := n.last }`,
@@ -160,7 +160,7 @@ Deno.test("object values - a path from a with binding of possibly several object
   assertEquals(link, "possibly more than one element returned by an expression for a link 'author' declared as 'single'");
 });
 
-Deno.test("object values - a path from a with binding of at most one object, or an aggregate of several, is one value", async () => {
+Ende.test("object values - a path from a with binding of at most one object, or an aggregate of several, is one value", async () => {
   const accepted = [
     `with n := (select Counter filter .name = <str>$c) insert Post { title := 'x', ${AUTHOR}, number := n.last }`,
     `with n := (select Counter filter .id = <uuid>$c) insert Post { title := 'x', ${AUTHOR}, number := n.last }`,
@@ -183,7 +183,7 @@ Deno.test("object values - a path from a with binding of at most one object, or 
   assertStringIncludes(several, "jsonb_agg");
 });
 
-Deno.test("object values - select (select …) { shape } is the inner select with the shape", async () => {
+Ende.test("object values - select (select …) { shape } is the inner select with the shape", async () => {
   const shaped = await sqlOf("select (select User filter .email = <str>$e) { name }");
   assertEquals(shaped, await sqlOf("select User { name } filter .email = <str>$e"));
 
@@ -196,7 +196,7 @@ Deno.test("object values - select (select …) { shape } is the inner select wit
   assert(again.endsWith("ORDER BY s_2.email ASC"), again);
 });
 
-Deno.test("object values - select (with … select …) { shape } is with … select (select …) { shape }", async () => {
+Ende.test("object values - select (with … select …) { shape } is with … select (select …) { shape }", async () => {
   const inner = await sqlOf("select (with x := <str>$e select User filter .email = x) { name }");
   assertEquals(inner, await sqlOf("with x := <str>$e select (select User filter .email = x) { name }"));
   assertEquals(inner, await sqlOf("with x := <str>$e select User { name } filter .email = x"));

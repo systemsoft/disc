@@ -11,7 +11,7 @@
 import {
   assertEquals,
   assertExists
-} from "@std/assert";
+} from "@ende/assert";
 import { AuthRoutes } from "../auth/integration.ts";
 import { AuthMiddleware } from "../auth/middleware.ts";
 import { AuthProvider } from "../auth/provider.ts";
@@ -79,7 +79,7 @@ async function startAndWait(server: HttpServer): Promise<void> {
 
 // ── requireAuth=false (default) — backwards compat ─────────────────────
 
-Deno.test("requireAuth=false — /query reachable without token (backwards compat)", async () => {
+Ende.test("requireAuth=false — /query reachable without token (backwards compat)", async () => {
   const port = pickPort();
   const { server, db } = await buildServer({ port, requireAuth: false });
   await startAndWait(server);
@@ -101,7 +101,7 @@ Deno.test("requireAuth=false — /query reachable without token (backwards compa
 
 // ── requireAuth=true — protected routes ────────────────────────────────
 
-Deno.test("requireAuth=true — /query rejects unauthenticated request with 401", async () => {
+Ende.test("requireAuth=true — /query rejects unauthenticated request with 401", async () => {
   const port = pickPort();
   const { server, db } = await buildServer({ port, requireAuth: true });
   await startAndWait(server);
@@ -124,7 +124,7 @@ Deno.test("requireAuth=true — /query rejects unauthenticated request with 401"
   }
 });
 
-Deno.test("requireAuth=true — /query accepts a valid Bearer token", async () => {
+Ende.test("requireAuth=true — /query accepts a valid Bearer token", async () => {
   const port = pickPort();
   const { server, provider, db } = await buildServer({
     port,
@@ -157,7 +157,7 @@ Deno.test("requireAuth=true — /query accepts a valid Bearer token", async () =
   }
 });
 
-Deno.test("requireAuth=true — /query rejects an invalid Bearer token with 401", async () => {
+Ende.test("requireAuth=true — /query rejects an invalid Bearer token with 401", async () => {
   const port = pickPort();
   const { server, db } = await buildServer({ port, requireAuth: true });
   await startAndWait(server);
@@ -182,7 +182,7 @@ Deno.test("requireAuth=true — /query rejects an invalid Bearer token with 401"
 
 // ── requireAuth=true — public routes stay public ───────────────────────
 
-Deno.test("requireAuth=true — /health/live still reachable without token", async () => {
+Ende.test("requireAuth=true — /health/live still reachable without token", async () => {
   const port = pickPort();
   const { server, db } = await buildServer({ port, requireAuth: true });
   await startAndWait(server);
@@ -197,7 +197,7 @@ Deno.test("requireAuth=true — /health/live still reachable without token", asy
   }
 });
 
-Deno.test("requireAuth=true — /auth/login still reachable without token", async () => {
+Ende.test("requireAuth=true — /auth/login still reachable without token", async () => {
   const port = pickPort();
   const { server, db } = await buildServer({ port, requireAuth: true });
   await startAndWait(server);
@@ -218,7 +218,7 @@ Deno.test("requireAuth=true — /auth/login still reachable without token", asyn
   }
 });
 
-Deno.test("requireAuth=true — root endpoint still reachable without token", async () => {
+Ende.test("requireAuth=true — root endpoint still reachable without token", async () => {
   const port = pickPort();
   const { server, db } = await buildServer({ port, requireAuth: true });
   await startAndWait(server);
@@ -235,7 +235,7 @@ Deno.test("requireAuth=true — root endpoint still reachable without token", as
 
 // ── requireAuth=true with no middleware — fail loud ────────────────────
 
-Deno.test("requireAuth=true with no authMiddleware — returns 503 on protected route", async () => {
+Ende.test("requireAuth=true with no authMiddleware — returns 503 on protected route", async () => {
   const port = pickPort();
   const db = new TestDatabase();
   await db.connect();

@@ -16,11 +16,11 @@
  * `migration/unsafe-gate.test.ts` and the PG-backed engine tests.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { handleSchemaApply } from "./schema-apply.ts";
 
-Deno.test("handleSchemaApply — refuses non-POST", async () => {
-  const tmp = await Deno.makeTempFile({ suffix: ".disc" });
+Ende.test("handleSchemaApply — refuses non-POST", async () => {
+  const tmp = await Ende.makeTempFile({ suffix: ".disc" });
   try {
     const res = await handleSchemaApply({
       request: new Request("http://localhost/admin/schema-apply", {
@@ -32,11 +32,11 @@ Deno.test("handleSchemaApply — refuses non-POST", async () => {
     });
     assertEquals(res.status, 405);
   } finally {
-    await Deno.remove(tmp);
+    await Ende.remove(tmp);
   }
 });
 
-Deno.test("handleSchemaApply — returns 404 when SDL file missing", async () => {
+Ende.test("handleSchemaApply — returns 404 when SDL file missing", async () => {
   const res = await handleSchemaApply({
     request: new Request("http://localhost/admin/schema-apply", {
       method: "POST"
@@ -48,13 +48,13 @@ Deno.test("handleSchemaApply — returns 404 when SDL file missing", async () =>
   assertEquals(res.status, 404);
 });
 
-Deno.test(
+Ende.test(
   "handleSchemaApply — returns 400 when on-disk SDL fails to parse",
   async () => {
-    const tmp = await Deno.makeTempFile({ suffix: ".disc" });
+    const tmp = await Ende.makeTempFile({ suffix: ".disc" });
     try {
       // Missing closing brace on User
-      await Deno.writeTextFile(
+      await Ende.writeTextFile(
         tmp,
         "module default {\n  type User {\n    required name: str;\n};"
       );
@@ -71,12 +71,12 @@ Deno.test(
       assertEquals(typeof body.error, "string");
       assertEquals(Array.isArray(body.parseErrors), true);
     } finally {
-      await Deno.remove(tmp);
+      await Ende.remove(tmp);
     }
   }
 );
 
-Deno.test(
+Ende.test(
   "handleSchemaApply — query-string `force=true` toggles allowUnsafe",
   () => {
     // Pure-function check: just verify the URL is parsed as expected.

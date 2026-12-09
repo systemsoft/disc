@@ -10,7 +10,7 @@
  * Set DISC_PG_TEST_URL or DISC_PG_AUTO=1 to enable them.
  */
 
-import { assertEquals, assertExists } from "@std/assert";
+import { assertEquals, assertExists } from "@ende/assert";
 import { canRunPgTests, getTestDsn, makePool } from "../tests/pg-test-harness.ts";
 
 const RUN_PG = canRunPgTests();
@@ -19,7 +19,7 @@ const RUN_PG = canRunPgTests();
 // Bitwise operators
 // ===========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Stage 37: bitwise AND — 255 & 15 = 15",
   ignore: !RUN_PG,
   fn: async () => {
@@ -36,7 +36,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Stage 37: bitwise OR — 12 | 10 = 14",
   ignore: !RUN_PG,
   fn: async () => {
@@ -53,7 +53,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Stage 37: bitwise XOR — 5 # 3 = 6",
   ignore: !RUN_PG,
   fn: async () => {
@@ -70,7 +70,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Stage 37: left shift — 1 << 4 = 16",
   ignore: !RUN_PG,
   fn: async () => {
@@ -87,7 +87,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Stage 37: right shift — 16 >> 2 = 4",
   ignore: !RUN_PG,
   fn: async () => {
@@ -104,7 +104,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Stage 37: bitwise NOT — ~0 = -1",
   ignore: !RUN_PG,
   fn: async () => {
@@ -125,7 +125,7 @@ Deno.test({
 // Regex operators
 // ===========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Stage 37: regex match — 'hello' ~ 'hel' = true",
   ignore: !RUN_PG,
   fn: async () => {
@@ -142,7 +142,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Stage 37: regex not match — 'hello' !~ 'xyz' = true",
   ignore: !RUN_PG,
   fn: async () => {
@@ -159,7 +159,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Stage 37: regex case-insensitive match — 'Hello' ~* 'hello' = true",
   ignore: !RUN_PG,
   fn: async () => {
@@ -176,7 +176,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Stage 37: regex case-insensitive not match — 'Hello' !~* 'xyz' = true",
   ignore: !RUN_PG,
   fn: async () => {
@@ -197,7 +197,7 @@ Deno.test({
 // EXPLAIN
 // ===========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Stage 37: EXPLAIN returns JSON plan",
   ignore: !RUN_PG,
   fn: async () => {
@@ -219,7 +219,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Stage 37: EXPLAIN ANALYZE returns timing info",
   ignore: !RUN_PG,
   fn: async () => {

@@ -15,8 +15,8 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
-import { encodeBase64 } from "@std/encoding/base64";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
+import { encodeBase64 } from "@ende/encoding/base64";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { canRunPgTests, getTestDsn, resetTestDatabase } from "../tests/pg-test-harness.ts";
@@ -60,7 +60,7 @@ function sameBytes(a: Uint8Array, b: Uint8Array): boolean {
   return a.length === b.length && a.every((value, i) => value === b[i]);
 }
 
-Deno.test({
+Ende.test({
   name: "PG bulk insert from JSON: 500 rows in one statement, idempotent re-run, array order, all-or-nothing",
   ignore: !canRunPgTests(),
   sanitizeOps: false,
@@ -73,7 +73,7 @@ Deno.test({
 
     const manager = new SchemaManager({ pool });
     await manager.initialize();
-    const applied = await manager.applySchema(await Deno.readTextFile(FIXTURE_URL));
+    const applied = await manager.applySchema(await Ende.readTextFile(FIXTURE_URL));
     assert(applied.ok, `applySchema failed: ${JSON.stringify(applied)}`);
     const schema = manager.getSchema();
     assert(schema);
@@ -102,10 +102,10 @@ Deno.test({
       config: { databaseUrl: dsn, enableCors: false, enableWebsockets: false, host: "127.0.0.1", maxConnections: 8, port: 0, requestTimeout: 30000 },
       protocolHandler: new EdgeQLProtocolHandler({ connectionPool: recordingPool, schema })
     });
-    const listener = Deno.serve(
+    const listener = Ende.serve(
       { hostname: "127.0.0.1", onListen() {}, port: 0 },
-      (request: Request, info: Deno.ServeHandlerInfo) =>
-        // deno-lint-ignore no-explicit-any
+      (request: Request, info: Ende.ServeHandlerInfo) =>
+        // ende-lint-ignore no-explicit-any
         (server as any).handleRequest(request, info)
     );
 
@@ -268,7 +268,7 @@ Deno.test({
         const elapsed = performance.now() - started;
 
         assertEquals(data.length, 500);
-        // deno-lint-ignore no-console
+        // ende-lint-ignore no-console
         console.log(`    Q4 500 × 4 KiB: ${elapsed.toFixed(0)} ms (request ${(JSON.stringify(big).length / 1048576).toFixed(2)} MiB)`);
       });
     } finally {

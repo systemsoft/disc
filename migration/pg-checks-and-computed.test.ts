@@ -12,7 +12,7 @@
  * Set DISC_PG_TEST_URL or DISC_PG_AUTO=1 to enable them.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import {
   canRunPgTests,
   dropTables,
@@ -33,7 +33,7 @@ const RUN_PG = canRunPgTests();
 // Test 1: CHECK constraint max_len_value enforced by PG
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Phase 20: CHECK constraint max_len_value enforced by PostgreSQL",
   ignore: !RUN_PG,
   fn: async () => {
@@ -112,7 +112,7 @@ Deno.test({
 // Test 2: CHECK constraint min_value enforced by PG
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Phase 20: CHECK constraint min_value enforced by PostgreSQL",
   ignore: !RUN_PG,
   fn: async () => {
@@ -191,7 +191,7 @@ Deno.test({
 // Test 3: CHECK constraint max_value enforced by PG
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Phase 20: CHECK constraint max_value enforced by PostgreSQL",
   ignore: !RUN_PG,
   fn: async () => {
@@ -270,7 +270,7 @@ Deno.test({
 // Test 4: Computed property NOT stored as column
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Phase 20: Computed property is not stored as a column in PostgreSQL",
   ignore: !RUN_PG,
   fn: async () => {
@@ -344,7 +344,7 @@ Deno.test({
 // Test 5: Multiple CHECK constraints on same type
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Phase 20: Multiple CHECK constraints on same type enforced by PostgreSQL",
   ignore: !RUN_PG,
   fn: async () => {

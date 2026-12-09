@@ -18,7 +18,7 @@
  * Real-PG coverage lives in `migration/sequence-scalar-pg.test.ts`.
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { DDLGenerator } from "../migration/ddl.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
@@ -89,12 +89,12 @@ const CASTS: [string, string][] = [
 ];
 
 for (const [edgeqlType, pgType] of CASTS) {
-  Deno.test(`cast types - <${edgeqlType}>$x casts to ${pgType}`, () => {
+  Ende.test(`cast types - <${edgeqlType}>$x casts to ${pgType}`, () => {
     assertStringIncludes(compile(`select <${edgeqlType}>$x`), `CAST($1 AS ${pgType})`);
   });
 }
 
-Deno.test("cast types - a std:: cast inside an expression", () => {
+Ende.test("cast types - a std:: cast inside an expression", () => {
   assertStringIncludes(compile("select <std::str><std::int64>$x"), "CAST(CAST($1 AS bigint) AS text)");
 });
 
@@ -130,7 +130,7 @@ const GEL_TYPES = [
 
 const RANGE_ELEMENTS = ["int32", "int64", "float32", "float64", "decimal", "datetime", "cal::local_date", "cal::local_datetime"];
 
-Deno.test("cast types - every built-in type, array and range casts to its DDL column type", () => {
+Ende.test("cast types - every built-in type, array and range casts to its DDL column type", () => {
   const ddl = new DDLGenerator();
   const types = [
     ...GEL_TYPES,

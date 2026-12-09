@@ -9,7 +9,7 @@
  * results against PostgreSQL).
  */
 
-import { assertEquals, assertExists, assertInstanceOf, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertExists, assertInstanceOf, assertStringIncludes } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { InvalidReferenceError } from "../lib/errors.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
@@ -68,21 +68,21 @@ function sdlError(sdl: string): string {
   return parsed.ok ? "" : parsed.error.message;
 }
 
-Deno.test("declared function: a call is its body, the arguments in place of the parameters", () => {
+Ende.test("declared function: a call is its body, the arguments in place of the parameters", () => {
   assertEquals(compile("select full_name('a', 'b')"), "SELECT ('a' || ' ') || ('b')");
   assertEquals(compile("select User { n := full_name(.name, 'x') }"), `SELECT jsonb_build_object('n', (user_1.name || ' ') || ('x')) FROM "user" AS user_1`);
 });
 
-Deno.test("declared function: a query parameter stays a parameter", () => {
+Ende.test("declared function: a query parameter stays a parameter", () => {
   assertEquals(compile("select full_name(<str>$f, 'z')"), "SELECT (CAST($1 AS text) || ' ') || ('z')");
 });
 
-Deno.test("declared function: an object parameter's paths are the argument's", () => {
+Ende.test("declared function: an object parameter's paths are the argument's", () => {
   assertEquals(compile("select User { a := adult(User) }"), `SELECT jsonb_build_object('a', user_1.age >= 18) FROM "user" AS user_1`);
   assertStringIncludes(compile("select User { name } filter adult(User)"), "WHERE user_1.age >= 18");
 });
 
-Deno.test("declared function: one returning objects is a select of them, which takes a shape", () => {
+Ende.test("declared function: one returning objects is a select of them, which takes a shape", () => {
   assertEquals(
     compile("select top_posts(2) { title }"),
     "SELECT jsonb_build_object('title', post_1.title) FROM post AS post_1 ORDER BY post_1.score DESC NULLS LAST LIMIT 2"
@@ -90,35 +90,35 @@ Deno.test("declared function: one returning objects is a select of them, which t
   assertStringIncludes(compile("select count(top_posts(2))"), "COUNT(*)");
 });
 
-Deno.test("declared function: an argument the body reads in a scope of its own is compiled where the call is", () => {
+Ende.test("declared function: an argument the body reads in a scope of its own is compiled where the call is", () => {
   // `.name` is the User's name, not the Post's.
   assertStringIncludes(compile("select User { n := count(titled(.name)) }"), "post_3.title = user_1.name");
   assertStringIncludes(compile("select User { ps := titled(.name) { title } }"), "post_3.title = user_1.name");
   assertStringIncludes(compile("select User { ps := posts_by(User) { title } }"), "post_2.author_id = user_1.id");
 });
 
-Deno.test("declared function: defaults, and named-only parameters passed by name", () => {
+Ende.test("declared function: defaults, and named-only parameters passed by name", () => {
   assertEquals(compile("select greet()"), "SELECT 'hi ' || COALESCE('world', 'x')");
   assertEquals(compile("select joined('a', sep := '-')"), "SELECT ('a' || '-') || ('B')");
   assertEquals(compile("select joined('a', b := 'Q', sep := '+')"), "SELECT ('a' || '+') || ('Q')");
 });
 
-Deno.test("declared function: the overload is chosen by the argument types, with implicit casts", () => {
+Ende.test("declared function: the overload is chosen by the argument types, with implicit casts", () => {
   assertEquals(compile("select dbl('ab')"), "SELECT 'ab' || 'ab'");
   assertEquals(compile("select dbl(3)"), "SELECT 3 * 2");
   assertEquals(compile("select dbl(<int32>3)"), "SELECT CAST(3 AS integer) * 2");
 });
 
-Deno.test("declared function: a function calling another is inlined through", () => {
+Ende.test("declared function: a function calling another is inlined through", () => {
   assertEquals(compile("select quad(3)"), "SELECT (3 * 2) * (2)");
 });
 
-Deno.test("declared function: one of another module is called by its module", () => {
+Ende.test("declared function: one of another module is called by its module", () => {
   assertStringIncludes(compile("select util::twice(2)"), "2 * 2");
   assertEquals(compileError("select twice(2)").message, "function 'default::twice' does not exist");
 });
 
-Deno.test("declared function: arguments no overload takes are Gel's error, the overloads its hint", () => {
+Ende.test("declared function: arguments no overload takes are Gel's error, the overloads its hint", () => {
   const arity = compileError("select full_name('a')");
   assertEquals(arity.message, `function "full_name(arg0: std::str)" does not exist`);
   assertEquals((arity as { context?: { hint?: string; }; }).context?.hint, `Did you want "default::full_name(first: std::str, last: std::str)"?`);
@@ -141,13 +141,13 @@ Deno.test("declared function: arguments no overload takes are Gel's error, the o
   );
 });
 
-Deno.test("declared function: an unknown function is Gel's InvalidReferenceError", () => {
+Ende.test("declared function: an unknown function is Gel's InvalidReferenceError", () => {
   const error = compileError("select nope(1)");
   assertInstanceOf(error, InvalidReferenceError);
   assertEquals(error.message, "function 'default::nope' does not exist");
 });
 
-Deno.test("declared function: a computed calling one returning objects is a computed link", () => {
+Ende.test("declared function: a computed calling one returning objects is a computed link", () => {
   const withLink = schemaOf(`
     type Post { required title: str; score: int64; }
     type Board { required name: str; top := top_posts(2); }
@@ -158,7 +158,7 @@ Deno.test("declared function: a computed calling one returning objects is a comp
   assertEquals([top.target, top.multi], ["Post", true]);
 });
 
-Deno.test("declared function: Gel's schema errors — recursion, a cycle, set of parameters, a repeated signature", () => {
+Ende.test("declared function: Gel's schema errors — recursion, a cycle, set of parameters, a repeated signature", () => {
   assertStringIncludes(sdlError("function rec(x: int64) -> int64 using (rec(x - 1));"), "function 'default::rec(x: int64)' is defined recursively");
   assertStringIncludes(
     sdlError("function ra(x: int64) -> int64 using (rb(x)); function rb(x: int64) -> int64 using (ra(x));"),
@@ -174,7 +174,7 @@ Deno.test("declared function: Gel's schema errors — recursion, a cycle, set of
   );
 });
 
-Deno.test("declared function: volatility is accepted in Gel's block form", () => {
+Ende.test("declared function: volatility is accepted in Gel's block form", () => {
   const volatile = schemaOf(`function imm(x: int64) -> int64 { volatility := 'Immutable'; using (x + 1); };`);
   assertEquals(volatile.functions.get("imm")?.declared?.[0].volatility, "immutable");
 });

@@ -15,7 +15,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import type { ConnectionPool } from "../lib/connection-pool.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { canRunPgTests, getTestDsn, makePool } from "../tests/pg-test-harness.ts";
@@ -78,7 +78,7 @@ async function values(pool: ConnectionPool, schema: Schema, edgeql: string): Pro
   });
 }
 
-Deno.test({
+Ende.test({
   name: "PG tuple access: an element of a tuple literal is its own type",
   ignore: !RUN_PG,
   fn: () =>
@@ -94,7 +94,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG tuple access: select of a stored tuple's element through a path answers bare values",
   ignore: !RUN_PG,
   fn: () =>
@@ -107,7 +107,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG tuple access: united tuples of different names are unnamed, of the same names keep them",
   ignore: !RUN_PG,
   fn: () =>
@@ -127,7 +127,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG tuple access: '??' and 'if … else' over tuples of different names are unnamed, as union's are",
   ignore: !RUN_PG,
   fn: () =>
@@ -144,7 +144,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG tuple access: an element read inside an operator keeps its own precedence",
   ignore: !RUN_PG,
   fn: () =>

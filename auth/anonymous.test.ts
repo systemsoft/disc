@@ -8,7 +8,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assertEquals, assertExists, assertRejects } from "@std/assert";
+import { assertEquals, assertExists, assertRejects } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -18,7 +18,7 @@ import { AuthError, AuthErrorCode, requireAuthResponse } from "./types.ts";
 
 /*** RUNTIME ------------------------------------------ ***/
 
-Deno.test("loginAnonymous - mints a guest identity with a session", async () => {
+Ende.test("loginAnonymous - mints a guest identity with a session", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -36,7 +36,7 @@ Deno.test("loginAnonymous - mints a guest identity with a session", async () => 
   }
 });
 
-Deno.test("loginAnonymous - each call mints a distinct identity", async () => {
+Ende.test("loginAnonymous - each call mints a distinct identity", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -50,7 +50,7 @@ Deno.test("loginAnonymous - each call mints a distinct identity", async () => {
   }
 });
 
-Deno.test("loginAnonymous - the synthetic password is unusable for login()", async () => {
+Ende.test("loginAnonymous - the synthetic password is unusable for login()", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -72,7 +72,7 @@ Deno.test("loginAnonymous - the synthetic password is unusable for login()", asy
   }
 });
 
-Deno.test("upgradeAnonymous - converts guest into a full user keeping the same id", async () => {
+Ende.test("upgradeAnonymous - converts guest into a full user keeping the same id", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -92,7 +92,7 @@ Deno.test("upgradeAnonymous - converts guest into a full user keeping the same i
   }
 });
 
-Deno.test("upgradeAnonymous - upgraded user can sign in with the new password", async () => {
+Ende.test("upgradeAnonymous - upgraded user can sign in with the new password", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -117,7 +117,7 @@ Deno.test("upgradeAnonymous - upgraded user can sign in with the new password", 
   }
 });
 
-Deno.test("upgradeAnonymous - rejects unknown user id", async () => {
+Ende.test("upgradeAnonymous - rejects unknown user id", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -136,7 +136,7 @@ Deno.test("upgradeAnonymous - rejects unknown user id", async () => {
   }
 });
 
-Deno.test("upgradeAnonymous - rejects when target id is already a full user", async () => {
+Ende.test("upgradeAnonymous - rejects when target id is already a full user", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -160,7 +160,7 @@ Deno.test("upgradeAnonymous - rejects when target id is already a full user", as
   }
 });
 
-Deno.test("upgradeAnonymous - rejects when email is already taken by another user", async () => {
+Ende.test("upgradeAnonymous - rejects when email is already taken by another user", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -186,7 +186,7 @@ Deno.test("upgradeAnonymous - rejects when email is already taken by another use
   }
 });
 
-Deno.test("upgradeAnonymous - rejects weak passwords before mutating any state", async () => {
+Ende.test("upgradeAnonymous - rejects weak passwords before mutating any state", async () => {
   const { db, provider } = await makeProvider();
 
   try {

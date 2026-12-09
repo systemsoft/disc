@@ -16,7 +16,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assertEquals, assertRejects } from "@std/assert";
+import { assertEquals, assertRejects } from "@ende/assert";
 import type { ConnectionPool } from "../lib/connection-pool.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { canRunPgTests, getTestDsn, makePool } from "../tests/pg-test-harness.ts";
@@ -89,7 +89,7 @@ async function value(pool: ConnectionPool, schema: Schema, edgeql: string): Prom
   return rows[0];
 }
 
-Deno.test({
+Ende.test({
   name: "PG power: ^ raises to a power, tighter than unary minus and to the right",
   ignore: !RUN_PG,
   fn: () =>
@@ -109,7 +109,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG power: zero to a negative power and a negative base to a fractional one are errors",
   ignore: !RUN_PG,
   fn: () =>
@@ -124,7 +124,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG power: ^ over properties and in schema computeds",
   ignore: !RUN_PG,
   fn: () =>
@@ -141,7 +141,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG not like / not ilike: negated pattern matches in queries and schema computeds",
   ignore: !RUN_PG,
   fn: () =>

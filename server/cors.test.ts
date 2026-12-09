@@ -11,7 +11,7 @@
  * rejected with 403 instead of being falsely allowed.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { HttpServer } from "./http.ts";
 import type {
   HealthStatus,
@@ -62,15 +62,15 @@ function withCorsServer(overrides: Partial<ServerConfig> = {}): {
   };
   const server = new HttpServer({ config, protocolHandler: basicHandler() });
   const abort = new AbortController();
-  const testServer = Deno.serve(
+  const testServer = Ende.serve(
     {
       hostname: "127.0.0.1",
       port: 0,
       signal: abort.signal,
       onListen() {}
     },
-    (request: Request, info: Deno.ServeHandlerInfo) =>
-      // deno-lint-ignore no-explicit-any
+    (request: Request, info: Ende.ServeHandlerInfo) =>
+      // ende-lint-ignore no-explicit-any
       (server as any).handleRequest(request, info)
   );
   return {
@@ -83,7 +83,7 @@ function withCorsServer(overrides: Partial<ServerConfig> = {}): {
   };
 }
 
-Deno.test("CORS — allowlisted origin is echoed back", async () => {
+Ende.test("CORS — allowlisted origin is echoed back", async () => {
   const { port, cleanup } = withCorsServer({
     corsOrigins: ["https://app.example.com"]
   });
@@ -101,7 +101,7 @@ Deno.test("CORS — allowlisted origin is echoed back", async () => {
   }
 });
 
-Deno.test("CORS — unlisted origin receives NO Access-Control-Allow-Origin header", async () => {
+Ende.test("CORS — unlisted origin receives NO Access-Control-Allow-Origin header", async () => {
   const { port, cleanup } = withCorsServer({
     corsOrigins: ["https://app.example.com"]
   });
@@ -122,7 +122,7 @@ Deno.test("CORS — unlisted origin receives NO Access-Control-Allow-Origin head
   }
 });
 
-Deno.test("CORS — preflight from unlisted origin is rejected (403)", async () => {
+Ende.test("CORS — preflight from unlisted origin is rejected (403)", async () => {
   const { port, cleanup } = withCorsServer({
     corsOrigins: ["https://app.example.com"]
   });
@@ -142,7 +142,7 @@ Deno.test("CORS — preflight from unlisted origin is rejected (403)", async () 
   }
 });
 
-Deno.test("CORS — permissive mode (no corsOrigins set) keeps '*' for dev backward-compat", async () => {
+Ende.test("CORS — permissive mode (no corsOrigins set) keeps '*' for dev backward-compat", async () => {
   const { port, cleanup } = withCorsServer({}); // no corsOrigins
   try {
     const res = await fetch(`http://127.0.0.1:${port}/health`, {
@@ -159,7 +159,7 @@ Deno.test("CORS — permissive mode (no corsOrigins set) keeps '*' for dev backw
 // Wildcard subdomain matching (#6655)
 // =========================================================================
 
-Deno.test("CORS — wildcard `*.example.com` accepts one-label subdomain", async () => {
+Ende.test("CORS — wildcard `*.example.com` accepts one-label subdomain", async () => {
   const { port, cleanup } = withCorsServer({
     corsOrigins: ["https://*.example.com"]
   });
@@ -177,7 +177,7 @@ Deno.test("CORS — wildcard `*.example.com` accepts one-label subdomain", async
   }
 });
 
-Deno.test("CORS — wildcard `*.example.com` rejects two-label subdomain", async () => {
+Ende.test("CORS — wildcard `*.example.com` rejects two-label subdomain", async () => {
   const { port, cleanup } = withCorsServer({
     corsOrigins: ["https://*.example.com"]
   });
@@ -196,7 +196,7 @@ Deno.test("CORS — wildcard `*.example.com` rejects two-label subdomain", async
 // Configurable methods/headers/credentials/expose/max-age (#6655)
 // =========================================================================
 
-Deno.test("CORS — preflight uses configured methods + headers + max-age", async () => {
+Ende.test("CORS — preflight uses configured methods + headers + max-age", async () => {
   const { port, cleanup } = withCorsServer({
     corsOrigins: ["https://app.example.com"],
     corsAllowedMethods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
@@ -227,7 +227,7 @@ Deno.test("CORS — preflight uses configured methods + headers + max-age", asyn
   }
 });
 
-Deno.test("CORS — `corsAllowCredentials: true` emits credentials header for allowlisted origin", async () => {
+Ende.test("CORS — `corsAllowCredentials: true` emits credentials header for allowlisted origin", async () => {
   const { port, cleanup } = withCorsServer({
     corsOrigins: ["https://app.example.com"],
     corsAllowCredentials: true
@@ -246,7 +246,7 @@ Deno.test("CORS — `corsAllowCredentials: true` emits credentials header for al
   }
 });
 
-Deno.test("CORS — credentials header NOT emitted with permissive `*` origin", async () => {
+Ende.test("CORS — credentials header NOT emitted with permissive `*` origin", async () => {
   // Spec forbids `Access-Control-Allow-Credentials: true` together with
   // `Access-Control-Allow-Origin: *`. The server must drop credentials.
   const { port, cleanup } = withCorsServer({
@@ -265,7 +265,7 @@ Deno.test("CORS — credentials header NOT emitted with permissive `*` origin", 
   }
 });
 
-Deno.test("CORS — `corsExposeHeaders` emits expose-headers list", async () => {
+Ende.test("CORS — `corsExposeHeaders` emits expose-headers list", async () => {
   const { port, cleanup } = withCorsServer({
     corsOrigins: ["https://app.example.com"],
     corsExposeHeaders: ["X-Request-Id", "X-Trace-Id"]

@@ -5,7 +5,7 @@
  * Tests for Complex Schema Changes - renaming, type changes, constraint modifications
  */
 
-import { assertEquals, assertStringIncludes, assertThrows } from "@std/assert";
+import { assertEquals, assertStringIncludes, assertThrows } from "@ende/assert";
 import { Module } from "../schema/converter.ts";
 import { DDLGenerator } from "./ddl.ts";
 import { SchemaDiffer } from "./differ.ts";
@@ -334,7 +334,7 @@ const config: Types.MigrationConfig = {
   rollbackOnError: true
 };
 
-Deno.test("Schema Differ - Detect Property Rename (appears as drop + add)", () => {
+Ende.test("Schema Differ - Detect Property Rename (appears as drop + add)", () => {
   const differ = new SchemaDiffer();
   const oldSchema = createBaseSchema();
   const newSchema = createRenamedPropertySchema();
@@ -376,7 +376,7 @@ Deno.test("Schema Differ - Detect Property Rename (appears as drop + add)", () =
   assertEquals(addBirthYearOp !== undefined, true);
 });
 
-Deno.test("Schema Differ - Detect Type Changes in Properties", () => {
+Ende.test("Schema Differ - Detect Type Changes in Properties", () => {
   const differ = new SchemaDiffer();
   const oldSchema = createBaseSchema();
   const newSchema = createTypeChangeSchema();
@@ -418,7 +418,7 @@ Deno.test("Schema Differ - Detect Type Changes in Properties", () => {
   assertEquals(defaultChange !== undefined, true);
 });
 
-Deno.test("Schema Differ - Detect Link Changes", () => {
+Ende.test("Schema Differ - Detect Link Changes", () => {
   const differ = new SchemaDiffer();
   const oldSchema = createBaseSchema();
   const newSchema = createTypeChangeSchema();
@@ -454,7 +454,7 @@ Deno.test("Schema Differ - Detect Link Changes", () => {
   assertEquals(multiChange!.newValue, true);
 });
 
-Deno.test("Schema Differ - Detect Type Rename (appears as drop + add)", () => {
+Ende.test("Schema Differ - Detect Type Rename (appears as drop + add)", () => {
   const differ = new SchemaDiffer();
   const oldSchema = createBaseSchema();
   const newSchema = createRenamedTypeSchema();
@@ -496,7 +496,7 @@ Deno.test("Schema Differ - Detect Type Rename (appears as drop + add)", () => {
   assertEquals(targetChange!.newValue, "Account");
 });
 
-Deno.test("DDL Generator - Handle Complex Type Changes", () => {
+Ende.test("DDL Generator - Handle Complex Type Changes", () => {
   const generator = new DDLGenerator();
   const operation: Types.AlterTypeOperation = {
     kind: "AlterType",
@@ -545,7 +545,7 @@ Deno.test("DDL Generator - Handle Complex Type Changes", () => {
   assertStringIncludes(defaultStmt!, "0.0");
 });
 
-Deno.test("DDL Generator - Handle Link Changes to Multi", () => {
+Ende.test("DDL Generator - Handle Link Changes to Multi", () => {
   const generator = new DDLGenerator();
   const operation: Types.AlterTypeOperation = {
     kind: "AlterType",
@@ -576,7 +576,7 @@ Deno.test("DDL Generator - Handle Link Changes to Multi", () => {
   assertStringIncludes(error.message, "single → multi");
 });
 
-Deno.test("Migration Engine - Validate Complex Changes for Safety", () => {
+Ende.test("Migration Engine - Validate Complex Changes for Safety", () => {
   const engine = new MigrationEngine(config);
   const oldSchema = createBaseSchema();
   const newSchema = createRenamedTypeSchema(); // This includes dropping User type
@@ -598,7 +598,7 @@ Deno.test("Migration Engine - Validate Complex Changes for Safety", () => {
   }
 });
 
-Deno.test("Migration Engine - Generate Data Migration Hints", () => {
+Ende.test("Migration Engine - Generate Data Migration Hints", () => {
   const engine = new MigrationEngine(config);
   const oldSchema = createBaseSchema();
   const newSchema = createRenamedPropertySchema();
@@ -620,7 +620,7 @@ Deno.test("Migration Engine - Generate Data Migration Hints", () => {
   }
 });
 
-Deno.test("Migration Engine - Handle Constraint Changes", () => {
+Ende.test("Migration Engine - Handle Constraint Changes", () => {
   const engine = new MigrationEngine(config);
 
   // Create schema with removed constraint
@@ -651,7 +651,7 @@ Deno.test("Migration Engine - Handle Constraint Changes", () => {
   }
 });
 
-Deno.test("Migration Engine - Complex Changes Integration Test", () => {
+Ende.test("Migration Engine - Complex Changes Integration Test", () => {
   const engine = new MigrationEngine(config);
   const oldSchema = createBaseSchema();
   const newSchema = createTypeChangeSchema();

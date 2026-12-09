@@ -7,7 +7,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assert, assertEquals, assertThrows } from "@std/assert";
+import { assert, assertEquals, assertThrows } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -36,7 +36,7 @@ const RFC_VECTORS: Array<{ timestampSeconds: number; expected: string; }> = [
 
 /*** --- base32 round-trip --- ***/
 
-Deno.test("base32 round-trip preserves bytes", () => {
+Ende.test("base32 round-trip preserves bytes", () => {
   const original = new Uint8Array([0, 1, 2, 0x7f, 0x80, 0xff]);
   const encoded = base32Encode(original);
   const decoded = base32Decode(encoded);
@@ -47,21 +47,21 @@ Deno.test("base32 round-trip preserves bytes", () => {
   }
 });
 
-Deno.test("base32Decode is case-insensitive and strips whitespace", () => {
+Ende.test("base32Decode is case-insensitive and strips whitespace", () => {
   const encoded = base32Encode(new Uint8Array([0xff, 0xee, 0xdd]));
   const decoded = base32Decode(encoded.toLowerCase().replace(/(.{2})/g, "$1 "));
   const direct = base32Decode(encoded);
   assertEquals(decoded.length, direct.length);
 });
 
-Deno.test("base32Decode rejects invalid characters", () => {
+Ende.test("base32Decode rejects invalid characters", () => {
   assertThrows(() => base32Decode("@@@"));
 });
 
 /*** --- RFC 6238 §B test vectors --- ***/
 
 for (const v of RFC_VECTORS) {
-  Deno.test(`RFC 6238 vector: SHA-1, t=${v.timestampSeconds}`, async () => {
+  Ende.test(`RFC 6238 vector: SHA-1, t=${v.timestampSeconds}`, async () => {
     const code = await generateTOTP(RFC_SECRET_SHA1, { digits: 8, timestampMs: v.timestampSeconds * 1000 });
     assertEquals(code, v.expected);
   });
@@ -69,7 +69,7 @@ for (const v of RFC_VECTORS) {
 
 /*** --- verify path --- ***/
 
-Deno.test("verifyTOTP — current code matches with offset 0", async () => {
+Ende.test("verifyTOTP — current code matches with offset 0", async () => {
   const secret = generateSecret();
   const now = Date.now();
   const code = await generateTOTP(secret, { timestampMs: now });
@@ -77,7 +77,7 @@ Deno.test("verifyTOTP — current code matches with offset 0", async () => {
   assertEquals(offset, 0);
 });
 
-Deno.test("verifyTOTP — accepts previous step (clock drift -30s)", async () => {
+Ende.test("verifyTOTP — accepts previous step (clock drift -30s)", async () => {
   const secret = generateSecret();
   const now = Date.now();
   /*** Generate at t-30s, verify at t — should match with offset -1 ***/
@@ -86,7 +86,7 @@ Deno.test("verifyTOTP — accepts previous step (clock drift -30s)", async () =>
   assertEquals(offset, -1);
 });
 
-Deno.test("verifyTOTP — accepts next step (clock drift +30s)", async () => {
+Ende.test("verifyTOTP — accepts next step (clock drift +30s)", async () => {
   const secret = generateSecret();
   const now = Date.now();
   const code = await generateTOTP(secret, { timestampMs: now + 30_000 });
@@ -94,7 +94,7 @@ Deno.test("verifyTOTP — accepts next step (clock drift +30s)", async () => {
   assertEquals(offset, 1);
 });
 
-Deno.test("verifyTOTP — rejects code from far in the past", async () => {
+Ende.test("verifyTOTP — rejects code from far in the past", async () => {
   const secret = generateSecret();
   const now = Date.now();
   const code = await generateTOTP(secret, { timestampMs: now - 5 * 60_000 });
@@ -102,14 +102,14 @@ Deno.test("verifyTOTP — rejects code from far in the past", async () => {
   assertEquals(offset, null);
 });
 
-Deno.test("verifyTOTP — rejects malformed code", async () => {
+Ende.test("verifyTOTP — rejects malformed code", async () => {
   const secret = generateSecret();
   assertEquals(await verifyTOTP(secret, "abcdef"), null);
   assertEquals(await verifyTOTP(secret, "12345"), null); /*** too short ***/
   assertEquals(await verifyTOTP(secret, "1234567"), null); /*** too long ***/
 });
 
-Deno.test("verifyTOTP — strips whitespace from user input", async () => {
+Ende.test("verifyTOTP — strips whitespace from user input", async () => {
   const secret = generateSecret();
   const now = Date.now();
   const code = await generateTOTP(secret, { timestampMs: now });
@@ -121,13 +121,13 @@ Deno.test("verifyTOTP — strips whitespace from user input", async () => {
 
 /*** --- generateSecret --- ***/
 
-Deno.test("generateSecret — produces base32-decodable output", () => {
+Ende.test("generateSecret — produces base32-decodable output", () => {
   const secret = generateSecret();
   const decoded = base32Decode(secret);
   assertEquals(decoded.length, 20);
 });
 
-Deno.test("generateSecret — distinct each call", () => {
+Ende.test("generateSecret — distinct each call", () => {
   const a = generateSecret();
   const b = generateSecret();
   assert(a !== b);
@@ -135,7 +135,7 @@ Deno.test("generateSecret — distinct each call", () => {
 
 /*** --- otpauth URI --- ***/
 
-Deno.test("buildOtpauthUri — has issuer, account, secret, defaults to SHA1/6/30", () => {
+Ende.test("buildOtpauthUri — has issuer, account, secret, defaults to SHA1/6/30", () => {
   const uri = buildOtpauthUri({ accountName: "user@example.com", issuer: "Disc", secret: "JBSWY3DPEHPK3PXP" });
   assert(uri.startsWith("otpauth://totp/Disc:user%40example.com?"));
   assert(uri.includes("secret=JBSWY3DPEHPK3PXP"));
@@ -146,7 +146,7 @@ Deno.test("buildOtpauthUri — has issuer, account, secret, defaults to SHA1/6/3
   assert(!uri.includes("algorithm="));
 });
 
-Deno.test("buildOtpauthUri — URL-encodes spaces in issuer", () => {
+Ende.test("buildOtpauthUri — URL-encodes spaces in issuer", () => {
   const uri = buildOtpauthUri({ accountName: "alice", issuer: "My App", secret: "ABCDEFGH" });
   assert(uri.includes("totp/My%20App:alice"));
   assert(uri.includes("issuer=My+App") || uri.includes("issuer=My%20App"));

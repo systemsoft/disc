@@ -9,9 +9,9 @@
  *    pickPkceParam shim.
  */
 
-import { assertEquals } from "@std/assert";
-import { encodeBase64Url } from "@std/encoding/base64url";
-import { describe, it } from "@std/testing/bdd";
+import { assertEquals } from "@ende/assert";
+import { encodeBase64Url } from "@ende/encoding/base64url";
+import { describe, it } from "@ende/testing/bdd";
 
 import { normalizePkceParam, pickPkceParam } from "./pkce.ts";
 

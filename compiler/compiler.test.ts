@@ -5,7 +5,7 @@
  * Tests for EdgeQL to SQL Compiler
  */
 
-import { assertEquals, assertThrows } from "@std/assert";
+import { assertEquals, assertThrows } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { CompilationError } from "../lib/errors.ts";
 import { SQLCodeGenerator } from "./codegen.ts";
@@ -28,7 +28,7 @@ function compileEdgeQL(source: string): string {
   return codegen.generate(result.value);
 }
 
-Deno.test("SQL Compiler - Simple SELECT", () => {
+Ende.test("SQL Compiler - Simple SELECT", () => {
   const source = "SELECT User";
   const sql = compileEdgeQL(source);
 
@@ -38,7 +38,7 @@ Deno.test("SQL Compiler - Simple SELECT", () => {
   assertEquals(sql.includes("users"), true);
 });
 
-Deno.test("SQL Compiler - SELECT with Shape", () => {
+Ende.test("SQL Compiler - SELECT with Shape", () => {
   const source = `
     SELECT User {
       name,
@@ -55,7 +55,7 @@ Deno.test("SQL Compiler - SELECT with Shape", () => {
   assertEquals(sql.includes("users"), true);
 });
 
-Deno.test("SQL Compiler - SELECT with Filter", () => {
+Ende.test("SQL Compiler - SELECT with Filter", () => {
   const source = `
     SELECT User
     FILTER .active = true
@@ -68,7 +68,7 @@ Deno.test("SQL Compiler - SELECT with Filter", () => {
   assertEquals(sql.includes("TRUE"), true);
 });
 
-Deno.test("SQL Compiler - SELECT with Order and Limit", () => {
+Ende.test("SQL Compiler - SELECT with Order and Limit", () => {
   const source = `
     SELECT User {
       name
@@ -85,21 +85,21 @@ Deno.test("SQL Compiler - SELECT with Order and Limit", () => {
   assertEquals(sql.includes("LIMIT 10"), true);
 });
 
-Deno.test("SQL Compiler - Literals", () => {
+Ende.test("SQL Compiler - Literals", () => {
   const source = `SELECT "hello"`;
   const sql = compileEdgeQL(source);
 
   assertEquals(sql.includes("'hello'"), true);
 });
 
-Deno.test("SQL Compiler - Function Calls", () => {
+Ende.test("SQL Compiler - Function Calls", () => {
   const source = `SELECT count(User)`;
   const sql = compileEdgeQL(source);
 
   assertEquals(sql.includes("COUNT"), true);
 });
 
-Deno.test("SQL Code Generator - Column Reference", () => {
+Ende.test("SQL Code Generator - Column Reference", () => {
   const codegen = new SQLCodeGenerator();
   const sql = codegen.generate({
     kind: "SelectStatement",
@@ -119,7 +119,7 @@ Deno.test("SQL Code Generator - Column Reference", () => {
   assertEquals(sql.includes("u.name"), true);
 });
 
-Deno.test("SQL Code Generator - Binary Expression", () => {
+Ende.test("SQL Code Generator - Binary Expression", () => {
   const codegen = new SQLCodeGenerator();
   const sql = codegen.generate({
     kind: "SelectStatement",
@@ -147,7 +147,7 @@ Deno.test("SQL Code Generator - Binary Expression", () => {
   assertEquals(sql.includes("active = TRUE"), true);
 });
 
-Deno.test("SQL Code Generator - JSON Build Object", () => {
+Ende.test("SQL Code Generator - JSON Build Object", () => {
   const codegen = new SQLCodeGenerator();
   const sql = codegen.generate({
     kind: "SelectStatement",
@@ -185,7 +185,7 @@ Deno.test("SQL Code Generator - JSON Build Object", () => {
   assertEquals(sql.includes("'email', email"), true);
 });
 
-Deno.test("SQL Code Generator - Function Call", () => {
+Ende.test("SQL Code Generator - Function Call", () => {
   const codegen = new SQLCodeGenerator();
   const sql = codegen.generate({
     kind: "SelectStatement",
@@ -209,7 +209,7 @@ Deno.test("SQL Code Generator - Function Call", () => {
   assertEquals(sql.includes("COUNT('*')"), true);
 });
 
-Deno.test("SQL Code Generator - WHERE Clause", () => {
+Ende.test("SQL Code Generator - WHERE Clause", () => {
   const codegen = new SQLCodeGenerator();
   const sql = codegen.generate({
     kind: "SelectStatement",
@@ -256,7 +256,7 @@ Deno.test("SQL Code Generator - WHERE Clause", () => {
   assertEquals(sql.includes("u.active = TRUE"), true);
 });
 
-Deno.test("SQL Code Generator - ORDER BY and LIMIT", () => {
+Ende.test("SQL Code Generator - ORDER BY and LIMIT", () => {
   const codegen = new SQLCodeGenerator();
   const sql = codegen.generate({
     kind: "SelectStatement",
@@ -296,7 +296,7 @@ Deno.test("SQL Code Generator - ORDER BY and LIMIT", () => {
   assertEquals(sql.includes("LIMIT 10"), true);
 });
 
-Deno.test("SQL Code Generator - Identifier Escaping", () => {
+Ende.test("SQL Code Generator - Identifier Escaping", () => {
   const codegen = new SQLCodeGenerator();
   const sql = codegen.generate({
     kind: "SelectStatement",
@@ -315,7 +315,7 @@ Deno.test("SQL Code Generator - Identifier Escaping", () => {
   assertEquals(sql.includes("\"order\""), true);
 });
 
-Deno.test("SQL Code Generator - String Escaping", () => {
+Ende.test("SQL Code Generator - String Escaping", () => {
   const codegen = new SQLCodeGenerator();
   const sql = codegen.generate({
     kind: "SelectStatement",
@@ -335,7 +335,7 @@ Deno.test("SQL Code Generator - String Escaping", () => {
   assertEquals(sql.includes("'It''s a test'"), true);
 });
 
-Deno.test("SQL Compiler - INSERT Query", () => {
+Ende.test("SQL Compiler - INSERT Query", () => {
   const source = `
     INSERT User {
       name := "Ada",
@@ -353,7 +353,7 @@ Deno.test("SQL Compiler - INSERT Query", () => {
   assertEquals(sql.includes("RETURNING"), true);
 });
 
-Deno.test("SQL Compiler - INSERT with UNLESS CONFLICT", () => {
+Ende.test("SQL Compiler - INSERT with UNLESS CONFLICT", () => {
   const source = `
     INSERT User {
       name := "Billie",
@@ -369,7 +369,7 @@ Deno.test("SQL Compiler - INSERT with UNLESS CONFLICT", () => {
   assertEquals(sql.includes("DO NOTHING"), true);
 });
 
-Deno.test("SQL Compiler - UPDATE Query", () => {
+Ende.test("SQL Compiler - UPDATE Query", () => {
   const source = `
     UPDATE User
     FILTER .email = "ada@example.com"
@@ -389,7 +389,7 @@ Deno.test("SQL Compiler - UPDATE Query", () => {
   assertEquals(sql.includes("RETURNING"), true);
 });
 
-Deno.test("SQL Compiler - INSERT link via select subquery projects target id", () => {
+Ende.test("SQL Compiler - INSERT link via select subquery projects target id", () => {
   const source = `
     INSERT Post {
       title := "Hello",
@@ -408,7 +408,7 @@ Deno.test("SQL Compiler - INSERT link via select subquery projects target id", (
   assertEquals(sql.includes("jsonb_build_object"), false);
 });
 
-Deno.test("SQL Compiler - INSERT link via direct uuid cast still compiles to a plain cast", () => {
+Ende.test("SQL Compiler - INSERT link via direct uuid cast still compiles to a plain cast", () => {
   const source = `
     INSERT Post {
       title := "Hello",
@@ -423,7 +423,7 @@ Deno.test("SQL Compiler - INSERT link via direct uuid cast still compiles to a p
   assertEquals(sql.includes("CAST($1 AS uuid)") || sql.includes("CAST($2 AS uuid)") || sql.includes("CAST($3 AS uuid)"), true);
 });
 
-Deno.test("SQL Compiler - UPDATE link via select subquery projects target id", () => {
+Ende.test("SQL Compiler - UPDATE link via select subquery projects target id", () => {
   const source = `
     UPDATE Post
     FILTER .title = "Hello"
@@ -439,7 +439,7 @@ Deno.test("SQL Compiler - UPDATE link via select subquery projects target id", (
   assertEquals(sql.includes("jsonb_build_object"), false);
 });
 
-Deno.test("SQL Compiler - UPSERT else clause link via select subquery projects target id", () => {
+Ende.test("SQL Compiler - UPSERT else clause link via select subquery projects target id", () => {
   const source = `
     INSERT Post {
       title := "Hello",
@@ -462,7 +462,7 @@ Deno.test("SQL Compiler - UPSERT else clause link via select subquery projects t
   assertEquals(sql.includes("jsonb_build_object"), false);
 });
 
-Deno.test("SQL Compiler - DELETE Query", () => {
+Ende.test("SQL Compiler - DELETE Query", () => {
   const source = `
     DELETE User
     FILTER .email = "old@example.com"
@@ -479,7 +479,7 @@ Deno.test("SQL Compiler - DELETE Query", () => {
 
 // GROUP BY tests
 
-Deno.test("SQL Compiler - GROUP BY single property", () => {
+Ende.test("SQL Compiler - GROUP BY single property", () => {
   const source = `GROUP User BY .active`;
   const sql = compileEdgeQL(source);
 
@@ -492,7 +492,7 @@ Deno.test("SQL Compiler - GROUP BY single property", () => {
   assertEquals(sql.includes("active"), true);
 });
 
-Deno.test("SQL Compiler - GROUP BY multiple expressions", () => {
+Ende.test("SQL Compiler - GROUP BY multiple expressions", () => {
   const source = `GROUP User BY .active, .age`;
   const sql = compileEdgeQL(source);
 
@@ -501,7 +501,7 @@ Deno.test("SQL Compiler - GROUP BY multiple expressions", () => {
   assertEquals(sql.includes("age"), true);
 });
 
-Deno.test("SQL Compiler - GROUP BY unknown type error", () => {
+Ende.test("SQL Compiler - GROUP BY unknown type error", () => {
   const source = `GROUP Unknown BY .foo`;
 
   let threw = false;
@@ -513,7 +513,7 @@ Deno.test("SQL Compiler - GROUP BY unknown type error", () => {
   assertEquals(threw, true);
 });
 
-Deno.test("SQL Compiler - GROUP BY with FILTER produces HAVING", () => {
+Ende.test("SQL Compiler - GROUP BY with FILTER produces HAVING", () => {
   const source = `GROUP User BY .active FILTER count(User) > 2`;
   const sql = compileEdgeQL(source);
 
@@ -525,7 +525,7 @@ Deno.test("SQL Compiler - GROUP BY with FILTER produces HAVING", () => {
 
 // FOR query tests
 
-Deno.test("SQL Compiler - FOR with set literal multi-element", () => {
+Ende.test("SQL Compiler - FOR with set literal multi-element", () => {
   const source = `
     FOR name IN {"Ada", "Billie"}
     UNION (
@@ -545,7 +545,7 @@ Deno.test("SQL Compiler - FOR with set literal multi-element", () => {
   assertEquals(sql.includes("UNION ALL"), false);
 });
 
-Deno.test("SQL Compiler - FOR with single-element set", () => {
+Ende.test("SQL Compiler - FOR with single-element set", () => {
   const source = `
     FOR name IN {"Ada"}
     UNION (
@@ -563,7 +563,7 @@ Deno.test("SQL Compiler - FOR with single-element set", () => {
   assertEquals(sql.includes("'Ada'"), true);
 });
 
-Deno.test("SQL Compiler - FOR over objects with a select body runs it in LATERAL", () => {
+Ende.test("SQL Compiler - FOR over objects with a select body runs it in LATERAL", () => {
   const sql = compileEdgeQL(`FOR u IN (SELECT User) UNION (SELECT u { name })`);
 
   assertEquals(sql.includes("LATERAL"), true);
@@ -571,7 +571,7 @@ Deno.test("SQL Compiler - FOR over objects with a select body runs it in LATERAL
   assertEquals(/jsonb_build_object\('name', for_iter_\d+\.name\)/.test(sql), true);
 });
 
-Deno.test("SQL Compiler - FOR over objects with a delete body is DELETE … USING the iterator", () => {
+Ende.test("SQL Compiler - FOR over objects with a delete body is DELETE … USING the iterator", () => {
   const source = `
     FOR user IN (SELECT User)
     UNION (
@@ -587,7 +587,7 @@ Deno.test("SQL Compiler - FOR over objects with a delete body is DELETE … USIN
   assertEquals(/\) AS for_iter_\d+/.test(sql), true);
 });
 
-Deno.test("SQL Compiler - FOR with subquery iterator and insert body is INSERT … SELECT", () => {
+Ende.test("SQL Compiler - FOR with subquery iterator and insert body is INSERT … SELECT", () => {
   const source = `
     FOR x IN (SELECT User)
     UNION (
@@ -609,7 +609,7 @@ Deno.test("SQL Compiler - FOR with subquery iterator and insert body is INSERT �
 
 // contains() and find() compilation tests
 
-Deno.test("SQL Compiler - contains() compiles to STRPOS > 0", () => {
+Ende.test("SQL Compiler - contains() compiles to STRPOS > 0", () => {
   const source = `SELECT contains("hello world", "world")`;
   const sql = compileEdgeQL(source);
 
@@ -619,7 +619,7 @@ Deno.test("SQL Compiler - contains() compiles to STRPOS > 0", () => {
   assertEquals(sql.includes("'world'"), true);
 });
 
-Deno.test("SQL Compiler - find() compiles to STRPOS - 1", () => {
+Ende.test("SQL Compiler - find() compiles to STRPOS - 1", () => {
   const source = `SELECT find("hello world", "world")`;
   const sql = compileEdgeQL(source);
 
@@ -631,7 +631,7 @@ Deno.test("SQL Compiler - find() compiles to STRPOS - 1", () => {
 
 // Type cast function compilation tests
 
-Deno.test("SQL Compiler - to_str() compiles to CAST AS text", () => {
+Ende.test("SQL Compiler - to_str() compiles to CAST AS text", () => {
   const source = `SELECT to_str(42)`;
   const sql = compileEdgeQL(source);
 
@@ -640,7 +640,7 @@ Deno.test("SQL Compiler - to_str() compiles to CAST AS text", () => {
   assertEquals(sql.includes("42"), true);
 });
 
-Deno.test("SQL Compiler - to_int64() compiles to CAST AS bigint", () => {
+Ende.test("SQL Compiler - to_int64() compiles to CAST AS bigint", () => {
   const source = `SELECT to_int64("42")`;
   const sql = compileEdgeQL(source);
 
@@ -649,7 +649,7 @@ Deno.test("SQL Compiler - to_int64() compiles to CAST AS bigint", () => {
   assertEquals(sql.includes("'42'"), true);
 });
 
-Deno.test("SQL Compiler - to_float64() compiles to CAST AS double precision", () => {
+Ende.test("SQL Compiler - to_float64() compiles to CAST AS double precision", () => {
   const source = `SELECT to_float64("3.14")`;
   const sql = compileEdgeQL(source);
 
@@ -660,7 +660,7 @@ Deno.test("SQL Compiler - to_float64() compiles to CAST AS double precision", ()
 
 // CastExpression codegen test
 
-Deno.test("SQL Code Generator - CastExpression", () => {
+Ende.test("SQL Code Generator - CastExpression", () => {
   const codegen2 = new SQLCodeGenerator();
   const sql = codegen2.generate({
     kind: "SelectStatement",
@@ -682,7 +682,7 @@ Deno.test("SQL Code Generator - CastExpression", () => {
 
 // UnionAllStatement codegen test
 
-Deno.test("SQL Code Generator - UnionAllStatement", () => {
+Ende.test("SQL Code Generator - UnionAllStatement", () => {
   const codegen = new SQLCodeGenerator();
   const sql = codegen.generate({
     kind: "UnionAllStatement",
@@ -717,7 +717,7 @@ Deno.test("SQL Code Generator - UnionAllStatement", () => {
 
 // Subquery in expression position tests
 
-Deno.test("SQL Compiler - Subquery in FILTER with IN operator", () => {
+Ende.test("SQL Compiler - Subquery in FILTER with IN operator", () => {
   const source = `
     SELECT User { name }
     FILTER .name IN (SELECT User.name FILTER .active = true)
@@ -731,7 +731,7 @@ Deno.test("SQL Compiler - Subquery in FILTER with IN operator", () => {
   assertEquals(sql.includes("name"), true);
 });
 
-Deno.test("SQL Compiler - Subquery in expression position compiles to SubqueryExpression", () => {
+Ende.test("SQL Compiler - Subquery in expression position compiles to SubqueryExpression", () => {
   const source = `
     SELECT User { name }
     FILTER .active = (SELECT true)
@@ -744,7 +744,7 @@ Deno.test("SQL Compiler - Subquery in expression position compiles to SubqueryEx
   assertEquals(sql.includes("TRUE"), true);
 });
 
-Deno.test("SQL Compiler - EXISTS with subquery", () => {
+Ende.test("SQL Compiler - EXISTS with subquery", () => {
   const source = `
     SELECT User { name }
     FILTER EXISTS (SELECT User FILTER .active = true)
@@ -758,7 +758,7 @@ Deno.test("SQL Compiler - EXISTS with subquery", () => {
 
 // OFFSET tests
 
-Deno.test("SQL Compiler - SELECT with OFFSET and LIMIT", () => {
+Ende.test("SQL Compiler - SELECT with OFFSET and LIMIT", () => {
   const source = `
     SELECT User {
       name
@@ -776,7 +776,7 @@ Deno.test("SQL Compiler - SELECT with OFFSET and LIMIT", () => {
   assertEquals(sql.includes("LIMIT 10"), true);
 });
 
-Deno.test("SQL Code Generator - OFFSET Clause", () => {
+Ende.test("SQL Code Generator - OFFSET Clause", () => {
   const codegen = new SQLCodeGenerator();
   const sql = codegen.generate({
     kind: "SelectStatement",
@@ -827,7 +827,7 @@ Deno.test("SQL Code Generator - OFFSET Clause", () => {
 
 // WITH / CTE name resolution tests
 
-Deno.test("SQL Compiler - WITH CTE body references CTE name with shape", () => {
+Ende.test("SQL Compiler - WITH CTE body references CTE name with shape", () => {
   const source = `
     WITH active := (SELECT User FILTER .active = true)
     SELECT active { name }
@@ -857,7 +857,7 @@ Deno.test("SQL Compiler - WITH CTE body references CTE name with shape", () => {
   );
 });
 
-Deno.test("SQL Compiler - WITH multiple CTEs, body references second CTE", () => {
+Ende.test("SQL Compiler - WITH multiple CTEs, body references second CTE", () => {
   const source = `
     WITH
       seniors := (SELECT User FILTER .age > 60),
@@ -886,7 +886,7 @@ Deno.test("SQL Compiler - WITH multiple CTEs, body references second CTE", () =>
   assertEquals(sql.includes("'email'"), true, "Shape should resolve 'email'");
 });
 
-Deno.test("SQL Compiler - WITH CTE without shape selects all columns", () => {
+Ende.test("SQL Compiler - WITH CTE without shape selects all columns", () => {
   const source = `
     WITH active := (SELECT User FILTER .active = true)
     SELECT active
@@ -911,7 +911,7 @@ Deno.test("SQL Compiler - WITH CTE without shape selects all columns", () => {
 
 // INTERSECT / EXCEPT set operation tests
 
-Deno.test("SQL Compiler - INTERSECT produces SQL INTERSECT", () => {
+Ende.test("SQL Compiler - INTERSECT produces SQL INTERSECT", () => {
   const source = `
     SELECT User { name } FILTER .active = true
     INTERSECT
@@ -933,7 +933,7 @@ Deno.test("SQL Compiler - INTERSECT produces SQL INTERSECT", () => {
   );
 });
 
-Deno.test("SQL Compiler - EXCEPT produces SQL EXCEPT", () => {
+Ende.test("SQL Compiler - EXCEPT produces SQL EXCEPT", () => {
   const source = `
     SELECT User { name } FILTER .active = true
     EXCEPT
@@ -955,7 +955,7 @@ Deno.test("SQL Compiler - EXCEPT produces SQL EXCEPT", () => {
   );
 });
 
-Deno.test("SQL Compiler - UNION produces SQL UNION ALL", () => {
+Ende.test("SQL Compiler - UNION produces SQL UNION ALL", () => {
   const source = `
     SELECT User { name } FILTER .active = true
     UNION
@@ -971,7 +971,7 @@ Deno.test("SQL Compiler - UNION produces SQL UNION ALL", () => {
   );
 });
 
-Deno.test("SQL Code Generator - UnionAllStatement with INTERSECT operator", () => {
+Ende.test("SQL Code Generator - UnionAllStatement with INTERSECT operator", () => {
   const codegen = new SQLCodeGenerator();
   const sql = codegen.generate({
     kind: "UnionAllStatement",
@@ -1008,7 +1008,7 @@ Deno.test("SQL Code Generator - UnionAllStatement with INTERSECT operator", () =
   );
 });
 
-Deno.test("SQL Code Generator - UnionAllStatement with EXCEPT operator", () => {
+Ende.test("SQL Code Generator - UnionAllStatement with EXCEPT operator", () => {
   const codegen = new SQLCodeGenerator();
   const sql = codegen.generate({
     kind: "UnionAllStatement",
@@ -1045,7 +1045,7 @@ Deno.test("SQL Code Generator - UnionAllStatement with EXCEPT operator", () => {
   );
 });
 
-Deno.test("SQL Code Generator - UnionAllStatement defaults to UNION ALL when no operator", () => {
+Ende.test("SQL Code Generator - UnionAllStatement defaults to UNION ALL when no operator", () => {
   const codegen = new SQLCodeGenerator();
   const sql = codegen.generate({
     kind: "UnionAllStatement",
@@ -1081,7 +1081,7 @@ Deno.test("SQL Code Generator - UnionAllStatement defaults to UNION ALL when no 
 // Window Function Compilation Tests
 // =========================================================================
 
-Deno.test("SQL Compiler - Window function: row_number() OVER (PARTITION BY ... ORDER BY ...)", () => {
+Ende.test("SQL Compiler - Window function: row_number() OVER (PARTITION BY ... ORDER BY ...)", () => {
   const source = `
     SELECT User {
       name,
@@ -1117,7 +1117,7 @@ Deno.test("SQL Compiler - Window function: row_number() OVER (PARTITION BY ... O
   );
 });
 
-Deno.test("SQL Compiler - Aggregate as window: sum(.salary) OVER (ORDER BY .name)", () => {
+Ende.test("SQL Compiler - Aggregate as window: sum(.salary) OVER (ORDER BY .name)", () => {
   const source = `
     SELECT User {
       name,
@@ -1143,7 +1143,7 @@ Deno.test("SQL Compiler - Aggregate as window: sum(.salary) OVER (ORDER BY .name
   );
 });
 
-Deno.test("SQL Code Generator - WindowFunctionExpression with frame", () => {
+Ende.test("SQL Code Generator - WindowFunctionExpression with frame", () => {
   const codegen2 = new SQLCodeGenerator();
   const sql = codegen2.generate({
     kind: "SelectStatement",
@@ -1190,7 +1190,7 @@ Deno.test("SQL Code Generator - WindowFunctionExpression with frame", () => {
 // OVER Enforcement Tests
 // =========================================================================
 
-Deno.test("OVER enforcement - window-only function without OVER throws error", () => {
+Ende.test("OVER enforcement - window-only function without OVER throws error", () => {
   const source = `SELECT row_number()`;
 
   assertThrows(
@@ -1202,7 +1202,7 @@ Deno.test("OVER enforcement - window-only function without OVER throws error", (
   );
 });
 
-Deno.test("OVER enforcement - non-window function with OVER throws error", () => {
+Ende.test("OVER enforcement - non-window function with OVER throws error", () => {
   // Construct a WindowFunctionCall AST node with name "len" (a scalar function)
   // and compile it directly, since the parser would not produce this combination
   const testSchema = createTestSchema();
@@ -1243,7 +1243,7 @@ Deno.test("OVER enforcement - non-window function with OVER throws error", () =>
   }
 });
 
-Deno.test("OVER enforcement - aggregate function with OVER succeeds", () => {
+Ende.test("OVER enforcement - aggregate function with OVER succeeds", () => {
   const source = `
     SELECT User {
       name,
@@ -1269,7 +1269,7 @@ Deno.test("OVER enforcement - aggregate function with OVER succeeds", () => {
   );
 });
 
-Deno.test("Frame exclusion compiles to correct SQL", () => {
+Ende.test("Frame exclusion compiles to correct SQL", () => {
   const source = `
     SELECT User {
       name,
@@ -1294,7 +1294,7 @@ Deno.test("Frame exclusion compiles to correct SQL", () => {
 // Recursive CTE Compilation Tests
 // =========================================================================
 
-Deno.test("SQL Compiler - WITH RECURSIVE generates SQL WITH RECURSIVE", () => {
+Ende.test("SQL Compiler - WITH RECURSIVE generates SQL WITH RECURSIVE", () => {
   const source = `
     WITH RECURSIVE nums := (
       SELECT User FILTER .active = true
@@ -1317,7 +1317,7 @@ Deno.test("SQL Compiler - WITH RECURSIVE generates SQL WITH RECURSIVE", () => {
   );
 });
 
-Deno.test("SQL Compiler - WITH without RECURSIVE does not produce WITH RECURSIVE", () => {
+Ende.test("SQL Compiler - WITH without RECURSIVE does not produce WITH RECURSIVE", () => {
   const source = `
     WITH active := (SELECT User FILTER .active = true)
     SELECT active { name }
@@ -1336,7 +1336,7 @@ Deno.test("SQL Compiler - WITH without RECURSIVE does not produce WITH RECURSIVE
   );
 });
 
-Deno.test("SQL Compiler - recursive CTE requires UNION ALL", () => {
+Ende.test("SQL Compiler - recursive CTE requires UNION ALL", () => {
   const source = `
     WITH RECURSIVE nums := (SELECT User FILTER .active = true)
     SELECT nums
@@ -1349,7 +1349,7 @@ Deno.test("SQL Compiler - recursive CTE requires UNION ALL", () => {
   );
 });
 
-Deno.test("SQL Compiler - recursive CTE rejects INTERSECT", () => {
+Ende.test("SQL Compiler - recursive CTE rejects INTERSECT", () => {
   const source = `
     WITH RECURSIVE nums := (
       SELECT User FILTER .active = true
@@ -1366,7 +1366,7 @@ Deno.test("SQL Compiler - recursive CTE rejects INTERSECT", () => {
   );
 });
 
-Deno.test("SQL Compiler - valid recursive CTE with UNION compiles", () => {
+Ende.test("SQL Compiler - valid recursive CTE with UNION compiles", () => {
   const source = `
     WITH RECURSIVE nums := (
       SELECT User FILTER .active = true
@@ -1393,7 +1393,7 @@ Deno.test("SQL Compiler - valid recursive CTE with UNION compiles", () => {
 // CTE Multiple References Tests (Stage 4)
 // =========================================================================
 
-Deno.test("SQL Compiler - WITH CTE referenced once generates valid SQL with CTE alias", () => {
+Ende.test("SQL Compiler - WITH CTE referenced once generates valid SQL with CTE alias", () => {
   const source = `
     WITH active := (SELECT User FILTER .active = true)
     SELECT active { name, email }
@@ -1417,7 +1417,7 @@ Deno.test("SQL Compiler - WITH CTE referenced once generates valid SQL with CTE 
 
 // --- Gap #1: { * } splat shape expansion ---
 
-Deno.test("SQL Compiler - SELECT User { * } expands to all scalar properties", () => {
+Ende.test("SQL Compiler - SELECT User { * } expands to all scalar properties", () => {
   const sql = compileEdgeQL("SELECT User { * }");
   // Every scalar property of the test schema's User type must appear as a
   // jsonb key. createTestSchema() puts: id, name, email, createdAt, active,
@@ -1432,7 +1432,7 @@ Deno.test("SQL Compiler - SELECT User { * } expands to all scalar properties", (
   }
 });
 
-Deno.test("SQL Compiler - { * } splat excludes computed properties", () => {
+Ende.test("SQL Compiler - { * } splat excludes computed properties", () => {
   // `postCount` is a computed property on User (columnName "post_count").
   // Splat must NOT emit it — doing so referenced a nonexistent column
   // (e.g. `column user.post_count does not exist`). Computed fields are
@@ -1444,7 +1444,7 @@ Deno.test("SQL Compiler - { * } splat excludes computed properties", () => {
   assertEquals(sql.includes("'name'"), true);
 });
 
-Deno.test("SQL Compiler - { * } splat coexists with FILTER", () => {
+Ende.test("SQL Compiler - { * } splat coexists with FILTER", () => {
   const sql = compileEdgeQL(
     "SELECT User { * } FILTER .active = true"
   );
@@ -1455,7 +1455,7 @@ Deno.test("SQL Compiler - { * } splat coexists with FILTER", () => {
 
 // --- Gap #5: multi-step path expressions (link traversal) ---
 
-Deno.test("SQL Compiler - 2-step .link.id uses the foreign-key column directly", () => {
+Ende.test("SQL Compiler - 2-step .link.id uses the foreign-key column directly", () => {
   // Post has `author: User` (single link, columnName "author_id"). Asking
   // for `.author.id` is asking for the FK itself — no JOIN needed.
   const sql = compileEdgeQL(
@@ -1471,7 +1471,7 @@ Deno.test("SQL Compiler - 2-step .link.id uses the foreign-key column directly",
   assertEquals(/JOIN/i.test(sql), false, `unexpected JOIN: ${sql}`);
 });
 
-Deno.test("SQL Compiler - 2-step .link.<other_field> compiles via correlated subquery", () => {
+Ende.test("SQL Compiler - 2-step .link.<other_field> compiles via correlated subquery", () => {
   // Asking for a non-id field of the linked object requires looking it
   // up in the target table.
   const sql = compileEdgeQL(
@@ -1498,7 +1498,7 @@ Deno.test("SQL Compiler - 2-step .link.<other_field> compiles via correlated sub
 
 // --- Multi-cardinality 2-step path: backlink with EXISTS rewrite ---
 
-Deno.test("SQL Compiler - multi-link .posts.title = X rewrites to EXISTS subquery", () => {
+Ende.test("SQL Compiler - multi-link .posts.title = X rewrites to EXISTS subquery", () => {
   // User has `multi posts: Post` with backlink "author". `.posts.title`
   // is the SET of all post titles for this user; `... = "X"` matches
   // when any post has title X. SQL: EXISTS subquery on posts table.
@@ -1515,7 +1515,7 @@ Deno.test("SQL Compiler - multi-link .posts.title = X rewrites to EXISTS subquer
   );
 });
 
-Deno.test("SQL Compiler - multi-link .posts.title with operator (gte) preserves operator inside EXISTS", () => {
+Ende.test("SQL Compiler - multi-link .posts.title with operator (gte) preserves operator inside EXISTS", () => {
   const sql = compileEdgeQL(
     "SELECT User { id } FILTER .posts.title > <str>$t"
   );
@@ -1524,7 +1524,7 @@ Deno.test("SQL Compiler - multi-link .posts.title with operator (gte) preserves 
   assertEquals(sql.includes(">"), true);
 });
 
-Deno.test("SQL Compiler - multi-link .posts.id rewrites to EXISTS using FK shortcut inside subquery", () => {
+Ende.test("SQL Compiler - multi-link .posts.id rewrites to EXISTS using FK shortcut inside subquery", () => {
   // .posts.id over a backlink: still EXISTS, but the projected column
   // is the target's id (which is just `id`, not the FK).
   const sql = compileEdgeQL(
@@ -1534,7 +1534,7 @@ Deno.test("SQL Compiler - multi-link .posts.id rewrites to EXISTS using FK short
   assertEquals(sql.includes("posts"), true);
 });
 
-Deno.test("SQL Compiler - multi-link .posts.id IN array_unpack rewrites to EXISTS with = ANY", () => {
+Ende.test("SQL Compiler - multi-link .posts.id IN array_unpack rewrites to EXISTS with = ANY", () => {
   // The SDK filter API emits `.tags.id in array_unpack(<array<uuid>>$p)` for
   // `{ tags: { id: { in: [...] } } }`. Over a multi-link this must become an
   // EXISTS whose inner membership is `= ANY(arr)` (not invalid `IN UNNEST`).
@@ -1546,7 +1546,7 @@ Deno.test("SQL Compiler - multi-link .posts.id IN array_unpack rewrites to EXIST
   assertEquals(sql.includes("IN UNNEST"), false, `must not emit IN UNNEST: ${sql}`);
 });
 
-Deno.test("SQL Compiler - multi-link .posts.title IN array_unpack joins target inside EXISTS", () => {
+Ende.test("SQL Compiler - multi-link .posts.title IN array_unpack joins target inside EXISTS", () => {
   const sql = compileEdgeQL(
     "SELECT User { id } FILTER .posts.title in array_unpack(<array<str>>$ts)"
   );
@@ -1555,7 +1555,7 @@ Deno.test("SQL Compiler - multi-link .posts.title IN array_unpack joins target i
   assertEquals(sql.includes("title"), true);
 });
 
-Deno.test("SQL Compiler - multi-link .posts.id NOT IN array_unpack uses <> ALL inside EXISTS", () => {
+Ende.test("SQL Compiler - multi-link .posts.id NOT IN array_unpack uses <> ALL inside EXISTS", () => {
   const sql = compileEdgeQL(
     "SELECT User { id } FILTER .posts.id not in array_unpack(<array<uuid>>$ids)"
   );
@@ -1682,7 +1682,7 @@ function compileChain(source: string): string {
   return new SQLCodeGenerator().generate(r.value);
 }
 
-Deno.test("SQL Compiler - 3-hop .merchant.owner.email composes nested correlated subqueries", () => {
+Ende.test("SQL Compiler - 3-hop .merchant.owner.email composes nested correlated subqueries", () => {
   const sql = compileChain(
     "SELECT Payment { id } FILTER .merchant.owner.email = <str>$e"
   );
@@ -1702,7 +1702,7 @@ Deno.test("SQL Compiler - 3-hop .merchant.owner.email composes nested correlated
   assertEquals(sql.includes("email"), true);
 });
 
-Deno.test("SQL Compiler - 3-hop .merchant.owner.id collapses inner SELECT (terminal id is just the FK)", () => {
+Ende.test("SQL Compiler - 3-hop .merchant.owner.id collapses inner SELECT (terminal id is just the FK)", () => {
   // When the terminal step is `id`, the outermost SELECT degenerates —
   // the FK column on the previous hop already IS the target's id.
   const sql = compileChain(
@@ -1801,7 +1801,7 @@ function compileJunction(source: string): string {
   return new SQLCodeGenerator().generate(r.value);
 }
 
-Deno.test("SQL Compiler - junction multi-link .tags.name rewrites to EXISTS with JOIN", () => {
+Ende.test("SQL Compiler - junction multi-link .tags.name rewrites to EXISTS with JOIN", () => {
   const sql = compileJunction(
     "SELECT User { id } FILTER .tags.name = <str>$n"
   );
@@ -1817,7 +1817,7 @@ Deno.test("SQL Compiler - junction multi-link .tags.name rewrites to EXISTS with
   assertEquals(/JOIN/i.test(sql), true);
 });
 
-Deno.test("SQL Compiler - junction multi-link { * } sub-shape expands to target scalar fields", () => {
+Ende.test("SQL Compiler - junction multi-link { * } sub-shape expands to target scalar fields", () => {
   // Regression: `link: { * }` on a junction-backed multi-link used to drop
   // the splat and emit `jsonb_build_object()` with no fields, yielding `{}`
   // rows (which non-null consumers like GraphQL reject). The splat must
@@ -1829,7 +1829,7 @@ Deno.test("SQL Compiler - junction multi-link { * } sub-shape expands to target 
   assertEquals(sql.includes("'id'"), true, `expected 'id' field: ${sql}`);
 });
 
-Deno.test("SQL Compiler - junction multi-link .tags.id collapses (junction's tag_id IS the tag id)", () => {
+Ende.test("SQL Compiler - junction multi-link .tags.id collapses (junction's tag_id IS the tag id)", () => {
   // When asking for .tags.id, no JOIN to `tags` is needed — the
   // junction's target FK column is already the id we're comparing.
   const sql = compileJunction(
@@ -1842,7 +1842,7 @@ Deno.test("SQL Compiler - junction multi-link .tags.id collapses (junction's tag
   assertEquals(/JOIN/i.test(sql), false, `unexpected JOIN: ${sql}`);
 });
 
-Deno.test("SQL Compiler - 'in array_unpack(<array<T>>$p)' lowers to '= ANY(...)'", () => {
+Ende.test("SQL Compiler - 'in array_unpack(<array<T>>$p)' lowers to '= ANY(...)'", () => {
   // `<scalar> in array_unpack(<array<uuid>>$ids)` must NOT emit the invalid
   // `IN UNNEST(...)`; the correct Postgres lowering is `= ANY(CAST($1 AS uuid[]))`.
   const sql = compileEdgeQL(
@@ -1861,7 +1861,7 @@ Deno.test("SQL Compiler - 'in array_unpack(<array<T>>$p)' lowers to '= ANY(...)'
   );
 });
 
-Deno.test("SQL Compiler - 'not in array_unpack(<array<T>>$p)' lowers to '<> ALL(...)'", () => {
+Ende.test("SQL Compiler - 'not in array_unpack(<array<T>>$p)' lowers to '<> ALL(...)'", () => {
   const sql = compileEdgeQL(
     "select User { name } filter .id not in array_unpack(<array<uuid>>$ids)"
   );
@@ -1878,7 +1878,7 @@ Deno.test("SQL Compiler - 'not in array_unpack(<array<T>>$p)' lowers to '<> ALL(
   );
 });
 
-Deno.test("SQL Compiler - set-literal 'in {a, b}' membership is unchanged", () => {
+Ende.test("SQL Compiler - set-literal 'in {a, b}' membership is unchanged", () => {
   // Regression: the array_unpack fix must not touch set-literal membership,
   // which still compiles to `IN (...)`.
   const sql = compileEdgeQL("select User { name } filter .name in {'a', 'b'}");
@@ -1886,70 +1886,70 @@ Deno.test("SQL Compiler - set-literal 'in {a, b}' membership is unchanged", () =
   assertEquals(sql.includes("ANY("), false, `unexpected ANY(: ${sql}`);
 });
 
-Deno.test("SQL Compiler - set literal of typed parameters in 'in' renders each element", () => {
+Ende.test("SQL Compiler - set literal of typed parameters in 'in' renders each element", () => {
   // Regression: non-literal set elements compiled to `?` placeholders.
   const sql = compileEdgeQL("select User { name } filter .id in {<uuid>$a, <uuid>$b}");
   assertEquals(sql.includes("IN (CAST($1 AS uuid), CAST($2 AS uuid))"), true, `expected cast params: ${sql}`);
   assertEquals(sql.includes("?"), false, `unexpected placeholder: ${sql}`);
 });
 
-Deno.test("SQL Compiler - set literal mixing a parameter and a path in 'not in'", () => {
+Ende.test("SQL Compiler - set literal mixing a parameter and a path in 'not in'", () => {
   const sql = compileEdgeQL("select User { name } filter .name not in {<str>$a, .email}");
   assertEquals(/NOT IN \(CAST\(\$1 AS text\), user_\d+\.email\)/.test(sql), true, `expected rendered elements: ${sql}`);
 });
 
-Deno.test("SQL Compiler - nested set literal in 'in' is flattened", () => {
+Ende.test("SQL Compiler - nested set literal in 'in' is flattened", () => {
   const sql = compileEdgeQL("select User { name } filter .name in {'a', {'b', 'c'}}");
   assertEquals(sql.includes("IN ('a', 'b', 'c')"), true, `expected flat IN list: ${sql}`);
 });
 
 // --- select {a, b, …}: one row per element ---
 
-Deno.test("SQL Compiler - select of a set literal is one row per element, in order", () => {
+Ende.test("SQL Compiler - select of a set literal is one row per element, in order", () => {
   const sql = compileEdgeQL("select {1, 2, 3}");
   assertEquals(/SELECT\s+1\s+UNION ALL\s+SELECT\s+2\s+UNION ALL\s+SELECT\s+3/.test(sql), true, `expected UNION ALL rows: ${sql}`);
   assertEquals(sql.includes("(1, 2, 3)"), false, `unexpected row constructor: ${sql}`);
 });
 
-Deno.test("SQL Compiler - select of a set literal of parameters renders each parameter as a row", () => {
+Ende.test("SQL Compiler - select of a set literal of parameters renders each parameter as a row", () => {
   const sql = compileEdgeQL("select {<str>$a, <str>$b}");
   assertEquals(/SELECT\s+CAST\(\$1 AS text\)\s+UNION ALL\s+SELECT\s+CAST\(\$2 AS text\)/.test(sql), true, `expected one row per parameter: ${sql}`);
 });
 
-Deno.test("SQL Compiler - select {} is the empty set", () => {
+Ende.test("SQL Compiler - select {} is the empty set", () => {
   const sql = compileEdgeQL("select {}");
   assertEquals(/WHERE\s+FALSE/.test(sql), true, `expected no rows: ${sql}`);
 });
 
-Deno.test("SQL Compiler - select of a nested set literal flattens it", () => {
+Ende.test("SQL Compiler - select of a nested set literal flattens it", () => {
   const sql = compileEdgeQL("select {1, {2, 3}}");
   assertEquals(/SELECT\s+1\s+UNION ALL\s+SELECT\s+2\s+UNION ALL\s+SELECT\s+3/.test(sql), true, `expected flattened rows: ${sql}`);
 });
 
-Deno.test("SQL Compiler - select of a set literal keeps limit on the whole set", () => {
+Ende.test("SQL Compiler - select of a set literal keeps limit on the whole set", () => {
   const sql = compileEdgeQL("select {1, 2, 3} limit 2");
   assertEquals(/\)\s+AS set_\d+\s+LIMIT 2/.test(sql), true, `expected LIMIT over the set: ${sql}`);
 });
 
-Deno.test("SQL Compiler - select of a set literal of object subqueries unions their rows", () => {
+Ende.test("SQL Compiler - select of a set literal of object subqueries unions their rows", () => {
   const sql = compileEdgeQL("select {(select User { name } filter .name = 'a'), (select User { name } order by .name limit 1)}");
   assertEquals(sql.includes("UNION ALL"), true, `expected UNION ALL: ${sql}`);
   // Not a scalar subquery per element, which would fail on more than one row.
   assertEquals(/SELECT\s+\(\s*\(/.test(sql), false, `unexpected scalar subqueries: ${sql}`);
 });
 
-Deno.test("SQL Compiler - aggregate over a set literal aggregates its rows", () => {
+Ende.test("SQL Compiler - aggregate over a set literal aggregates its rows", () => {
   const sql = compileEdgeQL("select count({1, 2, 3})");
   assertEquals(/COUNT\(\*\)\s+FROM\s+\(/.test(sql), true, `expected COUNT over rows: ${sql}`);
   assertEquals(sql.includes("(1, 2, 3)"), false, `unexpected row constructor: ${sql}`);
 });
 
-Deno.test("SQL Compiler - with-bound set literal selected as rows", () => {
+Ende.test("SQL Compiler - with-bound set literal selected as rows", () => {
   const sql = compileEdgeQL("with xs := {1, 2} select xs");
   assertEquals(/SELECT\s+1\s+UNION ALL\s+SELECT\s+2/.test(sql), true, `expected CTE of rows: ${sql}`);
 });
 
-Deno.test("SQL Compiler - subquery 'in (select ...)' membership is unchanged", () => {
+Ende.test("SQL Compiler - subquery 'in (select ...)' membership is unchanged", () => {
   // Regression: subquery membership still compiles to `IN (subquery)`.
   const sql = compileEdgeQL(
     "select User { name } filter .name in (select User.name)"
@@ -1960,7 +1960,7 @@ Deno.test("SQL Compiler - subquery 'in (select ...)' membership is unchanged", (
 
 // --- order by … empty first | empty last ---
 
-Deno.test("SQL Compiler - order by empty first/last emits NULLS FIRST/LAST for each direction", () => {
+Ende.test("SQL Compiler - order by empty first/last emits NULLS FIRST/LAST for each direction", () => {
   const sql = compileEdgeQL(
     "select User { name } order by .name empty first then .email desc empty last then .age desc empty first then .active asc empty last"
   );
@@ -1973,7 +1973,7 @@ Deno.test("SQL Compiler - order by empty first/last emits NULLS FIRST/LAST for e
 
 // Gel's default (edb/pgsql/codegen.py visit_SortBy): empty sorts first for
 // asc and last for desc — the reverse of PostgreSQL's NULLS placement.
-Deno.test("SQL Compiler - order by without empty first/last defaults to empty first asc, empty last desc", () => {
+Ende.test("SQL Compiler - order by without empty first/last defaults to empty first asc, empty last desc", () => {
   const sql = compileEdgeQL("select User { name } order by .age desc then .active");
   assertEquals(
     /age DESC NULLS LAST, user_\d+\.active ASC NULLS FIRST/.test(sql),
@@ -1982,29 +1982,29 @@ Deno.test("SQL Compiler - order by without empty first/last defaults to empty fi
   );
 });
 
-Deno.test("SQL Compiler - order by a required property emits no NULLS clause (never empty)", () => {
+Ende.test("SQL Compiler - order by a required property emits no NULLS clause (never empty)", () => {
   const sql = compileEdgeQL("select User { name } order by .name desc then .id");
   assertEquals(sql.includes("NULLS"), false, `unexpected NULLS: ${sql}`);
 });
 
-Deno.test("SQL Compiler - link sub-shape order by defaults to empty first", () => {
+Ende.test("SQL Compiler - link sub-shape order by defaults to empty first", () => {
   const sql = compileEdgeQL("select Post { author: { name } order by .age }");
   assertEquals(/ORDER BY users_\d+\.age ASC NULLS FIRST\)/.test(sql), true, `expected NULLS FIRST: ${sql}`);
 });
 
-Deno.test("SQL Compiler - window order by defaults to empty last for desc", () => {
+Ende.test("SQL Compiler - window order by defaults to empty last for desc", () => {
   const sql = compileEdgeQL("select User { name, r := row_number() over (order by .age desc) }");
   assertEquals(/OVER \(ORDER BY user_\d+\.age DESC NULLS LAST\)/.test(sql), true, `expected NULLS LAST: ${sql}`);
 });
 
-Deno.test("SQL Compiler - link sub-shape order by empty last reaches jsonb_agg ORDER BY", () => {
+Ende.test("SQL Compiler - link sub-shape order by empty last reaches jsonb_agg ORDER BY", () => {
   const sql = compileEdgeQL("select User { posts: { title } order by .title desc empty last }");
   assertEquals(/ORDER BY posts_\d+\.title DESC NULLS LAST\)/.test(sql), true, `expected NULLS LAST: ${sql}`);
 });
 
 // --- Link sub-shape ordering (jsonb_agg ORDER BY) ---
 
-Deno.test("SQL Compiler - link sub-shape order by emits jsonb_agg ORDER BY", () => {
+Ende.test("SQL Compiler - link sub-shape order by emits jsonb_agg ORDER BY", () => {
   const sql = compileEdgeQL(
     "SELECT User { name, posts: { title } order by .title desc }"
   );
@@ -2016,7 +2016,7 @@ Deno.test("SQL Compiler - link sub-shape order by emits jsonb_agg ORDER BY", () 
   );
 });
 
-Deno.test("SQL Compiler - link sub-shape multi-key order by joins with comma", () => {
+Ende.test("SQL Compiler - link sub-shape multi-key order by joins with comma", () => {
   const sql = compileEdgeQL(
     "SELECT User { posts: { title } order by .title then .body }"
   );
@@ -2028,7 +2028,7 @@ Deno.test("SQL Compiler - link sub-shape multi-key order by joins with comma", (
   );
 });
 
-Deno.test("SQL Compiler - link sub-shape without order by is unchanged", () => {
+Ende.test("SQL Compiler - link sub-shape without order by is unchanged", () => {
   const sql = compileEdgeQL("SELECT User { posts: { title } }");
   assertEquals(sql.includes("jsonb_agg"), true);
   assertEquals(/ORDER BY/i.test(sql), false, `unexpected ORDER BY: ${sql}`);
@@ -2036,7 +2036,7 @@ Deno.test("SQL Compiler - link sub-shape without order by is unchanged", () => {
 
 // --- Link sub-shape filtering (narrows the aggregated set) ---
 
-Deno.test("SQL Compiler - link sub-shape filter ANDs onto the join condition", () => {
+Ende.test("SQL Compiler - link sub-shape filter ANDs onto the join condition", () => {
   const sql = compileEdgeQL(
     "SELECT User { name, posts: { title } filter .title = 'hi' }"
   );
@@ -2049,7 +2049,7 @@ Deno.test("SQL Compiler - link sub-shape filter ANDs onto the join condition", (
   );
 });
 
-Deno.test("SQL Compiler - link sub-shape filter does not filter the parent row", () => {
+Ende.test("SQL Compiler - link sub-shape filter does not filter the parent row", () => {
   const sql = compileEdgeQL(
     "SELECT User { name, posts: { title } filter .title = 'hi' }"
   );
@@ -2063,7 +2063,7 @@ Deno.test("SQL Compiler - link sub-shape filter does not filter the parent row",
   );
 });
 
-Deno.test("SQL Compiler - link sub-shape filter combines with order by", () => {
+Ende.test("SQL Compiler - link sub-shape filter combines with order by", () => {
   const sql = compileEdgeQL(
     "SELECT User { posts: { title } filter .title = 'hi' order by .title desc }"
   );
@@ -2079,7 +2079,7 @@ Deno.test("SQL Compiler - link sub-shape filter combines with order by", () => {
   );
 });
 
-Deno.test("SQL Compiler - link sub-shape filter round-trips the SDK's emitted form", () => {
+Ende.test("SQL Compiler - link sub-shape filter round-trips the SDK's emitted form", () => {
   // Exactly what sdk/filter-compiler.ts emits for
   // `{ slug: …, select: { "*": true, posts: { "*": true, filter: {…},
   // order_by: ["-title"] } } }` — splat sub-shape, then filter, then order by,
@@ -2106,7 +2106,7 @@ Deno.test("SQL Compiler - link sub-shape filter round-trips the SDK's emitted fo
   );
 });
 
-Deno.test("SQL Compiler - link sub-shape filter accepts and/or predicates", () => {
+Ende.test("SQL Compiler - link sub-shape filter accepts and/or predicates", () => {
   const sql = compileEdgeQL(
     "SELECT User { posts: { title } filter .title = 'hi' and .body = 'yo' }"
   );
@@ -2274,7 +2274,7 @@ function compileTwoHop(source: string): string {
   return new SQLCodeGenerator().generate(r.value);
 }
 
-Deno.test("SQL Compiler - two multi-link hops .channels.videos.isDraft nests EXISTS", () => {
+Ende.test("SQL Compiler - two multi-link hops .channels.videos.isDraft nests EXISTS", () => {
   const sql = compileTwoHop(
     "SELECT Customer { id } FILTER .channels.videos.isDraft = <int64>$d"
   );
@@ -2293,7 +2293,7 @@ Deno.test("SQL Compiler - two multi-link hops .channels.videos.isDraft nests EXI
   assertEquals(sql.includes("is_draft"), true, `expected is_draft column: ${sql}`);
 });
 
-Deno.test("SQL Compiler - two multi-link hops compose with AND across fields", () => {
+Ende.test("SQL Compiler - two multi-link hops compose with AND across fields", () => {
   // The shape the SDK filter API emits for
   // `{ channels: { videos: { isDraft: 0, isPrivate: 0 } } }` — two separate
   // comparisons, each its own nested EXISTS, joined by AND.
@@ -2309,7 +2309,7 @@ Deno.test("SQL Compiler - two multi-link hops compose with AND across fields", (
   assertEquals(/\bAND\b/i.test(sql), true, `expected AND: ${sql}`);
 });
 
-Deno.test("SQL Compiler - three multi-link hops .channels.videos.tags.name nests three EXISTS", () => {
+Ende.test("SQL Compiler - three multi-link hops .channels.videos.tags.name nests three EXISTS", () => {
   // Backlink → backlink → junction. The deepest hop joins the junction to the
   // tags table to project `name`.
   const sql = compileTwoHop(
@@ -2327,7 +2327,7 @@ Deno.test("SQL Compiler - three multi-link hops .channels.videos.tags.name nests
   assertEquals(sql.includes("name"), true, `expected name column: ${sql}`);
 });
 
-Deno.test("SQL Compiler - deep chain may end on a single-FK hop", () => {
+Ende.test("SQL Compiler - deep chain may end on a single-FK hop", () => {
   // ...videos.channel.id mixes two multi hops with a trailing single forward
   // link; the single hop correlates via the FK on its parent row.
   const sql = compileTwoHop(
@@ -2341,7 +2341,7 @@ Deno.test("SQL Compiler - deep chain may end on a single-FK hop", () => {
   assertEquals(sql.includes("channel_id"), true, `expected channel_id FK: ${sql}`);
 });
 
-Deno.test("SQL Compiler - not over and / or keeps its operand grouped", () => {
+Ende.test("SQL Compiler - not over and / or keeps its operand grouped", () => {
   // Regression: `NOT a OR b` is `(NOT a) OR b` in PostgreSQL, which negated
   // only the first operand of `not (a or b)`.
   const or = compileEdgeQL("select User { name } filter not (.name = 'x' or .email = 'y')").replace(/\s+/g, " ");

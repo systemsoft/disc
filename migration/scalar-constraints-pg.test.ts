@@ -13,7 +13,7 @@
  * Requires PostgreSQL: set DISC_PG_TEST_URL or DISC_PG_AUTO=1.
  */
 
-import { assert, assertEquals, assertRejects, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertRejects, assertStringIncludes } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { postgresErrorFields } from "../lib/errors.ts";
 import { canRunPgTests, getTestDsn, makePool, resetTestDatabase } from "../tests/pg-test-harness.ts";
@@ -111,7 +111,7 @@ async function run(fn: (pool: ConnectionPool) => Promise<void>): Promise<void> {
 
 const EVM_OK = `0x${"ab12".repeat(10)}`;
 
-Deno.test({
+Ende.test({
   name: "PG scalar constraint: EVM and Lightning addresses, a subtype's columns, multi elements and link properties are checked",
   ignore: !canRunPgTests(),
   fn: () =>
@@ -151,7 +151,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG scalar constraint: added, changed and dropped with the scalar or its properties, and rolled back",
   ignore: !canRunPgTests(),
   fn: () =>
@@ -188,7 +188,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG scalar constraint: stored values violating a new constraint fail the migration whole, naming it",
   ignore: !canRunPgTests(),
   fn: () =>
@@ -210,7 +210,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG scalar constraint: a database migrated before Disc enforced scalar constraints gets the CHECKs on the next migrate, once",
   ignore: !canRunPgTests(),
   fn: () =>
@@ -249,7 +249,7 @@ const EVEN = `module default {
 // Gel 7.1 checks a cast to a constrained scalar (`<XsPos>-1`, element by
 // element for `<array<XsPos>>`), and a scalar's `constraint expression` on each
 // element of a multi or array property, with the scalar's error.
-Deno.test({
+Ende.test({
   name: "PG scalar constraint: casts to a constrained scalar, and expression constraints on multi and array elements, are checked",
   ignore: !canRunPgTests(),
   fn: () =>

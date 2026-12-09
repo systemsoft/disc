@@ -14,7 +14,7 @@
  * Requires a real PostgreSQL (see pg-test-harness); skipped otherwise.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { canRunPgTests, getTestDsn, queryRows } from "../tests/pg-test-harness.ts";
 import { ConnectionPool } from "./connection-pool.ts";
 
@@ -23,7 +23,7 @@ const CALLERS = 20;
 const MAX_CONNECTIONS = 8;
 const BACKENDS = "(select count(*)::int from pg_stat_activity where application_name = $1)";
 
-Deno.test({
+Ende.test({
   name: "ConnectionPool (PG) - 20 concurrent queries on a pool capped at 8 never hold more than 8 server connections",
   ignore: !canRunPgTests(),
   fn: async () => {

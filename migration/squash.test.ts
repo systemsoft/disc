@@ -5,7 +5,7 @@
  * Tests for Migration Squasher
  */
 
-import { assertEquals, assertStringIncludes, assertThrows } from "@std/assert";
+import { assertEquals, assertStringIncludes, assertThrows } from "@ende/assert";
 import { MigrationSquasher, SquashableMigration } from "./squash.ts";
 
 // ---- Helpers ----
@@ -26,7 +26,7 @@ function createMigration(
 
 // ---- squash: combining DDL ----
 
-Deno.test("MigrationSquasher - squash combines DDL from multiple migrations", () => {
+Ende.test("MigrationSquasher - squash combines DDL from multiple migrations", () => {
   const squasher = new MigrationSquasher();
   const migrations = [
     createMigration("m001", {
@@ -48,7 +48,7 @@ Deno.test("MigrationSquasher - squash combines DDL from multiple migrations", ()
   assertStringIncludes(result.statements[2], "ALTER TABLE users");
 });
 
-Deno.test("MigrationSquasher - squash combines rollback SQL in reverse order", () => {
+Ende.test("MigrationSquasher - squash combines rollback SQL in reverse order", () => {
   const squasher = new MigrationSquasher();
   const migrations = [
     createMigration("m001", {
@@ -76,7 +76,7 @@ Deno.test("MigrationSquasher - squash combines rollback SQL in reverse order", (
 
 // ---- squash: name generation ----
 
-Deno.test("MigrationSquasher - squash generates correct name", () => {
+Ende.test("MigrationSquasher - squash generates correct name", () => {
   const squasher = new MigrationSquasher();
   const migrations = [
     createMigration("m001"),
@@ -91,7 +91,7 @@ Deno.test("MigrationSquasher - squash generates correct name", () => {
 
 // ---- squash: data migration rejection ----
 
-Deno.test("MigrationSquasher - squash rejects range with data migrations", () => {
+Ende.test("MigrationSquasher - squash rejects range with data migrations", () => {
   const squasher = new MigrationSquasher();
   const migrations = [
     createMigration("m001"),
@@ -108,7 +108,7 @@ Deno.test("MigrationSquasher - squash rejects range with data migrations", () =>
 
 // ---- squash: single migration ----
 
-Deno.test("MigrationSquasher - squash handles single migration", () => {
+Ende.test("MigrationSquasher - squash handles single migration", () => {
   const squasher = new MigrationSquasher();
   const migrations = [
     createMigration("m001", {
@@ -127,7 +127,7 @@ Deno.test("MigrationSquasher - squash handles single migration", () => {
 
 // ---- squash: from/to range validation ----
 
-Deno.test("MigrationSquasher - squash validates from/to order", () => {
+Ende.test("MigrationSquasher - squash validates from/to order", () => {
   const squasher = new MigrationSquasher();
   const migrations = [
     createMigration("m001"),
@@ -145,7 +145,7 @@ Deno.test("MigrationSquasher - squash validates from/to order", () => {
 
 // ---- squash: ID range filtering ----
 
-Deno.test("MigrationSquasher - squash filters by ID range correctly", () => {
+Ende.test("MigrationSquasher - squash filters by ID range correctly", () => {
   const squasher = new MigrationSquasher();
   const migrations = [
     createMigration("m001", {
@@ -172,7 +172,7 @@ Deno.test("MigrationSquasher - squash filters by ID range correctly", () => {
 
 // ---- squash: statement order preservation ----
 
-Deno.test("MigrationSquasher - squash preserves statement order within migrations", () => {
+Ende.test("MigrationSquasher - squash preserves statement order within migrations", () => {
   const squasher = new MigrationSquasher();
   const migrations = [
     createMigration("m001", {
@@ -200,7 +200,7 @@ Deno.test("MigrationSquasher - squash preserves statement order within migration
 
 // ---- squash: squashed IDs ----
 
-Deno.test("MigrationSquasher - squash result includes all squashed IDs", () => {
+Ende.test("MigrationSquasher - squash result includes all squashed IDs", () => {
   const squasher = new MigrationSquasher();
   const migrations = [
     createMigration("m001"),
@@ -216,7 +216,7 @@ Deno.test("MigrationSquasher - squash result includes all squashed IDs", () => {
 
 // ---- squash: empty range ----
 
-Deno.test("MigrationSquasher - squash with empty input returns empty result", () => {
+Ende.test("MigrationSquasher - squash with empty input returns empty result", () => {
   const squasher = new MigrationSquasher();
   const result = squasher.squash([]);
 
@@ -228,7 +228,7 @@ Deno.test("MigrationSquasher - squash with empty input returns empty result", ()
 
 // ---- squash: not-found IDs ----
 
-Deno.test("MigrationSquasher - squash throws for non-existent fromId", () => {
+Ende.test("MigrationSquasher - squash throws for non-existent fromId", () => {
   const squasher = new MigrationSquasher();
   const migrations = [
     createMigration("m001"),
@@ -242,7 +242,7 @@ Deno.test("MigrationSquasher - squash throws for non-existent fromId", () => {
   );
 });
 
-Deno.test("MigrationSquasher - squash throws for non-existent toId", () => {
+Ende.test("MigrationSquasher - squash throws for non-existent toId", () => {
   const squasher = new MigrationSquasher();
   const migrations = [
     createMigration("m001"),

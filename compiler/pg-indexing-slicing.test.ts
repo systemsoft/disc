@@ -10,7 +10,7 @@
  * Set DISC_PG_TEST_URL or DISC_PG_AUTO=1 to enable.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { canRunPgTests, getTestDsn, makePool } from "../tests/pg-test-harness.ts";
 
 const RUN_PG = canRunPgTests();
@@ -19,7 +19,7 @@ const RUN_PG = canRunPgTests();
 // 1. Array indexing
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Stage 28: array index [0] returns first element",
   ignore: !RUN_PG,
   fn: async () => {
@@ -39,7 +39,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Stage 28: array index [2] returns third element",
   ignore: !RUN_PG,
   fn: async () => {
@@ -58,7 +58,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Stage 28: array negative index [-1] returns last element",
   ignore: !RUN_PG,
   fn: async () => {
@@ -77,7 +77,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Stage 28: array negative index [-2] returns second-to-last",
   ignore: !RUN_PG,
   fn: async () => {
@@ -100,7 +100,7 @@ Deno.test({
 // 2. String slicing
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Stage 28: string slice [1:3] extracts substring",
   ignore: !RUN_PG,
   fn: async () => {
@@ -120,7 +120,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Stage 28: string slice [0:5] extracts full string",
   ignore: !RUN_PG,
   fn: async () => {
@@ -139,7 +139,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Stage 28: string slice [2:] extracts from offset to end",
   ignore: !RUN_PG,
   fn: async () => {
@@ -158,7 +158,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Stage 28: string slice [:3] extracts first 3 chars",
   ignore: !RUN_PG,
   fn: async () => {
@@ -181,7 +181,7 @@ Deno.test({
 // 3. JSON access
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Stage 28: jsonb string key access returns value",
   ignore: !RUN_PG,
   fn: async () => {
@@ -201,7 +201,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Stage 28: jsonb integer index access returns array element",
   ignore: !RUN_PG,
   fn: async () => {

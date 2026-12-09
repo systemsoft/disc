@@ -4,7 +4,7 @@
 /**
  * Tests for the live schema-watch SSE endpoint (Bundle K — #3a).
  *
- * The full watch loop calls `Deno.watchFs` which is hard to test
+ * The full watch loop calls `Ende.watchFs` which is hard to test
  * deterministically. These tests cover the parts that don't depend on
  * a live FS event loop:
  *
@@ -13,15 +13,15 @@
  *   - the SSE serialization helper
  *   - debounce coalescing
  *
- * The actual `Deno.watchFs` path is exercised in the PG-backed
+ * The actual `Ende.watchFs` path is exercised in the PG-backed
  * integration test where we can write to a tempdir and assert the
  * stream eventually emits a delta.
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 import { formatSseEvent, handleSchemaWatch } from "./schema-watch.ts";
 
-Deno.test("formatSseEvent — emits standard event/data lines", () => {
+Ende.test("formatSseEvent — emits standard event/data lines", () => {
   const out = formatSseEvent({ event: "snapshot", data: { foo: 1 } });
   assertStringIncludes(out, "event: snapshot\n");
   assertStringIncludes(out, "data: {\"foo\":1}\n");
@@ -29,15 +29,15 @@ Deno.test("formatSseEvent — emits standard event/data lines", () => {
   assertEquals(out.endsWith("\n\n"), true);
 });
 
-Deno.test("formatSseEvent — emits id when provided", () => {
+Ende.test("formatSseEvent — emits id when provided", () => {
   const out = formatSseEvent({ event: "delta", data: {}, id: "abc123" });
   assertStringIncludes(out, "id: abc123\n");
 });
 
-Deno.test("handleSchemaWatch — returns SSE response with correct headers", async () => {
-  const tmp = await Deno.makeTempFile({ suffix: ".disc" });
+Ende.test("handleSchemaWatch — returns SSE response with correct headers", async () => {
+  const tmp = await Ende.makeTempFile({ suffix: ".disc" });
   try {
-    await Deno.writeTextFile(
+    await Ende.writeTextFile(
       tmp,
       `module default {\n  type User {\n    required name: str;\n  };\n};`
     );
@@ -66,17 +66,17 @@ Deno.test("handleSchemaWatch — returns SSE response with correct headers", asy
     assertStringIncludes(body, "\"changed\":true");
     assertStringIncludes(body, "\"User\"");
   } finally {
-    await Deno.remove(tmp);
+    await Ende.remove(tmp);
   }
 });
 
-Deno.test(
+Ende.test(
   "handleSchemaWatch — surfaces parse errors in the snapshot event",
   async () => {
-    const tmp = await Deno.makeTempFile({ suffix: ".disc" });
+    const tmp = await Ende.makeTempFile({ suffix: ".disc" });
     try {
       // Malformed SDL: missing closing brace.
-      await Deno.writeTextFile(
+      await Ende.writeTextFile(
         tmp,
         `module default {\n  type User {\n    required name: str;\n};`
       );
@@ -91,12 +91,12 @@ Deno.test(
       assertStringIncludes(body, "event: snapshot\n");
       assertStringIncludes(body, "\"errors\"");
     } finally {
-      await Deno.remove(tmp);
+      await Ende.remove(tmp);
     }
   }
 );
 
-Deno.test(
+Ende.test(
   "handleSchemaWatch — emits an error event when the schema file is missing",
   async () => {
     const response = handleSchemaWatch({
@@ -110,22 +110,22 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "handleSchemaWatch — dir mode concatenates *.disc files in sorted order",
   async () => {
-    const dir = await Deno.makeTempDir();
+    const dir = await Ende.makeTempDir();
     try {
       // Two files, intentionally written out of alphabetical order.
-      await Deno.writeTextFile(
+      await Ende.writeTextFile(
         `${dir}/02-post.disc`,
         `module default {\n  type Post {\n    required title: str;\n  };\n};`
       );
-      await Deno.writeTextFile(
+      await Ende.writeTextFile(
         `${dir}/01-user.disc`,
         `module default {\n  type User {\n    required name: str;\n  };\n};`
       );
       // A non-.disc file that should be ignored.
-      await Deno.writeTextFile(`${dir}/README.md`, "ignore me");
+      await Ende.writeTextFile(`${dir}/README.md`, "ignore me");
 
       const response = handleSchemaWatch({
         source: { kind: "dir", dir },
@@ -139,12 +139,12 @@ Deno.test(
       assertStringIncludes(body, "\"User\"");
       assertStringIncludes(body, "\"Post\"");
     } finally {
-      await Deno.remove(dir, { recursive: true });
+      await Ende.remove(dir, { recursive: true });
     }
   }
 );
 
-Deno.test(
+Ende.test(
   "handleSchemaWatch — dir mode emits error frame when directory missing",
   async () => {
     const response = handleSchemaWatch({
@@ -159,12 +159,12 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "handleSchemaWatch — dir mode emits error frame when no .disc files present",
   async () => {
-    const dir = await Deno.makeTempDir();
+    const dir = await Ende.makeTempDir();
     try {
-      await Deno.writeTextFile(`${dir}/README.md`, "no schema here");
+      await Ende.writeTextFile(`${dir}/README.md`, "no schema here");
 
       const response = handleSchemaWatch({
         source: { kind: "dir", dir },
@@ -176,7 +176,7 @@ Deno.test(
       assertStringIncludes(body, "event: error\n");
       assertStringIncludes(body, "No .disc files");
     } finally {
-      await Deno.remove(dir, { recursive: true });
+      await Ende.remove(dir, { recursive: true });
     }
   }
 );

@@ -8,7 +8,7 @@
  * the DiscServer and into the ProtocolHandler at runtime.
  */
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 import type { Schema } from "../compiler/context.ts";
 import { CustomFunctionsExtension } from "../ext-custom-functions/extension.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
@@ -50,7 +50,7 @@ function createMockHandler(options?: {
 // ---------------------------------------------------------------------------
 // 1. Handler receives schema update
 // ---------------------------------------------------------------------------
-Deno.test("Schema Reload - handler receives schema update", () => {
+Ende.test("Schema Reload - handler receives schema update", () => {
   let receivedSchema: Schema | null = null;
 
   const handler = createMockHandler({
@@ -97,7 +97,7 @@ Deno.test("Schema Reload - handler receives schema update", () => {
 // ---------------------------------------------------------------------------
 // 2. DiscServer delegates updateSchema to handler
 // ---------------------------------------------------------------------------
-Deno.test("Schema Reload - DiscServer delegates updateSchema to handler", () => {
+Ende.test("Schema Reload - DiscServer delegates updateSchema to handler", () => {
   let delegatedSchema: Schema | null = null;
 
   const server = new DiscServer({
@@ -162,7 +162,7 @@ Deno.test("Schema Reload - DiscServer delegates updateSchema to handler", () => 
 // ---------------------------------------------------------------------------
 // 3. SchemaManager callback fires after applySchema (dry-run)
 // ---------------------------------------------------------------------------
-Deno.test("Schema Reload - SchemaManager callback fires after applySchema (dry-run)", async () => {
+Ende.test("Schema Reload - SchemaManager callback fires after applySchema (dry-run)", async () => {
   let callbackSchema: Schema | null = null;
 
   const manager = new SchemaManager({
@@ -209,7 +209,7 @@ Deno.test("Schema Reload - SchemaManager callback fires after applySchema (dry-r
 // ---------------------------------------------------------------------------
 // 4. Stale schema recovery - callback receives updated schema with new types
 // ---------------------------------------------------------------------------
-Deno.test("Schema Reload - stale schema recovery with evolving types", async () => {
+Ende.test("Schema Reload - stale schema recovery with evolving types", async () => {
   const schemas: Schema[] = [];
 
   const manager = new SchemaManager({
@@ -289,7 +289,7 @@ Deno.test("Schema Reload - stale schema recovery with evolving types", async () 
 // A reloaded schema comes from the SDL alone (built-ins + declared types), so
 // the extension functions merged at startup must be merged again, or every
 // call to one turns into "function … does not exist" after a schema-watch reload.
-Deno.test("Schema Reload - extension functions are still known after updateSchema", async () => {
+Ende.test("Schema Reload - extension functions are still known after updateSchema", async () => {
   const server = new DiscServer({
     dryRun: true,
     extensions: [

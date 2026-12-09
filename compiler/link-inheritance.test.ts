@@ -9,7 +9,7 @@
  * and differ detection.
  */
 
-import { assertEquals, assertExists } from "@std/assert";
+import { assertEquals, assertExists } from "@ende/assert";
 import { SchemaDiffer } from "../migration/differ.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import type { LinkDeclaration, TypeDeclaration } from "../schema/ast.ts";
@@ -30,7 +30,7 @@ function parseSDL(sdl: string) {
 // 1. Parser: link with `extending` parses correctly
 // ===========================================================================
 
-Deno.test("link inheritance - parser: link with extending parses correctly", () => {
+Ende.test("link inheritance - parser: link with extending parses correctly", () => {
   const sdl = `
     abstract link friendship {
       property strength: float64;
@@ -78,7 +78,7 @@ Deno.test("link inheritance - parser: link with extending parses correctly", () 
 // 2. Parser: link with multiple extending targets
 // ===========================================================================
 
-Deno.test("link inheritance - parser: link with multiple extending targets", () => {
+Ende.test("link inheritance - parser: link with multiple extending targets", () => {
   const sdl = `
     abstract link timestamped_link {
       property created_at: datetime;
@@ -120,7 +120,7 @@ Deno.test("link inheritance - parser: link with multiple extending targets", () 
 // 3. Schema-manager: properties from abstract link merged into concrete link
 // ===========================================================================
 
-Deno.test("link inheritance - schema-manager: abstract link properties merged into concrete link", () => {
+Ende.test("link inheritance - schema-manager: abstract link properties merged into concrete link", () => {
   const sdl = `
     abstract link friendship {
       property strength: float64;
@@ -178,7 +178,7 @@ Deno.test("link inheritance - schema-manager: abstract link properties merged in
 // 4. Schema-manager: concrete link properties override inherited ones
 // ===========================================================================
 
-Deno.test("link inheritance - schema-manager: concrete link properties override inherited", () => {
+Ende.test("link inheritance - schema-manager: concrete link properties override inherited", () => {
   const sdl = `
     abstract link friendship {
       property strength: float64;
@@ -243,7 +243,7 @@ Deno.test("link inheritance - schema-manager: concrete link properties override 
 // 5. Validator: extending non-existent abstract link is rejected
 // ===========================================================================
 
-Deno.test("link inheritance - validator: extending non-existent abstract link rejected", () => {
+Ende.test("link inheritance - validator: extending non-existent abstract link rejected", () => {
   const sdl = `
     type User {
       multi link friends extending nonexistent_link -> User;
@@ -275,7 +275,7 @@ Deno.test("link inheritance - validator: extending non-existent abstract link re
 // 6. Differ: extending change detected
 // ===========================================================================
 
-Deno.test("link inheritance - differ: extending change detected", () => {
+Ende.test("link inheritance - differ: extending change detected", () => {
   const differ = new SchemaDiffer();
 
   const oldSDL = `
@@ -343,7 +343,7 @@ Deno.test("link inheritance - differ: extending change detected", () => {
 // 7. Differ: link with extending extracted correctly
 // ===========================================================================
 
-Deno.test("link inheritance - differ: link with extending extracted correctly", () => {
+Ende.test("link inheritance - differ: link with extending extracted correctly", () => {
   const sdl = `
     abstract link friendship {
       property strength: float64;
@@ -389,7 +389,7 @@ Deno.test("link inheritance - differ: link with extending extracted correctly", 
 // 8. End-to-end: abstract link with property, concrete link inherits in schema
 // ===========================================================================
 
-Deno.test("link inheritance - end-to-end: abstract link property inherited in schema", () => {
+Ende.test("link inheritance - end-to-end: abstract link property inherited in schema", () => {
   const sdl = `
     abstract link rated {
       property rating: int64;
@@ -438,7 +438,7 @@ Deno.test("link inheritance - end-to-end: abstract link property inherited in sc
 // 9. Combined: extending + own properties merge correctly
 // ===========================================================================
 
-Deno.test("link inheritance - combined: extending + own properties merge correctly", () => {
+Ende.test("link inheritance - combined: extending + own properties merge correctly", () => {
   const sdl = `
     abstract link audited {
       property created_by: str;

@@ -6,26 +6,26 @@
  * (gh/geldata#7415, ports geldata/gel#7510)
  */
 
-import { assertEquals, assertRejects } from "@std/assert";
+import { assertEquals, assertRejects } from "@ende/assert";
 import { buildDiscoveryUrl, fetchOidcDiscovery } from "./discovery.ts";
 
 // ── buildDiscoveryUrl ─────────────────────────────────────────────────
 
-Deno.test("buildDiscoveryUrl - appends well-known path", () => {
+Ende.test("buildDiscoveryUrl - appends well-known path", () => {
   assertEquals(
     buildDiscoveryUrl("https://accounts.example.com"),
     "https://accounts.example.com/.well-known/openid-configuration"
   );
 });
 
-Deno.test("buildDiscoveryUrl - strips trailing slash", () => {
+Ende.test("buildDiscoveryUrl - strips trailing slash", () => {
   assertEquals(
     buildDiscoveryUrl("https://accounts.example.com/"),
     "https://accounts.example.com/.well-known/openid-configuration"
   );
 });
 
-Deno.test("buildDiscoveryUrl - preserves issuer path prefix (RFC 8414 §3)", () => {
+Ende.test("buildDiscoveryUrl - preserves issuer path prefix (RFC 8414 §3)", () => {
   // Keycloak/Zitadel realm-style issuers
   assertEquals(
     buildDiscoveryUrl("https://auth.example.com/realms/main"),
@@ -48,7 +48,7 @@ function mockFetch(
   }) as typeof fetch;
 }
 
-Deno.test("fetchOidcDiscovery - parses a complete discovery doc", async () => {
+Ende.test("fetchOidcDiscovery - parses a complete discovery doc", async () => {
   const f = mockFetch(() =>
     new Response(
       JSON.stringify({
@@ -75,7 +75,7 @@ Deno.test("fetchOidcDiscovery - parses a complete discovery doc", async () => {
   assertEquals(doc.scopesSupported, ["openid", "email", "profile"]);
 });
 
-Deno.test("fetchOidcDiscovery - hits the well-known URL", async () => {
+Ende.test("fetchOidcDiscovery - hits the well-known URL", async () => {
   let calledUrl: string | undefined;
   const f = mockFetch(url => {
     calledUrl = url;
@@ -96,7 +96,7 @@ Deno.test("fetchOidcDiscovery - hits the well-known URL", async () => {
   );
 });
 
-Deno.test("fetchOidcDiscovery - omits userinfo when issuer doesn't advertise one", async () => {
+Ende.test("fetchOidcDiscovery - omits userinfo when issuer doesn't advertise one", async () => {
   const f = mockFetch(() =>
     new Response(
       JSON.stringify({
@@ -112,7 +112,7 @@ Deno.test("fetchOidcDiscovery - omits userinfo when issuer doesn't advertise one
   assertEquals(doc.userInfoEndpoint, undefined);
 });
 
-Deno.test("fetchOidcDiscovery - throws on HTTP error", async () => {
+Ende.test("fetchOidcDiscovery - throws on HTTP error", async () => {
   const f = mockFetch(() => new Response("not found", { status: 404, statusText: "Not Found" }));
 
   await assertRejects(
@@ -122,7 +122,7 @@ Deno.test("fetchOidcDiscovery - throws on HTTP error", async () => {
   );
 });
 
-Deno.test("fetchOidcDiscovery - throws when required endpoints are missing", async () => {
+Ende.test("fetchOidcDiscovery - throws when required endpoints are missing", async () => {
   const f = mockFetch(() =>
     new Response(
       JSON.stringify({ issuer: "https://example.com" }),

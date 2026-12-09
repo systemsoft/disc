@@ -3,8 +3,8 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { afterEach, beforeEach, describe, it } from "@std/testing/bdd";
-import { assertEquals, assertExists } from "@std/assert";
+import { afterEach, beforeEach, describe, it } from "@ende/testing/bdd";
+import { assertEquals, assertExists } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 

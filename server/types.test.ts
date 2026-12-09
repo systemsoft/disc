@@ -5,10 +5,10 @@
  * Server types module tests
  */
 
-import { assertEquals, assertExists } from "@std/assert";
+import { assertEquals, assertExists } from "@ende/assert";
 import * as Types from "./types.ts";
 
-Deno.test("ServerConfig - default structure", () => {
+Ende.test("ServerConfig - default structure", () => {
   const config: Types.ServerConfig = {
     host: "localhost",
     port: 5656,
@@ -27,7 +27,7 @@ Deno.test("ServerConfig - default structure", () => {
   assertEquals(config.requestTimeout, 30000);
 });
 
-Deno.test("SessionContext - structure and lifecycle", () => {
+Ende.test("SessionContext - structure and lifecycle", () => {
   const session: Types.SessionContext = {
     sessionId: "sess_123456",
     database: "disc_app",
@@ -47,7 +47,7 @@ Deno.test("SessionContext - structure and lifecycle", () => {
   assertExists(session.lastActivity);
 });
 
-Deno.test("Connection - different types", () => {
+Ende.test("Connection - different types", () => {
   const httpConnection: Types.Connection = {
     id: "conn_001",
     type: "http",
@@ -82,7 +82,7 @@ Deno.test("Connection - different types", () => {
   assertEquals(wsConnection.remoteAddr, "192.168.1.101");
 });
 
-Deno.test("QueryRequest - structure validation", () => {
+Ende.test("QueryRequest - structure validation", () => {
   const request: Types.QueryRequest = {
     query: "select User { name, email } filter .id = <uuid>$userId",
     variables: {
@@ -98,7 +98,7 @@ Deno.test("QueryRequest - structure validation", () => {
   );
 });
 
-Deno.test("QueryResponse - success case", () => {
+Ende.test("QueryResponse - success case", () => {
   const response: Types.QueryResponse = {
     data: [
       {
@@ -121,7 +121,7 @@ Deno.test("QueryResponse - success case", () => {
   assertEquals(response.errors, undefined);
 });
 
-Deno.test("QueryResponse - error case", () => {
+Ende.test("QueryResponse - error case", () => {
   const response: Types.QueryResponse = {
     errors: [
       {
@@ -146,7 +146,7 @@ Deno.test("QueryResponse - error case", () => {
   assertEquals(response.errors?.[0].locations?.[0].line, 1);
 });
 
-Deno.test("QueryError - comprehensive structure", () => {
+Ende.test("QueryError - comprehensive structure", () => {
   const error: Types.QueryError = {
     message: "Constraint violation: duplicate key value",
     locations: [{ line: 1, column: 15 }],
@@ -167,7 +167,7 @@ Deno.test("QueryError - comprehensive structure", () => {
   assertEquals(error.extensions?.hint, "Choose a different email address");
 });
 
-Deno.test("Transaction - different isolation levels", () => {
+Ende.test("Transaction - different isolation levels", () => {
   const readCommitted: Types.Transaction = {
     id: "tx_001",
     sessionId: "sess_001",
@@ -193,7 +193,7 @@ Deno.test("Transaction - different isolation levels", () => {
   assertEquals(serializable.statements.length, 1);
 });
 
-Deno.test("QueryContext - complete structure", () => {
+Ende.test("QueryContext - complete structure", () => {
   const context: Types.QueryContext = {
     session: {
       sessionId: "sess_123",
@@ -220,7 +220,7 @@ Deno.test("QueryContext - complete structure", () => {
   assertExists(context.startedAt);
 });
 
-Deno.test("ServerStats - metrics structure", () => {
+Ende.test("ServerStats - metrics structure", () => {
   const stats: Types.ServerStats = {
     connections: {
       active: 15,
@@ -258,7 +258,7 @@ Deno.test("ServerStats - metrics structure", () => {
   assertEquals(stats.uptimeMs, 3600000);
 });
 
-Deno.test("AuthContext - roles and permissions", () => {
+Ende.test("AuthContext - roles and permissions", () => {
   const auth: Types.AuthContext = {
     roles: ["admin", "user", "moderator"],
     permissions: ["read", "write", "delete", "moderate"]
@@ -270,7 +270,7 @@ Deno.test("AuthContext - roles and permissions", () => {
   assertEquals(auth.permissions.includes("moderate"), true);
 });
 
-Deno.test("QueryRequest - empty variables", () => {
+Ende.test("QueryRequest - empty variables", () => {
   const request: Types.QueryRequest = {
     query: "select User",
     variables: {}
@@ -280,7 +280,7 @@ Deno.test("QueryRequest - empty variables", () => {
   assertEquals(Object.keys(request.variables!).length, 0);
 });
 
-Deno.test("QueryRequest - complex variables", () => {
+Ende.test("QueryRequest - complex variables", () => {
   const request: Types.QueryRequest = {
     query: "insert User { name := <str>$name, age := <int32>$age, tags := <array<str>>$tags }",
     variables: {
@@ -296,7 +296,7 @@ Deno.test("QueryRequest - complex variables", () => {
   assertEquals(request.variables!.tags.length, 3);
 });
 
-Deno.test("SessionContext - variables type safety", () => {
+Ende.test("SessionContext - variables type safety", () => {
   const session: Types.SessionContext = {
     sessionId: "sess_types_test",
     database: "test_db",
@@ -318,7 +318,7 @@ Deno.test("SessionContext - variables type safety", () => {
   assertEquals(typeof session.variables.objectVar, "object");
 });
 
-Deno.test("Transaction - statement tracking", () => {
+Ende.test("Transaction - statement tracking", () => {
   const transaction: Types.Transaction = {
     id: "tx_stmt_test",
     sessionId: "sess_001",

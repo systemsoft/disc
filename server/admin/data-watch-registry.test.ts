@@ -11,7 +11,7 @@
  * (skipped without DISC_PG_AUTO=1).
  */
 
-import { assertEquals, assertGreater } from "@std/assert";
+import { assertEquals, assertGreater } from "@ende/assert";
 import { ConnectionPool } from "../../lib/connection-pool.ts";
 import { canRunPgTests, getTestDsn } from "../../tests/pg-test-harness.ts";
 import { bootstrapDataWatch, CHANGE_LOG_TABLE } from "./data-watch-ddl.ts";
@@ -35,7 +35,7 @@ function makeMockPool(rowsByCall: Array<unknown[]>) {
   } as unknown as ConnectionPool;
 }
 
-Deno.test("registry — fans invalidate to subscribers whose tables intersect", async () => {
+Ende.test("registry — fans invalidate to subscribers whose tables intersect", async () => {
   // Call 1 (cursor read) → empty. Call 2 (poll) → one row on `users`.
   const pool = makeMockPool([
     [{ cur: 0 }], // initial cursor read in start()
@@ -73,7 +73,7 @@ Deno.test("registry — fans invalidate to subscribers whose tables intersect", 
   }
 });
 
-Deno.test("registry — coalesces a burst of invalidations within the debounce window", async () => {
+Ende.test("registry — coalesces a burst of invalidations within the debounce window", async () => {
   // Three polls each landing one row on `widgets`. With debounce > 0
   // the subscriber should receive ONE invalidate, not three.
   const pool = makeMockPool([
@@ -114,7 +114,7 @@ Deno.test("registry — coalesces a burst of invalidations within the debounce w
   }
 });
 
-Deno.test("registry — unions affected tables across the debounce window", async () => {
+Ende.test("registry — unions affected tables across the debounce window", async () => {
   const pool = makeMockPool([
     [],
     [{ id: 1, table_name: "users" }, { id: 2, table_name: "posts" }]
@@ -145,7 +145,7 @@ Deno.test("registry — unions affected tables across the debounce window", asyn
   }
 });
 
-Deno.test("registry — unsubscribe cancels pending debounce timer", async () => {
+Ende.test("registry — unsubscribe cancels pending debounce timer", async () => {
   const pool = makeMockPool([
     [],
     [{ id: 1, table_name: "users" }]
@@ -187,7 +187,7 @@ const RUN_PG = canRunPgTests();
 const SUFFIX = `bundlel_reg_${Date.now() % 100000}`;
 const TABLE = `bl_reg_${SUFFIX}`;
 
-Deno.test({
+Ende.test({
   name: "Bundle L — registry receives invalidations after PG mutations (real pool)",
   ignore: !RUN_PG,
   sanitizeOps: false,

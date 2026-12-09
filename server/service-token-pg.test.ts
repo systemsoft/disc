@@ -13,8 +13,8 @@
  * Requires PostgreSQL: set DISC_PG_TEST_URL or DISC_PG_AUTO=1.
  */
 
-import { assertEquals } from "@std/assert";
-import { Client } from "https://deno.land/x/postgres@v0.19.3/mod.ts";
+import { assertEquals } from "@ende/assert";
+import { Client } from "@db/postgres";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { canRunPgTests, getTestDsn, parseDsn } from "../tests/pg-test-harness.ts";
 import { HttpServer } from "./http.ts";
@@ -88,17 +88,17 @@ async function withServer(dsn: string): Promise<Harness> {
     serviceToken: SERVICE_TOKEN
   };
   const server = new HttpServer({
-    // deno-lint-ignore no-explicit-any
+    // ende-lint-ignore no-explicit-any
     authMiddleware: createFakeAuthMiddleware({ "user-token": "user_1" }) as any,
     config,
     protocolHandler: createSqlPassthroughHandler(pool),
     transactionPool: pool
   });
 
-  const listener = Deno.serve(
+  const listener = Ende.serve(
     { hostname: "127.0.0.1", onListen() {}, port: 0 },
-    (request: Request, info: Deno.ServeHandlerInfo) =>
-      // deno-lint-ignore no-explicit-any
+    (request: Request, info: Ende.ServeHandlerInfo) =>
+      // ende-lint-ignore no-explicit-any
       (server as any).handleRequest(request, info)
   );
   const base = `http://127.0.0.1:${listener.addr.port}`;
@@ -133,7 +133,7 @@ async function withServer(dsn: string): Promise<Harness> {
   };
 }
 
-Deno.test({
+Ende.test({
   name: "PG: the service begins, writes inside and commits its own transaction; users cannot drive it, nor it theirs",
   ignore: !RUN_PG,
   fn: async () => {

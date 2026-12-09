@@ -11,8 +11,8 @@
  * 30 s apart, breaking every long-lived connection each time.
  */
 
-import { assert, assertEquals } from "@std/assert";
-import { join } from "@std/path";
+import { assert, assertEquals } from "@ende/assert";
+import { join } from "@ende/path";
 import { canRunPgTests, findPgBinDir } from "../tests/pg-test-harness.ts";
 import { PostgresInstance } from "./instance.ts";
 import { PostgresMonitor } from "./monitor.ts";
@@ -51,12 +51,12 @@ class FakeInstance {
 
 async function withEmptyBinDir(fn: (binDir: string) => Promise<void>): Promise<void> {
   /*** Mirrors the bundled layout's relevant property: no `pg_isready` in bin/. ***/
-  const binDir = await Deno.makeTempDir({ prefix: "disc-monitor-bin-" });
+  const binDir = await Ende.makeTempDir({ prefix: "disc-monitor-bin-" });
 
   try {
     await fn(binDir);
   } finally {
-    await Deno.remove(binDir, { recursive: true });
+    await Ende.remove(binDir, { recursive: true });
   }
 }
 
@@ -67,7 +67,7 @@ function makeMonitor(instance: FakeInstance): PostgresMonitor {
   });
 }
 
-Deno.test("PostgresMonitor - healthy instance without pg_isready binary is never restarted", async () => {
+Ende.test("PostgresMonitor - healthy instance without pg_isready binary is never restarted", async () => {
   await withEmptyBinDir(async binDir => {
     const instance = new FakeInstance(binDir);
     const monitor = makeMonitor(instance);
@@ -79,7 +79,7 @@ Deno.test("PostgresMonitor - healthy instance without pg_isready binary is never
   });
 });
 
-Deno.test("PostgresMonitor - healthy instance reports healthy on the first check", async () => {
+Ende.test("PostgresMonitor - healthy instance reports healthy on the first check", async () => {
   await withEmptyBinDir(async binDir => {
     const instance = new FakeInstance(binDir);
     const status = await makeMonitor(instance).checkHealth();
@@ -88,7 +88,7 @@ Deno.test("PostgresMonitor - healthy instance reports healthy on the first check
   });
 });
 
-Deno.test("PostgresMonitor - running instance that stops accepting connections is restarted after the grace check", async () => {
+Ende.test("PostgresMonitor - running instance that stops accepting connections is restarted after the grace check", async () => {
   await withEmptyBinDir(async binDir => {
     const instance = new FakeInstance(binDir);
     instance.accepting = false;
@@ -102,16 +102,16 @@ Deno.test("PostgresMonitor - running instance that stops accepting connections i
   });
 });
 
-Deno.test({
+Ende.test({
   name: "PG: PostgresMonitor metrics and maintenance run on an instance with only the bundled binaries",
   ignore: !canRunPgTests() || !findPgBinDir(),
   fn: async () => {
     /*** The bundled layout: initdb, pg_ctl and postgres only — no psql. ***/
-    const baseDir = await Deno.makeTempDir({ dir: "/tmp", prefix: "disc-mon-" });
+    const baseDir = await Ende.makeTempDir({ dir: "/tmp", prefix: "disc-mon-" });
     const binDir = join(baseDir, "bin");
-    await Deno.mkdir(binDir);
+    await Ende.mkdir(binDir);
     for (const tool of ["initdb", "pg_ctl", "postgres"])
-      await Deno.symlink(join(findPgBinDir()!, tool), join(binDir, tool));
+      await Ende.symlink(join(findPgBinDir()!, tool), join(binDir, tool));
 
     const instance = new PostgresInstance({
       dataDir: join(baseDir, "data"),
@@ -134,7 +134,7 @@ Deno.test({
       await monitor.performMaintenance();
     } finally {
       await instance.stop();
-      await Deno.remove(baseDir, { recursive: true }).catch(() => {});
+      await Ende.remove(baseDir, { recursive: true }).catch(() => {});
     }
   }
 });

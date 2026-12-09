@@ -125,7 +125,7 @@ export class AuthRoutes {
   /*** Per-request connection info, bound by the server before dispatch. Handlers only receive the
        `Request`, so this is how the TCP peer reaches the rate limiter and session audit fields.
        Weakly keyed: an entry lives exactly as long as its request. ***/
-  private connections = new WeakMap<Request, Deno.ServeHandlerInfo>();
+  private connections = new WeakMap<Request, Ende.ServeHandlerInfo>();
   private rateLimiter: RateLimiter | null;
   private trustProxy: boolean;
 
@@ -192,9 +192,9 @@ export class AuthRoutes {
    * rate limiter and session audit fields see the caller’s address.
    * The server calls this before dispatching to a handler; a request
    * that was never bound (a handler invoked directly, outside
-   * `Deno.serve`) falls back to the shared "anonymous" bucket.
+   * `Ende.serve`) falls back to the shared "anonymous" bucket.
    */
-  bindConnection(request: Request, info: Deno.ServeHandlerInfo): void {
+  bindConnection(request: Request, info: Ende.ServeHandlerInfo): void {
     this.connections.set(request, info);
   }
 
@@ -1217,7 +1217,7 @@ export class AuthRoutes {
    * server is configured to be behind a known reverse proxy); otherwise
    * the TCP peer bound via `bindConnection`. Falls back to a stable
    * "anonymous" bucket when neither is available, so the limiter still
-   * degrades gracefully for handlers invoked outside `Deno.serve`.
+   * degrades gracefully for handlers invoked outside `Ende.serve`.
    */
   private extractClientIp(request: Request): string {
     return getClientIp(request, this.connections.get(request), this.trustProxy) ?? "anonymous";

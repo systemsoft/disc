@@ -16,7 +16,7 @@
  * - Multiple extensions loaded simultaneously
  */
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 import { CustomFunctionsExtension } from "../ext-custom-functions/extension.ts";
 import { OAuthExtension } from "../ext-oauth/extension.ts";
 import { VectorExtension } from "../ext-vector/extension.ts";
@@ -73,7 +73,7 @@ const MOCK_LOGGER = getLogger("test-extension-e2e");
 // Test 1: Server starts with CustomFunctionsExtension and /health returns 200
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "Extension Server E2E - server starts with CustomFunctionsExtension and /health returns 200",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -139,7 +139,7 @@ Deno.test({
 // Test 2: OAuthExtension route /ext/oauth/providers returns JSON
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "Extension Server E2E - OAuthExtension GET /ext/oauth/providers returns provider list",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -215,7 +215,7 @@ Deno.test({
 //         and appear in /health
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "Extension Server E2E - VectorExtension and CustomFunctionsExtension both initialize and appear in /health",
   sanitizeResources: false,
   sanitizeOps: false,

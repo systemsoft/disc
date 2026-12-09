@@ -5,7 +5,7 @@
  * Tests for ExtensionRegistry
  */
 
-import { assertEquals, assertRejects } from "@std/assert";
+import { assertEquals, assertRejects } from "@ende/assert";
 import type { FunctionDef, TypeDef } from "../compiler/context.ts";
 import { BaseExtension } from "./base-extension.ts";
 import { ExtensionDependencyError, ExtensionInitError } from "./errors.ts";
@@ -122,26 +122,26 @@ class MockExtension extends BaseExtension {
 
 // ── Registration ─────────────────────────────────────────────────────
 
-Deno.test("ExtensionRegistry - register increases size", () => {
+Ende.test("ExtensionRegistry - register increases size", () => {
   const registry = new ExtensionRegistry();
   assertEquals(registry.size, 0);
   registry.register(new MockExtension({ name: "alpha" }));
   assertEquals(registry.size, 1);
 });
 
-Deno.test("ExtensionRegistry - get returns registered extension", () => {
+Ende.test("ExtensionRegistry - get returns registered extension", () => {
   const registry = new ExtensionRegistry();
   const ext = new MockExtension({ name: "alpha" });
   registry.register(ext);
   assertEquals(registry.get("alpha"), ext);
 });
 
-Deno.test("ExtensionRegistry - get returns undefined for unknown name", () => {
+Ende.test("ExtensionRegistry - get returns undefined for unknown name", () => {
   const registry = new ExtensionRegistry();
   assertEquals(registry.get("missing"), undefined);
 });
 
-Deno.test("ExtensionRegistry - duplicate registration throws ExtensionInitError", () => {
+Ende.test("ExtensionRegistry - duplicate registration throws ExtensionInitError", () => {
   const registry = new ExtensionRegistry();
   registry.register(new MockExtension({ name: "alpha" }));
   let threw = false;
@@ -154,7 +154,7 @@ Deno.test("ExtensionRegistry - duplicate registration throws ExtensionInitError"
   assertEquals(threw, true);
 });
 
-Deno.test("ExtensionRegistry - getAll returns all registered extensions", () => {
+Ende.test("ExtensionRegistry - getAll returns all registered extensions", () => {
   const registry = new ExtensionRegistry();
   registry.register(new MockExtension({ name: "alpha" }));
   registry.register(new MockExtension({ name: "beta" }));
@@ -163,7 +163,7 @@ Deno.test("ExtensionRegistry - getAll returns all registered extensions", () => 
 
 // ── Dependency ordering ───────────────────────────────────────────────
 
-Deno.test("ExtensionRegistry - initializeAll respects dependency order (B depends on A → A first)", async () => {
+Ende.test("ExtensionRegistry - initializeAll respects dependency order (B depends on A → A first)", async () => {
   const registry = new ExtensionRegistry();
   const initOrder: string[] = [];
 
@@ -192,7 +192,7 @@ Deno.test("ExtensionRegistry - initializeAll respects dependency order (B depend
   assertEquals(initOrder.indexOf("A") < initOrder.indexOf("B"), true);
 });
 
-Deno.test("ExtensionRegistry - initializeAll with no dependencies initializes all", async () => {
+Ende.test("ExtensionRegistry - initializeAll with no dependencies initializes all", async () => {
   const registry = new ExtensionRegistry();
   const extA = new MockExtension({ name: "A" });
   const extB = new MockExtension({ name: "B" });
@@ -205,7 +205,7 @@ Deno.test("ExtensionRegistry - initializeAll with no dependencies initializes al
   assertEquals(extB.initCalled, true);
 });
 
-Deno.test("ExtensionRegistry - circular dependency throws ExtensionDependencyError", async () => {
+Ende.test("ExtensionRegistry - circular dependency throws ExtensionDependencyError", async () => {
   const registry = new ExtensionRegistry();
   // A → B → A forms a cycle
   registry.register(new MockExtension({ name: "A", dependencies: ["B"] }));
@@ -217,7 +217,7 @@ Deno.test("ExtensionRegistry - circular dependency throws ExtensionDependencyErr
   );
 });
 
-Deno.test("ExtensionRegistry - missing dependency throws ExtensionDependencyError", async () => {
+Ende.test("ExtensionRegistry - missing dependency throws ExtensionDependencyError", async () => {
   const registry = new ExtensionRegistry();
   registry.register(
     new MockExtension({ name: "A", dependencies: ["nonexistent"] })
@@ -231,7 +231,7 @@ Deno.test("ExtensionRegistry - missing dependency throws ExtensionDependencyErro
 
 // ── Shutdown ──────────────────────────────────────────────────────────
 
-Deno.test("ExtensionRegistry - shutdownAll calls shutdown in reverse init order", async () => {
+Ende.test("ExtensionRegistry - shutdownAll calls shutdown in reverse init order", async () => {
   const registry = new ExtensionRegistry();
   const shutdownOrder: string[] = [];
 
@@ -262,7 +262,7 @@ Deno.test("ExtensionRegistry - shutdownAll calls shutdown in reverse init order"
 
 // ── Aggregation helpers ───────────────────────────────────────────────
 
-Deno.test("ExtensionRegistry - getAllFunctions aggregates from multiple extensions", () => {
+Ende.test("ExtensionRegistry - getAllFunctions aggregates from multiple extensions", () => {
   const registry = new ExtensionRegistry();
 
   const fn1: FunctionDef = {
@@ -285,7 +285,7 @@ Deno.test("ExtensionRegistry - getAllFunctions aggregates from multiple extensio
   assertEquals(fns.some(f => f.name === "ext_func_two"), true);
 });
 
-Deno.test("ExtensionRegistry - getAllTypes aggregates from multiple extensions", () => {
+Ende.test("ExtensionRegistry - getAllTypes aggregates from multiple extensions", () => {
   const registry = new ExtensionRegistry();
 
   const type1: TypeDef = {
@@ -310,7 +310,7 @@ Deno.test("ExtensionRegistry - getAllTypes aggregates from multiple extensions",
   assertEquals(types.length, 2);
 });
 
-Deno.test("ExtensionRegistry - getAllRoutes groups routes by extension name", () => {
+Ende.test("ExtensionRegistry - getAllRoutes groups routes by extension name", () => {
   const registry = new ExtensionRegistry();
 
   const route: ExtensionRoute = {
@@ -329,7 +329,7 @@ Deno.test("ExtensionRegistry - getAllRoutes groups routes by extension name", ()
   assertEquals(routes.get("A")!.length, 1);
 });
 
-Deno.test("ExtensionRegistry - getAllMiddleware sorts by priority ascending", () => {
+Ende.test("ExtensionRegistry - getAllMiddleware sorts by priority ascending", () => {
   const registry = new ExtensionRegistry();
 
   const mid1: ExtensionMiddleware = {
@@ -352,7 +352,7 @@ Deno.test("ExtensionRegistry - getAllMiddleware sorts by priority ascending", ()
   assertEquals(middleware[1].priority, 100);
 });
 
-Deno.test("ExtensionRegistry - getAllCompilerHooks aggregates hooks", () => {
+Ende.test("ExtensionRegistry - getAllCompilerHooks aggregates hooks", () => {
   const registry = new ExtensionRegistry();
 
   const hook1: CompilerHook = { name: "hook-one" };
@@ -367,7 +367,7 @@ Deno.test("ExtensionRegistry - getAllCompilerHooks aggregates hooks", () => {
 
 // ── Health status ─────────────────────────────────────────────────────
 
-Deno.test("ExtensionRegistry - getHealthStatus aggregates health from all extensions", async () => {
+Ende.test("ExtensionRegistry - getHealthStatus aggregates health from all extensions", async () => {
   const registry = new ExtensionRegistry();
 
   const extA = new MockExtension({ name: "A" });
@@ -383,7 +383,7 @@ Deno.test("ExtensionRegistry - getHealthStatus aggregates health from all extens
   assertEquals(status.get("B")!.healthy, true);
 });
 
-Deno.test("ExtensionRegistry - getHealthStatus reports unhealthy for extensions that throw", async () => {
+Ende.test("ExtensionRegistry - getHealthStatus reports unhealthy for extensions that throw", async () => {
   const registry = new ExtensionRegistry();
 
   const ext = new MockExtension({ name: "broken" });

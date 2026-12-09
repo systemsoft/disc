@@ -5,7 +5,7 @@ import {
   assertEquals,
   assertInstanceOf,
   assertStringIncludes
-} from "@std/assert";
+} from "@ende/assert";
 
 import {
   CardinalityViolationError,
@@ -27,7 +27,7 @@ import {
   UniqueViolationError
 } from "./errors.ts";
 
-Deno.test("errors - DiscClientError base", () => {
+Ende.test("errors - DiscClientError base", () => {
   const err = new DiscClientError("test", DiscErrorCode.QUERY_ERROR);
   assertEquals(err.name, "DiscClientError");
   assertEquals(err.code, DiscErrorCode.QUERY_ERROR);
@@ -35,7 +35,7 @@ Deno.test("errors - DiscClientError base", () => {
   assertInstanceOf(err, Error);
 });
 
-Deno.test("errors - DiscQueryError single error", () => {
+Ende.test("errors - DiscQueryError single error", () => {
   const err = new DiscQueryError([{ message: "Syntax error at line 1" }]);
   assertEquals(err.name, "DiscQueryError");
   assertEquals(err.code, DiscErrorCode.QUERY_ERROR);
@@ -44,7 +44,7 @@ Deno.test("errors - DiscQueryError single error", () => {
   assertInstanceOf(err, DiscClientError);
 });
 
-Deno.test("errors - DiscQueryError multiple errors", () => {
+Ende.test("errors - DiscQueryError multiple errors", () => {
   const err = new DiscQueryError([
     { message: "Error A" },
     { message: "Error B" }
@@ -54,7 +54,7 @@ Deno.test("errors - DiscQueryError multiple errors", () => {
   assertEquals(err.errors.length, 2);
 });
 
-Deno.test("errors - DiscQueryError preserves locations and path", () => {
+Ende.test("errors - DiscQueryError preserves locations and path", () => {
   const err = new DiscQueryError([{
     message: "Bad field",
     locations: [{ line: 3, column: 7 }],
@@ -65,7 +65,7 @@ Deno.test("errors - DiscQueryError preserves locations and path", () => {
   assertEquals(err.errors[0].path?.[1], 0);
 });
 
-Deno.test("errors - DiscNetworkError with cause", () => {
+Ende.test("errors - DiscNetworkError with cause", () => {
   const cause = new TypeError("fetch failed");
   const err = new DiscNetworkError("Network failure", cause);
   assertEquals(err.name, "DiscNetworkError");
@@ -73,12 +73,12 @@ Deno.test("errors - DiscNetworkError with cause", () => {
   assertEquals(err.cause, cause);
 });
 
-Deno.test("errors - DiscNetworkError without cause", () => {
+Ende.test("errors - DiscNetworkError without cause", () => {
   const err = new DiscNetworkError("Connection reset");
   assertEquals(err.cause, undefined);
 });
 
-Deno.test("errors - DiscTimeoutError", () => {
+Ende.test("errors - DiscTimeoutError", () => {
   const err = new DiscTimeoutError(5000);
   assertEquals(err.name, "DiscTimeoutError");
   assertEquals(err.code, DiscErrorCode.TIMEOUT);
@@ -86,19 +86,19 @@ Deno.test("errors - DiscTimeoutError", () => {
   assertStringIncludes(err.message, "5000ms");
 });
 
-Deno.test("errors - DiscAuthError default status", () => {
+Ende.test("errors - DiscAuthError default status", () => {
   const err = new DiscAuthError("Invalid token");
   assertEquals(err.name, "DiscAuthError");
   assertEquals(err.code, DiscErrorCode.AUTH_ERROR);
   assertEquals(err.statusCode, 401);
 });
 
-Deno.test("errors - DiscAuthError custom status", () => {
+Ende.test("errors - DiscAuthError custom status", () => {
   const err = new DiscAuthError("Forbidden", 403);
   assertEquals(err.statusCode, 403);
 });
 
-Deno.test("errors - DiscConnectionError", () => {
+Ende.test("errors - DiscConnectionError", () => {
   const cause = new Error("ECONNREFUSED");
   const err = new DiscConnectionError("Server unreachable", cause);
   assertEquals(err.name, "DiscConnectionError");
@@ -106,27 +106,27 @@ Deno.test("errors - DiscConnectionError", () => {
   assertEquals(err.cause, cause);
 });
 
-Deno.test("errors - DiscTransactionError", () => {
+Ende.test("errors - DiscTransactionError", () => {
   const err = new DiscTransactionError("Transaction already committed");
   assertEquals(err.name, "DiscTransactionError");
   assertEquals(err.code, DiscErrorCode.TRANSACTION_ERROR);
 });
 
-Deno.test("errors - DiscProtocolError", () => {
+Ende.test("errors - DiscProtocolError", () => {
   const err = new DiscProtocolError("Unexpected response format", 502);
   assertEquals(err.name, "DiscProtocolError");
   assertEquals(err.code, DiscErrorCode.PROTOCOL_ERROR);
   assertEquals(err.statusCode, 502);
 });
 
-Deno.test("errors - DiscServerError", () => {
+Ende.test("errors - DiscServerError", () => {
   const err = new DiscServerError("Internal server error", 500);
   assertEquals(err.name, "DiscServerError");
   assertEquals(err.code, DiscErrorCode.SERVER_ERROR);
   assertEquals(err.statusCode, 500);
 });
 
-Deno.test("errors - inheritance chain", () => {
+Ende.test("errors - inheritance chain", () => {
   const err = new DiscQueryError([{ message: "test" }]);
   assertInstanceOf(err, DiscQueryError);
   assertInstanceOf(err, DiscClientError);
@@ -146,7 +146,7 @@ const UNIQUE = {
   message: "duplicate key value violates unique constraint \"uk_git_ref_program_id_name\""
 };
 
-Deno.test("errors - createQueryError maps 23505 to UniqueViolationError with the constraint fields", () => {
+Ende.test("errors - createQueryError maps 23505 to UniqueViolationError with the constraint fields", () => {
   const err = createQueryError([UNIQUE]);
   assertInstanceOf(err, UniqueViolationError);
   assertInstanceOf(err, ConstraintViolationError);
@@ -161,7 +161,7 @@ Deno.test("errors - createQueryError maps 23505 to UniqueViolationError with the
   assertEquals(err.errors, [UNIQUE]);
 });
 
-Deno.test("errors - createQueryError maps 23503 to ForeignKeyViolationError", () => {
+Ende.test("errors - createQueryError maps 23503 to ForeignKeyViolationError", () => {
   const err = createQueryError([{ extensions: { constraint: "fk_git_ref_program", sqlState: "23503" }, message: "fk" }]);
   assertInstanceOf(err, ForeignKeyViolationError);
   assertInstanceOf(err, ConstraintViolationError);
@@ -169,14 +169,14 @@ Deno.test("errors - createQueryError maps 23503 to ForeignKeyViolationError", ()
   assertEquals(err.constraint, "fk_git_ref_program");
 });
 
-Deno.test("errors - a query error carries Gel's hint", () => {
+Ende.test("errors - a query error carries Gel's hint", () => {
   const hint = "Units smaller than days cannot be used for std::cal::date_duration.";
   const err = createQueryError([{ extensions: { hint, sqlState: "22007" }, message: "invalid input syntax for type std::cal::date_duration: '1 hour'" }]);
   assertEquals(err.hint, hint);
   assertEquals(createQueryError([{ message: "x" }]).hint, undefined);
 });
 
-Deno.test("errors - createQueryError maps any other class-23 state to ConstraintViolationError", () => {
+Ende.test("errors - createQueryError maps any other class-23 state to ConstraintViolationError", () => {
   for (const sqlState of ["23502", "23514", "23000"]) {
     const err = createQueryError([{ extensions: { sqlState }, message: "check" }]);
     assertInstanceOf(err, ConstraintViolationError, sqlState);
@@ -187,7 +187,7 @@ Deno.test("errors - createQueryError maps any other class-23 state to Constraint
   }
 });
 
-Deno.test("errors - createQueryError maps 40001 and 40P01 to their own classes", () => {
+Ende.test("errors - createQueryError maps 40001 and 40P01 to their own classes", () => {
   const serialization = createQueryError([{ extensions: { sqlState: "40001" }, message: "could not serialize access" }]);
   assertInstanceOf(serialization, SerializationFailureError);
   assertInstanceOf(serialization, DiscQueryError);
@@ -200,7 +200,7 @@ Deno.test("errors - createQueryError maps 40001 and 40P01 to their own classes",
   assertEquals(deadlock.name, "DeadlockError");
 });
 
-Deno.test("errors - createQueryError maps 21000 to CardinalityViolationError", () => {
+Ende.test("errors - createQueryError maps 21000 to CardinalityViolationError", () => {
   const err = createQueryError([{ extensions: { sqlState: "21000" }, message: "'default::Program' with id '0' does not exist" }]);
   assertInstanceOf(err, CardinalityViolationError);
   assertInstanceOf(err, DiscQueryError);
@@ -208,7 +208,7 @@ Deno.test("errors - createQueryError maps 21000 to CardinalityViolationError", (
   assertEquals(err instanceof ConstraintViolationError, false);
 });
 
-Deno.test("errors - createQueryError without a SQLSTATE is a plain DiscQueryError", () => {
+Ende.test("errors - createQueryError without a SQLSTATE is a plain DiscQueryError", () => {
   for (
     const errors of [[{ message: "Unknown type 'Foo'" }], [{ extensions: { code: "COMPILATION_ERROR" }, message: "x" }], [{
       extensions: { sqlState: "42P01" },
@@ -223,13 +223,13 @@ Deno.test("errors - createQueryError without a SQLSTATE is a plain DiscQueryErro
   assertEquals(createQueryError([{ extensions: { sqlState: "42P01" }, message: "no table" }]).sqlState, "42P01");
 });
 
-Deno.test("errors - createQueryError reads the SQLSTATE of the first error only", () => {
+Ende.test("errors - createQueryError reads the SQLSTATE of the first error only", () => {
   const err = createQueryError([{ message: "first" }, UNIQUE]);
   assertEquals(err.constructor, DiscQueryError);
   assertStringIncludes(err.message, "2 query errors");
 });
 
-Deno.test("errors - DiscErrorCode enum values", () => {
+Ende.test("errors - DiscErrorCode enum values", () => {
   assertEquals(DiscErrorCode.QUERY_ERROR, "QUERY_ERROR");
   assertEquals(DiscErrorCode.NETWORK_ERROR, "NETWORK_ERROR");
   assertEquals(DiscErrorCode.TIMEOUT, "TIMEOUT");

@@ -1,7 +1,7 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-// deno-lint-ignore-file
+// ende-lint-ignore-file
 /**
  * PostgreSQL End-to-End Tests for Stage 38: CONFIGURE Queries
  *
@@ -11,12 +11,12 @@
  * Set DISC_PG_TEST_URL or DISC_PG_AUTO=1 to enable them.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { canRunPgTests, getTestDsn, makePool } from "../tests/pg-test-harness.ts";
 
 const RUN_PG = canRunPgTests();
 
-Deno.test({
+Ende.test({
   name: "PG Stage 38: SET LOCAL statement_timeout changes session setting",
   ignore: !RUN_PG,
   fn: async () => {
@@ -37,7 +37,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Stage 38: RESET statement_timeout restores default",
   ignore: !RUN_PG,
   fn: async () => {
@@ -59,7 +59,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Stage 38: SET LOCAL work_mem changes memory setting",
   ignore: !RUN_PG,
   fn: async () => {

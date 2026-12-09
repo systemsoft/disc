@@ -7,7 +7,7 @@
  * `"channel_pinnedVideo"`), a bare one folds to lowercase.
  */
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 import { SDLConverter } from "../schema/converter.ts";
 import { SDLParser } from "../schema/parser.ts";
 import { DDLGenerator } from "./ddl.ts";
@@ -43,7 +43,7 @@ const JUNCTION: ExistingColumn[] = [
 const CREATE_JUNCTION = `CREATE TABLE "channel_pinnedVideo" (source_id UUID NOT NULL, target_id UUID NOT NULL);`;
 const JUNCTION_CONSTRAINT = `ALTER TABLE "channel_pinnedVideo" ADD CONSTRAINT "uk_channel_pinnedVideo_source_target" UNIQUE (source_id, target_id);`;
 
-Deno.test("reconcileCreateTables finds an existing quoted mixed-case table and skips its CREATE and dependents", async () => {
+Ende.test("reconcileCreateTables finds an existing quoted mixed-case table and skips its CREATE and dependents", async () => {
   const asked: string[] = [];
   const result = await reconcileCreateTables([CREATE_JUNCTION, JUNCTION_CONSTRAINT], tableName => {
     asked.push(tableName);
@@ -55,7 +55,7 @@ Deno.test("reconcileCreateTables finds an existing quoted mixed-case table and s
   assertEquals([...result.skippedTables], ["channel_pinnedVideo"]);
 });
 
-Deno.test("reconcileCreateTables folds a bare table name to lowercase", async () => {
+Ende.test("reconcileCreateTables folds a bare table name to lowercase", async () => {
   const asked: string[] = [];
   await reconcileCreateTables([`CREATE TABLE Widget (id UUID NOT NULL);`], tableName => {
     asked.push(tableName);
@@ -65,13 +65,13 @@ Deno.test("reconcileCreateTables folds a bare table name to lowercase", async ()
   assertEquals(asked, ["widget"]);
 });
 
-Deno.test("withoutDropsOf keeps a skipped quoted mixed-case table", () => {
+Ende.test("withoutDropsOf keeps a skipped quoted mixed-case table", () => {
   const rollback = [`DROP TABLE IF EXISTS "channel_pinnedVideo" CASCADE;`, `DROP TABLE IF EXISTS video CASCADE;`];
 
   assertEquals(withoutDropsOf(rollback, new Set(["channel_pinnedVideo"])), [`DROP TABLE IF EXISTS video CASCADE;`]);
 });
 
-Deno.test("reconcileCreateTables skips indexes on a skipped quoted table", async () => {
+Ende.test("reconcileCreateTables skips indexes on a skipped quoted table", async () => {
   const result = await reconcileCreateTables(
     [`CREATE TABLE "user" (id UUID NOT NULL);`, `CREATE UNIQUE INDEX uk_user_id ON "user" (id);`],
     tableName => Promise.resolve(tableName === "user" ? [{ dataType: "uuid", name: "id" }] : null)
@@ -100,7 +100,7 @@ function restrictingDatabase(asked: string[][]): (tableNames: string[]) => Promi
   };
 }
 
-Deno.test("reconcileLinkDeleteRules re-adds a foreign key whose ON DELETE action differs from the declared one", async () => {
+Ende.test("reconcileLinkDeleteRules re-adds a foreign key whose ON DELETE action differs from the declared one", async () => {
   const result = await reconcileLinkDeleteRules([DELETE_SOURCE], [], new DDLGenerator(), restrictingDatabase([]));
 
   assertEquals(result.missingForeignKeys, []);
@@ -109,7 +109,7 @@ Deno.test("reconcileLinkDeleteRules re-adds a foreign key whose ON DELETE action
   ]);
 });
 
-Deno.test("reconcileLinkDeleteRules defers the foreign key of a link to an abstract type, and only that", async () => {
+Ende.test("reconcileLinkDeleteRules defers the foreign key of a link to an abstract type, and only that", async () => {
   const toAbstract: DeclaredLink = { ...DELETE_SOURCE, link: { ...DELETE_SOURCE.link, onTargetDelete: "RESTRICT", targetAbstract: true } };
   const result = await reconcileLinkDeleteRules([toAbstract], [], new DDLGenerator(), restrictingDatabase([]));
 
@@ -133,7 +133,7 @@ Deno.test("reconcileLinkDeleteRules defers the foreign key of a link to an abstr
   ]);
 });
 
-Deno.test("reconcileLinkDeleteRules turns a plain RESTRICT foreign key of a deferred restrict link into a deferred NO ACTION one", async () => {
+Ende.test("reconcileLinkDeleteRules turns a plain RESTRICT foreign key of a deferred restrict link into a deferred NO ACTION one", async () => {
   const deferredRestrict: DeclaredLink = { ...DELETE_SOURCE, link: { ...DELETE_SOURCE.link, onTargetDelete: "DEFERRED RESTRICT" } };
   const result = await reconcileLinkDeleteRules([deferredRestrict], [], new DDLGenerator(), restrictingDatabase([]));
 
@@ -154,7 +154,7 @@ Deno.test("reconcileLinkDeleteRules turns a plain RESTRICT foreign key of a defe
   assertEquals((await reconcileLinkDeleteRules([deferredRestrict], [], new DDLGenerator(), database("NO ACTION"))).operations, []);
 });
 
-Deno.test("SchemaDiffer marks the links whose target is abstract, and DDL defers their foreign keys", () => {
+Ende.test("SchemaDiffer marks the links whose target is abstract, and DDL defers their foreign keys", () => {
   const modules = new SDLConverter().convertToModules(
     new SDLParser(`module default {
   abstract type Named { required name: str; };
@@ -177,7 +177,7 @@ Deno.test("SchemaDiffer marks the links whose target is abstract, and DDL defers
   assert(ddl.includes("REFERENCES person (id) ON DELETE RESTRICT;"), ddl);
 });
 
-Deno.test("reconcileLinkDeleteRules leaves a link whose on target delete the migration itself changes", async () => {
+Ende.test("reconcileLinkDeleteRules leaves a link whose on target delete the migration itself changes", async () => {
   const asked: string[][] = [];
   const planned: MigrationOperation[] = [{
     kind: "AlterType",
@@ -191,7 +191,7 @@ Deno.test("reconcileLinkDeleteRules leaves a link whose on target delete the mig
   assertEquals(asked, [], "nothing left to look up, so the database is not queried");
 });
 
-Deno.test("reconcileLinkDeleteRules reports a foreign key that doesn't exist instead of creating it", async () => {
+Ende.test("reconcileLinkDeleteRules reports a foreign key that doesn't exist instead of creating it", async () => {
   const result = await reconcileLinkDeleteRules(
     [DELETE_SOURCE],
     [],
@@ -210,7 +210,7 @@ Deno.test("reconcileLinkDeleteRules reports a foreign key that doesn't exist ins
   assertEquals(result.missingForeignKeys.length, 1);
 });
 
-Deno.test("reconcileLinkDeleteRules skips a table that doesn't exist yet", async () => {
+Ende.test("reconcileLinkDeleteRules skips a table that doesn't exist yet", async () => {
   const result = await reconcileLinkDeleteRules(
     [DELETE_SOURCE],
     [],
@@ -246,7 +246,7 @@ function triggerDatabase(body: string): () => Promise<ExistingDeleteRules> {
     });
 }
 
-Deno.test("reconcileLinkDeleteRules replaces a source-delete trigger whose function body differs from the declared policy's", async () => {
+Ende.test("reconcileLinkDeleteRules replaces a source-delete trigger whose function body differs from the declared policy's", async () => {
   const plainDeleteTarget = " BEGIN DELETE FROM program WHERE id = OLD.program_id; RETURN NULL; END; ";
   const result = await reconcileLinkDeleteRules([IF_ORPHAN], [], new DDLGenerator(), triggerDatabase(plainDeleteTarget));
   const ddl = new DDLGenerator().generateDDL(result.operations);
@@ -259,14 +259,14 @@ Deno.test("reconcileLinkDeleteRules replaces a source-delete trigger whose funct
   assertEquals(ddl.length, 4);
 });
 
-Deno.test("reconcileLinkDeleteRules leaves a source-delete trigger whose function body is the declared one", async () => {
+Ende.test("reconcileLinkDeleteRules leaves a source-delete trigger whose function body is the declared one", async () => {
   const body = ` ${new DDLGenerator().sourceDeleteTrigger("bug", IF_ORPHAN.link).body} `;
   const result = await reconcileLinkDeleteRules([IF_ORPHAN], [], new DDLGenerator(), triggerDatabase(body));
 
   assertEquals(result, { missingForeignKeys: [], operations: [] });
 });
 
-Deno.test("reconcileAbstractMirrors creates missing and changed mirror triggers and drops unneeded ones", async () => {
+Ende.test("reconcileAbstractMirrors creates missing and changed mirror triggers and drops unneeded ones", async () => {
   const existing = new Map([
     ["person", ["named"]],
     ["company", ["named"]],
@@ -290,7 +290,7 @@ Deno.test("reconcileAbstractMirrors creates missing and changed mirror triggers 
   ]);
 });
 
-Deno.test("SchemaDiffer.declaredAbstractMirrors - each concrete type's abstract ancestors, at any depth, nearest first", () => {
+Ende.test("SchemaDiffer.declaredAbstractMirrors - each concrete type's abstract ancestors, at any depth, nearest first", () => {
   const schema = new SDLConverter().convertToModules(
     new SDLParser(`module default {
   abstract type Base { required name: str; };
@@ -309,7 +309,7 @@ Deno.test("SchemaDiffer.declaredAbstractMirrors - each concrete type's abstract 
   ]);
 });
 
-Deno.test("DDLGenerator - MirrorAbstractType creates the trigger and copies existing rows, or drops the trigger", () => {
+Ende.test("DDLGenerator - MirrorAbstractType creates the trigger and copies existing rows, or drops the trigger", () => {
   const mirror = (abstractTables: string[]): MirrorAbstractTypeOperation => ({ abstractTables, kind: "MirrorAbstractType", tableName: "person" });
   const generator = new DDLGenerator();
   const created = generator.generateDDL([mirror(["named", "base"])]).join("\n");
@@ -354,11 +354,11 @@ function createdRewrite(propertyName: string, rewrite: RewriteDefinition): Parti
   return { body: ` ${trigger.body} `, events: trigger.events, function: trigger.function, name: trigger.name };
 }
 
-Deno.test("reconcileRewrites leaves a rewrite trigger the DDL created", async () => {
+Ende.test("reconcileRewrites leaves a rewrite trigger the DDL created", async () => {
   assertEquals(await reconcileRewrites([DECLARED_STAMP], [], new DDLGenerator(), rewriteDatabase(createdRewrite("stamp", STAMP))), []);
 });
 
-Deno.test("reconcileRewrites creates a missing rewrite trigger and drops one no rewrite declares", async () => {
+Ende.test("reconcileRewrites creates a missing rewrite trigger and drops one no rewrite declares", async () => {
   const operations = await reconcileRewrites(
     [DECLARED_STAMP],
     [],
@@ -376,7 +376,7 @@ Deno.test("reconcileRewrites creates a missing rewrite trigger and drops one no 
   }]);
 });
 
-Deno.test("reconcileRewrites replaces a rewrite trigger whose body or events differ", async () => {
+Ende.test("reconcileRewrites replaces a rewrite trigger whose body or events differ", async () => {
   const changedBody = await reconcileRewrites(
     [DECLARED_STAMP],
     [],
@@ -402,7 +402,7 @@ Deno.test("reconcileRewrites replaces a rewrite trigger whose body or events dif
   assertEquals(changedEvents, replaced);
 });
 
-Deno.test("reconcileRewrites renames an update-only rewrite's trigger created under the insert rewrite's name", async () => {
+Ende.test("reconcileRewrites renames an update-only rewrite's trigger created under the insert rewrite's name", async () => {
   const touched: RewriteDefinition = { body: "datetime_of_statement()", events: ["update"] };
   const operations = await reconcileRewrites(
     [{ ...DECLARED_STAMP, rewrites: [{ propertyName: "touched", rewrite: touched }] }],
@@ -417,7 +417,7 @@ Deno.test("reconcileRewrites renames an update-only rewrite's trigger created un
   ]);
 });
 
-Deno.test("reconcileRewrites skips what the migration itself changes and tables that don't exist", async () => {
+Ende.test("reconcileRewrites skips what the migration itself changes and tables that don't exist", async () => {
   const database = rewriteDatabase({ name: "post__gone__rewrite" });
   const alterPost = (operation: TypeOperation): MigrationOperation => ({ kind: "AlterType", operations: [operation], typeName: "Post" } as MigrationOperation);
 
@@ -440,7 +440,7 @@ Deno.test("reconcileRewrites skips what the migration itself changes and tables 
   );
 });
 
-Deno.test("SchemaDiffer.declaredRewrites - every type with its properties' rewrites, inherited ones included", () => {
+Ende.test("SchemaDiffer.declaredRewrites - every type with its properties' rewrites, inherited ones included", () => {
   const schema = new SDLConverter().convertToModules(
     new SDLParser(`module default {
   abstract type Stamped { stamp: datetime { rewrite insert using (datetime_of_statement()); }; };

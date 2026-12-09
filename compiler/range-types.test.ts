@@ -32,7 +32,7 @@
  *   multirange<cal::local_datetime> -> PG tsmultirange
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 import { DDLGenerator } from "../migration/ddl.ts";
 import { SchemaDiffer } from "../migration/differ.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
@@ -63,7 +63,7 @@ function createSchemaFromSDL(sdl: string): Schema {
 // 1. AST TypeRef creation with params
 // ============================================================
 
-Deno.test("AST - createTypeRef with params produces correct TypeRef", () => {
+Ende.test("AST - createTypeRef with params produces correct TypeRef", () => {
   const innerName = AST.createQualifiedName(["int32"]);
   const innerRef = AST.createTypeRef(innerName);
   const outerName = AST.createQualifiedName(["range"]);
@@ -76,7 +76,7 @@ Deno.test("AST - createTypeRef with params produces correct TypeRef", () => {
   assertEquals(outerRef.params![0].name.parts, ["int32"]);
 });
 
-Deno.test("AST - createTypeRef without params has no params field", () => {
+Ende.test("AST - createTypeRef without params has no params field", () => {
   const name = AST.createQualifiedName(["str"]);
   const ref = AST.createTypeRef(name);
 
@@ -87,7 +87,7 @@ Deno.test("AST - createTypeRef without params has no params field", () => {
 // 2. SDL parser - parseTypeRef() with angle brackets
 // ============================================================
 
-Deno.test("Parser - parses range<int32> property type", () => {
+Ende.test("Parser - parses range<int32> property type", () => {
   const sdl = `
     type Booking {
       required price_range: range<int32>;
@@ -105,7 +105,7 @@ Deno.test("Parser - parses range<int32> property type", () => {
   assertEquals(prop.type.params![0].name.parts, ["int32"]);
 });
 
-Deno.test("Parser - parses multirange<datetime> property type", () => {
+Ende.test("Parser - parses multirange<datetime> property type", () => {
   const sdl = `
     type Schedule {
       availability: multirange<datetime>;
@@ -123,7 +123,7 @@ Deno.test("Parser - parses multirange<datetime> property type", () => {
   assertEquals(prop.type.params![0].name.parts, ["datetime"]);
 });
 
-Deno.test("Parser - parses range<cal::local_date> with qualified inner type", () => {
+Ende.test("Parser - parses range<cal::local_date> with qualified inner type", () => {
   const sdl = `
     type Reservation {
       stay_dates: range<cal::local_date>;
@@ -143,7 +143,7 @@ Deno.test("Parser - parses range<cal::local_date> with qualified inner type", ()
 // 3. Differ - typeToString() serialization
 // ============================================================
 
-Deno.test("Differ - typeToString() serializes range<int32> correctly", () => {
+Ende.test("Differ - typeToString() serializes range<int32> correctly", () => {
   const sdl = `
     type TestType {
       required val: range<int32>;
@@ -166,7 +166,7 @@ Deno.test("Differ - typeToString() serializes range<int32> correctly", () => {
   assertEquals(valProp!.type, "range<int32>");
 });
 
-Deno.test("Differ - typeToString() serializes multirange<cal::local_date> correctly", () => {
+Ende.test("Differ - typeToString() serializes multirange<cal::local_date> correctly", () => {
   const sdl = `
     type TestType {
       dates: multirange<cal::local_date>;
@@ -189,7 +189,7 @@ Deno.test("Differ - typeToString() serializes multirange<cal::local_date> correc
 // 4. DDL Generator - mapEdgeQLTypeToPostgreSQL()
 // ============================================================
 
-Deno.test("DDL Generator - range<int32> generates INT4RANGE column", () => {
+Ende.test("DDL Generator - range<int32> generates INT4RANGE column", () => {
   const generator = new DDLGenerator();
   const operation: MigrationTypes.CreateTypeOperation = {
     kind: "CreateType",
@@ -213,7 +213,7 @@ Deno.test("DDL Generator - range<int32> generates INT4RANGE column", () => {
   assertStringIncludes(createTable!, "INT4RANGE");
 });
 
-Deno.test("DDL Generator - range<int64> generates INT8RANGE column", () => {
+Ende.test("DDL Generator - range<int64> generates INT8RANGE column", () => {
   const generator = new DDLGenerator();
   const operation: MigrationTypes.CreateTypeOperation = {
     kind: "CreateType",
@@ -236,7 +236,7 @@ Deno.test("DDL Generator - range<int64> generates INT8RANGE column", () => {
   assertStringIncludes(createTable!, "INT8RANGE");
 });
 
-Deno.test("DDL Generator - range<datetime> generates TSTZRANGE column", () => {
+Ende.test("DDL Generator - range<datetime> generates TSTZRANGE column", () => {
   const generator = new DDLGenerator();
   const operation: MigrationTypes.CreateTypeOperation = {
     kind: "CreateType",
@@ -259,7 +259,7 @@ Deno.test("DDL Generator - range<datetime> generates TSTZRANGE column", () => {
   assertStringIncludes(createTable!, "TSTZRANGE");
 });
 
-Deno.test("DDL Generator - multirange<int32> generates INT4MULTIRANGE column", () => {
+Ende.test("DDL Generator - multirange<int32> generates INT4MULTIRANGE column", () => {
   const generator = new DDLGenerator();
   const operation: MigrationTypes.CreateTypeOperation = {
     kind: "CreateType",
@@ -282,7 +282,7 @@ Deno.test("DDL Generator - multirange<int32> generates INT4MULTIRANGE column", (
   assertStringIncludes(createTable!, "INT4MULTIRANGE");
 });
 
-Deno.test("DDL Generator - multirange<cal::local_date> generates DATEMULTIRANGE column", () => {
+Ende.test("DDL Generator - multirange<cal::local_date> generates DATEMULTIRANGE column", () => {
   const generator = new DDLGenerator();
   const operation: MigrationTypes.CreateTypeOperation = {
     kind: "CreateType",
@@ -309,7 +309,7 @@ Deno.test("DDL Generator - multirange<cal::local_date> generates DATEMULTIRANGE 
 // 5. Validator - accepts valid inner types, rejects invalid
 // ============================================================
 
-Deno.test("Validator - accepts range<int32> as valid", () => {
+Ende.test("Validator - accepts range<int32> as valid", () => {
   const sdl = `
     module default {
       type TestType {
@@ -324,7 +324,7 @@ Deno.test("Validator - accepts range<int32> as valid", () => {
   assertEquals(result.ok, true);
 });
 
-Deno.test("Validator - accepts multirange<datetime> as valid", () => {
+Ende.test("Validator - accepts multirange<datetime> as valid", () => {
   const sdl = `
     module default {
       type TestType {
@@ -339,7 +339,7 @@ Deno.test("Validator - accepts multirange<datetime> as valid", () => {
   assertEquals(result.ok, true);
 });
 
-Deno.test("Validator - rejects range<str> as invalid", () => {
+Ende.test("Validator - rejects range<str> as invalid", () => {
   const sdl = `
     module default {
       type TestType {
@@ -356,7 +356,7 @@ Deno.test("Validator - rejects range<str> as invalid", () => {
   assertStringIncludes(result.errors![0].message, "not a valid inner type");
 });
 
-Deno.test("Validator - rejects range<bool> as invalid", () => {
+Ende.test("Validator - rejects range<bool> as invalid", () => {
   const sdl = `
     module default {
       type TestType {
@@ -376,7 +376,7 @@ Deno.test("Validator - rejects range<bool> as invalid", () => {
 // 6. Full SDL -> Schema flow via SchemaManager
 // ============================================================
 
-Deno.test("SchemaManager - range<int32> property has correct edgeqlType", () => {
+Ende.test("SchemaManager - range<int32> property has correct edgeqlType", () => {
   const sdl = `
     type Booking {
       required price_range: range<int32>;
@@ -392,7 +392,7 @@ Deno.test("SchemaManager - range<int32> property has correct edgeqlType", () => 
   assertEquals(prop!.type, "int4range");
 });
 
-Deno.test("SchemaManager - multirange<cal::local_date> property has correct SQL type", () => {
+Ende.test("SchemaManager - multirange<cal::local_date> property has correct SQL type", () => {
   const sdl = `
     type Schedule {
       blocked_dates: multirange<cal::local_date>;

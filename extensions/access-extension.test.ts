@@ -5,7 +5,7 @@
  * Tests for AccessExtensionAdapter
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { AccessEvaluator } from "../access/evaluator.ts";
 import { AccessSQLInjector } from "../access/sql-injector.ts";
 import type { AccessConfig } from "../access/types.ts";
@@ -58,17 +58,17 @@ function makeAdapter(): AccessExtensionAdapter {
 
 // ── Metadata ──────────────────────────────────────────────────────────
 
-Deno.test("AccessExtensionAdapter - metadata name is access", () => {
+Ende.test("AccessExtensionAdapter - metadata name is access", () => {
   const adapter = makeAdapter();
   assertEquals(adapter.metadata.name, "access");
 });
 
-Deno.test("AccessExtensionAdapter - metadata version is 1.0.0", () => {
+Ende.test("AccessExtensionAdapter - metadata version is 1.0.0", () => {
   const adapter = makeAdapter();
   assertEquals(adapter.metadata.version, "1.0.0");
 });
 
-Deno.test("AccessExtensionAdapter - metadata description is set", () => {
+Ende.test("AccessExtensionAdapter - metadata description is set", () => {
   const adapter = makeAdapter();
   assertEquals(typeof adapter.metadata.description, "string");
   assertEquals((adapter.metadata.description ?? "").length > 0, true);
@@ -76,22 +76,22 @@ Deno.test("AccessExtensionAdapter - metadata description is set", () => {
 
 // ── Routes and functions ──────────────────────────────────────────────
 
-Deno.test("AccessExtensionAdapter - getRoutes returns empty array", () => {
+Ende.test("AccessExtensionAdapter - getRoutes returns empty array", () => {
   const adapter = makeAdapter();
   assertEquals(adapter.getRoutes().length, 0);
 });
 
-Deno.test("AccessExtensionAdapter - getMiddleware returns empty array", () => {
+Ende.test("AccessExtensionAdapter - getMiddleware returns empty array", () => {
   const adapter = makeAdapter();
   assertEquals(adapter.getMiddleware().length, 0);
 });
 
-Deno.test("AccessExtensionAdapter - getFunctions returns empty array", () => {
+Ende.test("AccessExtensionAdapter - getFunctions returns empty array", () => {
   const adapter = makeAdapter();
   assertEquals(adapter.getFunctions().length, 0);
 });
 
-Deno.test("AccessExtensionAdapter - getDatabaseSetup returns empty setupSql", () => {
+Ende.test("AccessExtensionAdapter - getDatabaseSetup returns empty setupSql", () => {
   const adapter = makeAdapter();
   const setup = adapter.getDatabaseSetup();
   assertEquals(setup.setupSql.length, 0);
@@ -99,14 +99,14 @@ Deno.test("AccessExtensionAdapter - getDatabaseSetup returns empty setupSql", ()
 
 // ── Exposed internals ─────────────────────────────────────────────────
 
-Deno.test("AccessExtensionAdapter - getEvaluator returns the evaluator passed in constructor", () => {
+Ende.test("AccessExtensionAdapter - getEvaluator returns the evaluator passed in constructor", () => {
   const evaluator = new AccessEvaluator(defaultAccessConfig);
   const injector = new AccessSQLInjector(evaluator);
   const adapter = new AccessExtensionAdapter({ evaluator, injector });
   assertEquals(adapter.getEvaluator(), evaluator);
 });
 
-Deno.test("AccessExtensionAdapter - getInjector returns the injector passed in constructor", () => {
+Ende.test("AccessExtensionAdapter - getInjector returns the injector passed in constructor", () => {
   const evaluator = new AccessEvaluator(defaultAccessConfig);
   const injector = new AccessSQLInjector(evaluator);
   const adapter = new AccessExtensionAdapter({ evaluator, injector });
@@ -115,13 +115,13 @@ Deno.test("AccessExtensionAdapter - getInjector returns the injector passed in c
 
 // ── Health check ──────────────────────────────────────────────────────
 
-Deno.test("AccessExtensionAdapter - healthCheck returns unhealthy before initialize", async () => {
+Ende.test("AccessExtensionAdapter - healthCheck returns unhealthy before initialize", async () => {
   const adapter = makeAdapter();
   const result = await adapter.healthCheck();
   assertEquals(result.healthy, false);
 });
 
-Deno.test("AccessExtensionAdapter - healthCheck returns healthy after initialize", async () => {
+Ende.test("AccessExtensionAdapter - healthCheck returns healthy after initialize", async () => {
   const adapter = makeAdapter();
   await adapter.initialize(makeContext());
   const result = await adapter.healthCheck();
@@ -130,25 +130,25 @@ Deno.test("AccessExtensionAdapter - healthCheck returns healthy after initialize
 
 // ── Lifecycle ─────────────────────────────────────────────────────────
 
-Deno.test("AccessExtensionAdapter - state starts as uninitialized", () => {
+Ende.test("AccessExtensionAdapter - state starts as uninitialized", () => {
   const adapter = makeAdapter();
   assertEquals(adapter.state, "uninitialized");
 });
 
-Deno.test("AccessExtensionAdapter - initialize sets state to ready", async () => {
+Ende.test("AccessExtensionAdapter - initialize sets state to ready", async () => {
   const adapter = makeAdapter();
   await adapter.initialize(makeContext());
   assertEquals(adapter.state, "ready");
 });
 
-Deno.test("AccessExtensionAdapter - shutdown sets state to shutdown", async () => {
+Ende.test("AccessExtensionAdapter - shutdown sets state to shutdown", async () => {
   const adapter = makeAdapter();
   await adapter.initialize(makeContext());
   await adapter.shutdown();
   assertEquals(adapter.state, "shutdown");
 });
 
-Deno.test("AccessExtensionAdapter - healthCheck returns unhealthy after shutdown", async () => {
+Ende.test("AccessExtensionAdapter - healthCheck returns unhealthy after shutdown", async () => {
   const adapter = makeAdapter();
   await adapter.initialize(makeContext());
   await adapter.shutdown();

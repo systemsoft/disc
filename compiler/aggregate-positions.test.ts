@@ -16,7 +16,7 @@
  * Real-PG coverage: `compiler/pg-aggregate-positions.test.ts`.
  */
 
-import { assertEquals, assertMatch, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertMatch, assertStringIncludes } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { SQLCodeGenerator } from "./codegen.ts";
@@ -61,7 +61,7 @@ function compile(edgeql: string): string {
 const LEAD_NAME = `(SELECT "__l1_lead"."name" FROM "lead" "__l1_lead" WHERE "__l1_lead"."id" = ` +
   `(SELECT "__l0_best"."lead_id" FROM "post" "__l0_best" WHERE "__l0_best"."id" = "user_1"."best_id"))`;
 
-Deno.test("aggregate over a chain of single links in a filter: one per object", () => {
+Ende.test("aggregate over a chain of single links in a filter: one per object", () => {
   const perObject = (edgeql: string, aggregate: string): void => {
     const sql = compile(edgeql);
     assertStringIncludes(sql, `( SELECT ${aggregate} FROM ( SELECT ${LEAD_NAME}`, edgeql);
@@ -74,19 +74,19 @@ Deno.test("aggregate over a chain of single links in a filter: one per object", 
   perObject("select User { name } order by any(.best.lead.name = 'x')", "COALESCE(BOOL_OR(__set.value), FALSE)");
 });
 
-Deno.test("aggregate over a chain of single links in an update's and a delete's filter: one per object", () => {
+Ende.test("aggregate over a chain of single links in an update's and a delete's filter: one per object", () => {
   for (const edgeql of ["update User filter any(.best.lead.name = 'x') set { visits := 1 }", "delete User filter any(.best.lead.name = 'x')"]) {
     assertMatch(compile(edgeql), /WHERE \( SELECT COALESCE\(BOOL_OR\(__set\.value\), FALSE\) FROM \( SELECT \(SELECT "__l1_lead"\."name"/, edgeql);
   }
 });
 
-Deno.test("a chain of single links may end in a link: its FK column", () => {
+Ende.test("a chain of single links may end in a link: its FK column", () => {
   const leadId = `(SELECT "__l0_best"."lead_id" FROM "post" "__l0_best" WHERE "__l0_best"."id" = "user_1"."best_id")`;
   assertStringIncludes(compile("select User { name } filter count(.best.lead) = 1"), `( SELECT COUNT(*) FROM ( SELECT ${leadId} ) AS __set(value)`);
   assertStringIncludes(compile("select User { name } filter exists .best.lead"), `WHERE ${leadId} IS NOT NULL`);
 });
 
-Deno.test("aggregate in a group's filter aggregates the group's rows; a select in it is per object", () => {
+Ende.test("aggregate in a group's filter aggregates the group's rows; a select in it is per object", () => {
   assertStringIncludes(compile("group User by .team filter sum(.visits) > 3"), "HAVING SUM(user_1.visits) > 3");
   assertStringIncludes(compile("group User by .team filter count(.visits) = 0"), "HAVING COUNT(user_1.visits) = 0");
   assertStringIncludes(compile("group User by .team filter any(.best.lead.name = 'x')"), `HAVING BOOL_OR(${LEAD_NAME} = 'x')`);

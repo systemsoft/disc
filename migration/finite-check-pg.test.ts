@@ -13,7 +13,7 @@
  * Requires PostgreSQL: set DISC_PG_TEST_URL or DISC_PG_AUTO=1.
  */
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { canRunPgTests, getTestDsn, makePool, resetTestDatabase } from "../tests/pg-test-harness.ts";
 import { SchemaManager } from "./schema-manager.ts";
@@ -85,7 +85,7 @@ async function run(fn: (pool: ConnectionPool) => Promise<void>): Promise<void> {
   }
 }
 
-Deno.test({
+Ende.test({
   name: "PG finite checks: decimal and bigint columns reject NaN, ±Infinity and fractional bigints written in raw SQL",
   ignore: !canRunPgTests(),
   fn: () =>
@@ -117,7 +117,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG finite checks: a type change moves the check with the column",
   ignore: !canRunPgTests(),
   fn: () =>
@@ -152,7 +152,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG finite checks: the drift repair adds missing checks once, and fails naming the column and value when rows violate them",
   ignore: !canRunPgTests(),
   fn: () =>

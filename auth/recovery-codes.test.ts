@@ -8,7 +8,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assert, assertEquals, assertRejects } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -21,7 +21,7 @@ import { TestDatabase } from "./test-database.ts";
 
 /*** --- Generate --- ***/
 
-Deno.test("generateRecoveryCodes — returns the requested count", async () => {
+Ende.test("generateRecoveryCodes — returns the requested count", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -38,7 +38,7 @@ Deno.test("generateRecoveryCodes — returns the requested count", async () => {
   }
 });
 
-Deno.test("generateRecoveryCodes — defaults to 8 codes", async () => {
+Ende.test("generateRecoveryCodes — defaults to 8 codes", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -50,7 +50,7 @@ Deno.test("generateRecoveryCodes — defaults to 8 codes", async () => {
   }
 });
 
-Deno.test("generateRecoveryCodes — regenerating invalidates the previous batch", async () => {
+Ende.test("generateRecoveryCodes — regenerating invalidates the previous batch", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -70,7 +70,7 @@ Deno.test("generateRecoveryCodes — regenerating invalidates the previous batch
   }
 });
 
-Deno.test("generateRecoveryCodes — rejects unknown user", async () => {
+Ende.test("generateRecoveryCodes — rejects unknown user", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -81,7 +81,7 @@ Deno.test("generateRecoveryCodes — rejects unknown user", async () => {
   }
 });
 
-Deno.test("generateRecoveryCodes — rejects out-of-range count", async () => {
+Ende.test("generateRecoveryCodes — rejects out-of-range count", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -96,7 +96,7 @@ Deno.test("generateRecoveryCodes — rejects out-of-range count", async () => {
 
 /*** --- Consume --- ***/
 
-Deno.test("consumeRecoveryCode — burns a valid code, rejects on replay", async () => {
+Ende.test("consumeRecoveryCode — burns a valid code, rejects on replay", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -112,7 +112,7 @@ Deno.test("consumeRecoveryCode — burns a valid code, rejects on replay", async
   }
 });
 
-Deno.test("consumeRecoveryCode — accepts unformatted input (no dashes, mixed case)", async () => {
+Ende.test("consumeRecoveryCode — accepts unformatted input (no dashes, mixed case)", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -125,7 +125,7 @@ Deno.test("consumeRecoveryCode — accepts unformatted input (no dashes, mixed c
   }
 });
 
-Deno.test("consumeRecoveryCode — rejects code from a different user", async () => {
+Ende.test("consumeRecoveryCode — rejects code from a different user", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -142,7 +142,7 @@ Deno.test("consumeRecoveryCode — rejects code from a different user", async ()
   }
 });
 
-Deno.test("consumeRecoveryCode — rejects garbage", async () => {
+Ende.test("consumeRecoveryCode — rejects garbage", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -156,7 +156,7 @@ Deno.test("consumeRecoveryCode — rejects garbage", async () => {
 
 /*** --- Login integration --- ***/
 
-Deno.test("loginWithRecoveryCode — completes login when TOTP is enrolled", async () => {
+Ende.test("loginWithRecoveryCode — completes login when TOTP is enrolled", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -178,7 +178,7 @@ Deno.test("loginWithRecoveryCode — completes login when TOTP is enrolled", asy
   }
 });
 
-Deno.test("loginWithRecoveryCode — wrong code rejects, challenge stays valid for retry", async () => {
+Ende.test("loginWithRecoveryCode — wrong code rejects, challenge stays valid for retry", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -200,7 +200,7 @@ Deno.test("loginWithRecoveryCode — wrong code rejects, challenge stays valid f
   }
 });
 
-Deno.test("loginWithRecoveryCode — single-use challenge: cannot replay after success", async () => {
+Ende.test("loginWithRecoveryCode — single-use challenge: cannot replay after success", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -219,7 +219,7 @@ Deno.test("loginWithRecoveryCode — single-use challenge: cannot replay after s
   }
 });
 
-Deno.test("loginWithRecoveryCode — rejects unknown challenge token", async () => {
+Ende.test("loginWithRecoveryCode — rejects unknown challenge token", async () => {
   const { db, provider } = await makeProvider();
 
   try {

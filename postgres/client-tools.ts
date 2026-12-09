@@ -15,8 +15,8 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { ensureDir } from "@std/fs";
-import { join } from "@std/path";
+import { ensureDir } from "@ende/fs";
+import { join } from "@ende/path";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -126,16 +126,16 @@ export function clientToolsManifest(serverVersion: string, platform: string): Cl
 }
 
 /** Path of PostgreSQL executable `tool` in `binDir` (`.exe` on Windows). */
-export function pgToolPath(binDir: string, tool: string, os: string = Deno.build.os): string {
+export function pgToolPath(binDir: string, tool: string, os: string = Ende.build.os): string {
   return join(binDir, os === "windows" ? `${tool}.exe` : tool);
 }
 
 /** The server version recorded in a data directory's `PG_VERSION` (e.g. `"16"`), or null. */
 export async function readDataDirVersion(dataDir: string): Promise<string | null> {
   try {
-    return (await Deno.readTextFile(join(dataDir, "PG_VERSION"))).trim();
+    return (await Ende.readTextFile(join(dataDir, "PG_VERSION"))).trim();
   } catch (err) {
-    if (err instanceof Deno.errors.NotFound)
+    if (err instanceof Ende.errors.NotFound)
       return null;
 
     throw err;
@@ -196,7 +196,7 @@ export class PostgresClientTools {
   private async install(manifest: ClientToolsManifest): Promise<string> {
     const releaseDir = join(this.baseDir, manifest.release);
     const binDir = join(releaseDir, "bin");
-    const offline = Deno.env.get("DISC_OFFLINE") === "1" || Deno.env.get("DISC_OFFLINE") === "true";
+    const offline = Ende.env.get("DISC_OFFLINE") === "1" || Ende.env.get("DISC_OFFLINE") === "true";
 
     if (offline) {
       throw new Error(
@@ -238,14 +238,14 @@ export class PostgresClientTools {
     }
 
     await ensureDir(this.baseDir);
-    const stagingDir = await Deno.makeTempDir({ dir: this.baseDir, prefix: `.staging-${manifest.release}-` });
+    const stagingDir = await Ende.makeTempDir({ dir: this.baseDir, prefix: `.staging-${manifest.release}-` });
 
     try {
       const archivePath = join(stagingDir, "client-tools.tar.gz");
-      await Deno.writeFile(archivePath, data);
+      await Ende.writeFile(archivePath, data);
 
       /*** `tar` ships with macOS, Linux and Windows 10+ (bsdtar). ***/
-      const extract = await new Deno.Command("tar", {
+      const extract = await new Ende.Command("tar", {
         args: ["-xzf", archivePath, "-C", stagingDir],
         stderr: "piped",
         stdout: "piped"
@@ -259,14 +259,14 @@ export class PostgresClientTools {
       const extractedRoot = await this.findExtractedRoot(stagingDir);
 
       try {
-        await Deno.rename(extractedRoot, releaseDir);
+        await Ende.rename(extractedRoot, releaseDir);
       } catch (err) {
         /*** A concurrent install won the race — its copy is equivalent. ***/
         if (!(await this.isInstalled(binDir)))
           throw err;
       }
     } finally {
-      await Deno.remove(stagingDir, { recursive: true }).catch(() => {});
+      await Ende.remove(stagingDir, { recursive: true }).catch(() => {});
     }
 
     logger.info(`PostgreSQL client tools ${manifest.release} downloaded to ${releaseDir}`);
@@ -274,7 +274,7 @@ export class PostgresClientTools {
   }
 
   private async findExtractedRoot(stagingDir: string): Promise<string> {
-    for await (const entry of Deno.readDir(stagingDir)) {
+    for await (const entry of Ende.readDir(stagingDir)) {
       if (!entry.isDirectory)
         continue;
 
@@ -289,7 +289,7 @@ export class PostgresClientTools {
 
   private async isInstalled(binDir: string): Promise<boolean> {
     try {
-      return (await Deno.stat(pgToolPath(binDir, "pg_dump", this.os()))).isFile;
+      return (await Ende.stat(pgToolPath(binDir, "pg_dump", this.os()))).isFile;
     } catch {
       return false;
     }

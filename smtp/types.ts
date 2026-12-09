@@ -8,8 +8,8 @@
  * project policy is jsr-only (no `npm:` specifiers, no
  * `https://deno.land/x/...`). The protocol surface we need —
  * EHLO/STARTTLS/AUTH PLAIN|LOGIN/MAIL FROM/RCPT TO/DATA/QUIT — is
- * small enough to implement directly on top of `Deno.connect` /
- * `Deno.startTls`.
+ * small enough to implement directly on top of `Ende.connect` /
+ * `Ende.startTls`.
  *
  * Designed for the auth webhook subscriber that ships in the next
  * task: `Mailer` is the consumer-facing interface; `createMailer()`
@@ -118,15 +118,15 @@ export interface MailerResult {
  */
 export interface SmtpClientOptions {
   /**
-   * Override the socket factory. Returning a `Deno.Conn`-compatible
+   * Override the socket factory. Returning a `Ende.Conn`-compatible
    * duplex stream lets tests run without binding real ports. Default
-   * uses `Deno.connect` / `Deno.connectTls`.
+   * uses `Ende.connect` / `Ende.connectTls`.
    */
   connectImpl?: SmtpConnectImpl;
 }
 
 /**
- * Subset of `Deno.Conn` the SMTP client actually uses. Lets tests
+ * Subset of `Ende.Conn` the SMTP client actually uses. Lets tests
  * substitute a fake duplex without implementing the entire interface.
  */
 export interface SmtpConn {
@@ -147,7 +147,7 @@ export interface SmtpConnectImpl {
     secure: boolean;
   }): Promise<SmtpConn>;
   /**
-   * STARTTLS upgrade. Default impl wraps `Deno.startTls`. Tests can
+   * STARTTLS upgrade. Default impl wraps `Ende.startTls`. Tests can
    * return the same conn to skip TLS layering.
    */
   startTls(conn: SmtpConn, opts: { hostname: string; }): Promise<SmtpConn>;

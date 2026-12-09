@@ -17,7 +17,7 @@
  * See server/object-sets-casts-pg.test.ts for the same queries against PostgreSQL.
  */
 
-import { assert, assertStringIncludes } from "@std/assert";
+import { assert, assertStringIncludes } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { SQLCodeGenerator } from "./codegen.ts";
@@ -73,7 +73,7 @@ async function sqlOf(edgeql: string): Promise<string> {
   return new SQLCodeGenerator().generate(result.value).replace(/\s+/g, " ");
 }
 
-Deno.test("object sets - with n := assert_single((select …)) is one object, asserted when read", async () => {
+Ende.test("object sets - with n := assert_single((select …)) is one object, asserted when read", async () => {
   const one = "with n := assert_single((select Counter filter .name = 'a'))";
   const assertion = "WITH n AS ( WITH __rows AS ( SELECT * FROM counter AS counter_1 WHERE counter_1.name = 'a' ) " +
     "SELECT * FROM __rows WHERE disc_assert_single(TRUE, ( SELECT COUNT(*) FROM __rows )) )";
@@ -86,7 +86,7 @@ Deno.test("object sets - with n := assert_single((select …)) is one object, as
   assertStringIncludes(owner, "UPDATE tracker SET owner_id = ( SELECT id FROM n )");
 });
 
-Deno.test("object sets - an object compared with a binding of several objects is compared with each of their ids", async () => {
+Ende.test("object sets - an object compared with a binding of several objects is compared with each of their ids", async () => {
   const several = "with us := (select User filter .active) select Post { title } filter";
 
   assertStringIncludes(
@@ -101,14 +101,14 @@ Deno.test("object sets - an object compared with a binding of several objects is
   assertStringIncludes(one, "WHERE post_2.author_id = ( SELECT id FROM u )");
 });
 
-Deno.test("object sets - ?= and ?!= read an empty set operand as the empty set", async () => {
+Ende.test("object sets - ?= and ?!= read an empty set operand as the empty set", async () => {
   const sql = await sqlOf("with us := (select User filter .active) select Post { title } filter .author ?!= us");
 
   assertStringIncludes(sql, "FROM ( SELECT __rows.value FROM ( SELECT 1 ) AS __one LEFT JOIN ( SELECT us_4.id FROM us AS us_4 ) AS __rows(value) ON TRUE )");
   assertStringIncludes(sql, "WHERE post_2.author_id IS DISTINCT FROM __arg_3.value");
 });
 
-Deno.test("object casts - <T><uuid>x checks that an object of T has the id", async () => {
+Ende.test("object casts - <T><uuid>x checks that an object of T has the id", async () => {
   const cast = "disc_object_cast(CAST($1 AS uuid), EXISTS ( SELECT user_3.id FROM \"user\" AS user_3 WHERE user_3.id = CAST($1 AS uuid) ), 'default::User')";
 
   assertStringIncludes(await sqlOf("select Post { title } filter .author = <User><uuid>$u"), `WHERE post_1.author_id = ${cast}`);

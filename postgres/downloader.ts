@@ -1,8 +1,8 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-import { ensureDir } from "@std/fs";
-import { join } from "@std/path";
+import { ensureDir } from "@ende/fs";
+import { join } from "@ende/path";
 import { sha256Hex } from "../lib/crypto.ts";
 import { discHome } from "../lib/project-context.ts";
 import { logger } from "./logger.ts";
@@ -98,7 +98,7 @@ const POSTGRES_VERSIONS = {
  * supported (Ende has no x86_64-apple-darwin build), so it is rejected here
  * like any other unknown host.
  */
-export function detectPgPlatform(os: string = Deno.build.os, arch: string = Deno.build.arch): string {
+export function detectPgPlatform(os: string = Ende.build.os, arch: string = Ende.build.arch): string {
   if (os === "darwin" && arch === "aarch64") {
     return "darwin-arm64";
   } else if (os === "linux") {
@@ -144,10 +144,10 @@ export class PostgresBinaryDownloader {
    * follow-up: cross-platform reproducible builds).
    */
   constructor(
-    baseDirOrOpts: string | PostgresBinaryDownloaderOptions = Deno.env.get("DISC_PG_BINARY_DIR") ??
+    baseDirOrOpts: string | PostgresBinaryDownloaderOptions = Ende.env.get("DISC_PG_BINARY_DIR") ??
       join(discHome(), "postgres")
   ) {
-    const defaultBaseDir = Deno.env.get("DISC_PG_BINARY_DIR") ?? join(discHome(), "postgres");
+    const defaultBaseDir = Ende.env.get("DISC_PG_BINARY_DIR") ?? join(discHome(), "postgres");
     if (typeof baseDirOrOpts === "string") {
       this.baseDir = baseDirOrOpts;
       this.fetchFn = fetch;
@@ -172,19 +172,19 @@ export class PostgresBinaryDownloader {
     const versions: string[] = [];
 
     try {
-      for await (const entry of Deno.readDir(this.baseDir)) {
+      for await (const entry of Ende.readDir(this.baseDir)) {
         if (!entry.isDirectory)
           continue;
 
         try {
-          if ((await Deno.stat(join(this.baseDir, entry.name, "bin", this.postgresBinName()))).isFile)
+          if ((await Ende.stat(join(this.baseDir, entry.name, "bin", this.postgresBinName()))).isFile)
             versions.push(entry.name);
         } catch {
           // Not a PostgreSQL install (or a partial one) — skip.
         }
       }
     } catch (err) {
-      if (!(err instanceof Deno.errors.NotFound))
+      if (!(err instanceof Ende.errors.NotFound))
         throw err;
     }
 
@@ -208,7 +208,7 @@ export class PostgresBinaryDownloader {
 
     // Check if already downloaded
     try {
-      await Deno.stat(binPath);
+      await Ende.stat(binPath);
       logger.debug(`PostgreSQL ${version} already downloaded`);
 
       return versionDir;
@@ -221,8 +221,8 @@ export class PostgresBinaryDownloader {
     // gives air-gapped operators a clear failure with the path they
     // need to populate, and prevents an accidental network call in
     // sandboxed CI environments.
-    const offline = Deno.env.get("DISC_OFFLINE") === "1" ||
-      Deno.env.get("DISC_OFFLINE") === "true";
+    const offline = Ende.env.get("DISC_OFFLINE") === "1" ||
+      Ende.env.get("DISC_OFFLINE") === "true";
     if (offline) {
       throw new Error(
         `DISC_OFFLINE=1 set but PostgreSQL ${version} not staged at ${binPath}. ` +
@@ -266,7 +266,7 @@ export class PostgresBinaryDownloader {
     } catch (err) {
       // Don't leave a half-extracted version dir behind for the
       // already-downloaded short-circuit to trust on the next run.
-      await Deno.remove(versionDir, { recursive: true }).catch(() => {});
+      await Ende.remove(versionDir, { recursive: true }).catch(() => {});
       throw err;
     }
 
@@ -295,14 +295,14 @@ export class PostgresBinaryDownloader {
       ".tar" :
       ".archive";
     const archivePath = join(versionDir, `postgres${archiveExt}`);
-    await Deno.writeFile(archivePath, data);
+    await Ende.writeFile(archivePath, data);
 
     // Extract archive, removing the downloaded archive even if extraction
     // throws so a failed download can't orphan a multi-hundred-MB file.
     try {
       await this.extractArchive(archivePath, versionDir);
     } finally {
-      await Deno.remove(archivePath).catch(() => {});
+      await Ende.remove(archivePath).catch(() => {});
     }
 
     // Handle nested directory structure from some archives
@@ -317,7 +317,7 @@ export class PostgresBinaryDownloader {
     // Check if this is the case and move contents up
     try {
       const entries = [];
-      for await (const entry of Deno.readDir(versionDir)) {
+      for await (const entry of Ende.readDir(versionDir)) {
         entries.push(entry);
       }
 
@@ -327,20 +327,20 @@ export class PostgresBinaryDownloader {
         const nestedBinPath = join(nestedDir, "bin", this.postgresBinName());
 
         try {
-          await Deno.stat(nestedBinPath);
+          await Ende.stat(nestedBinPath);
           // Found postgres binary in nested directory, move everything up
           logger.info(
             `Normalizing directory structure from ${entries[0].name}`
           );
 
-          for await (const entry of Deno.readDir(nestedDir)) {
+          for await (const entry of Ende.readDir(nestedDir)) {
             const src = join(nestedDir, entry.name);
             const dest = join(versionDir, entry.name);
-            await Deno.rename(src, dest);
+            await Ende.rename(src, dest);
           }
 
           // Remove the now-empty nested directory
-          await Deno.remove(nestedDir);
+          await Ende.remove(nestedDir);
         } catch {
           // Nested directory doesn't contain postgres binaries, leave as is
         }
@@ -377,9 +377,9 @@ export class PostgresBinaryDownloader {
     // Zonky's Maven JARs wrap the actual binary archive. Unzip into a
     // staging dir, find the inner postgres-*.txz, then recurse.
     if (filename.endsWith(".jar")) {
-      const stagingDir = await Deno.makeTempDir({ prefix: "disc-jar-" });
+      const stagingDir = await Ende.makeTempDir({ prefix: "disc-jar-" });
       try {
-        const unzip = await new Deno.Command("unzip", {
+        const unzip = await new Ende.Command("unzip", {
           args: ["-q", "-o", archivePath, "-d", stagingDir],
           stdout: "piped",
           stderr: "piped"
@@ -391,7 +391,7 @@ export class PostgresBinaryDownloader {
         }
 
         let inner: string | null = null;
-        for await (const entry of Deno.readDir(stagingDir)) {
+        for await (const entry of Ende.readDir(stagingDir)) {
           if (
             entry.isFile &&
             /\.(txz|tar\.xz|tgz|tar\.gz|tar)$/i.test(entry.name)
@@ -405,34 +405,34 @@ export class PostgresBinaryDownloader {
         }
         await this.extractArchive(inner, targetDir);
       } finally {
-        await Deno.remove(stagingDir, { recursive: true });
+        await Ende.remove(stagingDir, { recursive: true });
       }
       return;
     }
 
     // Determine archive type and appropriate extraction command
-    let extractCmd: Deno.Command;
+    let extractCmd: Ende.Command;
 
     if (filename.endsWith(".zip")) {
-      extractCmd = new Deno.Command("unzip", {
+      extractCmd = new Ende.Command("unzip", {
         args: ["-q", "-o", archivePath, "-d", targetDir],
         stdout: "piped",
         stderr: "piped"
       });
     } else if (filename.endsWith(".tar.gz") || filename.endsWith(".tgz")) {
-      extractCmd = new Deno.Command("tar", {
+      extractCmd = new Ende.Command("tar", {
         args: ["-xzf", archivePath, "-C", targetDir],
         stdout: "piped",
         stderr: "piped"
       });
     } else if (filename.endsWith(".tar.xz") || filename.endsWith(".txz")) {
-      extractCmd = new Deno.Command("tar", {
+      extractCmd = new Ende.Command("tar", {
         args: ["-xJf", archivePath, "-C", targetDir],
         stdout: "piped",
         stderr: "piped"
       });
     } else if (filename.endsWith(".tar")) {
-      extractCmd = new Deno.Command("tar", {
+      extractCmd = new Ende.Command("tar", {
         args: ["-xf", archivePath, "-C", targetDir],
         stdout: "piped",
         stderr: "piped"
@@ -456,9 +456,9 @@ export class PostgresBinaryDownloader {
     const binDir = join(versionDir, "bin");
 
     try {
-      for await (const entry of Deno.readDir(binDir)) {
+      for await (const entry of Ende.readDir(binDir)) {
         if (entry.isFile) {
-          await Deno.chmod(join(binDir, entry.name), 0o755);
+          await Ende.chmod(join(binDir, entry.name), 0o755);
         }
       }
     } catch (error) {

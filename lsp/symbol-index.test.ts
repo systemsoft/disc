@@ -8,10 +8,10 @@
  * the document. Used by go-to-definition and document-symbol providers.
  */
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 import { buildSymbolIndex } from "./symbol-index.ts";
 
-Deno.test("buildSymbolIndex - records each type declaration with its range", () => {
+Ende.test("buildSymbolIndex - records each type declaration with its range", () => {
   const text = `module default {
   type User {
     required name: str;
@@ -45,7 +45,7 @@ Deno.test("buildSymbolIndex - records each type declaration with its range", () 
   assertEquals(stat.kind, "scalar");
 });
 
-Deno.test("buildSymbolIndex - records type members (properties + links)", () => {
+Ende.test("buildSymbolIndex - records type members (properties + links)", () => {
   const text = `module default {
   type User {
     required name: str;
@@ -65,7 +65,7 @@ Deno.test("buildSymbolIndex - records type members (properties + links)", () => 
   }
 });
 
-Deno.test("buildSymbolIndex - tolerates malformed input without throwing", () => {
+Ende.test("buildSymbolIndex - tolerates malformed input without throwing", () => {
   const text = `garbage at top
   type Half {
     required ; // missing
@@ -76,7 +76,7 @@ Deno.test("buildSymbolIndex - tolerates malformed input without throwing", () =>
   assert(idx.types instanceof Map);
 });
 
-Deno.test("buildSymbolIndex - empty source yields empty index", () => {
+Ende.test("buildSymbolIndex - empty source yields empty index", () => {
   const idx = buildSymbolIndex("");
   assertEquals(idx.types.size, 0);
 });

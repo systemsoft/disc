@@ -5,7 +5,7 @@
  * Tests for OAuthExtension
  */
 
-import { assertEquals, assertThrows } from "@std/assert";
+import { assertEquals, assertThrows } from "@ende/assert";
 import { ExtensionConfigError } from "../extensions/errors.ts";
 import type { ExtensionContext } from "../extensions/types.ts";
 import { OAuthExtension } from "./extension.ts";
@@ -54,33 +54,33 @@ function makeRequest(path: string): Request {
 
 // ── Metadata ──────────────────────────────────────────────────────────
 
-Deno.test("OAuthExtension - metadata name is oauth", () => {
+Ende.test("OAuthExtension - metadata name is oauth", () => {
   const ext = new OAuthExtension(makeConfig());
   assertEquals(ext.metadata.name, "oauth");
 });
 
-Deno.test("OAuthExtension - metadata version is 1.0.0", () => {
+Ende.test("OAuthExtension - metadata version is 1.0.0", () => {
   const ext = new OAuthExtension(makeConfig());
   assertEquals(ext.metadata.version, "1.0.0");
 });
 
-Deno.test("OAuthExtension - metadata has empty dependencies array", () => {
+Ende.test("OAuthExtension - metadata has empty dependencies array", () => {
   const ext = new OAuthExtension(makeConfig());
   assertEquals(ext.metadata.dependencies, []);
 });
 
 // ── Constructor validation ─────────────────────────────────────────────
 
-Deno.test("OAuthExtension - constructor throws ExtensionConfigError with empty providers array", () => {
+Ende.test("OAuthExtension - constructor throws ExtensionConfigError with empty providers array", () => {
   assertThrows(
     () => new OAuthExtension({ providers: [] }),
     ExtensionConfigError
   );
 });
 
-Deno.test("OAuthExtension - constructor throws ExtensionConfigError with no providers key", () => {
+Ende.test("OAuthExtension - constructor throws ExtensionConfigError with no providers key", () => {
   assertThrows(
-    // deno-lint-ignore no-explicit-any
+    // ende-lint-ignore no-explicit-any
     () => new OAuthExtension({} as any),
     ExtensionConfigError
   );
@@ -88,12 +88,12 @@ Deno.test("OAuthExtension - constructor throws ExtensionConfigError with no prov
 
 // ── State lifecycle ───────────────────────────────────────────────────
 
-Deno.test("OAuthExtension - state starts as uninitialized", () => {
+Ende.test("OAuthExtension - state starts as uninitialized", () => {
   const ext = new OAuthExtension(makeConfig());
   assertEquals(ext.state, "uninitialized");
 });
 
-Deno.test("OAuthExtension - initialize sets state to ready", async () => {
+Ende.test("OAuthExtension - initialize sets state to ready", async () => {
   const ext = new OAuthExtension(makeConfig());
   await ext.initialize(makeContext());
   assertEquals(ext.state, "ready");
@@ -101,28 +101,28 @@ Deno.test("OAuthExtension - initialize sets state to ready", async () => {
 
 // ── Routes ────────────────────────────────────────────────────────────
 
-Deno.test("OAuthExtension - getRoutes includes /providers route", () => {
+Ende.test("OAuthExtension - getRoutes includes /providers route", () => {
   const ext = new OAuthExtension(makeConfig());
   const routes = ext.getRoutes();
   const found = routes.find(r => r.path === "/providers" && r.method === "GET");
   assertEquals(found !== undefined, true);
 });
 
-Deno.test("OAuthExtension - getRoutes includes authorize route per provider", () => {
+Ende.test("OAuthExtension - getRoutes includes authorize route per provider", () => {
   const ext = new OAuthExtension(makeConfig());
   const routes = ext.getRoutes();
   const found = routes.find(r => r.path === "/authorize/google");
   assertEquals(found !== undefined, true);
 });
 
-Deno.test("OAuthExtension - getRoutes includes callback route per provider", () => {
+Ende.test("OAuthExtension - getRoutes includes callback route per provider", () => {
   const ext = new OAuthExtension(makeConfig());
   const routes = ext.getRoutes();
   const found = routes.find(r => r.path === "/callback/google");
   assertEquals(found !== undefined, true);
 });
 
-Deno.test("OAuthExtension - getRoutes total count is 1 + 2*providers", () => {
+Ende.test("OAuthExtension - getRoutes total count is 1 + 2*providers", () => {
   const ext = new OAuthExtension({
     providers: [
       googleProvider("cid", "csecret", "https://example.com/cb"),
@@ -135,7 +135,7 @@ Deno.test("OAuthExtension - getRoutes total count is 1 + 2*providers", () => {
 
 // ── /providers handler ────────────────────────────────────────────────
 
-Deno.test("OAuthExtension - /providers handler returns configured provider names", async () => {
+Ende.test("OAuthExtension - /providers handler returns configured provider names", async () => {
   const ext = new OAuthExtension({
     providers: [
       googleProvider("cid", "csecret"),
@@ -152,7 +152,7 @@ Deno.test("OAuthExtension - /providers handler returns configured provider names
 
 // ── Authorize handler ─────────────────────────────────────────────────
 
-Deno.test("OAuthExtension - authorize route returns url with correct base", async () => {
+Ende.test("OAuthExtension - authorize route returns url with correct base", async () => {
   const ext = new OAuthExtension(makeConfig());
   const routes = ext.getRoutes();
   const route = routes.find(r => r.path === "/authorize/google")!;
@@ -164,7 +164,7 @@ Deno.test("OAuthExtension - authorize route returns url with correct base", asyn
   );
 });
 
-Deno.test("OAuthExtension - authorize route returns state token", async () => {
+Ende.test("OAuthExtension - authorize route returns state token", async () => {
   const ext = new OAuthExtension(makeConfig());
   const routes = ext.getRoutes();
   const route = routes.find(r => r.path === "/authorize/google")!;
@@ -174,7 +174,7 @@ Deno.test("OAuthExtension - authorize route returns state token", async () => {
   assertEquals(body.state.length > 0, true);
 });
 
-Deno.test("OAuthExtension - authorize URL includes client_id param", async () => {
+Ende.test("OAuthExtension - authorize URL includes client_id param", async () => {
   const ext = new OAuthExtension(makeConfig());
   const routes = ext.getRoutes();
   const route = routes.find(r => r.path === "/authorize/google")!;
@@ -184,7 +184,7 @@ Deno.test("OAuthExtension - authorize URL includes client_id param", async () =>
   assertEquals(parsed.searchParams.get("client_id"), "cid");
 });
 
-Deno.test("OAuthExtension - authorize URL includes scope param", async () => {
+Ende.test("OAuthExtension - authorize URL includes scope param", async () => {
   const ext = new OAuthExtension(makeConfig());
   const routes = ext.getRoutes();
   const route = routes.find(r => r.path === "/authorize/google")!;
@@ -196,7 +196,7 @@ Deno.test("OAuthExtension - authorize URL includes scope param", async () => {
 
 // ── extraAuthorizeParams (gh/geldata#7752) ────────────────────────────
 
-Deno.test("OAuthExtension - extraAuthorizeParams appended to authorize URL", async () => {
+Ende.test("OAuthExtension - extraAuthorizeParams appended to authorize URL", async () => {
   const provider = googleProvider("cid", "csecret", "https://example.com/cb");
   provider.extraAuthorizeParams = { access_type: "offline", prompt: "consent" };
   const ext = new OAuthExtension({ providers: [provider] });
@@ -209,7 +209,7 @@ Deno.test("OAuthExtension - extraAuthorizeParams appended to authorize URL", asy
   assertEquals(parsed.searchParams.get("prompt"), "consent");
 });
 
-Deno.test("OAuthExtension - extraAuthorizeParams cannot override reserved client_id", () => {
+Ende.test("OAuthExtension - extraAuthorizeParams cannot override reserved client_id", () => {
   const provider = googleProvider("cid", "csecret", "https://example.com/cb");
   provider.extraAuthorizeParams = { client_id: "evil" };
   assertThrows(
@@ -219,7 +219,7 @@ Deno.test("OAuthExtension - extraAuthorizeParams cannot override reserved client
   );
 });
 
-Deno.test("OAuthExtension - extraAuthorizeParams cannot override reserved state", () => {
+Ende.test("OAuthExtension - extraAuthorizeParams cannot override reserved state", () => {
   const provider = googleProvider("cid", "csecret", "https://example.com/cb");
   provider.extraAuthorizeParams = { state: "evil" };
   assertThrows(
@@ -229,7 +229,7 @@ Deno.test("OAuthExtension - extraAuthorizeParams cannot override reserved state"
   );
 });
 
-Deno.test("OAuthExtension - extraAuthorizeParams cannot override code_challenge", () => {
+Ende.test("OAuthExtension - extraAuthorizeParams cannot override code_challenge", () => {
   const provider = googleProvider("cid", "csecret", "https://example.com/cb");
   provider.extraAuthorizeParams = { code_challenge: "evil" };
   assertThrows(
@@ -239,7 +239,7 @@ Deno.test("OAuthExtension - extraAuthorizeParams cannot override code_challenge"
   );
 });
 
-Deno.test("OAuthExtension - extraAuthorizeParams omitted leaves authorize URL unchanged", async () => {
+Ende.test("OAuthExtension - extraAuthorizeParams omitted leaves authorize URL unchanged", async () => {
   const ext = new OAuthExtension(makeConfig());
   const routes = ext.getRoutes();
   const route = routes.find(r => r.path === "/authorize/google")!;
@@ -252,7 +252,7 @@ Deno.test("OAuthExtension - extraAuthorizeParams omitted leaves authorize URL un
 
 // ── Callback handler ──────────────────────────────────────────────────
 
-Deno.test("OAuthExtension - callback returns 400 when code is missing", async () => {
+Ende.test("OAuthExtension - callback returns 400 when code is missing", async () => {
   const ext = new OAuthExtension(makeConfig());
   const routes = ext.getRoutes();
   const route = routes.find(r => r.path === "/callback/google")!;
@@ -262,7 +262,7 @@ Deno.test("OAuthExtension - callback returns 400 when code is missing", async ()
   assertEquals(response.status, 400);
 });
 
-Deno.test("OAuthExtension - callback returns 400 when state is missing", async () => {
+Ende.test("OAuthExtension - callback returns 400 when state is missing", async () => {
   const ext = new OAuthExtension(makeConfig());
   const routes = ext.getRoutes();
   const route = routes.find(r => r.path === "/callback/google")!;
@@ -272,7 +272,7 @@ Deno.test("OAuthExtension - callback returns 400 when state is missing", async (
   assertEquals(response.status, 400);
 });
 
-Deno.test("OAuthExtension - callback returns invalid_state error code", async () => {
+Ende.test("OAuthExtension - callback returns invalid_state error code", async () => {
   // gh/geldata#8950: structured error shape `{error: {code, message}}`
   // replaces the prior flat `{error: "string"}`.
   const ext = new OAuthExtension(makeConfig());
@@ -288,7 +288,7 @@ Deno.test("OAuthExtension - callback returns invalid_state error code", async ()
   assertEquals(body.error.code, "invalid_state");
 });
 
-Deno.test("OAuthExtension - callback forwards provider error in details", async () => {
+Ende.test("OAuthExtension - callback forwards provider error in details", async () => {
   const ext = new OAuthExtension(makeConfig());
   const routes = ext.getRoutes();
   const route = routes.find(r => r.path === "/callback/google")!;
@@ -303,7 +303,7 @@ Deno.test("OAuthExtension - callback forwards provider error in details", async 
   assertEquals(body.error.details, "access_denied");
 });
 
-Deno.test("OAuthExtension - callback completes token exchange + userinfo (gh/geldata#7557)", async () => {
+Ende.test("OAuthExtension - callback completes token exchange + userinfo (gh/geldata#7557)", async () => {
   // Mock fetch so the callback actually completes against a stub
   // OAuth provider. Verifies that gh/geldata#7557 wired token exchange
   // and userinfo fetching into the callback (it was a stub previously).
@@ -370,7 +370,7 @@ Deno.test("OAuthExtension - callback completes token exchange + userinfo (gh/gel
   }
 });
 
-Deno.test("OAuthExtension - metadata round-trips through authorize → callback (gh/geldata#8841)", async () => {
+Ende.test("OAuthExtension - metadata round-trips through authorize → callback (gh/geldata#8841)", async () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = ((url: string | URL | Request) => {
     const u = typeof url === "string" ?
@@ -416,7 +416,7 @@ Deno.test("OAuthExtension - metadata round-trips through authorize → callback 
   }
 });
 
-Deno.test("OAuthExtension - rejects oversized metadata (gh/geldata#8841)", async () => {
+Ende.test("OAuthExtension - rejects oversized metadata (gh/geldata#8841)", async () => {
   const ext = new OAuthExtension(makeConfig());
   const authRoutes = ext.getRoutes();
   const authRoute = authRoutes.find(r => r.path === "/authorize/google")!;
@@ -430,7 +430,7 @@ Deno.test("OAuthExtension - rejects oversized metadata (gh/geldata#8841)", async
   assertEquals(body.error.code, "metadata_too_large");
 });
 
-Deno.test("OAuthExtension - rejects malformed metadata (gh/geldata#8841)", async () => {
+Ende.test("OAuthExtension - rejects malformed metadata (gh/geldata#8841)", async () => {
   const ext = new OAuthExtension(makeConfig());
   const authRoutes = ext.getRoutes();
   const authRoute = authRoutes.find(r => r.path === "/authorize/google")!;
@@ -442,7 +442,7 @@ Deno.test("OAuthExtension - rejects malformed metadata (gh/geldata#8841)", async
   assertEquals(body.error.code, "metadata_invalid");
 });
 
-Deno.test("OAuthExtension - rejects metadata that is JSON but not an object", async () => {
+Ende.test("OAuthExtension - rejects metadata that is JSON but not an object", async () => {
   const ext = new OAuthExtension(makeConfig());
   const authRoutes = ext.getRoutes();
   const authRoute = authRoutes.find(r => r.path === "/authorize/google")!;
@@ -455,7 +455,7 @@ Deno.test("OAuthExtension - rejects metadata that is JSON but not an object", as
   assertEquals(body.error.code, "metadata_invalid");
 });
 
-Deno.test("OAuthExtension - callback maps token-exchange failure to structured error", async () => {
+Ende.test("OAuthExtension - callback maps token-exchange failure to structured error", async () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = (() =>
     Promise.resolve(
@@ -488,13 +488,13 @@ Deno.test("OAuthExtension - callback maps token-exchange failure to structured e
 
 // ── State manager ─────────────────────────────────────────────────────
 
-Deno.test("OAuthExtension - getStateManager returns manager", () => {
+Ende.test("OAuthExtension - getStateManager returns manager", () => {
   const ext = new OAuthExtension(makeConfig());
   const manager = ext.getStateManager();
   assertEquals(manager !== null, true);
 });
 
-Deno.test("OAuthExtension - state manager validates created states", async () => {
+Ende.test("OAuthExtension - state manager validates created states", async () => {
   const ext = new OAuthExtension(makeConfig());
   const manager = ext.getStateManager();
   const oauthState = await manager.createState(
@@ -506,7 +506,7 @@ Deno.test("OAuthExtension - state manager validates created states", async () =>
   assertEquals(validated!.provider, "google");
 });
 
-Deno.test("OAuthExtension - state manager rejects states used twice (one-time use)", async () => {
+Ende.test("OAuthExtension - state manager rejects states used twice (one-time use)", async () => {
   const ext = new OAuthExtension(makeConfig());
   const manager = ext.getStateManager();
   const oauthState = await manager.createState(
@@ -518,7 +518,7 @@ Deno.test("OAuthExtension - state manager rejects states used twice (one-time us
   assertEquals(second, null);
 });
 
-Deno.test("OAuthExtension - state manager populates PKCE fields (P1-41)", async () => {
+Ende.test("OAuthExtension - state manager populates PKCE fields (P1-41)", async () => {
   const ext = new OAuthExtension(makeConfig());
   const manager = ext.getStateManager();
   const oauthState = await manager.createState(
@@ -536,7 +536,7 @@ Deno.test("OAuthExtension - state manager populates PKCE fields (P1-41)", async 
 // gh/geldata#7026: Disc uses RFC 7636 PKCE param names exclusively at
 // the upstream-provider hop. This pins the names so a regression that
 // switches to a short alias (`challenge`, `verifier`) trips the test.
-Deno.test("OAuthExtension - authorize URL uses RFC 7636 PKCE param names", async () => {
+Ende.test("OAuthExtension - authorize URL uses RFC 7636 PKCE param names", async () => {
   const ext = new OAuthExtension(makeConfig());
   const route = ext.getRoutes().find(r => r.path === "/authorize/google")!;
   const response = await route.handler(makeRequest("/authorize/google"));
@@ -555,7 +555,7 @@ Deno.test("OAuthExtension - authorize URL uses RFC 7636 PKCE param names", async
 // unpadded. The state-manager already produces unpadded base64url
 // (43 chars for S256 by construction), so this test pins that no
 // trailing `=` ever sneaks into the authorize URL.
-Deno.test("OAuthExtension - authorize URL forwards unpadded code_challenge", async () => {
+Ende.test("OAuthExtension - authorize URL forwards unpadded code_challenge", async () => {
   const ext = new OAuthExtension(makeConfig());
   const route = ext.getRoutes().find(r => r.path === "/authorize/google")!;
   const response = await route.handler(makeRequest("/authorize/google"));
@@ -566,7 +566,7 @@ Deno.test("OAuthExtension - authorize URL forwards unpadded code_challenge", asy
   assertEquals(challenge.endsWith("="), false);
 });
 
-Deno.test("OAuthExtension - state manager rejects expired states", async () => {
+Ende.test("OAuthExtension - state manager rejects expired states", async () => {
   // 1 ms expiry so state expires immediately
   const ext = new OAuthExtension({
     providers: [googleProvider("cid", "csecret")],
@@ -589,27 +589,27 @@ Deno.test("OAuthExtension - state manager rejects expired states", async () => {
 
 // ── Database setup ────────────────────────────────────────────────────
 
-Deno.test("OAuthExtension - getDatabaseSetup returns non-empty setupSql", () => {
+Ende.test("OAuthExtension - getDatabaseSetup returns non-empty setupSql", () => {
   const ext = new OAuthExtension(makeConfig());
   const setup = ext.getDatabaseSetup();
   assertEquals(setup.setupSql.length > 0, true);
 });
 
-Deno.test("OAuthExtension - getDatabaseSetup setupSql creates disc_oauth_states table", () => {
+Ende.test("OAuthExtension - getDatabaseSetup setupSql creates disc_oauth_states table", () => {
   const ext = new OAuthExtension(makeConfig());
   const setup = ext.getDatabaseSetup();
   const combined = setup.setupSql.join("\n");
   assertEquals(combined.includes("disc_oauth_states"), true);
 });
 
-Deno.test("OAuthExtension - getDatabaseSetup setupSql creates disc_oauth_identities table", () => {
+Ende.test("OAuthExtension - getDatabaseSetup setupSql creates disc_oauth_identities table", () => {
   const ext = new OAuthExtension(makeConfig());
   const setup = ext.getDatabaseSetup();
   const combined = setup.setupSql.join("\n");
   assertEquals(combined.includes("disc_oauth_identities"), true);
 });
 
-Deno.test("OAuthExtension - getDatabaseSetup teardownSql drops both tables", () => {
+Ende.test("OAuthExtension - getDatabaseSetup teardownSql drops both tables", () => {
   const ext = new OAuthExtension(makeConfig());
   const setup = ext.getDatabaseSetup();
   const teardown = (setup.teardownSql ?? []).join("\n");
@@ -619,14 +619,14 @@ Deno.test("OAuthExtension - getDatabaseSetup teardownSql drops both tables", () 
 
 // ── getProvider ───────────────────────────────────────────────────────
 
-Deno.test("OAuthExtension - getProvider returns config for registered provider", () => {
+Ende.test("OAuthExtension - getProvider returns config for registered provider", () => {
   const ext = new OAuthExtension(makeConfig());
   const provider = ext.getProvider("google");
   assertEquals(provider !== undefined, true);
   assertEquals(provider!.name, "google");
 });
 
-Deno.test("OAuthExtension - getProvider returns undefined for unknown provider", () => {
+Ende.test("OAuthExtension - getProvider returns undefined for unknown provider", () => {
   const ext = new OAuthExtension(makeConfig());
   assertEquals(ext.getProvider("discord"), undefined);
 });

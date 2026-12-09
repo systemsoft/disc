@@ -10,7 +10,7 @@
  * case. Plan: thoughts/shared/plans/2026-09-21-git-forge-consumer-readiness.md.
  *
  * Every request goes through the real stack: `HttpServer.handleRequest` over
- * `Deno.serve`, a real `EdgeQLProtocolHandler` (access policies on) sharing
+ * `Ende.serve`, a real `EdgeQLProtocolHandler` (access policies on) sharing
  * its pool with the transaction manager, and a real `AuthMiddleware` backed
  * by `AuthProvider`. Q8 and Q9 drive it through the SDK; Q8 uses a client
  * generated from the fixture schema, the way `disc codegen` would.
@@ -18,8 +18,8 @@
  * Requires PostgreSQL: set DISC_PG_TEST_URL or DISC_PG_AUTO=1.
  */
 
-import { assert, assertEquals, assertRejects } from "@std/assert";
-import { encodeBase64 } from "@std/encoding/base64";
+import { assert, assertEquals, assertRejects } from "@ende/assert";
+import { encodeBase64 } from "@ende/encoding/base64";
 import { AuthMiddleware } from "../auth/middleware.ts";
 import { PgDatabaseAdapter } from "../auth/pg-database-adapter.ts";
 import { AuthProvider } from "../auth/provider.ts";
@@ -116,7 +116,7 @@ async function withHarness(fn: (h: Harness) => Promise<void>): Promise<void> {
 
   const manager = new SchemaManager({ pool });
   await manager.initialize();
-  const applied = await manager.applySchema(await Deno.readTextFile(FIXTURE_URL));
+  const applied = await manager.applySchema(await Ende.readTextFile(FIXTURE_URL));
   assert(applied.ok, `applySchema failed: ${JSON.stringify(applied)}`);
   const schema = manager.getSchema();
   assert(schema, "schema should exist after applySchema");
@@ -147,10 +147,10 @@ async function withHarness(fn: (h: Harness) => Promise<void>): Promise<void> {
     transactionPool: pool
   });
 
-  const listener = Deno.serve(
+  const listener = Ende.serve(
     { hostname: "127.0.0.1", onListen() {}, port: 0 },
-    (request: Request, info: Deno.ServeHandlerInfo) =>
-      // deno-lint-ignore no-explicit-any
+    (request: Request, info: Ende.ServeHandlerInfo) =>
+      // ende-lint-ignore no-explicit-any
       (server as any).handleRequest(request, info)
   );
 
@@ -307,7 +307,7 @@ interface ForgeClient extends DiscClient {
  * the SDK at HEAD rather than the copy embedded in a released binary.
  */
 async function withGeneratedClient(h: Harness, token: string, fn: (client: ForgeClient) => Promise<void>): Promise<void> {
-  const outputDir = await Deno.makeTempDir({ prefix: "disc-git-forge-client-" });
+  const outputDir = await Ende.makeTempDir({ prefix: "disc-git-forge-client-" });
 
   try {
     const files = emitTypeScript(schemaToIR(h.schema), {
@@ -322,7 +322,7 @@ async function withGeneratedClient(h: Harness, token: string, fn: (client: Forge
     });
 
     for (const file of files)
-      await Deno.writeTextFile(file.path, file.content);
+      await Ende.writeTextFile(file.path, file.content);
 
     const generated = await import(new URL(`file://${outputDir}/client.ts`).href) as {
       DiscClient: new(config: DiscClientConfig) => ForgeClient;
@@ -332,14 +332,14 @@ async function withGeneratedClient(h: Harness, token: string, fn: (client: Forge
     client.setAuthToken(token);
     await fn(client);
   } finally {
-    await Deno.remove(outputDir, { recursive: true });
+    await Ende.remove(outputDir, { recursive: true });
   }
 }
 
 /*** TESTS -------------------------------------------- ***/
 
-function acceptance(row: string, name: string, fn: (t: Deno.TestContext, h: Harness) => Promise<void>): void {
-  Deno.test({
+function acceptance(row: string, name: string, fn: (t: Ende.TestContext, h: Harness) => Promise<void>): void {
+  Ende.test({
     fn: t => withHarness(h => fn(t, h)),
     ignore: !RUN_PG,
     name: `git-forge ${row}: ${name}`,

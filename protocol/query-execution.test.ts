@@ -1,7 +1,7 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-// deno-lint-ignore-file
+// ende-lint-ignore-file
 /**
  * Tests for Phase 4: Enhanced Query Execution
  *
@@ -14,7 +14,7 @@
  *   - Connection state across multiple queries
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { createTestSchema } from "../compiler/context.ts";
 import {
   CompilationError,
@@ -62,7 +62,7 @@ function createSchema() {
 const ZERO_UUID = new Uint8Array(16);
 
 async function readMessage(
-  conn: Deno.TcpConn
+  conn: Ende.TcpConn
 ): Promise<{ mtype: number; payload: Uint8Array; } | null> {
   const header = new Uint8Array(5);
   const headerRead = await readExact(conn, header);
@@ -87,7 +87,7 @@ async function readMessage(
 }
 
 async function readExact(
-  conn: Deno.TcpConn,
+  conn: Ende.TcpConn,
   buf: Uint8Array
 ): Promise<boolean> {
   let offset = 0;
@@ -106,7 +106,7 @@ function decode(raw: { mtype: number; payload: Uint8Array; }): ServerMessage {
 }
 
 async function sendMessage(
-  conn: Deno.TcpConn,
+  conn: Ende.TcpConn,
   msg: ClientMessage
 ): Promise<void> {
   const bytes = encodeClientMessage(msg);
@@ -184,7 +184,7 @@ function parseMsg(query: string): ClientMessage {
 }
 
 async function performNoAuthHandshake(
-  conn: Deno.TcpConn
+  conn: Ende.TcpConn
 ): Promise<ServerMessage[]> {
   const messages: ServerMessage[] = [];
 
@@ -218,27 +218,27 @@ async function performNoAuthHandshake(
 // Phase 4.1: Error code mapping tests (unit tests, no TCP)
 // ---------------------------------------------------------------------------
 
-Deno.test("query-execution - mapErrorToGelCode: SyntaxError -> EdgeQLSyntaxError", () => {
+Ende.test("query-execution - mapErrorToGelCode: SyntaxError -> EdgeQLSyntaxError", () => {
   const err = new SyntaxError("unexpected token");
   assertEquals(mapErrorToGelCode(err), GEL_ERROR_CODES.EdgeQLSyntaxError);
 });
 
-Deno.test("query-execution - mapErrorToGelCode: SchemaError -> SchemaDefinitionError", () => {
+Ende.test("query-execution - mapErrorToGelCode: SchemaError -> SchemaDefinitionError", () => {
   const err = new SchemaError("invalid schema");
   assertEquals(mapErrorToGelCode(err), GEL_ERROR_CODES.SchemaDefinitionError);
 });
 
-Deno.test("query-execution - mapErrorToGelCode: CompilationError -> QueryError", () => {
+Ende.test("query-execution - mapErrorToGelCode: CompilationError -> QueryError", () => {
   const err = new CompilationError("compilation failed");
   assertEquals(mapErrorToGelCode(err), GEL_ERROR_CODES.QueryError);
 });
 
-Deno.test("query-execution - mapErrorToGelCode: InvalidValueError -> InvalidValueError", () => {
+Ende.test("query-execution - mapErrorToGelCode: InvalidValueError -> InvalidValueError", () => {
   const err = new InvalidValueError("invalid unit for std::datetime_get: 'fortnight'");
   assertEquals(mapErrorToGelCode(err), GEL_ERROR_CODES.InvalidValueError);
 });
 
-Deno.test("query-execution - mapErrorToGelCode: ConfigurationError -> ConfigurationError", () => {
+Ende.test("query-execution - mapErrorToGelCode: ConfigurationError -> ConfigurationError", () => {
   const err = new ConfigurationError("unrecognized configuration parameter 'foo'");
   assertEquals(mapErrorToGelCode(err), GEL_ERROR_CODES.ConfigurationError);
   // A compile error the binary path wraps keeps its class.
@@ -248,22 +248,22 @@ Deno.test("query-execution - mapErrorToGelCode: ConfigurationError -> Configurat
   );
 });
 
-Deno.test("query-execution - mapErrorToGelCode: DisabledCapabilityError -> DisabledCapabilityError", () => {
+Ende.test("query-execution - mapErrorToGelCode: DisabledCapabilityError -> DisabledCapabilityError", () => {
   const err = new DisabledCapabilityError("cannot execute configuration commands: the caller is not an administrator");
   assertEquals(mapErrorToGelCode(err), GEL_ERROR_CODES.DisabledCapabilityError);
 });
 
-Deno.test("query-execution - mapErrorToGelCode: QueryError -> QueryError", () => {
+Ende.test("query-execution - mapErrorToGelCode: QueryError -> QueryError", () => {
   const err = new QueryError("query failed");
   assertEquals(mapErrorToGelCode(err), GEL_ERROR_CODES.QueryError);
 });
 
-Deno.test("query-execution - mapErrorToGelCode: ValidationError -> InvalidValueError", () => {
+Ende.test("query-execution - mapErrorToGelCode: ValidationError -> InvalidValueError", () => {
   const err = new ValidationError("invalid value");
   assertEquals(mapErrorToGelCode(err), GEL_ERROR_CODES.InvalidValueError);
 });
 
-Deno.test("query-execution - GEL_ERROR_CODES match Gel's edb/api/errors.txt", () => {
+Ende.test("query-execution - GEL_ERROR_CODES match Gel's edb/api/errors.txt", () => {
   // Real Gel clients pick the error class (and whether to retry) from these codes.
   assertEquals(GEL_ERROR_CODES.InternalServerError, 0x01000000);
   assertEquals(GEL_ERROR_CODES.UnsupportedFeatureError, 0x02000000);
@@ -311,7 +311,7 @@ function pgError(code: string): Error {
   return Object.assign(new Error(`pg error ${code}`), { fields: { code } });
 }
 
-Deno.test("query-execution - mapErrorToGelCode: PostgreSQL errors map by SQLSTATE as Gel's errormech does", () => {
+Ende.test("query-execution - mapErrorToGelCode: PostgreSQL errors map by SQLSTATE as Gel's errormech does", () => {
   const cases: Array<[string, number]> = [
     ["23000", GEL_ERROR_CODES.ConstraintViolationError], // integrity_constraint_violation
     ["23001", GEL_ERROR_CODES.ConstraintViolationError], // restrict_violation
@@ -353,7 +353,7 @@ Deno.test("query-execution - mapErrorToGelCode: PostgreSQL errors map by SQLSTAT
   }
 });
 
-Deno.test("query-execution - mapErrorToGelCode: an access policy violation (SQLSTATE 42501) -> AccessPolicyError", () => {
+Ende.test("query-execution - mapErrorToGelCode: an access policy violation (SQLSTATE 42501) -> AccessPolicyError", () => {
   // As PostgreSQL raises it from disc_access_check: the driver's error, with the SQLSTATE in `fields`.
   const pgError = Object.assign(new Error("access policy violation on insert of default::Doc"), { fields: { code: "42501" } });
   assertEquals(GEL_ERROR_CODES.AccessPolicyError, 0x05010003);
@@ -361,39 +361,39 @@ Deno.test("query-execution - mapErrorToGelCode: an access policy violation (SQLS
   assertEquals(mapErrorToGelCode(new DatabaseExecutionError(pgError.message, "INSERT …", pgError)), GEL_ERROR_CODES.AccessPolicyError);
 });
 
-Deno.test("query-execution - mapErrorToGelCode: DatabaseExecutionError wrapping a compile error maps the compile error", () => {
+Ende.test("query-execution - mapErrorToGelCode: DatabaseExecutionError wrapping a compile error maps the compile error", () => {
   const compile = new DatabaseExecutionError("bad query", "select 1", new CompilationError("bad query"));
   assertEquals(mapErrorToGelCode(compile), GEL_ERROR_CODES.QueryError);
   const reference = new DatabaseExecutionError("Type 'Nope' not found", "select Nope", new InvalidReferenceError("Type 'Nope' not found"));
   assertEquals(mapErrorToGelCode(reference), GEL_ERROR_CODES.InvalidReferenceError);
 });
 
-Deno.test("query-execution - mapErrorToGelCode: InvalidReferenceError -> InvalidReferenceError", () => {
+Ende.test("query-execution - mapErrorToGelCode: InvalidReferenceError -> InvalidReferenceError", () => {
   assertEquals(mapErrorToGelCode(new InvalidReferenceError("Type 'Nope' not found")), GEL_ERROR_CODES.InvalidReferenceError);
 });
 
-Deno.test("query-execution - mapErrorToGelCode: DatabaseExecutionError without a SQLSTATE -> InternalServerError", () => {
+Ende.test("query-execution - mapErrorToGelCode: DatabaseExecutionError without a SQLSTATE -> InternalServerError", () => {
   // Not IntegrityError: nothing says an integrity constraint failed; Gel reports unrecognized backend errors as internal.
   const err = new DatabaseExecutionError("constraint violation", "INSERT INTO ...", new Error("pg constraint error"));
   assertEquals(mapErrorToGelCode(err), GEL_ERROR_CODES.InternalServerError);
 });
 
-Deno.test("query-execution - mapErrorToGelCode: QueryTimeoutError -> QueryTimeoutError", () => {
+Ende.test("query-execution - mapErrorToGelCode: QueryTimeoutError -> QueryTimeoutError", () => {
   const err = new QueryTimeoutError("SELECT 1", 5000);
   assertEquals(mapErrorToGelCode(err), GEL_ERROR_CODES.QueryTimeoutError);
 });
 
-Deno.test("query-execution - mapErrorToGelCode: ConnectionError -> BackendUnavailableError", () => {
+Ende.test("query-execution - mapErrorToGelCode: ConnectionError -> BackendUnavailableError", () => {
   const err = new ConnectionError("connection refused");
   assertEquals(mapErrorToGelCode(err), GEL_ERROR_CODES.BackendUnavailableError);
 });
 
-Deno.test("query-execution - mapErrorToGelCode: InternalError -> InternalServerError", () => {
+Ende.test("query-execution - mapErrorToGelCode: InternalError -> InternalServerError", () => {
   const err = new InternalError("internal failure");
   assertEquals(mapErrorToGelCode(err), GEL_ERROR_CODES.InternalServerError);
 });
 
-Deno.test("query-execution - mapErrorToGelCode: unknown Error -> InternalServerError", () => {
+Ende.test("query-execution - mapErrorToGelCode: unknown Error -> InternalServerError", () => {
   const err = new Error("unknown error");
   assertEquals(mapErrorToGelCode(err), GEL_ERROR_CODES.InternalServerError);
 });
@@ -402,14 +402,14 @@ Deno.test("query-execution - mapErrorToGelCode: unknown Error -> InternalServerE
 // Phase 4.3: Execute with JSON output format
 // ---------------------------------------------------------------------------
 
-Deno.test("query-execution - Execute with JSON output format returns JSON data", async () => {
+Ende.test("query-execution - Execute with JSON output format returns JSON data", async () => {
   const server = new BinaryProtocolServer({
     port: 0,
     schema: createSchema()
   });
   server.start();
 
-  const conn = await Deno.connect({
+  const conn = await Ende.connect({
     hostname: "127.0.0.1",
     port: server.port
   });
@@ -454,14 +454,14 @@ Deno.test("query-execution - Execute with JSON output format returns JSON data",
 // Phase 4.3: Execute with BINARY output format
 // ---------------------------------------------------------------------------
 
-Deno.test("query-execution - Execute with BINARY output format returns binary data", async () => {
+Ende.test("query-execution - Execute with BINARY output format returns binary data", async () => {
   const server = new BinaryProtocolServer({
     port: 0,
     schema: createSchema()
   });
   server.start();
 
-  const conn = await Deno.connect({
+  const conn = await Ende.connect({
     hostname: "127.0.0.1",
     port: server.port
   });
@@ -502,14 +502,14 @@ Deno.test("query-execution - Execute with BINARY output format returns binary da
 // Phase 4.2: Parse caches compilation result
 // ---------------------------------------------------------------------------
 
-Deno.test("query-execution - Parse caches compilation, second Parse reuses cache", async () => {
+Ende.test("query-execution - Parse caches compilation, second Parse reuses cache", async () => {
   const server = new BinaryProtocolServer({
     port: 0,
     schema: createSchema()
   });
   server.start();
 
-  const conn = await Deno.connect({
+  const conn = await Ende.connect({
     hostname: "127.0.0.1",
     port: server.port
   });
@@ -546,14 +546,14 @@ Deno.test("query-execution - Parse caches compilation, second Parse reuses cache
 // Phase 4.2: Execute with cached Parse result
 // ---------------------------------------------------------------------------
 
-Deno.test("query-execution - Execute reuses cached Parse result", async () => {
+Ende.test("query-execution - Execute reuses cached Parse result", async () => {
   const server = new BinaryProtocolServer({
     port: 0,
     schema: createSchema()
   });
   server.start();
 
-  const conn = await Deno.connect({
+  const conn = await Ende.connect({
     hostname: "127.0.0.1",
     port: server.port
   });
@@ -603,14 +603,14 @@ Deno.test("query-execution - Execute reuses cached Parse result", async () => {
 // Phase 4.3: Execute with NONE output format (DDL-like)
 // ---------------------------------------------------------------------------
 
-Deno.test("query-execution - Execute with NONE output format skips Data message", async () => {
+Ende.test("query-execution - Execute with NONE output format skips Data message", async () => {
   const server = new BinaryProtocolServer({
     port: 0,
     schema: createSchema()
   });
   server.start();
 
-  const conn = await Deno.connect({
+  const conn = await Ende.connect({
     hostname: "127.0.0.1",
     port: server.port
   });
@@ -649,14 +649,14 @@ Deno.test("query-execution - Execute with NONE output format skips Data message"
 // Phase 4: Execute CONFIGURE query
 // ---------------------------------------------------------------------------
 
-Deno.test("query-execution - Execute CONFIGURE query returns CONFIGURE status", async () => {
+Ende.test("query-execution - Execute CONFIGURE query returns CONFIGURE status", async () => {
   const server = new BinaryProtocolServer({
     port: 0,
     schema: createSchema()
   });
   server.start();
 
-  const conn = await Deno.connect({
+  const conn = await Ende.connect({
     hostname: "127.0.0.1",
     port: server.port
   });
@@ -693,14 +693,14 @@ Deno.test("query-execution - Execute CONFIGURE query returns CONFIGURE status", 
 // Phase 4: Execute INSERT/UPDATE/DELETE command status
 // ---------------------------------------------------------------------------
 
-Deno.test("query-execution - Execute INSERT returns INSERT status", async () => {
+Ende.test("query-execution - Execute INSERT returns INSERT status", async () => {
   const server = new BinaryProtocolServer({
     port: 0,
     schema: createSchema()
   });
   server.start();
 
-  const conn = await Deno.connect({
+  const conn = await Ende.connect({
     hostname: "127.0.0.1",
     port: server.port
   });
@@ -734,14 +734,14 @@ Deno.test("query-execution - Execute INSERT returns INSERT status", async () => 
 // Phase 4: Multiple queries in sequence maintain connection state
 // ---------------------------------------------------------------------------
 
-Deno.test("query-execution - multiple queries in sequence maintain connection state", async () => {
+Ende.test("query-execution - multiple queries in sequence maintain connection state", async () => {
   const server = new BinaryProtocolServer({
     port: 0,
     schema: createSchema()
   });
   server.start();
 
-  const conn = await Deno.connect({
+  const conn = await Ende.connect({
     hostname: "127.0.0.1",
     port: server.port
   });
@@ -812,14 +812,14 @@ Deno.test("query-execution - multiple queries in sequence maintain connection st
 // Phase 4: Execute DESCRIBE TYPE query
 // ---------------------------------------------------------------------------
 
-Deno.test("query-execution - Execute DESCRIBE TYPE returns DESCRIBE status", async () => {
+Ende.test("query-execution - Execute DESCRIBE TYPE returns DESCRIBE status", async () => {
   const server = new BinaryProtocolServer({
     port: 0,
     schema: createSchema()
   });
   server.start();
 
-  const conn = await Deno.connect({
+  const conn = await Ende.connect({
     hostname: "127.0.0.1",
     port: server.port
   });
@@ -857,14 +857,14 @@ Deno.test("query-execution - Execute DESCRIBE TYPE returns DESCRIBE status", asy
 // Phase 4.3: Execute with JSON_ELEMENTS output format
 // ---------------------------------------------------------------------------
 
-Deno.test("query-execution - Execute with JSON_ELEMENTS output format", async () => {
+Ende.test("query-execution - Execute with JSON_ELEMENTS output format", async () => {
   const server = new BinaryProtocolServer({
     port: 0,
     schema: createSchema()
   });
   server.start();
 
-  const conn = await Deno.connect({
+  const conn = await Ende.connect({
     hostname: "127.0.0.1",
     port: server.port
   });

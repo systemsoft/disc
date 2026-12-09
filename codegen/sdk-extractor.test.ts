@@ -3,8 +3,8 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
-import { join } from "@std/path";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
+import { join } from "@ende/path";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -12,8 +12,8 @@ import { extractEmbeddedSdkWithEntries, type EmbeddedSdkEntry } from "./sdk-extr
 
 /*** RUNTIME ------------------------------------------ ***/
 
-Deno.test("extractEmbeddedSdk - first run writes every entry + marker", async () => {
-  const tmp = await Deno.makeTempDir({ prefix: "disc-sdk-extractor-first-" });
+Ende.test("extractEmbeddedSdk - first run writes every entry + marker", async () => {
+  const tmp = await Ende.makeTempDir({ prefix: "disc-sdk-extractor-first-" });
 
   try {
     const { entries } = await makeFakeSdkSources(tmp);
@@ -25,24 +25,24 @@ Deno.test("extractEmbeddedSdk - first run writes every entry + marker", async ()
     assertEquals(result.targetDir, targetDir);
 
     /*** Files written ***/
-    const client = await Deno.readTextFile(join(targetDir, "client.ts"));
+    const client = await Ende.readTextFile(join(targetDir, "client.ts"));
     assertStringIncludes(client, "CLIENT");
 
-    const mod = await Deno.readTextFile(join(targetDir, "mod.ts"));
+    const mod = await Ende.readTextFile(join(targetDir, "mod.ts"));
     assertStringIncludes(mod, "./client.ts");
 
     /*** Marker pins the version on line 1 and a content hash on line 2 ***/
-    const marker = await Deno.readTextFile(join(targetDir, ".disc-sdk-marker"));
+    const marker = await Ende.readTextFile(join(targetDir, ".disc-sdk-marker"));
     const markerLines = marker.split("\n");
     assertEquals(markerLines[0], "2026.05.07");
     assertEquals(/^[0-9a-f]{64}$/.test(markerLines[1]), true);
   } finally {
-    await Deno.remove(tmp, { recursive: true });
+    await Ende.remove(tmp, { recursive: true });
   }
 });
 
-Deno.test("extractEmbeddedSdk - second run with same version is a no-op", async () => {
-  const tmp = await Deno.makeTempDir({ prefix: "disc-sdk-extractor-noop-" });
+Ende.test("extractEmbeddedSdk - second run with same version is a no-op", async () => {
+  const tmp = await Ende.makeTempDir({ prefix: "disc-sdk-extractor-noop-" });
 
   try {
     const { entries } = await makeFakeSdkSources(tmp);
@@ -53,22 +53,22 @@ Deno.test("extractEmbeddedSdk - second run with same version is a no-op", async 
 
     /*** Mutate one of the extracted files to prove the no-op path doesn’t re-write — the user’s
          manual changes survive a second codegen run when the binary version hasn’t changed. ***/
-    await Deno.writeTextFile(join(targetDir, "client.ts"), "// user edited\n");
+    await Ende.writeTextFile(join(targetDir, "client.ts"), "// user edited\n");
 
     const second = await extractEmbeddedSdkWithEntries(targetDir, "2026.05.07", entries);
     assertEquals(second.alreadyExtracted, true);
     assertEquals(second.extracted, 0);
 
     /*** Manual edit preserved ***/
-    const client = await Deno.readTextFile(join(targetDir, "client.ts"));
+    const client = await Ende.readTextFile(join(targetDir, "client.ts"));
     assertEquals(client, "// user edited\n");
   } finally {
-    await Deno.remove(tmp, { recursive: true });
+    await Ende.remove(tmp, { recursive: true });
   }
 });
 
-Deno.test("extractEmbeddedSdk - marker with different version triggers re-extract", async () => {
-  const tmp = await Deno.makeTempDir({ prefix: "disc-sdk-extractor-version-bump-" });
+Ende.test("extractEmbeddedSdk - marker with different version triggers re-extract", async () => {
+  const tmp = await Ende.makeTempDir({ prefix: "disc-sdk-extractor-version-bump-" });
 
   try {
     const { entries } = await makeFakeSdkSources(tmp);
@@ -80,26 +80,26 @@ Deno.test("extractEmbeddedSdk - marker with different version triggers re-extrac
 
     /*** User modifies a file; should be overwritten when the binary version bumps because the SDK
          might have changed shape. ***/
-    await Deno.writeTextFile(join(targetDir, "client.ts"), "// stale user edit\n");
+    await Ende.writeTextFile(join(targetDir, "client.ts"), "// stale user edit\n");
 
     const second = await extractEmbeddedSdkWithEntries(targetDir, "2026.05.07", entries);
     assertEquals(second.alreadyExtracted, false);
     assertEquals(second.extracted, 3);
 
     /*** Marker advanced to the new version ***/
-    const marker = await Deno.readTextFile(join(targetDir, ".disc-sdk-marker"));
+    const marker = await Ende.readTextFile(join(targetDir, ".disc-sdk-marker"));
     assertEquals(marker.split("\n")[0], "2026.05.07");
 
     /*** The "stale user edit" was overwritten with the embedded source ***/
-    const client = await Deno.readTextFile(join(targetDir, "client.ts"));
+    const client = await Ende.readTextFile(join(targetDir, "client.ts"));
     assertStringIncludes(client, "CLIENT");
   } finally {
-    await Deno.remove(tmp, { recursive: true });
+    await Ende.remove(tmp, { recursive: true });
   }
 });
 
-Deno.test("extractEmbeddedSdk - empty manifest still writes marker", async () => {
-  const tmp = await Deno.makeTempDir({ prefix: "disc-sdk-extractor-empty-" });
+Ende.test("extractEmbeddedSdk - empty manifest still writes marker", async () => {
+  const tmp = await Ende.makeTempDir({ prefix: "disc-sdk-extractor-empty-" });
 
   try {
     const targetDir = join(tmp, "out", "sdk");
@@ -108,15 +108,15 @@ Deno.test("extractEmbeddedSdk - empty manifest still writes marker", async () =>
     assertEquals(result.alreadyExtracted, false);
     assertEquals(result.extracted, 0);
 
-    const marker = await Deno.readTextFile(join(targetDir, ".disc-sdk-marker"));
+    const marker = await Ende.readTextFile(join(targetDir, ".disc-sdk-marker"));
     assertEquals(marker.split("\n")[0], "2026.05.07");
   } finally {
-    await Deno.remove(tmp, { recursive: true });
+    await Ende.remove(tmp, { recursive: true });
   }
 });
 
-Deno.test("extractEmbeddedSdk - same version but changed content re-extracts", async () => {
-  const tmp = await Deno.makeTempDir({ prefix: "disc-sdk-extractor-content-" });
+Ende.test("extractEmbeddedSdk - same version but changed content re-extracts", async () => {
+  const tmp = await Ende.makeTempDir({ prefix: "disc-sdk-extractor-content-" });
 
   try {
     const { entries, sourceDir } = await makeFakeSdkSources(tmp);
@@ -127,22 +127,22 @@ Deno.test("extractEmbeddedSdk - same version but changed content re-extracts", a
 
     /*** Ship a fix WITHIN the same version — the exact case that used to be invisible because the
          marker only tracked the version string. ***/
-    await Deno.writeTextFile(join(sourceDir, "client.ts"), "export const CLIENT = false; // fixed\n");
+    await Ende.writeTextFile(join(sourceDir, "client.ts"), "export const CLIENT = false; // fixed\n");
 
     const second = await extractEmbeddedSdkWithEntries(targetDir, "2026.05.07", entries);
     assertEquals(second.alreadyExtracted, false);
     assertEquals(second.extracted, 3);
 
     /*** The materialized client now reflects the fix ***/
-    const client = await Deno.readTextFile(join(targetDir, "client.ts"));
+    const client = await Ende.readTextFile(join(targetDir, "client.ts"));
     assertStringIncludes(client, "// fixed");
   } finally {
-    await Deno.remove(tmp, { recursive: true });
+    await Ende.remove(tmp, { recursive: true });
   }
 });
 
-Deno.test("extractEmbeddedSdk - legacy version-only marker re-extracts once", async () => {
-  const tmp = await Deno.makeTempDir({ prefix: "disc-sdk-extractor-legacy-" });
+Ende.test("extractEmbeddedSdk - legacy version-only marker re-extracts once", async () => {
+  const tmp = await Ende.makeTempDir({ prefix: "disc-sdk-extractor-legacy-" });
 
   try {
     const { entries } = await makeFakeSdkSources(tmp);
@@ -152,21 +152,21 @@ Deno.test("extractEmbeddedSdk - legacy version-only marker re-extracts once", as
 
     /*** Simulate a pre-content-hash marker: version line only, no hash. Projects generated before
          the marker format changed look exactly like this. ***/
-    await Deno.writeTextFile(join(targetDir, ".disc-sdk-marker"), "2026.05.07\n");
-    await Deno.writeTextFile(join(targetDir, "client.ts"), "// stale\n");
+    await Ende.writeTextFile(join(targetDir, ".disc-sdk-marker"), "2026.05.07\n");
+    await Ende.writeTextFile(join(targetDir, "client.ts"), "// stale\n");
 
     const result = await extractEmbeddedSdkWithEntries(targetDir, "2026.05.07", entries);
     assertEquals(result.alreadyExtracted, false);
     assertEquals(result.extracted, 3);
 
-    const client = await Deno.readTextFile(join(targetDir, "client.ts"));
+    const client = await Ende.readTextFile(join(targetDir, "client.ts"));
     assertStringIncludes(client, "CLIENT");
 
     /*** Marker now carries a hash, so the next run is a clean no-op ***/
     const noop = await extractEmbeddedSdkWithEntries(targetDir, "2026.05.07", entries);
     assertEquals(noop.alreadyExtracted, true);
   } finally {
-    await Deno.remove(tmp, { recursive: true });
+    await Ende.remove(tmp, { recursive: true });
   }
 });
 
@@ -180,7 +180,7 @@ Deno.test("extractEmbeddedSdk - legacy version-only marker re-extracts once", as
  */
 async function makeFakeSdkSources(tmp: string): Promise<{ entries: EmbeddedSdkEntry[]; sourceDir: string; }> {
   const sourceDir = join(tmp, "src");
-  await Deno.mkdir(sourceDir, { recursive: true });
+  await Ende.mkdir(sourceDir, { recursive: true });
 
   const files = {
     "client.ts": "export const CLIENT = true;\n",
@@ -192,7 +192,7 @@ async function makeFakeSdkSources(tmp: string): Promise<{ entries: EmbeddedSdkEn
 
   for (const [rel, content] of Object.entries(files)) {
     const abs = join(sourceDir, rel);
-    await Deno.writeTextFile(abs, content);
+    await Ende.writeTextFile(abs, content);
 
     entries.push({
       mode: 0o644,

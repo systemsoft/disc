@@ -18,7 +18,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assert, assertEquals, assertRejects, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertRejects, assertStringIncludes } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import type { ConnectionPool } from "../lib/connection-pool.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
@@ -208,7 +208,7 @@ async function column(pool: ConnectionPool, sql: string): Promise<unknown[]> {
 const DOC_UPDATE = "access policy violation on update of default::AcwDoc (only your own docs)";
 const DOC_INSERT = "access policy violation on insert of default::AcwDoc (only your own docs)";
 
-Deno.test({
+Ende.test({
   name: "PG access policy writes: an update cannot give an object away (update write check)",
   ignore: !RUN_PG,
   fn: () =>
@@ -223,7 +223,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy writes: an insert cannot create an object owned by someone else",
   ignore: !RUN_PG,
   fn: () =>
@@ -235,7 +235,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy writes: a bulk insert or for body fails as a whole when one object fails",
   ignore: !RUN_PG,
   fn: () =>
@@ -258,7 +258,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy writes: both branches of an upsert are checked",
   ignore: !RUN_PG,
   fn: () =>
@@ -289,7 +289,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy writes: a mutation in a with binding or under a shape is checked",
   ignore: !RUN_PG,
   fn: () =>
@@ -308,7 +308,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy writes: update read picks the objects, update write checks them after the write",
   ignore: !RUN_PG,
   fn: () =>
@@ -331,7 +331,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy writes: a deny policy wins over an allow for the objects it matches",
   ignore: !RUN_PG,
   fn: () =>
@@ -348,7 +348,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy writes: a with check clause is checked on written objects",
   ignore: !RUN_PG,
   fn: () =>
@@ -360,7 +360,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy writes: inherited policies and custom globals check written objects",
   ignore: !RUN_PG,
   fn: () =>
@@ -393,7 +393,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy writes: with no update write policy every updated object fails, and a write of none succeeds",
   ignore: !RUN_PG,
   fn: () =>
@@ -404,7 +404,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy writes: a type without policies is written unchecked",
   ignore: !RUN_PG,
   fn: () =>
@@ -416,7 +416,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy writes: an update through the abstract parent is checked per concrete subtype",
   ignore: !RUN_PG,
   fn: () =>
@@ -436,7 +436,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy writes: an insert nested in a link assignment is checked, and the statement links only visible objects",
   ignore: !RUN_PG,
   fn: () =>

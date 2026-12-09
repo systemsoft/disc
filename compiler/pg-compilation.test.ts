@@ -11,7 +11,7 @@
  * Set DISC_PG_TEST_URL or DISC_PG_AUTO=1 to enable them.
  */
 
-import { assertEquals, assertExists } from "@std/assert";
+import { assertEquals, assertExists } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { canRunPgTests, getTestDsn, makePool } from "../tests/pg-test-harness.ts";
@@ -61,7 +61,7 @@ async function applyTestSchema(pool: ConnectionPool) {
 // Tests
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Compilation: SDL migrate + raw INSERT + EdgeQL SELECT returns rows",
   ignore: !RUN_PG,
   fn: async () => {
@@ -115,7 +115,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Compilation: SDL migrate + EdgeQL INSERT + verify row exists",
   ignore: !RUN_PG,
   fn: async () => {
@@ -163,7 +163,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Compilation: SDL migrate + multi-row INSERT + SELECT with FILTER returns correct subset",
   ignore: !RUN_PG,
   fn: async () => {
@@ -211,7 +211,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Compilation: SDL migrate + EdgeQL UPDATE + verify change",
   ignore: !RUN_PG,
   fn: async () => {
@@ -263,7 +263,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Compilation: SDL migrate + EdgeQL DELETE + verify removal",
   ignore: !RUN_PG,
   fn: async () => {
@@ -364,7 +364,7 @@ async function cleanupEmployee(pool: ConnectionPool): Promise<void> {
 
 // --- GROUP BY ---
 
-Deno.test({
+Ende.test({
   name: "PG Phase 10: GROUP BY department returns correct groups",
   ignore: !RUN_PG,
   fn: async () => {
@@ -399,7 +399,7 @@ Deno.test({
 
 // --- GROUP BY with HAVING ---
 
-Deno.test({
+Ende.test({
   name: "PG Phase 11.3: GROUP BY with FILTER (HAVING) returns only matching groups",
   ignore: !RUN_PG,
   fn: async () => {
@@ -463,7 +463,7 @@ Deno.test({
 
 // --- Aggregate: avg ---
 
-Deno.test({
+Ende.test({
   name: "PG Phase 10: avg(salary) returns correct average",
   ignore: !RUN_PG,
   fn: async () => {
@@ -501,7 +501,7 @@ Deno.test({
 
 // --- Math functions ---
 
-Deno.test({
+Ende.test({
   name: "PG Phase 10: Math functions (ABS, CEIL, FLOOR, ROUND) with literals",
   ignore: !RUN_PG,
   fn: async () => {
@@ -529,7 +529,7 @@ Deno.test({
 
 // --- String functions ---
 
-Deno.test({
+Ende.test({
   name: "PG Phase 10: String functions (TRIM, REPLACE) with literals",
   ignore: !RUN_PG,
   fn: async () => {
@@ -562,7 +562,7 @@ Deno.test({
 
 // --- FOR batch INSERT ---
 
-Deno.test({
+Ende.test({
   name: "PG Phase 10: FOR batch INSERT creates all rows",
   ignore: !RUN_PG,
   fn: async () => {
@@ -610,7 +610,7 @@ Deno.test({
 
 // --- String search functions: contains() and find() ---
 
-Deno.test({
+Ende.test({
   name: "PG Phase 10: contains() and find() string search functions",
   ignore: !RUN_PG,
   fn: async () => {
@@ -664,7 +664,7 @@ Deno.test({
 
 // --- Type cast functions: to_str, to_int64, to_float64 ---
 
-Deno.test({
+Ende.test({
   name: "PG Phase 10: to_str, to_int64, to_float64 type cast functions",
   ignore: !RUN_PG,
   fn: async () => {
@@ -707,7 +707,7 @@ Deno.test({
 
 // --- str_pad functions: LPAD / RPAD ---
 
-Deno.test({
+Ende.test({
   name: "PG Phase 10: str_pad_start and str_pad_end (LPAD/RPAD)",
   ignore: !RUN_PG,
   fn: async () => {
@@ -731,7 +731,7 @@ Deno.test({
 
 // --- FOR with subquery LATERAL JOIN ---
 
-Deno.test({
+Ende.test({
   name: "PG Phase 10: FOR with subquery iterator uses LATERAL JOIN",
   ignore: !RUN_PG,
   fn: async () => {
@@ -785,7 +785,7 @@ Deno.test({
 // Phase 11.1a — OFFSET tests
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Phase 11.1a: SELECT with OFFSET and LIMIT returns correct page of results",
   ignore: !RUN_PG,
   fn: async () => {
@@ -857,7 +857,7 @@ Deno.test({
 // Phase 11.1b — Subquery in expression position
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Phase 11.1b: FILTER .department IN (SELECT ...) subquery filters correctly",
   ignore: !RUN_PG,
   fn: async () => {
@@ -930,7 +930,7 @@ Deno.test({
 // Phase 11.2 — WITH / CTE name resolution
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Phase 11.2: WITH CTE filters active employees and body query references CTE name",
   ignore: !RUN_PG,
   fn: async () => {
@@ -993,7 +993,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Phase 11.2: WITH CTE pre-computes filtered set used in main query",
   ignore: !RUN_PG,
   fn: async () => {
@@ -1049,7 +1049,7 @@ Deno.test({
 // Phase 11.1c — INTERSECT / EXCEPT set operations
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Phase 11.1c: INTERSECT returns only rows present in both queries",
   ignore: !RUN_PG,
   fn: async () => {
@@ -1119,7 +1119,7 @@ Deno.test({
 // Phase 11.4 — Window Functions E2E
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Phase 11.4: Window function row_number() OVER (PARTITION BY .department ORDER BY .salary DESC)",
   ignore: !RUN_PG,
   fn: async () => {
@@ -1212,7 +1212,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Phase 11.4: Aggregate as window function: sum(.salary) OVER (ORDER BY .name)",
   ignore: !RUN_PG,
   fn: async () => {
@@ -1286,7 +1286,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Phase 11.1c: EXCEPT returns rows in first query but not in second",
   ignore: !RUN_PG,
   fn: async () => {
@@ -1356,7 +1356,7 @@ Deno.test({
 // Stage 4 — CTE Multiple References
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Stage 4: WITH CTE single reference produces correct filtered results",
   ignore: !RUN_PG,
   fn: async () => {
@@ -1419,7 +1419,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Stage 4: CTE referenced multiple times in raw SQL produces correct results",
   ignore: !RUN_PG,
   fn: async () => {
@@ -1480,7 +1480,7 @@ Deno.test({
 // Frame Exclusion & Recursive CTEs — PG E2E
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG E2E: Frame exclusion — SUM OVER ROWS EXCLUDE CURRENT ROW computes correctly",
   ignore: !RUN_PG,
   fn: async () => {
@@ -1581,7 +1581,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG E2E: Recursive CTE — generate series 1..5",
   ignore: !RUN_PG,
   fn: async () => {
@@ -1615,7 +1615,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG E2E: Recursive CTE — org chart hierarchy traversal",
   ignore: !RUN_PG,
   fn: async () => {
@@ -1703,7 +1703,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG E2E: link assignment via select subquery stores the target id",
   ignore: !RUN_PG,
   fn: async () => {

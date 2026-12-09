@@ -1,7 +1,7 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-import { assert, assertStringIncludes } from "@std/assert";
+import { assert, assertStringIncludes } from "@ende/assert";
 import { DeployCommand } from "../../cli/deploy.ts";
 
 const cmd = new DeployCommand();
@@ -9,7 +9,7 @@ const cmd = new DeployCommand();
 // ---------------------------------------------------------------------------
 // 1. Generated Dockerfile has FROM before EXPOSE
 // ---------------------------------------------------------------------------
-Deno.test("Production E2E: Generated Dockerfile has FROM before EXPOSE", () => {
+Ende.test("Production E2E: Generated Dockerfile has FROM before EXPOSE", () => {
   const content = cmd.generateDockerfile("test-app");
   const fromIndex = content.indexOf("FROM");
   const exposeIndex = content.indexOf("EXPOSE");
@@ -25,7 +25,7 @@ Deno.test("Production E2E: Generated Dockerfile has FROM before EXPOSE", () => {
 // ---------------------------------------------------------------------------
 // 2. Dockerfile CMD references cli/main.ts serve
 // ---------------------------------------------------------------------------
-Deno.test("Production E2E: Dockerfile CMD references cli/main.ts serve", () => {
+Ende.test("Production E2E: Dockerfile CMD references cli/main.ts serve", () => {
   const content = cmd.generateDockerfile("test-app");
 
   // Find lines starting with CMD
@@ -41,7 +41,7 @@ Deno.test("Production E2E: Dockerfile CMD references cli/main.ts serve", () => {
 // ---------------------------------------------------------------------------
 // 3. Compose disc service depends_on postgres with health condition
 // ---------------------------------------------------------------------------
-Deno.test(
+Ende.test(
   "Production E2E: Compose disc service depends_on postgres with health condition",
   () => {
     const content = cmd.generateCompose("test-app");
@@ -54,7 +54,7 @@ Deno.test(
 // ---------------------------------------------------------------------------
 // 4. Compose postgres has pg_isready healthcheck
 // ---------------------------------------------------------------------------
-Deno.test(
+Ende.test(
   "Production E2E: Compose postgres has pg_isready healthcheck",
   () => {
     const content = cmd.generateCompose("test-app");
@@ -66,7 +66,7 @@ Deno.test(
 // ---------------------------------------------------------------------------
 // 5. Compose includes pgdata volume definition
 // ---------------------------------------------------------------------------
-Deno.test(
+Ende.test(
   "Production E2E: Compose includes pgdata volume definition",
   () => {
     const content = cmd.generateCompose("test-app");
@@ -79,7 +79,7 @@ Deno.test(
 // ---------------------------------------------------------------------------
 // 6. Systemd unit has security hardening
 // ---------------------------------------------------------------------------
-Deno.test("Production E2E: Systemd unit has security hardening", () => {
+Ende.test("Production E2E: Systemd unit has security hardening", () => {
   const content = cmd.generateSystemd("test-app");
 
   assertStringIncludes(content, "NoNewPrivileges=true");
@@ -90,7 +90,7 @@ Deno.test("Production E2E: Systemd unit has security hardening", () => {
 // ---------------------------------------------------------------------------
 // 7. Env template covers all DISC_* vars read by createServerFromEnv()
 // ---------------------------------------------------------------------------
-Deno.test(
+Ende.test(
   "Production E2E: Env template covers all DISC_* vars read by createServerFromEnv()",
   () => {
     const content = cmd.generateEnv("test-app");
@@ -124,7 +124,7 @@ Deno.test(
 // ---------------------------------------------------------------------------
 // 8. All four formats generate non-empty content containing project name
 // ---------------------------------------------------------------------------
-Deno.test(
+Ende.test(
   "Production E2E: All four formats generate non-empty content containing project name",
   () => {
     const projectName = "my-project";

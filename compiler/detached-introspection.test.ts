@@ -5,14 +5,14 @@
  * Tests for Detached and Introspection expression compilation stubs
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { SQLCodeGenerator } from "./codegen.ts";
 import { EdgeQLCompiler } from "./compiler.ts";
 import { createTestSchema } from "./context.ts";
 
 const schema = createTestSchema();
 
-Deno.test("Compiler - Detached compiles inner expression", () => {
+Ende.test("Compiler - Detached compiles inner expression", () => {
   // Construct AST manually since DETACHED may not be fully parsed yet
   const compiler = new EdgeQLCompiler(schema);
   const codegen = new SQLCodeGenerator();
@@ -37,7 +37,7 @@ Deno.test("Compiler - Detached compiles inner expression", () => {
   }
 });
 
-Deno.test("Compiler - Introspection throws CompilationError", () => {
+Ende.test("Compiler - Introspection throws CompilationError", () => {
   const compiler = new EdgeQLCompiler(schema);
 
   const ast = {
@@ -59,7 +59,7 @@ Deno.test("Compiler - Introspection throws CompilationError", () => {
   }
 });
 
-Deno.test("Compiler - Introspection error includes type name", () => {
+Ende.test("Compiler - Introspection error includes type name", () => {
   const compiler = new EdgeQLCompiler(schema);
 
   const ast = {
@@ -87,7 +87,7 @@ Deno.test("Compiler - Introspection error includes type name", () => {
   }
 });
 
-Deno.test("Compiler - Detached isolates scope", () => {
+Ende.test("Compiler - Detached isolates scope", () => {
   const compiler = new EdgeQLCompiler(schema);
 
   // Simple test: DETACHED with a literal (no scope needed)
@@ -108,7 +108,7 @@ Deno.test("Compiler - Detached isolates scope", () => {
   assertEquals(result.ok, true);
 });
 
-Deno.test("Compiler - Detached with nested binary expression", () => {
+Ende.test("Compiler - Detached with nested binary expression", () => {
   const compiler = new EdgeQLCompiler(schema);
   const codegen = new SQLCodeGenerator();
 

@@ -1,7 +1,7 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-// deno-lint-ignore-file
+// ende-lint-ignore-file
 /**
  * Tests for Trigger DDL Generation (Stage 31)
  *
@@ -9,7 +9,7 @@
  * diffed, and compiled to PostgreSQL trigger DDL.
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 import { Module } from "../schema/converter.ts";
 import { SDLParser } from "../schema/parser.ts";
 import { SchemaValidator } from "../schema/validator.ts";
@@ -97,7 +97,7 @@ function makeModuleWithTrigger(
 // Parser Tests
 // ============================================================
 
-Deno.test("Parser - trigger with single event (after insert)", () => {
+Ende.test("Parser - trigger with single event (after insert)", () => {
   const doc = parseSDL(`
     module default {
       type User {
@@ -133,7 +133,7 @@ Deno.test("Parser - trigger with single event (after insert)", () => {
   assertEquals(trigger.scope, "each");
 });
 
-Deno.test("Parser - trigger with multiple events (after insert, update, delete)", () => {
+Ende.test("Parser - trigger with multiple events (after insert, update, delete)", () => {
   const doc = parseSDL(`
     module default {
       type User {
@@ -163,7 +163,7 @@ Deno.test("Parser - trigger with multiple events (after insert, update, delete)"
   assertEquals(trigger.events, ["insert", "update", "delete"]);
 });
 
-Deno.test("Parser - trigger with before timing", () => {
+Ende.test("Parser - trigger with before timing", () => {
   const doc = parseSDL(`
     module default {
       type User {
@@ -192,7 +192,7 @@ Deno.test("Parser - trigger with before timing", () => {
   assertEquals(trigger.timing, "before");
 });
 
-Deno.test("Parser - trigger with for all scope (statement-level)", () => {
+Ende.test("Parser - trigger with for all scope (statement-level)", () => {
   const doc = parseSDL(`
     module default {
       type User {
@@ -221,7 +221,7 @@ Deno.test("Parser - trigger with for all scope (statement-level)", () => {
   assertEquals(trigger.scope, "all");
 });
 
-Deno.test("Parser - multiple triggers on one type", () => {
+Ende.test("Parser - multiple triggers on one type", () => {
   const doc = parseSDL(`
     module default {
       type User {
@@ -258,7 +258,7 @@ Deno.test("Parser - multiple triggers on one type", () => {
   }
 });
 
-Deno.test("Parser - trigger alongside properties, links, and constraints", () => {
+Ende.test("Parser - trigger alongside properties, links, and constraints", () => {
   const doc = parseSDL(`
     module default {
       type Post {
@@ -297,7 +297,7 @@ Deno.test("Parser - trigger alongside properties, links, and constraints", () =>
 // Validator Tests
 // ============================================================
 
-Deno.test("Validator - valid trigger passes validation", () => {
+Ende.test("Validator - valid trigger passes validation", () => {
   const doc = parseSDL(`
     module default {
       type User {
@@ -319,7 +319,7 @@ Deno.test("Validator - valid trigger passes validation", () => {
   assertEquals(triggerErrors.length, 0);
 });
 
-Deno.test("Validator - duplicate trigger name produces error", () => {
+Ende.test("Validator - duplicate trigger name produces error", () => {
   const doc = parseSDL(`
     module default {
       type User {
@@ -348,7 +348,7 @@ Deno.test("Validator - duplicate trigger name produces error", () => {
 // Differ Tests (using direct AST Module construction)
 // ============================================================
 
-Deno.test("Differ - new type with trigger produces CreateType with trigger", () => {
+Ende.test("Differ - new type with trigger produces CreateType with trigger", () => {
   const differ = new SchemaDiffer();
   const schema = makeModuleWithTrigger("User", [{
     name: "audit_log",
@@ -373,7 +373,7 @@ Deno.test("Differ - new type with trigger produces CreateType with trigger", () 
   assertEquals(createOp.triggers![0].scope, "each");
 });
 
-Deno.test("Differ - trigger added to existing type produces AddTrigger", () => {
+Ende.test("Differ - trigger added to existing type produces AddTrigger", () => {
   const differ = new SchemaDiffer();
 
   const oldSchema = makeModuleWithTrigger("User", []);
@@ -400,7 +400,7 @@ Deno.test("Differ - trigger added to existing type produces AddTrigger", () => {
   assertEquals(addTrigger.trigger.events, ["insert"]);
 });
 
-Deno.test("Differ - trigger removed produces DropTrigger", () => {
+Ende.test("Differ - trigger removed produces DropTrigger", () => {
   const differ = new SchemaDiffer();
 
   const oldSchema = makeModuleWithTrigger("User", [{
@@ -425,7 +425,7 @@ Deno.test("Differ - trigger removed produces DropTrigger", () => {
   assertEquals(dropTrigger.triggerName, "audit_log");
 });
 
-Deno.test("Differ - trigger modified (timing changed) produces DropTrigger + AddTrigger", () => {
+Ende.test("Differ - trigger modified (timing changed) produces DropTrigger + AddTrigger", () => {
   const differ = new SchemaDiffer();
 
   const oldSchema = makeModuleWithTrigger("User", [{
@@ -466,7 +466,7 @@ Deno.test("Differ - trigger modified (timing changed) produces DropTrigger + Add
   }
 });
 
-Deno.test("Differ - trigger unchanged produces no operations", () => {
+Ende.test("Differ - trigger unchanged produces no operations", () => {
   const differ = new SchemaDiffer();
 
   const schema = makeModuleWithTrigger("User", [{
@@ -482,7 +482,7 @@ Deno.test("Differ - trigger unchanged produces no operations", () => {
   assertEquals(operations.length, 0);
 });
 
-Deno.test("Differ - multiple triggers with mixed changes", () => {
+Ende.test("Differ - multiple triggers with mixed changes", () => {
   const differ = new SchemaDiffer();
 
   const oldSchema = makeModuleWithTrigger("User", [
@@ -565,7 +565,7 @@ Deno.test("Differ - multiple triggers with mixed changes", () => {
 // DDL Tests
 // ============================================================
 
-Deno.test("DDL - CreateType with trigger generates CREATE FUNCTION + CREATE TRIGGER", () => {
+Ende.test("DDL - CreateType with trigger generates CREATE FUNCTION + CREATE TRIGGER", () => {
   const operation: Types.CreateTypeOperation = {
     kind: "CreateType",
     typeName: "User",
@@ -606,7 +606,7 @@ Deno.test("DDL - CreateType with trigger generates CREATE FUNCTION + CREATE TRIG
   assertStringIncludes(trigStatements[0], "FOR EACH ROW");
 });
 
-Deno.test("DDL - AddTrigger generates correct DDL output", () => {
+Ende.test("DDL - AddTrigger generates correct DDL output", () => {
   const operation: Types.AlterTypeOperation = {
     kind: "AlterType",
     typeName: "User",
@@ -636,7 +636,7 @@ Deno.test("DDL - AddTrigger generates correct DDL output", () => {
   assertStringIncludes(trigStatements[0], "user__track_changes");
 });
 
-Deno.test("DDL - DropTrigger generates DROP TRIGGER + DROP FUNCTION", () => {
+Ende.test("DDL - DropTrigger generates DROP TRIGGER + DROP FUNCTION", () => {
   const operation: Types.AlterTypeOperation = {
     kind: "AlterType",
     typeName: "User",
@@ -660,7 +660,7 @@ Deno.test("DDL - DropTrigger generates DROP TRIGGER + DROP FUNCTION", () => {
   assertStringIncludes(dropFnStatements[0], "user__audit_log_fn");
 });
 
-Deno.test("DDL - BEFORE timing in trigger DDL", () => {
+Ende.test("DDL - BEFORE timing in trigger DDL", () => {
   const operation: Types.CreateTypeOperation = {
     kind: "CreateType",
     typeName: "User",
@@ -693,7 +693,7 @@ Deno.test("DDL - BEFORE timing in trigger DDL", () => {
   assertStringIncludes(trigStatement!, "BEFORE INSERT");
 });
 
-Deno.test("DDL - multiple events are OR-joined in SQL", () => {
+Ende.test("DDL - multiple events are OR-joined in SQL", () => {
   const operation: Types.CreateTypeOperation = {
     kind: "CreateType",
     typeName: "User",
@@ -726,7 +726,7 @@ Deno.test("DDL - multiple events are OR-joined in SQL", () => {
   assertStringIncludes(trigStatement!, "INSERT OR UPDATE OR DELETE");
 });
 
-Deno.test("DDL - FOR EACH ROW vs FOR EACH STATEMENT", () => {
+Ende.test("DDL - FOR EACH ROW vs FOR EACH STATEMENT", () => {
   const generator = new DDLGenerator();
 
   // scope "each" -> FOR EACH ROW
@@ -780,7 +780,7 @@ Deno.test("DDL - FOR EACH ROW vs FOR EACH STATEMENT", () => {
   assertStringIncludes(stmtTrigger!, "FOR EACH STATEMENT");
 });
 
-Deno.test("DDL - __new__ / __old__ / __action__ substitution in body", () => {
+Ende.test("DDL - __new__ / __old__ / __action__ substitution in body", () => {
   const operation: Types.CreateTypeOperation = {
     kind: "CreateType",
     typeName: "User",
@@ -820,7 +820,7 @@ Deno.test("DDL - __new__ / __old__ / __action__ substitution in body", () => {
   assertEquals(fnStatement!.includes("__action__"), false);
 });
 
-Deno.test("DDL - rollback for AddTrigger generates DROP TRIGGER + DROP FUNCTION", () => {
+Ende.test("DDL - rollback for AddTrigger generates DROP TRIGGER + DROP FUNCTION", () => {
   const operation: Types.AlterTypeOperation = {
     kind: "AlterType",
     typeName: "User",
@@ -849,7 +849,7 @@ Deno.test("DDL - rollback for AddTrigger generates DROP TRIGGER + DROP FUNCTION"
   assertStringIncludes(dropFnStatements[0], "user__audit_log_fn");
 });
 
-Deno.test("DDL - rollback for DropTrigger produces manual rollback comment", () => {
+Ende.test("DDL - rollback for DropTrigger produces manual rollback comment", () => {
   const operation: Types.AlterTypeOperation = {
     kind: "AlterType",
     typeName: "User",
@@ -873,7 +873,7 @@ Deno.test("DDL - rollback for DropTrigger produces manual rollback comment", () 
 // End-to-end: SDL (parsed) -> Differ -> DDL
 // ============================================================
 
-Deno.test("End-to-end - SDL with trigger produces correct DDL via parser", () => {
+Ende.test("End-to-end - SDL with trigger produces correct DDL via parser", () => {
   const modules = parseToModules(`
     module default {
       type User {
@@ -903,7 +903,7 @@ Deno.test("End-to-end - SDL with trigger produces correct DDL via parser", () =>
   assertStringIncludes(createTrig!, "FOR EACH ROW");
 });
 
-Deno.test("End-to-end - adding trigger to existing type produces ALTER with correct DDL", () => {
+Ende.test("End-to-end - adding trigger to existing type produces ALTER with correct DDL", () => {
   const oldModules = parseToModules(`
     module default {
       type User {
@@ -942,7 +942,7 @@ Deno.test("End-to-end - adding trigger to existing type produces ALTER with corr
 // They aren't: converter keeps raw AST declarations, differ.extractTriggers()
 // reads them back out. This test locks in the full SDL → convert → diff → DDL
 // pipeline so a future converter refactor can't silently drop triggers.
-Deno.test("Triggers survive SDL → converter → differ → DDL pipeline", async () => {
+Ende.test("Triggers survive SDL → converter → differ → DDL pipeline", async () => {
   const { SDLParser } = await import("../schema/parser.ts");
   const { SDLConverter } = await import("../schema/converter.ts");
 

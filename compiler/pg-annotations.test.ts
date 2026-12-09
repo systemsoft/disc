@@ -10,7 +10,7 @@
  * Set DISC_PG_TEST_URL or DISC_PG_AUTO=1 to enable them.
  */
 
-import { assertEquals, assertExists } from "@std/assert";
+import { assertEquals, assertExists } from "@ende/assert";
 import { emitTypeScript } from "../codegen/emit-typescript.ts";
 import { schemaToIR } from "../codegen/schema-to-ir.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
@@ -19,7 +19,7 @@ import { describeSchema, describeType } from "./introspection.ts";
 
 const RUN_PG = canRunPgTests();
 
-Deno.test({
+Ende.test({
   name: "PG Stage 39: schema with annotations -> migrate -> DESCRIBE TYPE -> verify annotations",
   ignore: !RUN_PG,
   fn: async () => {
@@ -69,7 +69,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Stage 39: schema with @description -> codegen -> verify JSDoc output",
   ignore: !RUN_PG,
   fn: async () => {
@@ -137,7 +137,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Stage 39: abstract annotation + usage -> migrate -> DESCRIBE SCHEMA -> verify",
   ignore: !RUN_PG,
   fn: async () => {

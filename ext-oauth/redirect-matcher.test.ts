@@ -1,9 +1,9 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-// deno-lint-ignore-file no-explicit-any
-import { assertEquals } from "@std/assert";
-import { describe, it } from "@std/testing/bdd";
+// ende-lint-ignore-file no-explicit-any
+import { assertEquals } from "@ende/assert";
+import { describe, it } from "@ende/testing/bdd";
 
 import type { ExtensionContext } from "../extensions/types.ts";
 import { OAuthExtension } from "./extension.ts";

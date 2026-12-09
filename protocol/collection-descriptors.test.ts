@@ -10,7 +10,7 @@
  * descriptor.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { buildOutputDescriptor, inferOutputShape } from "./binary-server.ts";
 import { BufferReader } from "./buffer.ts";
@@ -39,7 +39,7 @@ function described(query: string): { cardinality?: number; isScalar?: boolean; t
   return { cardinality: shape.cardinality, isScalar: shape.isScalar, type: shape.fields[0].edgeqlType };
 }
 
-Deno.test("selected arrays and tuples are described by their collection type", () => {
+Ende.test("selected arrays and tuples are described by their collection type", () => {
   const { AT_LEAST_ONE, MANY, ONE } = Cardinality;
   const cases: [string, string, number][] = [
     ["select [1, 2]", "array<int64>", ONE],
@@ -71,7 +71,7 @@ Deno.test("selected arrays and tuples are described by their collection type", (
   ]);
 });
 
-Deno.test("indexes, slices, tuple elements and united tuples are described by Gel's types", () => {
+Ende.test("indexes, slices, tuple elements and united tuples are described by Gel's types", () => {
   const { AT_LEAST_ONE, MANY, ONE } = Cardinality;
   const cases: [string, string, number][] = [
     ["select [10, 20, 30][1:3]", "array<int64>", ONE],
@@ -147,7 +147,7 @@ function descriptors(block: Uint8Array): unknown[] {
 const INT64 = { id: "00000000-0000-0000-0000-000000000105", tag: 2 };
 const STR = { id: "00000000-0000-0000-0000-000000000101", tag: 2 };
 
-Deno.test("array, tuple and named-tuple descriptors follow Gel's v2 layouts", () => {
+Ende.test("array, tuple and named-tuple descriptors follow Gel's v2 layouts", () => {
   const scalarRoot = (type: string): unknown[] =>
     descriptors(buildOutputDescriptor({ fields: [{ cardinality: Cardinality.ONE, edgeqlType: type, name: "_value" }], isScalar: true, typeName: type }).data);
 
@@ -194,7 +194,7 @@ Deno.test("array, tuple and named-tuple descriptors follow Gel's v2 layouts", ()
   assertEquals((block[3] as { name: string; }).name, "tuple<std::int64, std::str>");
 });
 
-Deno.test("array and tuple values round-trip through Gel's wire formats", () => {
+Ende.test("array and tuple values round-trip through Gel's wire formats", () => {
   const cases: [string, unknown, unknown][] = [
     ["array<int64>", [1, 2n, "3"], [1n, 2n, 3n]],
     ["array<str>", ["a", null, "c"], ["a", null, "c"]],

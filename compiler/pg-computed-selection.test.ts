@@ -15,7 +15,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import {
   canRunPgTests,
   getTestDsn,
@@ -67,7 +67,7 @@ function unwrap(row: Record<string, unknown>): Record<string, unknown> {
   return (row.jsonb_build_object ?? row) as Record<string, unknown>;
 }
 
-Deno.test({
+Ende.test({
   name: "PG computed selection: counts/storage named-tuple inlines as subqueries",
   ignore: !RUN_PG,
   fn: async () => {
@@ -148,7 +148,7 @@ Deno.test({
 // expression correlated to the LINK's subquery table — not emit a bare
 // `count_channel.counts` column. `compileLinkWithShape` now compiles the
 // sub-shape via `compileShapeElement` under a scope aliasing the linked type.
-Deno.test({
+Ende.test({
   name: "PG computed selection: nested computed through a link",
   ignore: !RUN_PG,
   fn: async () => {

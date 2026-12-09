@@ -1,15 +1,15 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-import { assertEquals, assertExists } from "@std/assert";
-import { join } from "@std/path";
-import { Client } from "https://deno.land/x/postgres@v0.19.3/mod.ts";
+import { assertEquals, assertExists } from "@ende/assert";
+import { join } from "@ende/path";
+import { Client } from "@db/postgres";
 import { canRunPgTests, cleanUpOnExit, findPgBinDir } from "../tests/pg-test-harness.ts";
 import { PostgresInstance } from "./instance.ts";
 
 // Use /tmp directly to keep Unix socket paths under the 108-char limit.
 // Default Deno temp dirs on macOS (/var/folders/...) are too long.
-const TEST_BASE_DIR = Deno.makeTempDirSync({ dir: "/tmp", prefix: "disc-pg-" });
+const TEST_BASE_DIR = Ende.makeTempDirSync({ dir: "/tmp", prefix: "disc-pg-" });
 // A test that fails between start and stop, or a killed run, leaves its
 // server running; this stops it once the process exits, and removes the directory.
 await cleanUpOnExit(TEST_BASE_DIR);
@@ -18,7 +18,7 @@ await cleanUpOnExit(TEST_BASE_DIR);
 const RUN_PG = canRunPgTests();
 const PG_BIN_DIR = findPgBinDir();
 
-Deno.test({
+Ende.test({
   name: "PostgresInstance - initialization creates required directories",
   ignore: !RUN_PG,
   fn: async () => {
@@ -37,27 +37,27 @@ Deno.test({
     await instance.init();
 
     // Check that directories were created
-    const dataDirStat = await Deno.stat(dataDir);
+    const dataDirStat = await Ende.stat(dataDir);
     assertEquals(dataDirStat.isDirectory, true);
 
-    const socketDirStat = await Deno.stat(socketDir);
+    const socketDirStat = await Ende.stat(socketDir);
     assertEquals(socketDirStat.isDirectory, true);
 
     const logDir = join(dataDir, "..", "logs");
-    const logDirStat = await Deno.stat(logDir);
+    const logDirStat = await Ende.stat(logDir);
     assertEquals(logDirStat.isDirectory, true);
 
     // Check that PostgreSQL was initialized (PG_VERSION file exists)
     const pgVersionFile = join(dataDir, "PG_VERSION");
-    const pgVersionStat = await Deno.stat(pgVersionFile);
+    const pgVersionStat = await Ende.stat(pgVersionFile);
     assertEquals(pgVersionStat.isFile, true);
 
     // Cleanup
-    await Deno.remove(TEST_BASE_DIR, { recursive: true });
+    await Ende.remove(TEST_BASE_DIR, { recursive: true });
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PostgresInstance - start and stop lifecycle",
   ignore: !RUN_PG,
   fn: async () => {
@@ -93,11 +93,11 @@ Deno.test({
     assertEquals(status.pid, undefined);
 
     // Cleanup
-    await Deno.remove(TEST_BASE_DIR, { recursive: true });
+    await Ende.remove(TEST_BASE_DIR, { recursive: true });
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PostgresInstance - restart functionality",
   ignore: !RUN_PG,
   fn: async () => {
@@ -133,15 +133,15 @@ Deno.test({
     await instance.stop();
 
     // Cleanup
-    await Deno.remove(TEST_BASE_DIR, { recursive: true });
+    await Ende.remove(TEST_BASE_DIR, { recursive: true });
   }
 });
 
-Deno.test("PostgresInstance - isAcceptingConnections times out on a server that never answers", async () => {
+Ende.test("PostgresInstance - isAcceptingConnections times out on a server that never answers", async () => {
   // Accepts TCP connections but never speaks the PG protocol, like a hung
   // postmaster. The health check must give up instead of waiting forever.
-  const listener = Deno.listen({ hostname: "127.0.0.1", port: 0 });
-  const conns: Deno.Conn[] = [];
+  const listener = Ende.listen({ hostname: "127.0.0.1", port: 0 });
+  const conns: Ende.Conn[] = [];
   const accepting = (async () => {
     for await (const conn of listener)
       conns.push(conn);
@@ -150,7 +150,7 @@ Deno.test("PostgresInstance - isAcceptingConnections times out on a server that 
   const instance = new PostgresInstance({
     dataDir: "/tmp/data",
     instanceName: "test-db",
-    port: (listener.addr as Deno.NetAddr).port
+    port: (listener.addr as Ende.NetAddr).port
   });
 
   try {
@@ -165,7 +165,7 @@ Deno.test("PostgresInstance - isAcceptingConnections times out on a server that 
   }
 });
 
-Deno.test("PostgresInstance - DSN generation", () => {
+Ende.test("PostgresInstance - DSN generation", () => {
   const instance1 = new PostgresInstance({
     dataDir: "/tmp/data",
     instanceName: "test-db",
@@ -186,7 +186,7 @@ Deno.test("PostgresInstance - DSN generation", () => {
   assertEquals(dsn2, "postgresql://disc@localhost:5432/test-db");
 });
 
-Deno.test({
+Ende.test({
   name: "PostgresInstance - handles already initialized data directory",
   ignore: !RUN_PG,
   fn: async () => {
@@ -216,15 +216,15 @@ Deno.test({
 
     // Verify data directory still exists
     const pgVersionFile = join(dataDir, "PG_VERSION");
-    const pgVersionStat = await Deno.stat(pgVersionFile);
+    const pgVersionStat = await Ende.stat(pgVersionFile);
     assertEquals(pgVersionStat.isFile, true);
 
     // Cleanup
-    await Deno.remove(TEST_BASE_DIR, { recursive: true });
+    await Ende.remove(TEST_BASE_DIR, { recursive: true });
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PostgresInstance - force stop handles stuck processes",
   ignore: !RUN_PG,
   fn: async () => {
@@ -253,11 +253,11 @@ Deno.test({
     assertEquals(finalStatus.running, false);
 
     // Cleanup
-    await Deno.remove(TEST_BASE_DIR, { recursive: true });
+    await Ende.remove(TEST_BASE_DIR, { recursive: true });
   }
 });
 
-Deno.test("PostgresInstance - socket path generation", () => {
+Ende.test("PostgresInstance - socket path generation", () => {
   const instance = new PostgresInstance({
     dataDir: "/tmp/data",
     instanceName: "test",
@@ -279,7 +279,7 @@ Deno.test("PostgresInstance - socket path generation", () => {
   assertEquals(socketPath2, "/tmp/socket/.s.PGSQL.5432");
 });
 
-Deno.test({
+Ende.test({
   name: "PostgresInstance - isAcceptingConnections tracks a socket-only instance without client binaries",
   ignore: !RUN_PG,
   fn: async () => {
@@ -303,12 +303,12 @@ Deno.test({
       assertEquals(await instance.isAcceptingConnections(), false);
     } finally {
       await instance.stop();
-      await Deno.remove(instanceDir, { recursive: true }).catch(() => {});
+      await Ende.remove(instanceDir, { recursive: true }).catch(() => {});
     }
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PostgresInstance - start applies the current logging defaults to an instance created by an older Disc",
   ignore: !RUN_PG,
   fn: async () => {
@@ -322,9 +322,9 @@ Deno.test({
       await instance.init();
 
       const configPath = join(dataDir, "postgresql.conf");
-      const legacy = (await Deno.readTextFile(configPath))
+      const legacy = (await Ende.readTextFile(configPath))
         .replace("log_statement = 'ddl'", "log_statement = 'all'");
-      await Deno.writeTextFile(configPath, legacy);
+      await Ende.writeTextFile(configPath, legacy);
 
       await instance.start();
 
@@ -339,7 +339,7 @@ Deno.test({
       }
     } finally {
       await instance.stop();
-      await Deno.remove(instanceDir, { recursive: true }).catch(() => {});
+      await Ende.remove(instanceDir, { recursive: true }).catch(() => {});
     }
   }
 });

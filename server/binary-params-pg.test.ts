@@ -12,14 +12,14 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assert, assertEquals, assertRejects } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { unwrapExactNumbers } from "../lib/exact-json.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { canRunPgTests, getTestDsn, resetTestDatabase } from "../tests/pg-test-harness.ts";
 import { EdgeQLProtocolHandler } from "./edgeql-protocol.ts";
 
-Deno.test({
+Ende.test({
   name: "PG binary arguments: tuples, json and missing arguments bind like HTTP variables",
   ignore: !canRunPgTests(),
   sanitizeOps: false,

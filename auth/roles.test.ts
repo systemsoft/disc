@@ -8,7 +8,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assert, assertEquals, assertRejects } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -20,7 +20,7 @@ import { TestDatabase } from "./test-database.ts";
 
 /*** --- Role registry --- ***/
 
-Deno.test("createRole / listRoles / deleteRole — basic round-trip", async () => {
+Ende.test("createRole / listRoles / deleteRole — basic round-trip", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -43,7 +43,7 @@ Deno.test("createRole / listRoles / deleteRole — basic round-trip", async () =
   }
 });
 
-Deno.test("createRole — idempotent on duplicate name", async () => {
+Ende.test("createRole — idempotent on duplicate name", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -59,7 +59,7 @@ Deno.test("createRole — idempotent on duplicate name", async () => {
 
 /*** --- Assignment --- ***/
 
-Deno.test("assignRole — grants the role to the user", async () => {
+Ende.test("assignRole — grants the role to the user", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -74,7 +74,7 @@ Deno.test("assignRole — grants the role to the user", async () => {
   }
 });
 
-Deno.test("assignRole — idempotent on repeat", async () => {
+Ende.test("assignRole — idempotent on repeat", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -88,7 +88,7 @@ Deno.test("assignRole — idempotent on repeat", async () => {
   }
 });
 
-Deno.test("assignRole — rejects unknown role", async () => {
+Ende.test("assignRole — rejects unknown role", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -100,7 +100,7 @@ Deno.test("assignRole — rejects unknown role", async () => {
   }
 });
 
-Deno.test("assignRole — rejects unknown user", async () => {
+Ende.test("assignRole — rejects unknown user", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -112,7 +112,7 @@ Deno.test("assignRole — rejects unknown user", async () => {
   }
 });
 
-Deno.test("revokeRole — removes the assignment", async () => {
+Ende.test("revokeRole — removes the assignment", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -126,7 +126,7 @@ Deno.test("revokeRole — removes the assignment", async () => {
   }
 });
 
-Deno.test("revokeRole — no-op when role wasn’t held", async () => {
+Ende.test("revokeRole — no-op when role wasn’t held", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -142,7 +142,7 @@ Deno.test("revokeRole — no-op when role wasn’t held", async () => {
 
 /*** --- JWT integration --- ***/
 
-Deno.test("login — JWT carries the user’s roles", async () => {
+Ende.test("login — JWT carries the user’s roles", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -161,7 +161,7 @@ Deno.test("login — JWT carries the user’s roles", async () => {
   }
 });
 
-Deno.test("login — JWT omits roles claim when user has none", async () => {
+Ende.test("login — JWT omits roles claim when user has none", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -179,7 +179,7 @@ Deno.test("login — JWT omits roles claim when user has none", async () => {
   }
 });
 
-Deno.test("token snapshot — roles assigned after login do not affect existing token", async () => {
+Ende.test("token snapshot — roles assigned after login do not affect existing token", async () => {
   const { db, provider } = await makeProvider();
 
   try {

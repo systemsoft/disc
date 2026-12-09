@@ -181,7 +181,7 @@ type SecretConfig {
 
 Permission-spec grammar:
 
-| Spec                | Maps to `Deno.permissions.querySync({...})` |
+| Spec                | Maps to `Ende.permissions.querySync({...})` |
 | ------------------- | ------------------------------------------- |
 | `read` / `write`    | `{ name }`                                  |
 | `read:/path`        | `{ name: "read", path: "/path" }`           |
@@ -195,9 +195,9 @@ Permission-spec grammar:
 
 Anything outside this grammar throws at policy-load time so a typo fails fast rather than silently treating the unknown spec as "missing" (which would always deny).
 
-The check is process-local — Postgres can’t call back into Deno. At SQL emission time the function is pre-evaluated and inlined as `TRUE` or `FALSE` in the generated WHERE clause. The Deno permission set is fixed for the life of the process, so caching once at SQL emission is correct (the policy WHERE clause recompiles when the schema changes anyway).
+The check is process-local — Postgres can’t call back into Ende. At SQL emission time the function is pre-evaluated and inlined as `TRUE` or `FALSE` in the generated WHERE clause. The Deno permission set is fixed for the life of the process, so caching once at SQL emission is correct (the policy WHERE clause recompiles when the schema changes anyway).
 
-For tests, `AccessContext.permissionChecker` accepts a mock so test suites don’t depend on the runner’s `--allow-*` flags. Default checker delegates to `Deno.permissions.querySync(...)`.
+For tests, `AccessContext.permissionChecker` accepts a mock so test suites don’t depend on the runner’s `--allow-*` flags. Default checker delegates to `Ende.permissions.querySync(...)`.
 
 ## Testing
 

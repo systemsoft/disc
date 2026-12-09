@@ -10,7 +10,7 @@
  * no arrays of different lengths.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { SDLParser } from "./parser.ts";
 import { SchemaValidator } from "./validator.ts";
 
@@ -19,7 +19,7 @@ function validate(source: string): string[] {
   return (result.errors ?? []).map(error => error.message);
 }
 
-Deno.test("nested arrays: a property, a tuple element or a scalar base of an array of arrays is rejected, as Gel does", () => {
+Ende.test("nested arrays: a property, a tuple element or a scalar base of an array of arrays is rejected, as Gel does", () => {
   for (
     const source of [
       "module default { type T { a: array<array<int64>>; }; };",
@@ -31,6 +31,6 @@ Deno.test("nested arrays: a property, a tuple element or a scalar base of an arr
   }
 });
 
-Deno.test("nested arrays: an array of tuples of arrays is a schema type", () => {
+Ende.test("nested arrays: an array of tuples of arrays is a schema type", () => {
   assertEquals(validate("module default { type T { a: array<tuple<array<int64>>>; }; };"), []);
 });

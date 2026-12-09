@@ -5,8 +5,8 @@
  * EdgeQL Protocol Handler with Real Compiler Integration
  */
 
-import { decodeBase64 } from "@std/encoding/base64";
-import { encodeHex } from "@std/encoding/hex";
+import { decodeBase64 } from "@ende/encoding/base64";
+import { encodeHex } from "@ende/encoding/hex";
 import { SQLCodeGenerator } from "../compiler/codegen.ts";
 import * as Compiler from "../compiler/compiler.ts";
 import * as Context from "../compiler/context.ts";

@@ -11,7 +11,7 @@
  * - Extension lifecycle (2+ tests)
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 import type { Schema } from "../compiler/context.ts";
 import { createTestSchema } from "../compiler/context.ts";
 import { EdgeQLParser } from "../edgeql/parser.ts";
@@ -69,7 +69,7 @@ function makeRequest(
 
 // ── Schema Generation: Test 1 ──────────────────────────────────────────
 
-Deno.test("GraphQL schema generation - generates type from simple TypeDef with scalar properties", () => {
+Ende.test("GraphQL schema generation - generates type from simple TypeDef with scalar properties", () => {
   const schema = createTestSchema();
   const types = generateGraphQLTypes(schema);
   const userType = types.find(t => t.name === "User");
@@ -81,7 +81,7 @@ Deno.test("GraphQL schema generation - generates type from simple TypeDef with s
 
 // ── Schema Generation: Test 2 ──────────────────────────────────────────
 
-Deno.test("GraphQL schema generation - maps EdgeQL scalar types to correct GraphQL types", () => {
+Ende.test("GraphQL schema generation - maps EdgeQL scalar types to correct GraphQL types", () => {
   assertEquals(SCALAR_TYPE_MAP["str"], "String");
   assertEquals(SCALAR_TYPE_MAP["int32"], "Int");
   assertEquals(SCALAR_TYPE_MAP["int64"], "String");
@@ -94,7 +94,7 @@ Deno.test("GraphQL schema generation - maps EdgeQL scalar types to correct Graph
 
 // ── Schema Generation: Test 3 ──────────────────────────────────────────
 
-Deno.test("GraphQL schema generation - generates type with required/optional fields", () => {
+Ende.test("GraphQL schema generation - generates type with required/optional fields", () => {
   const schema = createTestSchema();
   const types = generateGraphQLTypes(schema);
   const userType = types.find(t => t.name === "User")!;
@@ -108,7 +108,7 @@ Deno.test("GraphQL schema generation - generates type with required/optional fie
 
 // ── Schema Generation: Test 4 ──────────────────────────────────────────
 
-Deno.test("GraphQL schema generation - generates type for multi-link as array field", () => {
+Ende.test("GraphQL schema generation - generates type for multi-link as array field", () => {
   const schema = createTestSchema();
   const types = generateGraphQLTypes(schema);
   const userType = types.find(t => t.name === "User")!;
@@ -120,7 +120,7 @@ Deno.test("GraphQL schema generation - generates type for multi-link as array fi
 
 // ── Schema Generation: Test 5 ──────────────────────────────────────────
 
-Deno.test("GraphQL schema generation - generates enum types", () => {
+Ende.test("GraphQL schema generation - generates enum types", () => {
   const schema = createTestSchema();
   const sdl = generateGraphQLSchema(schema);
   assertStringIncludes(sdl, "enum Status {");
@@ -131,7 +131,7 @@ Deno.test("GraphQL schema generation - generates enum types", () => {
 
 // ── Schema Generation: Test 6 ──────────────────────────────────────────
 
-Deno.test("GraphQL schema generation - generates Query type with fetch-by-id and list queries", () => {
+Ende.test("GraphQL schema generation - generates Query type with fetch-by-id and list queries", () => {
   const schema = createTestSchema();
   const sdl = generateGraphQLSchema(schema);
   assertStringIncludes(sdl, "type Query {");
@@ -149,7 +149,7 @@ Deno.test("GraphQL schema generation - generates Query type with fetch-by-id and
 
 // ── Schema Generation: Test 7 ──────────────────────────────────────────
 
-Deno.test("GraphQL schema generation - generates Mutation type with create/update/delete", () => {
+Ende.test("GraphQL schema generation - generates Mutation type with create/update/delete", () => {
   const schema = createTestSchema();
   const sdl = generateGraphQLSchema(schema, { enableMutations: true });
   assertStringIncludes(sdl, "type Mutation {");
@@ -163,7 +163,7 @@ Deno.test("GraphQL schema generation - generates Mutation type with create/updat
 
 // ── Schema Generation: Test 8 ──────────────────────────────────────────
 
-Deno.test("GraphQL schema generation - generates input types for mutations", () => {
+Ende.test("GraphQL schema generation - generates input types for mutations", () => {
   const schema = createTestSchema();
   const sdl = generateGraphQLSchema(schema, { enableMutations: true });
   assertStringIncludes(sdl, "input CreateUserInput {");
@@ -180,7 +180,7 @@ Deno.test("GraphQL schema generation - generates input types for mutations", () 
 
 // ── Query Translation: Test 9 ──────────────────────────────────────────
 
-Deno.test("GraphQL query translation - simple field selection produces EdgeQL SELECT with shape", () => {
+Ende.test("GraphQL query translation - simple field selection produces EdgeQL SELECT with shape", () => {
   const schema = createTestSchema();
   const parsed = parseGraphQLQuery("{ allUsers { name, email } }");
   const result = translateToEdgeQL(parsed, schema);
@@ -189,7 +189,7 @@ Deno.test("GraphQL query translation - simple field selection produces EdgeQL SE
 
 // ── Query Translation: Test 10 ─────────────────────────────────────────
 
-Deno.test("GraphQL query translation - nested selection produces EdgeQL nested shape", () => {
+Ende.test("GraphQL query translation - nested selection produces EdgeQL nested shape", () => {
   const schema = createTestSchema();
   const parsed = parseGraphQLQuery("{ allUsers { name, posts { title } } }");
   const result = translateToEdgeQL(parsed, schema);
@@ -198,7 +198,7 @@ Deno.test("GraphQL query translation - nested selection produces EdgeQL nested s
 
 // ── Query Translation: Test 11 ─────────────────────────────────────────
 
-Deno.test("GraphQL query translation - query with id argument produces FILTER", () => {
+Ende.test("GraphQL query translation - query with id argument produces FILTER", () => {
   const schema = createTestSchema();
   const parsed = parseGraphQLQuery("{ user(id: \"abc-123\") { name, email } }");
   const result = translateToEdgeQL(parsed, schema);
@@ -210,7 +210,7 @@ Deno.test("GraphQL query translation - query with id argument produces FILTER", 
 
 // ── Query Translation: Test 12 ─────────────────────────────────────────
 
-Deno.test("GraphQL query translation - list query with first/offset produces LIMIT/OFFSET", () => {
+Ende.test("GraphQL query translation - list query with first/offset produces LIMIT/OFFSET", () => {
   const schema = createTestSchema();
   const parsed = parseGraphQLQuery(
     "{ allUsers(first: 10, offset: 5) { name } }"
@@ -221,7 +221,7 @@ Deno.test("GraphQL query translation - list query with first/offset produces LIM
 
 // ── Query Translation: Test 13 ─────────────────────────────────────────
 
-Deno.test("GraphQL query translation - create mutation produces INSERT", () => {
+Ende.test("GraphQL query translation - create mutation produces INSERT", () => {
   const schema = createTestSchema();
   const parsed = parseGraphQLQuery(
     "mutation { createUser(input: {name: \"Ada\", email: \"ada@example.com\"}) { id } }"
@@ -235,7 +235,7 @@ Deno.test("GraphQL query translation - create mutation produces INSERT", () => {
 
 // ── Query Translation: Test 14 ─────────────────────────────────────────
 
-Deno.test("GraphQL query translation - update mutation produces UPDATE SET", () => {
+Ende.test("GraphQL query translation - update mutation produces UPDATE SET", () => {
   const schema = createTestSchema();
   const parsed = parseGraphQLQuery(
     "mutation { updateUser(id: \"abc-123\", input: {name: \"Billie\"}) { id } }"
@@ -249,7 +249,7 @@ Deno.test("GraphQL query translation - update mutation produces UPDATE SET", () 
 
 // ── Query Translation: Test 15 ─────────────────────────────────────────
 
-Deno.test("GraphQL query translation - delete mutation produces DELETE FILTER", () => {
+Ende.test("GraphQL query translation - delete mutation produces DELETE FILTER", () => {
   const schema = createTestSchema();
   const parsed = parseGraphQLQuery(
     "mutation { deleteUser(id: \"abc-123\") }"
@@ -263,7 +263,7 @@ Deno.test("GraphQL query translation - delete mutation produces DELETE FILTER", 
 
 // ── Query Translation: Test 16 ─────────────────────────────────────────
 
-Deno.test("GraphQL query translation - multiple root selections", () => {
+Ende.test("GraphQL query translation - multiple root selections", () => {
   const schema = createTestSchema();
   const parsed = parseGraphQLQuery(
     "{ allUsers { name } allPosts { title } }"
@@ -277,7 +277,7 @@ Deno.test("GraphQL query translation - multiple root selections", () => {
 
 // ── Query Translation: Test 17 ─────────────────────────────────────────
 
-Deno.test("GraphQL query translation - field alias handling", () => {
+Ende.test("GraphQL query translation - field alias handling", () => {
   const schema = createTestSchema();
   const parsed = parseGraphQLQuery("{ allUsers { userName: name, email } }");
   // Aliases are tracked in the parsed structure but shape uses field names
@@ -287,7 +287,7 @@ Deno.test("GraphQL query translation - field alias handling", () => {
 
 // ── Query Translation: Test 18 ─────────────────────────────────────────
 
-Deno.test("GraphQL query translation - variables in query", () => {
+Ende.test("GraphQL query translation - variables in query", () => {
   const schema = createTestSchema();
   const parsed = parseGraphQLQuery(
     "query GetUser { user(id: $userId) { name } }"
@@ -301,7 +301,7 @@ Deno.test("GraphQL query translation - variables in query", () => {
 
 // ── GraphQL Parser: Test 19 ─────────────────────────────────────────────
 
-Deno.test("GraphQL parser - parse simple query", () => {
+Ende.test("GraphQL parser - parse simple query", () => {
   const parsed = parseGraphQLQuery("{ user { name } }");
   assertEquals(parsed.type, "query");
   assertEquals(parsed.selections.length, 1);
@@ -312,14 +312,14 @@ Deno.test("GraphQL parser - parse simple query", () => {
 
 // ── GraphQL Parser: Test 20 ─────────────────────────────────────────────
 
-Deno.test("GraphQL parser - parse query with arguments", () => {
+Ende.test("GraphQL parser - parse query with arguments", () => {
   const parsed = parseGraphQLQuery("{ user(id: \"123\") { name } }");
   assertEquals(parsed.selections[0].arguments.id, "123");
 });
 
 // ── GraphQL Parser: Test 21 ─────────────────────────────────────────────
 
-Deno.test("GraphQL parser - parse nested selections", () => {
+Ende.test("GraphQL parser - parse nested selections", () => {
   const parsed = parseGraphQLQuery(
     "{ user { name posts { title body } } }"
   );
@@ -333,7 +333,7 @@ Deno.test("GraphQL parser - parse nested selections", () => {
 
 // ── GraphQL Parser: Test 22 ─────────────────────────────────────────────
 
-Deno.test("GraphQL parser - parse mutation", () => {
+Ende.test("GraphQL parser - parse mutation", () => {
   const parsed = parseGraphQLQuery(
     "mutation { createUser(input: {name: \"Ada\"}) { id } }"
   );
@@ -345,7 +345,7 @@ Deno.test("GraphQL parser - parse mutation", () => {
 
 // ── GraphQL Parser: Test 23 ─────────────────────────────────────────────
 
-Deno.test("GraphQL parser - parse with operation name", () => {
+Ende.test("GraphQL parser - parse with operation name", () => {
   const parsed = parseGraphQLQuery("query GetAllUsers { allUsers { name } }");
   assertEquals(parsed.type, "query");
   assertEquals(parsed.operationName, "GetAllUsers");
@@ -354,7 +354,7 @@ Deno.test("GraphQL parser - parse with operation name", () => {
 
 // ── Extension Lifecycle: Test 24 ────────────────────────────────────────
 
-Deno.test("GraphQLExtension - creates with correct metadata", () => {
+Ende.test("GraphQLExtension - creates with correct metadata", () => {
   const ext = new GraphQLExtension();
   assertEquals(ext.metadata.name, "graphql");
   assertEquals(ext.metadata.version, "1.0.0");
@@ -366,7 +366,7 @@ Deno.test("GraphQLExtension - creates with correct metadata", () => {
 
 // ── Extension Lifecycle: Test 25 ────────────────────────────────────────
 
-Deno.test("GraphQLExtension - getRoutes returns 3 routes", () => {
+Ende.test("GraphQLExtension - getRoutes returns 3 routes", () => {
   const ext = new GraphQLExtension();
   const routes = ext.getRoutes();
   assertEquals(routes.length, 3);
@@ -380,14 +380,14 @@ Deno.test("GraphQLExtension - getRoutes returns 3 routes", () => {
 
 // ── Extension Lifecycle: Test 26 ────────────────────────────────────────
 
-Deno.test("GraphQLExtension - state starts as uninitialized", () => {
+Ende.test("GraphQLExtension - state starts as uninitialized", () => {
   const ext = new GraphQLExtension();
   assertEquals(ext.state, "uninitialized");
 });
 
 // ── Extension Lifecycle: Test 27 ────────────────────────────────────────
 
-Deno.test("GraphQLExtension - initialize sets state to ready", async () => {
+Ende.test("GraphQLExtension - initialize sets state to ready", async () => {
   const ext = new GraphQLExtension();
   await ext.initialize(makeContext());
   assertEquals(ext.state, "ready");
@@ -395,7 +395,7 @@ Deno.test("GraphQLExtension - initialize sets state to ready", async () => {
 
 // ── Extension Lifecycle: Test 28 ────────────────────────────────────────
 
-Deno.test("GraphQLExtension - healthCheck reports unhealthy before initialize", async () => {
+Ende.test("GraphQLExtension - healthCheck reports unhealthy before initialize", async () => {
   const ext = new GraphQLExtension();
   const health = await ext.healthCheck();
   assertEquals(health.healthy, false);
@@ -403,7 +403,7 @@ Deno.test("GraphQLExtension - healthCheck reports unhealthy before initialize", 
 
 // ── Extension Lifecycle: Test 29 ────────────────────────────────────────
 
-Deno.test("GraphQLExtension - healthCheck reports healthy after initialize", async () => {
+Ende.test("GraphQLExtension - healthCheck reports healthy after initialize", async () => {
   const ext = new GraphQLExtension();
   await ext.initialize(makeContext());
   const health = await ext.healthCheck();
@@ -413,7 +413,7 @@ Deno.test("GraphQLExtension - healthCheck reports healthy after initialize", asy
 
 // ── Extension Route Handlers: Test 30 ──────────────────────────────────
 
-Deno.test("GraphQLExtension - POST /graphql returns translated EdgeQL", async () => {
+Ende.test("GraphQLExtension - POST /graphql returns translated EdgeQL", async () => {
   const ext = new GraphQLExtension();
   await ext.initialize(makeContext());
   const routes = ext.getRoutes();
@@ -431,7 +431,7 @@ Deno.test("GraphQLExtension - POST /graphql returns translated EdgeQL", async ()
 
 // ── Extension Route Handlers: Test 31 ──────────────────────────────────
 
-Deno.test("GraphQLExtension - POST /graphql returns error for missing query", async () => {
+Ende.test("GraphQLExtension - POST /graphql returns error for missing query", async () => {
   const ext = new GraphQLExtension();
   await ext.initialize(makeContext());
   const routes = ext.getRoutes();
@@ -447,7 +447,7 @@ Deno.test("GraphQLExtension - POST /graphql returns error for missing query", as
 
 // ── Extension Route Handlers: Test 32 ──────────────────────────────────
 
-Deno.test("GraphQLExtension - GET /graphql returns HTML playground", async () => {
+Ende.test("GraphQLExtension - GET /graphql returns HTML playground", async () => {
   const ext = new GraphQLExtension();
   await ext.initialize(makeContext());
   const routes = ext.getRoutes();
@@ -463,7 +463,7 @@ Deno.test("GraphQLExtension - GET /graphql returns HTML playground", async () =>
 
 // ── Extension Route Handlers: Test 33 ──────────────────────────────────
 
-Deno.test("GraphQLExtension - GET /graphql/schema returns GraphQL SDL", async () => {
+Ende.test("GraphQLExtension - GET /graphql/schema returns GraphQL SDL", async () => {
   const ext = new GraphQLExtension();
   await ext.initialize(makeContext());
   const routes = ext.getRoutes();
@@ -478,7 +478,7 @@ Deno.test("GraphQLExtension - GET /graphql/schema returns GraphQL SDL", async ()
 
 // ── Schema Generation: mapEdgeQLTypeToGraphQL ──────────────────────────
 
-Deno.test("GraphQL schema generation - mapEdgeQLTypeToGraphQL handles enum types", () => {
+Ende.test("GraphQL schema generation - mapEdgeQLTypeToGraphQL handles enum types", () => {
   const schema = createTestSchema();
   const result = mapEdgeQLTypeToGraphQL("Status", schema);
   assertEquals(result, "Status");
@@ -486,7 +486,7 @@ Deno.test("GraphQL schema generation - mapEdgeQLTypeToGraphQL handles enum types
 
 // ── Schema Generation: skips computed properties ───────────────────────
 
-Deno.test("GraphQL schema generation - skips computed properties", () => {
+Ende.test("GraphQL schema generation - skips computed properties", () => {
   const schema = createTestSchema();
   const types = generateGraphQLTypes(schema);
   const userType = types.find(t => t.name === "User")!;
@@ -496,7 +496,7 @@ Deno.test("GraphQL schema generation - skips computed properties", () => {
 
 // ── Query depth check ──────────────────────────────────────────────────
 
-Deno.test("GraphQLExtension - rejects queries exceeding max depth", async () => {
+Ende.test("GraphQLExtension - rejects queries exceeding max depth", async () => {
   const ext = new GraphQLExtension({ maxDepth: 2 });
   await ext.initialize(makeContext());
   const routes = ext.getRoutes();
@@ -520,7 +520,7 @@ import {
   resolveIntrospection
 } from "./query-translator.ts";
 
-Deno.test("GraphQL parser - parses fragment spreads", () => {
+Ende.test("GraphQL parser - parses fragment spreads", () => {
   const parsed = parseGraphQLQuery(`
     query {
       user(id: "1") { ...UserFields }
@@ -536,7 +536,7 @@ Deno.test("GraphQL parser - parses fragment spreads", () => {
   assertEquals(subs[1].fieldName, "email");
 });
 
-Deno.test("GraphQL parser - parses inline fragments", () => {
+Ende.test("GraphQL parser - parses inline fragments", () => {
   const parsed = parseGraphQLQuery(`
     { user(id: "1") {
         ... on User { id, email }
@@ -551,7 +551,7 @@ Deno.test("GraphQL parser - parses inline fragments", () => {
   assertEquals(subs[2].fieldName, "name");
 });
 
-Deno.test("GraphQL parser - rejects unknown fragment spread", () => {
+Ende.test("GraphQL parser - rejects unknown fragment spread", () => {
   let threw = false;
   try {
     parseGraphQLQuery(`{ user(id: "1") { ...DoesNotExist } }`);
@@ -565,7 +565,7 @@ Deno.test("GraphQL parser - rejects unknown fragment spread", () => {
   assertEquals(threw, true);
 });
 
-Deno.test("GraphQL parser - detects fragment cycles", () => {
+Ende.test("GraphQL parser - detects fragment cycles", () => {
   let threw = false;
   try {
     parseGraphQLQuery(`
@@ -580,7 +580,7 @@ Deno.test("GraphQL parser - detects fragment cycles", () => {
   assertEquals(threw, true);
 });
 
-Deno.test("GraphQL parser - parses field directives", () => {
+Ende.test("GraphQL parser - parses field directives", () => {
   // Use a parser-only check (no inlining) since directives with literal
   // booleans get filtered during inlineFragments. Here we keep a variable
   // ref so the field survives and we can inspect the directive metadata.
@@ -592,7 +592,7 @@ Deno.test("GraphQL parser - parses field directives", () => {
   assertEquals(sub.directives?.[0].name, "include");
 });
 
-Deno.test("GraphQL parser - @skip(if: true) drops the field", () => {
+Ende.test("GraphQL parser - @skip(if: true) drops the field", () => {
   const parsed = parseGraphQLQuery(
     `{ user(id: "1") { id, name @skip(if: true), email } }`
   );
@@ -601,7 +601,7 @@ Deno.test("GraphQL parser - @skip(if: true) drops the field", () => {
   assertEquals(subs.map(s => s.fieldName), ["id", "email"]);
 });
 
-Deno.test("GraphQL parser - @include(if: false) drops the field", () => {
+Ende.test("GraphQL parser - @include(if: false) drops the field", () => {
   const parsed = parseGraphQLQuery(
     `{ user(id: "1") { id, premiumOnly @include(if: false) } }`
   );
@@ -609,7 +609,7 @@ Deno.test("GraphQL parser - @include(if: false) drops the field", () => {
   assertEquals(subs.map(s => s.fieldName), ["id"]);
 });
 
-Deno.test("GraphQL translator - __typename is dropped from EdgeQL shape", () => {
+Ende.test("GraphQL translator - __typename is dropped from EdgeQL shape", () => {
   const schema = createTestSchema();
   const parsed = parseGraphQLQuery(
     `{ user(id: "11111111-1111-1111-1111-111111111111") { __typename, name } }`
@@ -620,7 +620,7 @@ Deno.test("GraphQL translator - __typename is dropped from EdgeQL shape", () => 
   assertStringIncludes(result.edgeql, "name");
 });
 
-Deno.test("GraphQL introspection - isIntrospectionQuery detects __schema/__type", () => {
+Ende.test("GraphQL introspection - isIntrospectionQuery detects __schema/__type", () => {
   const parsedSchema = parseGraphQLQuery(`{ __schema { types { name } } }`);
   assertEquals(isIntrospectionQuery(parsedSchema), true);
 
@@ -631,7 +631,7 @@ Deno.test("GraphQL introspection - isIntrospectionQuery detects __schema/__type"
   assertEquals(isIntrospectionQuery(parsedRegular), false);
 });
 
-Deno.test("GraphQL introspection - __schema returns type list", () => {
+Ende.test("GraphQL introspection - __schema returns type list", () => {
   const schema = createTestSchema();
   const parsed = parseGraphQLQuery(`{ __schema { types { name } } }`);
   const data = resolveIntrospection(parsed, schema) as {
@@ -643,7 +643,7 @@ Deno.test("GraphQL introspection - __schema returns type list", () => {
   assertEquals(typeNames.includes("User"), true);
 });
 
-Deno.test("GraphQL introspection - __type(name: 'User') returns its fields", () => {
+Ende.test("GraphQL introspection - __type(name: 'User') returns its fields", () => {
   const schema = createTestSchema();
   const parsed = parseGraphQLQuery(
     `{ __type(name: "User") { name fields { name } } }`
@@ -655,7 +655,7 @@ Deno.test("GraphQL introspection - __type(name: 'User') returns its fields", () 
   assertEquals(data.__type.fields.length > 0, true);
 });
 
-Deno.test("GraphQL introspection - __type returns null for unknown type", () => {
+Ende.test("GraphQL introspection - __type returns null for unknown type", () => {
   const schema = createTestSchema();
   const parsed = parseGraphQLQuery(
     `{ __type(name: "DoesNotExist") { name } }`
@@ -664,7 +664,7 @@ Deno.test("GraphQL introspection - __type returns null for unknown type", () => 
   assertEquals(data.__type, null);
 });
 
-Deno.test("GraphQLExtension - POST /graphql short-circuits __schema introspection", async () => {
+Ende.test("GraphQLExtension - POST /graphql short-circuits __schema introspection", async () => {
   const ext = new GraphQLExtension();
   await ext.initialize(makeContext());
   const handler = ext.getRoutes()[0].handler;
@@ -685,7 +685,7 @@ Deno.test("GraphQLExtension - POST /graphql short-circuits __schema introspectio
 
 // A GraphQL string argument becomes an EdgeQL string literal: a `"` or `\` in
 // it is backslash-escaped, so the literal holds exactly the value.
-Deno.test("GraphQL query translation - string arguments are EdgeQL literals holding exactly the value", () => {
+Ende.test("GraphQL query translation - string arguments are EdgeQL literals holding exactly the value", () => {
   const schema = createTestSchema();
   const parsed = parseGraphQLQuery(
     "mutation { createUser(input: {name: \"a\\\"b\\\\\", email: \"\\\\\\\"}\"}) { id } }"
@@ -698,7 +698,7 @@ Deno.test("GraphQL query translation - string arguments are EdgeQL literals hold
   assertEquals(insert.shape.elements.map(element => element.expr.value), ["a\"b\\", "\\\"}"]);
 });
 
-Deno.test("GraphQL query translation - list arguments format each element as an EdgeQL value", () => {
+Ende.test("GraphQL query translation - list arguments format each element as an EdgeQL value", () => {
   const schema = createTestSchema();
   const parsed = parseGraphQLQuery("mutation { createUser(input: {name: [\"a\\\"\", 1]}) { id } }");
   assertEquals(translateToEdgeQL(parsed, schema).edgeql, "INSERT User {name := [\"a\\\"\", 1]}");

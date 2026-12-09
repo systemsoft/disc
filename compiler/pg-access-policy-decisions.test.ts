@@ -19,7 +19,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assertEquals, assertRejects, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertRejects, assertStringIncludes } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import type { AccessContext } from "../access/types.ts";
 import type { ConnectionPool } from "../lib/connection-pool.ts";
@@ -208,7 +208,7 @@ async function column(pool: ConnectionPool, sql: string): Promise<unknown[]> {
   return (await pool.query(sql)).rows.map(row => Object.values(row)[0]).sort();
 }
 
-Deno.test({
+Ende.test({
   name: "PG access policy decisions: an unconditional deny on update or delete modifies nothing, without an error",
   ignore: !RUN_PG,
   fn: () =>
@@ -220,7 +220,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy decisions: an unconditional deny on select leaves nothing to read",
   ignore: !RUN_PG,
   fn: () =>
@@ -230,7 +230,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy decisions: an unconditional deny on insert fails each inserted object with an access policy violation",
   ignore: !RUN_PG,
   fn: () =>
@@ -240,7 +240,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy decisions: a comparison of a global is decided by its value, not as a boolean",
   ignore: !RUN_PG,
   fn: () =>
@@ -252,7 +252,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy decisions: a condition reading current_user holds for an anonymous caller where its SQL does",
   ignore: !RUN_PG,
   fn: () =>
@@ -262,7 +262,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy decisions: a write check sees the multi-link rows the statement writes",
   ignore: !RUN_PG,
   fn: () =>
@@ -302,7 +302,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy decisions: a policy inherited from an abstract type follows a backlink whose link targets it",
   ignore: !RUN_PG,
   fn: () =>

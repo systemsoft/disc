@@ -16,7 +16,7 @@
  * Requires PostgreSQL: set DISC_PG_TEST_URL or DISC_PG_AUTO=1.
  */
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { canRunPgTests, getTestDsn, makePool, resetTestDatabase } from "../tests/pg-test-harness.ts";
 import { SchemaManager } from "./schema-manager.ts";
@@ -93,7 +93,7 @@ async function checks(pool: ConnectionPool, table: string): Promise<string[]> {
   return result.rows.map(row => row.conname as string);
 }
 
-Deno.test({
+Ende.test({
   name: "PG scalar modules: a bare scalar name resolves in the property's own module before default",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -125,7 +125,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG scalar modules: adding a property of, or changing one to, a module's own scalar uses its type",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -179,7 +179,7 @@ async function makeMistypedColumns(pool: ConnectionPool): Promise<void> {
   await pool.query(`ALTER TABLE smm_entry_accounts ALTER COLUMN weight TYPE numeric`);
 }
 
-Deno.test({
+Ende.test({
   name: "PG scalar modules: migrate converts a column created with another module's scalar type, keeping values; the next migrate is a no-op",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -218,7 +218,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG scalar modules: a mistyped column's value that does not convert fails the migration, naming the column and the value",
   ignore: !canRunPgTests(),
   fn: async () => {

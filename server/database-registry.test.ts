@@ -10,7 +10,7 @@ import {
   assertExists,
   assertRejects,
   assertStringIncludes
-} from "@std/assert";
+} from "@ende/assert";
 import { DatabaseConnection, replaceDsnDatabase } from "../lib/database.ts";
 import { DatabaseRegistryError } from "../lib/errors.ts";
 import { DatabaseRegistry } from "./database-registry.ts";
@@ -67,7 +67,7 @@ const TEST_DSN = "postgresql://disc:pass@localhost:5432/disc";
 // DSN manipulation
 // ---------------------------------------------------------------------------
 
-Deno.test("replaceDsnDatabase - replaces database in DSN", () => {
+Ende.test("replaceDsnDatabase - replaces database in DSN", () => {
   const result = replaceDsnDatabase(
     "postgresql://user:pass@host:5432/original",
     "replaced"
@@ -77,7 +77,7 @@ Deno.test("replaceDsnDatabase - replaces database in DSN", () => {
   assertEquals(result.includes("/original"), false);
 });
 
-Deno.test("replaceDsnDatabase - handles DSN without port", () => {
+Ende.test("replaceDsnDatabase - handles DSN without port", () => {
   const result = replaceDsnDatabase(
     "postgresql://user@host/original",
     "newdb"
@@ -85,7 +85,7 @@ Deno.test("replaceDsnDatabase - handles DSN without port", () => {
   assertStringIncludes(result, "/newdb");
 });
 
-Deno.test("replaceDsnDatabase - handles DSN with query params", () => {
+Ende.test("replaceDsnDatabase - handles DSN with query params", () => {
   const result = replaceDsnDatabase(
     "postgresql://user@host/original?sslmode=require",
     "newdb"
@@ -98,7 +98,7 @@ Deno.test("replaceDsnDatabase - handles DSN with query params", () => {
 // DatabaseRegistry initialization
 // ---------------------------------------------------------------------------
 
-Deno.test("DatabaseRegistry - initialize creates default entry", async () => {
+Ende.test("DatabaseRegistry - initialize creates default entry", async () => {
   const { restore } = installMocks();
   try {
     const registry = new DatabaseRegistry();
@@ -117,7 +117,7 @@ Deno.test("DatabaseRegistry - initialize creates default entry", async () => {
   }
 });
 
-Deno.test("DatabaseRegistry - initialize uses provided DSN", async () => {
+Ende.test("DatabaseRegistry - initialize uses provided DSN", async () => {
   const { restore } = installMocks();
   try {
     const customDsn = "postgresql://admin:secret@dbhost:5433/mydisc";
@@ -133,7 +133,7 @@ Deno.test("DatabaseRegistry - initialize uses provided DSN", async () => {
   }
 });
 
-Deno.test("DatabaseRegistry - double initialize throws", async () => {
+Ende.test("DatabaseRegistry - double initialize throws", async () => {
   const { restore } = installMocks();
   try {
     const registry = new DatabaseRegistry();
@@ -155,7 +155,7 @@ Deno.test("DatabaseRegistry - double initialize throws", async () => {
 // createDatabase
 // ---------------------------------------------------------------------------
 
-Deno.test("DatabaseRegistry - createDatabase creates entry with pool", async () => {
+Ende.test("DatabaseRegistry - createDatabase creates entry with pool", async () => {
   const { executedSql, restore } = installMocks();
   try {
     const registry = new DatabaseRegistry();
@@ -180,7 +180,7 @@ Deno.test("DatabaseRegistry - createDatabase creates entry with pool", async () 
   }
 });
 
-Deno.test("DatabaseRegistry - createDatabase rejects duplicate name", async () => {
+Ende.test("DatabaseRegistry - createDatabase rejects duplicate name", async () => {
   const { restore } = installMocks();
   try {
     const registry = new DatabaseRegistry();
@@ -199,7 +199,7 @@ Deno.test("DatabaseRegistry - createDatabase rejects duplicate name", async () =
   }
 });
 
-Deno.test("DatabaseRegistry - createDatabase validates name - uppercase rejected", async () => {
+Ende.test("DatabaseRegistry - createDatabase validates name - uppercase rejected", async () => {
   const { restore } = installMocks();
   try {
     const registry = new DatabaseRegistry();
@@ -217,7 +217,7 @@ Deno.test("DatabaseRegistry - createDatabase validates name - uppercase rejected
   }
 });
 
-Deno.test("DatabaseRegistry - createDatabase validates name - starts with digit rejected", async () => {
+Ende.test("DatabaseRegistry - createDatabase validates name - starts with digit rejected", async () => {
   const { restore } = installMocks();
   try {
     const registry = new DatabaseRegistry();
@@ -235,7 +235,7 @@ Deno.test("DatabaseRegistry - createDatabase validates name - starts with digit 
   }
 });
 
-Deno.test("DatabaseRegistry - createDatabase validates name - special chars rejected", async () => {
+Ende.test("DatabaseRegistry - createDatabase validates name - special chars rejected", async () => {
   const { restore } = installMocks();
   try {
     const registry = new DatabaseRegistry();
@@ -253,7 +253,7 @@ Deno.test("DatabaseRegistry - createDatabase validates name - special chars reje
   }
 });
 
-Deno.test("DatabaseRegistry - createDatabase throws when not initialized", async () => {
+Ende.test("DatabaseRegistry - createDatabase throws when not initialized", async () => {
   const registry = new DatabaseRegistry();
 
   await assertRejects(
@@ -267,7 +267,7 @@ Deno.test("DatabaseRegistry - createDatabase throws when not initialized", async
 // dropDatabase
 // ---------------------------------------------------------------------------
 
-Deno.test("DatabaseRegistry - dropDatabase removes entry and drops PG database", async () => {
+Ende.test("DatabaseRegistry - dropDatabase removes entry and drops PG database", async () => {
   const { executedSql, restore } = installMocks();
   try {
     const registry = new DatabaseRegistry();
@@ -290,7 +290,7 @@ Deno.test("DatabaseRegistry - dropDatabase removes entry and drops PG database",
   }
 });
 
-Deno.test("DatabaseRegistry - dropDatabase rejects dropping default", async () => {
+Ende.test("DatabaseRegistry - dropDatabase rejects dropping default", async () => {
   const { restore } = installMocks();
   try {
     const registry = new DatabaseRegistry();
@@ -308,7 +308,7 @@ Deno.test("DatabaseRegistry - dropDatabase rejects dropping default", async () =
   }
 });
 
-Deno.test("DatabaseRegistry - dropDatabase rejects unknown name", async () => {
+Ende.test("DatabaseRegistry - dropDatabase rejects unknown name", async () => {
   const { restore } = installMocks();
   try {
     const registry = new DatabaseRegistry();
@@ -330,7 +330,7 @@ Deno.test("DatabaseRegistry - dropDatabase rejects unknown name", async () => {
 // getDatabase / getDefaultDatabase / listDatabases
 // ---------------------------------------------------------------------------
 
-Deno.test("DatabaseRegistry - getDatabase returns entry for known name", async () => {
+Ende.test("DatabaseRegistry - getDatabase returns entry for known name", async () => {
   const { restore } = installMocks();
   try {
     const registry = new DatabaseRegistry();
@@ -347,7 +347,7 @@ Deno.test("DatabaseRegistry - getDatabase returns entry for known name", async (
   }
 });
 
-Deno.test("DatabaseRegistry - getDatabase returns undefined for unknown name", async () => {
+Ende.test("DatabaseRegistry - getDatabase returns undefined for unknown name", async () => {
   const { restore } = installMocks();
   try {
     const registry = new DatabaseRegistry();
@@ -361,7 +361,7 @@ Deno.test("DatabaseRegistry - getDatabase returns undefined for unknown name", a
   }
 });
 
-Deno.test("DatabaseRegistry - getDefaultDatabase returns the default entry", async () => {
+Ende.test("DatabaseRegistry - getDefaultDatabase returns the default entry", async () => {
   const { restore } = installMocks();
   try {
     const registry = new DatabaseRegistry();
@@ -376,7 +376,7 @@ Deno.test("DatabaseRegistry - getDefaultDatabase returns the default entry", asy
   }
 });
 
-Deno.test("DatabaseRegistry - listDatabases returns all names", async () => {
+Ende.test("DatabaseRegistry - listDatabases returns all names", async () => {
   const { restore } = installMocks();
   try {
     const registry = new DatabaseRegistry();
@@ -400,7 +400,7 @@ Deno.test("DatabaseRegistry - listDatabases returns all names", async () => {
 // close
 // ---------------------------------------------------------------------------
 
-Deno.test("DatabaseRegistry - close drains all pools and clears registry", async () => {
+Ende.test("DatabaseRegistry - close drains all pools and clears registry", async () => {
   const { restore } = installMocks();
   try {
     const registry = new DatabaseRegistry();

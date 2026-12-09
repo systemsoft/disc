@@ -9,7 +9,7 @@
 import {
   assert,
   assertEquals
-} from "@std/assert";
+} from "@ende/assert";
 import { AuthRoutes } from "../auth/integration.ts";
 import { AuthMiddleware } from "../auth/middleware.ts";
 import { AuthProvider } from "../auth/provider.ts";
@@ -53,7 +53,7 @@ async function startServer(opts: {
   let fileManager: FileManager | undefined;
   let storageRoot: string | undefined;
   if (opts.withFiles) {
-    storageRoot = await Deno.makeTempDir({ prefix: "disc-files-srv-" });
+    storageRoot = await Ende.makeTempDir({ prefix: "disc-files-srv-" });
     fileManager = new FileManager(db, {
       backend: new LocalFileStorage(storageRoot),
       maxUploadBytes: 10 * 1024 * 1024
@@ -101,13 +101,13 @@ async function startServer(opts: {
       await _running.catch(() => undefined);
       await db.close();
       if (storageRoot) {
-        await Deno.remove(storageRoot, { recursive: true });
+        await Ende.remove(storageRoot, { recursive: true });
       }
     }
   };
 }
 
-Deno.test("POST /files — uploads bytes, returns metadata", async () => {
+Ende.test("POST /files — uploads bytes, returns metadata", async () => {
   const { baseUrl, token, cleanup } = await startServer({ withFiles: true });
   try {
     const body = new TextEncoder().encode("hello disc");
@@ -131,7 +131,7 @@ Deno.test("POST /files — uploads bytes, returns metadata", async () => {
   }
 });
 
-Deno.test("POST /files then GET /files/:id — round-trips bytes", async () => {
+Ende.test("POST /files then GET /files/:id — round-trips bytes", async () => {
   const { baseUrl, token, cleanup } = await startServer({ withFiles: true });
   try {
     const body = new TextEncoder().encode("round-trip me");
@@ -153,7 +153,7 @@ Deno.test("POST /files then GET /files/:id — round-trips bytes", async () => {
   }
 });
 
-Deno.test("GET /files — lists only the requesting user's files", async () => {
+Ende.test("GET /files — lists only the requesting user's files", async () => {
   const { baseUrl, token, cleanup } = await startServer({ withFiles: true });
   try {
     const a = await fetch(`${baseUrl}/files`, {
@@ -179,7 +179,7 @@ Deno.test("GET /files — lists only the requesting user's files", async () => {
   }
 });
 
-Deno.test("GET /files/:id/meta — returns metadata only", async () => {
+Ende.test("GET /files/:id/meta — returns metadata only", async () => {
   const { baseUrl, token, cleanup } = await startServer({ withFiles: true });
   try {
     const up = await fetch(`${baseUrl}/files`, {
@@ -200,7 +200,7 @@ Deno.test("GET /files/:id/meta — returns metadata only", async () => {
   }
 });
 
-Deno.test("DELETE /files/:id — removes the file", async () => {
+Ende.test("DELETE /files/:id — removes the file", async () => {
   const { baseUrl, token, cleanup } = await startServer({ withFiles: true });
   try {
     const up = await fetch(`${baseUrl}/files`, {
@@ -227,7 +227,7 @@ Deno.test("DELETE /files/:id — removes the file", async () => {
   }
 });
 
-Deno.test("/files routes — 401 without Authorization header", async () => {
+Ende.test("/files routes — 401 without Authorization header", async () => {
   const { baseUrl, cleanup } = await startServer({ withFiles: true });
   try {
     const res = await fetch(`${baseUrl}/files`);
@@ -238,7 +238,7 @@ Deno.test("/files routes — 401 without Authorization header", async () => {
   }
 });
 
-Deno.test("/files — 404 when fileManager not configured", async () => {
+Ende.test("/files — 404 when fileManager not configured", async () => {
   const { baseUrl, token, cleanup } = await startServer({ withFiles: false });
   try {
     const res = await fetch(`${baseUrl}/files`, {

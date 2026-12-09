@@ -251,7 +251,7 @@ export class DiscAPIClient {
       const body = await response.json() as ConfigResponse;
       return body.keys ?? [];
     } catch (error) {
-      // deno-lint-ignore no-console
+      // ende-lint-ignore no-console
       console.error("Failed to fetch config:", error);
       return [];
     }
@@ -323,7 +323,7 @@ export class DiscAPIClient {
       const body = await response.json() as MigrationsResponse;
       return body.migrations ?? [];
     } catch (error) {
-      // deno-lint-ignore no-console
+      // ende-lint-ignore no-console
       console.error("Failed to fetch migrations:", error);
       return [];
     }
@@ -343,7 +343,7 @@ export class DiscAPIClient {
 
       return await response.json() as SchemaDescription;
     } catch (error) {
-      // deno-lint-ignore no-console
+      // ende-lint-ignore no-console
       console.error("Failed to fetch schema:", error);
       return empty;
     }
@@ -378,7 +378,7 @@ export class DiscAPIClient {
 
       return await response.json() as SchemaTypeDescription;
     } catch (error) {
-      // deno-lint-ignore no-console
+      // ende-lint-ignore no-console
       console.error(`Failed to fetch type ${typeName}:`, error);
       return null;
     }

@@ -16,7 +16,7 @@
  * Requires PostgreSQL: set DISC_PG_TEST_URL or DISC_PG_AUTO=1.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { canRunPgTests, getTestDsn, makePool, resetTestDatabase } from "../tests/pg-test-harness.ts";
@@ -237,7 +237,7 @@ const GEL_ERRORS: [string, string][] = [
   [`select to_int64('x', '999')`, `invalid input syntax for type std::decimal: " "`]
 ];
 
-Deno.test({
+Ende.test({
   name: "PG to_str and the parsers: a format argument",
   ignore: !canRunPgTests(),
   fn: async t => {

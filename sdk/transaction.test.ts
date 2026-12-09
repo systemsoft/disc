@@ -1,7 +1,7 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-import { assertEquals, assertInstanceOf, assertRejects } from "@std/assert";
+import { assertEquals, assertInstanceOf, assertRejects } from "@ende/assert";
 
 import { DiscClient } from "./client.ts";
 import { DiscQueryError, DiscTransactionError } from "./errors.ts";
@@ -38,17 +38,17 @@ function makeTransaction(id = "tx-123"): Transaction {
 
 // --- Tests ---
 
-Deno.test("transaction - initial state is active", () => {
+Ende.test("transaction - initial state is active", () => {
   const tx = makeTransaction();
   assertEquals(tx.getState(), "active");
 });
 
-Deno.test("transaction - getId returns the transaction ID", () => {
+Ende.test("transaction - getId returns the transaction ID", () => {
   const tx = makeTransaction("tx-abc");
   assertEquals(tx.getId(), "tx-abc");
 });
 
-Deno.test("transaction - query sends POST with X-Transaction-ID header", async () => {
+Ende.test("transaction - query sends POST with X-Transaction-ID header", async () => {
   let capturedHeaders: Headers | undefined;
   const restore = mockFetch((_url, init) => {
     capturedHeaders = new Headers(init?.headers as HeadersInit);
@@ -63,7 +63,7 @@ Deno.test("transaction - query sends POST with X-Transaction-ID header", async (
   }
 });
 
-Deno.test("transaction - query passes variables in request body", async () => {
+Ende.test("transaction - query passes variables in request body", async () => {
   let capturedBody = "";
   const restore = mockFetch((_url, init) => {
     capturedBody = init?.body as string;
@@ -79,7 +79,7 @@ Deno.test("transaction - query passes variables in request body", async () => {
   }
 });
 
-Deno.test("transaction - query returns data on success", async () => {
+Ende.test("transaction - query returns data on success", async () => {
   const restore = mockFetch(() => new Response(JSON.stringify({ data: [{ name: "Ada" }] })));
   try {
     const tx = makeTransaction();
@@ -90,7 +90,7 @@ Deno.test("transaction - query returns data on success", async () => {
   }
 });
 
-Deno.test("transaction - query throws DiscQueryError on server errors", async () => {
+Ende.test("transaction - query throws DiscQueryError on server errors", async () => {
   const restore = mockFetch(() =>
     new Response(JSON.stringify({
       errors: [{ message: "Unknown type 'Foo'" }]
@@ -108,7 +108,7 @@ Deno.test("transaction - query throws DiscQueryError on server errors", async ()
   }
 });
 
-Deno.test("transaction - commit sends POST to /transaction/commit", async () => {
+Ende.test("transaction - commit sends POST to /transaction/commit", async () => {
   let capturedUrl = "";
   let capturedTxId: string | null = null;
   const restore = mockFetch((url, init) => {
@@ -130,7 +130,7 @@ Deno.test("transaction - commit sends POST to /transaction/commit", async () => 
   }
 });
 
-Deno.test("transaction - commit changes state to committed", async () => {
+Ende.test("transaction - commit changes state to committed", async () => {
   const restore = mockFetch(() => new Response(JSON.stringify({ ok: true })));
   try {
     const tx = makeTransaction();
@@ -141,7 +141,7 @@ Deno.test("transaction - commit changes state to committed", async () => {
   }
 });
 
-Deno.test("transaction - rollback sends POST to /transaction/rollback", async () => {
+Ende.test("transaction - rollback sends POST to /transaction/rollback", async () => {
   let capturedUrl = "";
   let capturedTxId: string | null = null;
   const restore = mockFetch((url, init) => {
@@ -163,7 +163,7 @@ Deno.test("transaction - rollback sends POST to /transaction/rollback", async ()
   }
 });
 
-Deno.test("transaction - rollback changes state to rolled_back", async () => {
+Ende.test("transaction - rollback changes state to rolled_back", async () => {
   const restore = mockFetch(() => new Response(JSON.stringify({ ok: true })));
   try {
     const tx = makeTransaction();
@@ -174,7 +174,7 @@ Deno.test("transaction - rollback changes state to rolled_back", async () => {
   }
 });
 
-Deno.test("transaction - query after commit throws DiscTransactionError", async () => {
+Ende.test("transaction - query after commit throws DiscTransactionError", async () => {
   const restore = mockFetch(() => new Response(JSON.stringify({ ok: true })));
   try {
     const tx = makeTransaction();
@@ -189,7 +189,7 @@ Deno.test("transaction - query after commit throws DiscTransactionError", async 
   }
 });
 
-Deno.test("transaction - query after rollback throws DiscTransactionError", async () => {
+Ende.test("transaction - query after rollback throws DiscTransactionError", async () => {
   const restore = mockFetch(() => new Response(JSON.stringify({ ok: true })));
   try {
     const tx = makeTransaction();
@@ -204,7 +204,7 @@ Deno.test("transaction - query after rollback throws DiscTransactionError", asyn
   }
 });
 
-Deno.test("transaction - commit after commit throws DiscTransactionError", async () => {
+Ende.test("transaction - commit after commit throws DiscTransactionError", async () => {
   const restore = mockFetch(() => new Response(JSON.stringify({ ok: true })));
   try {
     const tx = makeTransaction();
@@ -219,7 +219,7 @@ Deno.test("transaction - commit after commit throws DiscTransactionError", async
   }
 });
 
-Deno.test("transaction - rollback after commit throws DiscTransactionError", async () => {
+Ende.test("transaction - rollback after commit throws DiscTransactionError", async () => {
   const restore = mockFetch(() => new Response(JSON.stringify({ ok: true })));
   try {
     const tx = makeTransaction();
@@ -253,7 +253,7 @@ function failingStatementServer(): { calls: string[]; restore: () => void; } {
   return { calls, restore };
 }
 
-Deno.test("transaction - a query that fails on the server marks the transaction failed", async () => {
+Ende.test("transaction - a query that fails on the server marks the transaction failed", async () => {
   const { restore } = failingStatementServer();
   try {
     const tx = makeTransaction();
@@ -264,7 +264,7 @@ Deno.test("transaction - a query that fails on the server marks the transaction 
   }
 });
 
-Deno.test("transaction - commit on a failed transaction throws DiscTransactionError without contacting the server", async () => {
+Ende.test("transaction - commit on a failed transaction throws DiscTransactionError without contacting the server", async () => {
   const { calls, restore } = failingStatementServer();
   try {
     const tx = makeTransaction();
@@ -278,7 +278,7 @@ Deno.test("transaction - commit on a failed transaction throws DiscTransactionEr
   }
 });
 
-Deno.test("transaction - a further query on a failed transaction is refused, as PostgreSQL would", async () => {
+Ende.test("transaction - a further query on a failed transaction is refused, as PostgreSQL would", async () => {
   const { calls, restore } = failingStatementServer();
   try {
     const tx = makeTransaction();
@@ -290,7 +290,7 @@ Deno.test("transaction - a further query on a failed transaction is refused, as 
   }
 });
 
-Deno.test("transaction - rollback is still allowed on a failed transaction", async () => {
+Ende.test("transaction - rollback is still allowed on a failed transaction", async () => {
   const { calls, restore } = failingStatementServer();
   try {
     const tx = makeTransaction();
@@ -303,7 +303,7 @@ Deno.test("transaction - rollback is still allowed on a failed transaction", asy
   }
 });
 
-Deno.test("transaction - a network failure while a statement is in flight also fails the transaction (outcome unknown)", async () => {
+Ende.test("transaction - a network failure while a statement is in flight also fails the transaction (outcome unknown)", async () => {
   const restore = mockFetch(() => {
     throw new TypeError("fetch failed");
   });

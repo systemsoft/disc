@@ -16,7 +16,7 @@
  * Real-PG coverage lives in `server/link-properties-pg.test.ts`.
  */
 
-import { assertEquals, assertStringIncludes, assertThrows } from "@std/assert";
+import { assertEquals, assertStringIncludes, assertThrows } from "@ende/assert";
 import type * as EdgeQLAST from "../edgeql/ast.ts";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
@@ -61,14 +61,14 @@ function shapeOf(edgeql: string): EdgeQLAST.Shape {
   return query.shape!;
 }
 
-Deno.test("link properties - the compiler schema carries them on the link, with snake_case columns", () => {
+Ende.test("link properties - the compiler schema carries them on the link, with snake_case columns", () => {
   const members = schema().types.get("Program")!.links.get("members")!;
 
   assertEquals([...members.properties!.keys()], ["role", "joinedAt"]);
   assertEquals(members.properties!.get("joinedAt")!.columnName, "joined_at");
 });
 
-Deno.test("link properties - parse `@prop` and `@alias := expr` in a sub-shape", () => {
+Ende.test("link properties - parse `@prop` and `@alias := expr` in a sub-shape", () => {
   const members = shapeOf(`select Program { members: { name, @role, @r := @role } }`).elements[0].shape!.elements;
 
   assertEquals(members[1].linkProperty, true);
@@ -79,34 +79,34 @@ Deno.test("link properties - parse `@prop` and `@alias := expr` in a sub-shape",
   assertEquals(members[2].name?.name, "r");
 });
 
-Deno.test("link properties - parse `.link@prop` as a link step followed by a link-property step", () => {
+Ende.test("link properties - parse `.link@prop` as a link step followed by a link-property step", () => {
   const query = new EdgeQLParser(`select Program filter .members@role = "admin"`).parse() as EdgeQLAST.SelectQuery;
   const left = (query.filter as EdgeQLAST.BinaryOp).left as EdgeQLAST.Path;
 
   assertEquals(left.steps.map(s => [s.type, s.name]), [["property", "members"], ["link_property", "role"]]);
 });
 
-Deno.test("link properties - `@prop` in a sub-shape reads the junction column", () => {
+Ende.test("link properties - `@prop` in a sub-shape reads the junction column", () => {
   const sql = compile(`select Program { members: { name, @role, @joinedAt } }`);
 
   assertStringIncludes(sql, "'@role', program_members.role");
   assertStringIncludes(sql, "'@joinedAt', program_members.joined_at");
 });
 
-Deno.test("link properties - a computed link property in a sub-shape", () => {
+Ende.test("link properties - a computed link property in a sub-shape", () => {
   const sql = compile(`select Program { members: { @r := @role ++ "!" } }`);
 
   assertStringIncludes(sql, "'@r', program_members.role || '!'");
 });
 
-Deno.test("link properties - sub-shape filter and order by on a link property", () => {
+Ende.test("link properties - sub-shape filter and order by on a link property", () => {
   const sql = compile(`select Program { members: { name } filter @role = "admin" order by @role desc }`);
 
   assertStringIncludes(sql, "AND (program_members.role = 'admin')");
   assertStringIncludes(sql, "ORDER BY program_members.role DESC");
 });
 
-Deno.test("link properties - a sub-shape with offset / limit reads, filters and orders by them on the junction row", () => {
+Ende.test("link properties - a sub-shape with offset / limit reads, filters and orders by them on the junction row", () => {
   const sql = compile(`select Program { members: { name, @role } filter @role != "x" order by @role offset 1 limit 2 }`);
 
   assertStringIncludes(sql, "'@role', program_members.role");
@@ -115,7 +115,7 @@ Deno.test("link properties - a sub-shape with offset / limit reads, filters and 
   assertStringIncludes(sql, "LIMIT 2 OFFSET 1");
 });
 
-Deno.test("link properties - `.link@prop` filter is EXISTS over the junction", () => {
+Ende.test("link properties - `.link@prop` filter is EXISTS over the junction", () => {
   const sql = compile(`select Program filter .members@role = "admin"`);
 
   assertStringIncludes(
@@ -124,26 +124,26 @@ Deno.test("link properties - `.link@prop` filter is EXISTS over the junction", (
   );
 });
 
-Deno.test("link properties - `x in .link@prop` is EXISTS with equality", () => {
+Ende.test("link properties - `x in .link@prop` is EXISTS with equality", () => {
   const sql = compile(`select Program filter "admin" in .members@role`);
 
   assertStringIncludes(sql, `AND "__lp_members"."role" = 'admin')`);
 });
 
-Deno.test("link properties - `.link@prop in {…}` keeps the set membership inside the EXISTS", () => {
+Ende.test("link properties - `.link@prop in {…}` keeps the set membership inside the EXISTS", () => {
   const sql = compile(`select Program filter .members@role in {"admin", "owner"}`);
 
   assertStringIncludes(sql, `"__lp_members"."role" IN ('admin', 'owner')`);
 });
 
-Deno.test("link properties - insert writes link properties on the junction row", () => {
+Ende.test("link properties - insert writes link properties on the junction row", () => {
   const sql = compile(`insert Program { name := "p", members := (select User filter .name = "a") { @role := "admin" } }`);
 
   assertStringIncludes(sql, "INSERT INTO program_members (source_id, target_id, role) SELECT ins.id, sub.id, 'admin' FROM ins,");
   assertStringIncludes(sql, `ON CONFLICT (source_id, target_id) DO UPDATE SET role = EXCLUDED."role"`);
 });
 
-Deno.test("link properties - a set of shaped targets writes one junction insert per element", () => {
+Ende.test("link properties - a set of shaped targets writes one junction insert per element", () => {
   const sql = compile(`insert Program { name := "p", members := {
     (select User filter .name = "a") { @role := "admin" },
     (select User filter .name = "b") { @role := <str>$r }
@@ -153,21 +153,21 @@ Deno.test("link properties - a set of shaped targets writes one junction insert 
   assertStringIncludes(sql, "link_1 AS ( INSERT INTO program_members (source_id, target_id, role) SELECT ins.id, sub.id, CAST($1 AS text)");
 });
 
-Deno.test("link properties - a target without link properties keeps ON CONFLICT DO NOTHING", () => {
+Ende.test("link properties - a target without link properties keeps ON CONFLICT DO NOTHING", () => {
   const sql = compile(`insert Program { name := "p", members := (select User filter .name = "a") }`);
 
   assertStringIncludes(sql, "INSERT INTO program_members (source_id, target_id) SELECT ins.id, sub.id FROM ins,");
   assertStringIncludes(sql, "ON CONFLICT DO NOTHING");
 });
 
-Deno.test("link properties - update `+=` upserts the junction row's link properties", () => {
+Ende.test("link properties - update `+=` upserts the junction row's link properties", () => {
   const sql = compile(`update Program filter .name = "p" set { members += (select User filter .name = "b") { @role := "owner" } }`);
 
   assertStringIncludes(sql, "INSERT INTO program_members (source_id, target_id, role) SELECT upd.id, sub.id, 'owner' FROM upd,");
   assertStringIncludes(sql, `ON CONFLICT (source_id, target_id) DO UPDATE SET role = EXCLUDED."role"`);
 });
 
-Deno.test("link properties - update `:=` of a set keeps every new target out of the delete", () => {
+Ende.test("link properties - update `:=` of a set keeps every new target out of the delete", () => {
   const sql = compile(`update Program filter .name = "p" set { members := {
     (select User filter .name = "a") { @role := "x" },
     (select User filter .name = "b")
@@ -177,7 +177,7 @@ Deno.test("link properties - update `:=` of a set keeps every new target out of 
   assertStringIncludes(sql, "AND (target_id NOT IN ( SELECT user_2.id");
 });
 
-Deno.test("link properties - errors name the problem", () => {
+Ende.test("link properties - errors name the problem", () => {
   assertThrows(() => compile(`select Program { members: { @rank } }`), Error, "Link 'members' has no link property 'rank'");
   assertThrows(() => compile(`select Program { viewers: { @role } }`), Error, "Link 'viewers' has no link property 'role'");
   assertThrows(() => compile(`select Program { owner: { @role } }`), Error, "Link property '@role'");
@@ -190,7 +190,7 @@ Deno.test("link properties - errors name the problem", () => {
   );
 });
 
-Deno.test("link properties - schema export keeps them in the link body, and re-parses", () => {
+Ende.test("link properties - schema export keeps them in the link body, and re-parses", () => {
   const sdl = serializeSchema(schema());
 
   assertStringIncludes(sdl, "multi link members -> User {");

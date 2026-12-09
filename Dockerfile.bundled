@@ -184,7 +184,7 @@ EXPOSE 5656 5432
 
 # Health check.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
-  CMD ende eval "const r = await fetch('http://localhost:5656/health/ready'); if (!r.ok) Deno.exit(1);"
+  CMD ende eval "const r = await fetch('http://localhost:5656/health/ready'); if (!r.ok) Ende.exit(1);"
 
 ENTRYPOINT ["/app/docker-entrypoint.sh"]
 CMD ["serve"]

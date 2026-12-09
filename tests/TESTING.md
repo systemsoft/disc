@@ -37,13 +37,13 @@ grep -rn 'ignore: true' --include='*.test.ts'
 
 ## Env isolation (P2-32)
 
-CLI tests that mutate `Deno.env` MUST use `EnvMock` from
+CLI tests that mutate `Ende.env` MUST use `EnvMock` from
 `tests/test-utils.ts`:
 
 ```ts
 import { EnvMock } from "../tests/test-utils.ts";
 
-Deno.test("my env test", () => {
+Ende.test("my env test", () => {
   const env = new EnvMock();
   env.set("DATABASE_URL", "postgres://test");
   try {
@@ -54,7 +54,7 @@ Deno.test("my env test", () => {
 });
 ```
 
-Setting `Deno.env.set()` directly leaks across tests run in the same
+Setting `Ende.env.set()` directly leaks across tests run in the same
 Deno process and causes order-dependent failures.
 
 ## Mock vs real (P2-33)

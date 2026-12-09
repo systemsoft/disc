@@ -12,7 +12,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -23,7 +23,7 @@ import { TestDatabase } from "./test-database.ts";
 
 /*** RUNTIME ------------------------------------------ ***/
 
-Deno.test("POST /auth/verify/resend - unverified email gets a new link; the old one stops working", async () => {
+Ende.test("POST /auth/verify/resend - unverified email gets a new link; the old one stops working", async () => {
   const { db, events, provider, routes } = await makeRoutes();
 
   try {
@@ -45,7 +45,7 @@ Deno.test("POST /auth/verify/resend - unverified email gets a new link; the old 
   }
 });
 
-Deno.test("POST /auth/verify/resend - already-verified email gets the same answer and no email", async () => {
+Ende.test("POST /auth/verify/resend - already-verified email gets the same answer and no email", async () => {
   const { db, events, provider, routes } = await makeRoutes();
 
   try {
@@ -63,7 +63,7 @@ Deno.test("POST /auth/verify/resend - already-verified email gets the same answe
   }
 });
 
-Deno.test("POST /auth/verify/resend - unknown email gets the same answer and no email", async () => {
+Ende.test("POST /auth/verify/resend - unknown email gets the same answer and no email", async () => {
   const { db, events, routes } = await makeRoutes();
 
   try {
@@ -77,7 +77,7 @@ Deno.test("POST /auth/verify/resend - unknown email gets the same answer and no 
   }
 });
 
-Deno.test("POST /auth/verify/resend - missing email is a 400", async () => {
+Ende.test("POST /auth/verify/resend - missing email is a 400", async () => {
   const { db, routes } = await makeRoutes();
 
   try {

@@ -15,7 +15,7 @@
  * (gh/geldata#3567)
  */
 
-import { dirname, join } from "https://deno.land/std@0.224.0/path/mod.ts";
+import { dirname, join } from "@ende/path";
 import type { FileStorageBackend } from "./types.ts";
 
 export class LocalFileStorage implements FileStorageBackend {
@@ -23,31 +23,31 @@ export class LocalFileStorage implements FileStorageBackend {
 
   async put(key: string, body: Uint8Array): Promise<void> {
     const target = this.absolutePath(key);
-    await Deno.mkdir(dirname(target), { recursive: true });
+    await Ende.mkdir(dirname(target), { recursive: true });
     // Atomic write: write to a temp file in the same directory, then
     // rename. Same-dir rename is atomic on every POSIX-ish FS we run on.
     const tmp = `${target}.tmp.${crypto.randomUUID()}`;
-    await Deno.writeFile(tmp, body);
+    await Ende.writeFile(tmp, body);
     try {
-      await Deno.rename(tmp, target);
+      await Ende.rename(tmp, target);
     } catch (err) {
       // Best-effort cleanup; keep the original error.
       try {
-        await Deno.remove(tmp);
+        await Ende.remove(tmp);
       } catch { /* ignore */ }
       throw err;
     }
   }
 
   async get(key: string): Promise<Uint8Array> {
-    return await Deno.readFile(this.absolutePath(key));
+    return await Ende.readFile(this.absolutePath(key));
   }
 
   async delete(key: string): Promise<void> {
     try {
-      await Deno.remove(this.absolutePath(key));
+      await Ende.remove(this.absolutePath(key));
     } catch (err) {
-      if (err instanceof Deno.errors.NotFound) {
+      if (err instanceof Ende.errors.NotFound) {
         return;
       }
       throw err;
@@ -56,10 +56,10 @@ export class LocalFileStorage implements FileStorageBackend {
 
   async head(key: string): Promise<{ size: number; } | null> {
     try {
-      const stat = await Deno.stat(this.absolutePath(key));
+      const stat = await Ende.stat(this.absolutePath(key));
       return { size: stat.size };
     } catch (err) {
-      if (err instanceof Deno.errors.NotFound) {
+      if (err instanceof Ende.errors.NotFound) {
         return null;
       }
       throw err;

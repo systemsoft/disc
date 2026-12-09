@@ -1,12 +1,12 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-// deno-lint-ignore-file require-await
+// ende-lint-ignore-file require-await
 /**
  * Tests for Data Migration Runner
  */
 
-import { assertEquals, assertRejects } from "@std/assert";
+import { assertEquals, assertRejects } from "@ende/assert";
 import {
   DataMigration,
   DataMigrationContext,
@@ -69,7 +69,7 @@ function createTestMigration(
 
 // ---- discoverMigrations ----
 
-Deno.test("DataMigrationRunner - discoverMigrations returns empty for non-existent directory", async () => {
+Ende.test("DataMigrationRunner - discoverMigrations returns empty for non-existent directory", async () => {
   const runner = new DataMigrationRunner();
   const result = await runner.discoverMigrations(
     "/tmp/disc-test-nonexistent-dir-" + Date.now()
@@ -77,9 +77,9 @@ Deno.test("DataMigrationRunner - discoverMigrations returns empty for non-existe
   assertEquals(result, []);
 });
 
-Deno.test("DataMigrationRunner - discoverMigrations finds .data.ts files", async () => {
+Ende.test("DataMigrationRunner - discoverMigrations finds .data.ts files", async () => {
   const runner = new DataMigrationRunner();
-  const tmpDir = await Deno.makeTempDir({ prefix: "disc-data-mig-test-" });
+  const tmpDir = await Ende.makeTempDir({ prefix: "disc-data-mig-test-" });
 
   try {
     // Create a valid data migration file
@@ -92,13 +92,13 @@ export default {
   },
 };
 `;
-    await Deno.writeTextFile(
+    await Ende.writeTextFile(
       `${tmpDir}/m20240101T120000_seed_users.data.ts`,
       migrationContent
     );
 
     // Create a non-data-migration file that should be ignored
-    await Deno.writeTextFile(
+    await Ende.writeTextFile(
       `${tmpDir}/m20240101T120000_schema.ts`,
       "export default {};"
     );
@@ -109,25 +109,25 @@ export default {
     assertEquals(result[0].name, "seed_users");
     assertEquals(result[0].timestamp, "20240101T120000");
   } finally {
-    await Deno.remove(tmpDir, { recursive: true });
+    await Ende.remove(tmpDir, { recursive: true });
   }
 });
 
-Deno.test("DataMigrationRunner - discoverMigrations orders by timestamp", async () => {
+Ende.test("DataMigrationRunner - discoverMigrations orders by timestamp", async () => {
   const runner = new DataMigrationRunner();
-  const tmpDir = await Deno.makeTempDir({ prefix: "disc-data-mig-order-" });
+  const tmpDir = await Ende.makeTempDir({ prefix: "disc-data-mig-order-" });
 
   try {
     // Create migrations out of order
-    await Deno.writeTextFile(
+    await Ende.writeTextFile(
       `${tmpDir}/m20240301T120000_third.data.ts`,
       `export default { name: "third", timestamp: "20240301T120000", up: async () => {} };`
     );
-    await Deno.writeTextFile(
+    await Ende.writeTextFile(
       `${tmpDir}/m20240101T120000_first.data.ts`,
       `export default { name: "first", timestamp: "20240101T120000", up: async () => {} };`
     );
-    await Deno.writeTextFile(
+    await Ende.writeTextFile(
       `${tmpDir}/m20240201T120000_second.data.ts`,
       `export default { name: "second", timestamp: "20240201T120000", up: async () => {} };`
     );
@@ -139,25 +139,25 @@ Deno.test("DataMigrationRunner - discoverMigrations orders by timestamp", async 
     assertEquals(result[1].name, "second");
     assertEquals(result[2].name, "third");
   } finally {
-    await Deno.remove(tmpDir, { recursive: true });
+    await Ende.remove(tmpDir, { recursive: true });
   }
 });
 
-Deno.test("DataMigrationRunner - discoverMigrations ignores non-.data.ts files", async () => {
+Ende.test("DataMigrationRunner - discoverMigrations ignores non-.data.ts files", async () => {
   const runner = new DataMigrationRunner();
-  const tmpDir = await Deno.makeTempDir({ prefix: "disc-data-mig-ignore-" });
+  const tmpDir = await Ende.makeTempDir({ prefix: "disc-data-mig-ignore-" });
 
   try {
     // Only .data.ts files should be picked up
-    await Deno.writeTextFile(
+    await Ende.writeTextFile(
       `${tmpDir}/m20240101T120000_schema.ts`,
       "export default {};"
     );
-    await Deno.writeTextFile(
+    await Ende.writeTextFile(
       `${tmpDir}/m20240101T120000_notes.md`,
       "# Notes"
     );
-    await Deno.writeTextFile(
+    await Ende.writeTextFile(
       `${tmpDir}/m20240101T120000_config.json`,
       "{}"
     );
@@ -165,13 +165,13 @@ Deno.test("DataMigrationRunner - discoverMigrations ignores non-.data.ts files",
     const result = await runner.discoverMigrations(tmpDir);
     assertEquals(result.length, 0);
   } finally {
-    await Deno.remove(tmpDir, { recursive: true });
+    await Ende.remove(tmpDir, { recursive: true });
   }
 });
 
 // ---- runMigration ----
 
-Deno.test("DataMigrationRunner - runMigration creates context and calls up()", async () => {
+Ende.test("DataMigrationRunner - runMigration creates context and calls up()", async () => {
   const runner = new DataMigrationRunner();
   const { pool } = createMockPool();
   let upCalled = false;
@@ -193,7 +193,7 @@ Deno.test("DataMigrationRunner - runMigration creates context and calls up()", a
   assertEquals(typeof contextReceived!.edgeql, "function");
 });
 
-Deno.test("DataMigrationRunner - runMigration wraps in transaction", async () => {
+Ende.test("DataMigrationRunner - runMigration wraps in transaction", async () => {
   const runner = new DataMigrationRunner();
   const { pool, calls } = createMockPool();
   let sqlCalled = false;
@@ -215,7 +215,7 @@ Deno.test("DataMigrationRunner - runMigration wraps in transaction", async () =>
   assertEquals(txQueries[0].args[0], "SELECT 1");
 });
 
-Deno.test("DataMigrationRunner - runMigration throws on failure", async () => {
+Ende.test("DataMigrationRunner - runMigration throws on failure", async () => {
   const runner = new DataMigrationRunner();
   const { pool } = createMockPool();
 
@@ -234,7 +234,7 @@ Deno.test("DataMigrationRunner - runMigration throws on failure", async () => {
 
 // ---- rollbackMigration ----
 
-Deno.test("DataMigrationRunner - rollbackMigration calls down() when available", async () => {
+Ende.test("DataMigrationRunner - rollbackMigration calls down() when available", async () => {
   const runner = new DataMigrationRunner();
   const { pool } = createMockPool();
   let downCalled = false;
@@ -249,7 +249,7 @@ Deno.test("DataMigrationRunner - rollbackMigration calls down() when available",
   assertEquals(downCalled, true);
 });
 
-Deno.test("DataMigrationRunner - rollbackMigration throws when down() not defined", async () => {
+Ende.test("DataMigrationRunner - rollbackMigration throws when down() not defined", async () => {
   const runner = new DataMigrationRunner();
   const { pool } = createMockPool();
 
@@ -266,7 +266,7 @@ Deno.test("DataMigrationRunner - rollbackMigration throws when down() not define
 
 // ---- DataMigrationContext ----
 
-Deno.test("DataMigrationContext - sql() delegates to pool via transaction", async () => {
+Ende.test("DataMigrationContext - sql() delegates to pool via transaction", async () => {
   const runner = new DataMigrationRunner();
   const { pool, calls } = createMockPool();
   let sqlResult: unknown[] = [];
@@ -288,7 +288,7 @@ Deno.test("DataMigrationContext - sql() delegates to pool via transaction", asyn
   assertEquals(sqlResult.length, 1);
 });
 
-Deno.test("DataMigrationContext - log() outputs message", async () => {
+Ende.test("DataMigrationContext - log() outputs message", async () => {
   const runner = new DataMigrationRunner();
   const { pool } = createMockPool();
   let logCalled = false;
@@ -307,7 +307,7 @@ Deno.test("DataMigrationContext - log() outputs message", async () => {
 
 // ---- findMatchingDataMigration ----
 
-Deno.test("DataMigrationRunner - findMatchingDataMigration matches by timestamp", () => {
+Ende.test("DataMigrationRunner - findMatchingDataMigration matches by timestamp", () => {
   const runner = new DataMigrationRunner();
 
   const migrations: DataMigration[] = [

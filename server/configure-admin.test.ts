@@ -18,7 +18,7 @@
  * PostgreSQL, over HTTP and the binary protocol.
  */
 
-import { assert, assertEquals, assertRejects, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertRejects, assertStringIncludes } from "@ende/assert";
 import { createTestSchema } from "../compiler/context.ts";
 import { DisabledCapabilityError } from "../lib/errors.ts";
 import { EdgeQLProtocolHandler } from "./edgeql-protocol.ts";
@@ -64,10 +64,10 @@ function withTestServer(
     },
     protocolHandler: handler
   });
-  const listener = Deno.serve(
+  const listener = Ende.serve(
     { hostname: "127.0.0.1", onListen() {}, port: 0 },
-    (request: Request, info: Deno.ServeHandlerInfo) =>
-      // deno-lint-ignore no-explicit-any
+    (request: Request, info: Ende.ServeHandlerInfo) =>
+      // ende-lint-ignore no-explicit-any
       (server as any).handleRequest(request, info)
   );
   return { cleanup: () => listener.shutdown(), port: listener.addr.port };
@@ -112,7 +112,7 @@ const PERSISTENT = [
 
 /*** /query ------------------------------------------- ***/
 
-Deno.test("configure admin: an anonymous caller may not configure the system, database or instance", async () => {
+Ende.test("configure admin: an anonymous caller may not configure the system, database or instance", async () => {
   const { cleanup, port } = withTestServer(dryRunHandler());
   try {
     for (const text of PERSISTENT) {
@@ -123,7 +123,7 @@ Deno.test("configure admin: an anonymous caller may not configure the system, da
   }
 });
 
-Deno.test("configure admin: a user without the admin or superuser role may not either", async () => {
+Ende.test("configure admin: a user without the admin or superuser role may not either", async () => {
   const { cleanup, port } = withTestServer(dryRunHandler());
   try {
     for (const token of ["user-token", "editor-token"]) {
@@ -134,7 +134,7 @@ Deno.test("configure admin: a user without the admin or superuser role may not e
   }
 });
 
-Deno.test("configure admin: the service token, an admin and a superuser may", async () => {
+Ende.test("configure admin: the service token, an admin and a superuser may", async () => {
   const { cleanup, port } = withTestServer(dryRunHandler());
   try {
     for (const token of [SERVICE_TOKEN, "admin-token", "super-token"]) {
@@ -147,7 +147,7 @@ Deno.test("configure admin: the service token, an admin and a superuser may", as
   }
 });
 
-Deno.test("configure admin: a query an admin compiled (a cache hit) is still refused to anyone else", async () => {
+Ende.test("configure admin: a query an admin compiled (a cache hit) is still refused to anyone else", async () => {
   const { cleanup, port } = withTestServer(dryRunHandler());
   try {
     const text = "configure system set effective_io_concurrency := 4";
@@ -159,7 +159,7 @@ Deno.test("configure admin: a query an admin compiled (a cache hit) is still ref
   }
 });
 
-Deno.test("configure admin: configure session stays open to everyone, for session-level keys", async () => {
+Ende.test("configure admin: configure session stays open to everyone, for session-level keys", async () => {
   const { cleanup, port } = withTestServer(dryRunHandler());
   try {
     const reply = await query(port, "configure session set query_execution_timeout := '30s'");
@@ -175,7 +175,7 @@ Deno.test("configure admin: configure session stays open to everyone, for sessio
   }
 });
 
-Deno.test("configure admin: an unknown or dangerous key is a ConfigurationError, even for the service", async () => {
+Ende.test("configure admin: an unknown or dangerous key is a ConfigurationError, even for the service", async () => {
   const { cleanup, port } = withTestServer(dryRunHandler());
   try {
     for (
@@ -199,7 +199,7 @@ Deno.test("configure admin: an unknown or dangerous key is a ConfigurationError,
 
 /*** WebSocket ----------------------------------------- ***/
 
-Deno.test("configure admin: a WebSocket query may not configure the system (the socket is never an admin)", async () => {
+Ende.test("configure admin: a WebSocket query may not configure the system (the socket is never an admin)", async () => {
   const { cleanup, port } = withTestServer(dryRunHandler());
   const socket = new WebSocket(`ws://127.0.0.1:${port}/`);
   try {
@@ -226,7 +226,7 @@ Deno.test("configure admin: a WebSocket query may not configure the system (the 
 
 /*** Binary executor ----------------------------------- ***/
 
-Deno.test("configure admin: the binary executor refuses persistent configure unless the connection is an admin", async () => {
+Ende.test("configure admin: the binary executor refuses persistent configure unless the connection is an admin", async () => {
   const handler = new EdgeQLProtocolHandler({ schema: createTestSchema() });
   for (const text of PERSISTENT) {
     await assertRejects(() => handler.executeBinaryQuery(text, {}), DisabledCapabilityError, "cannot execute configuration commands");
@@ -261,7 +261,7 @@ function recordingConfigHandler(): { handler: ProtocolHandler; writes: string[];
   };
 }
 
-Deno.test("configure admin: POST /config is refused to anyone but an administrator", async () => {
+Ende.test("configure admin: POST /config is refused to anyone but an administrator", async () => {
   const { handler, writes } = recordingConfigHandler();
   const { cleanup, port } = withTestServer(handler);
   try {
@@ -286,7 +286,7 @@ Deno.test("configure admin: POST /config is refused to anyone but an administrat
   }
 });
 
-Deno.test("configure admin: with requireAuth on, the service token reaches POST /config", async () => {
+Ende.test("configure admin: with requireAuth on, the service token reaches POST /config", async () => {
   const { handler, writes } = recordingConfigHandler();
   const { cleanup, port } = withTestServer(handler, { requireAuth: true });
   try {

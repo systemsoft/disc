@@ -5,10 +5,10 @@
  * Tests for the built-in functions registry
  */
 
-import { assertEquals, assertExists } from "@std/assert";
+import { assertEquals, assertExists } from "@ende/assert";
 import { getBuiltinFunctions } from "./builtin-functions.ts";
 
-Deno.test("getBuiltinFunctions returns a Map with at least 32 entries", () => {
+Ende.test("getBuiltinFunctions returns a Map with at least 32 entries", () => {
   const fns = getBuiltinFunctions();
   assertEquals(fns instanceof Map, true);
   assertEquals(
@@ -18,7 +18,7 @@ Deno.test("getBuiltinFunctions returns a Map with at least 32 entries", () => {
   );
 });
 
-Deno.test("every entry has a valid FunctionDef shape", () => {
+Ende.test("every entry has a valid FunctionDef shape", () => {
   const fns = getBuiltinFunctions();
 
   for (const [key, def] of fns) {
@@ -55,7 +55,7 @@ Deno.test("every entry has a valid FunctionDef shape", () => {
   }
 });
 
-Deno.test("count maps to SQL COUNT with return type int64", () => {
+Ende.test("count maps to SQL COUNT with return type int64", () => {
   const fns = getBuiltinFunctions();
   const count = fns.get("count");
   assertExists(count);
@@ -64,7 +64,7 @@ Deno.test("count maps to SQL COUNT with return type int64", () => {
   assertEquals(count.args.length, 1);
 });
 
-Deno.test("len maps to SQL LENGTH with return type int64", () => {
+Ende.test("len maps to SQL LENGTH with return type int64", () => {
   const fns = getBuiltinFunctions();
   const len = fns.get("len");
   assertExists(len);
@@ -72,7 +72,7 @@ Deno.test("len maps to SQL LENGTH with return type int64", () => {
   assertEquals(len.returnType, "int64");
 });
 
-Deno.test("datetime_current maps to SQL CLOCK_TIMESTAMP with return type datetime", () => {
+Ende.test("datetime_current maps to SQL CLOCK_TIMESTAMP with return type datetime", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("datetime_current");
   assertExists(fn);
@@ -81,7 +81,7 @@ Deno.test("datetime_current maps to SQL CLOCK_TIMESTAMP with return type datetim
   assertEquals(fn.args.length, 0);
 });
 
-Deno.test("datetime_of_statement maps to SQL STATEMENT_TIMESTAMP with return type datetime", () => {
+Ende.test("datetime_of_statement maps to SQL STATEMENT_TIMESTAMP with return type datetime", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("datetime_of_statement");
   assertExists(fn);
@@ -90,7 +90,7 @@ Deno.test("datetime_of_statement maps to SQL STATEMENT_TIMESTAMP with return typ
   assertEquals(fn.args.length, 0);
 });
 
-Deno.test("str_lower maps to SQL LOWER with return type str", () => {
+Ende.test("str_lower maps to SQL LOWER with return type str", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("str_lower");
   assertExists(fn);
@@ -98,7 +98,7 @@ Deno.test("str_lower maps to SQL LOWER with return type str", () => {
   assertEquals(fn.returnType, "str");
 });
 
-Deno.test("str_upper maps to SQL UPPER with return type str", () => {
+Ende.test("str_upper maps to SQL UPPER with return type str", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("str_upper");
   assertExists(fn);
@@ -106,7 +106,7 @@ Deno.test("str_upper maps to SQL UPPER with return type str", () => {
   assertEquals(fn.returnType, "str");
 });
 
-Deno.test("min maps to SQL MIN with return type int64", () => {
+Ende.test("min maps to SQL MIN with return type int64", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("min");
   assertExists(fn);
@@ -114,7 +114,7 @@ Deno.test("min maps to SQL MIN with return type int64", () => {
   assertEquals(fn.returnType, "int64");
 });
 
-Deno.test("max maps to SQL MAX with return type int64", () => {
+Ende.test("max maps to SQL MAX with return type int64", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("max");
   assertExists(fn);
@@ -122,7 +122,7 @@ Deno.test("max maps to SQL MAX with return type int64", () => {
   assertEquals(fn.returnType, "int64");
 });
 
-Deno.test("sum maps to SQL SUM with return type int64", () => {
+Ende.test("sum maps to SQL SUM with return type int64", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("sum");
   assertExists(fn);
@@ -130,7 +130,7 @@ Deno.test("sum maps to SQL SUM with return type int64", () => {
   assertEquals(fn.returnType, "int64");
 });
 
-Deno.test("array_agg maps to SQL ARRAY_AGG with return type array", () => {
+Ende.test("array_agg maps to SQL ARRAY_AGG with return type array", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("array_agg");
   assertExists(fn);
@@ -138,7 +138,7 @@ Deno.test("array_agg maps to SQL ARRAY_AGG with return type array", () => {
   assertEquals(fn.returnType, "array");
 });
 
-Deno.test("assert_exists is a pass-through with no sqlName", () => {
+Ende.test("assert_exists is a pass-through with no sqlName", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("assert_exists");
   assertExists(fn);
@@ -147,7 +147,7 @@ Deno.test("assert_exists is a pass-through with no sqlName", () => {
   assertEquals(fn.args.length, 1);
 });
 
-Deno.test("assert_single is a pass-through with no sqlName", () => {
+Ende.test("assert_single is a pass-through with no sqlName", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("assert_single");
   assertExists(fn);
@@ -157,7 +157,7 @@ Deno.test("assert_single is a pass-through with no sqlName", () => {
 });
 
 // Aggregate functions - new
-Deno.test("avg maps to SQL AVG with return type float64", () => {
+Ende.test("avg maps to SQL AVG with return type float64", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("avg");
   assertExists(fn);
@@ -166,7 +166,7 @@ Deno.test("avg maps to SQL AVG with return type float64", () => {
   assertEquals(fn.args.length, 1);
 });
 
-Deno.test("stddev maps to SQL STDDEV with return type float64", () => {
+Ende.test("stddev maps to SQL STDDEV with return type float64", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("stddev");
   assertExists(fn);
@@ -174,7 +174,7 @@ Deno.test("stddev maps to SQL STDDEV with return type float64", () => {
   assertEquals(fn.returnType, "float64");
 });
 
-Deno.test("stddev_pop maps to SQL STDDEV_POP with return type float64", () => {
+Ende.test("stddev_pop maps to SQL STDDEV_POP with return type float64", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("stddev_pop");
   assertExists(fn);
@@ -182,7 +182,7 @@ Deno.test("stddev_pop maps to SQL STDDEV_POP with return type float64", () => {
   assertEquals(fn.returnType, "float64");
 });
 
-Deno.test("stddev_samp maps to SQL STDDEV_SAMP with return type float64", () => {
+Ende.test("stddev_samp maps to SQL STDDEV_SAMP with return type float64", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("stddev_samp");
   assertExists(fn);
@@ -191,7 +191,7 @@ Deno.test("stddev_samp maps to SQL STDDEV_SAMP with return type float64", () => 
 });
 
 // Math functions
-Deno.test("math_abs maps to SQL ABS with return type anyreal", () => {
+Ende.test("math_abs maps to SQL ABS with return type anyreal", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("math_abs");
   assertExists(fn);
@@ -200,7 +200,7 @@ Deno.test("math_abs maps to SQL ABS with return type anyreal", () => {
   assertEquals(fn.args.length, 1);
 });
 
-Deno.test("math_ceil maps to SQL CEIL with return type float64", () => {
+Ende.test("math_ceil maps to SQL CEIL with return type float64", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("math_ceil");
   assertExists(fn);
@@ -208,7 +208,7 @@ Deno.test("math_ceil maps to SQL CEIL with return type float64", () => {
   assertEquals(fn.returnType, "float64");
 });
 
-Deno.test("math_floor maps to SQL FLOOR with return type float64", () => {
+Ende.test("math_floor maps to SQL FLOOR with return type float64", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("math_floor");
   assertExists(fn);
@@ -216,7 +216,7 @@ Deno.test("math_floor maps to SQL FLOOR with return type float64", () => {
   assertEquals(fn.returnType, "float64");
 });
 
-Deno.test("round maps to SQL ROUND with return type float64", () => {
+Ende.test("round maps to SQL ROUND with return type float64", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("round");
   assertExists(fn);
@@ -225,7 +225,7 @@ Deno.test("round maps to SQL ROUND with return type float64", () => {
 });
 
 // String functions - new
-Deno.test("str_trim maps to SQL TRIM with return type str", () => {
+Ende.test("str_trim maps to SQL TRIM with return type str", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("str_trim");
   assertExists(fn);
@@ -234,7 +234,7 @@ Deno.test("str_trim maps to SQL TRIM with return type str", () => {
   assertEquals(fn.args.length, 1);
 });
 
-Deno.test("str_ltrim maps to SQL LTRIM with return type str", () => {
+Ende.test("str_ltrim maps to SQL LTRIM with return type str", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("str_ltrim");
   assertExists(fn);
@@ -242,7 +242,7 @@ Deno.test("str_ltrim maps to SQL LTRIM with return type str", () => {
   assertEquals(fn.returnType, "str");
 });
 
-Deno.test("str_rtrim maps to SQL RTRIM with return type str", () => {
+Ende.test("str_rtrim maps to SQL RTRIM with return type str", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("str_rtrim");
   assertExists(fn);
@@ -250,7 +250,7 @@ Deno.test("str_rtrim maps to SQL RTRIM with return type str", () => {
   assertEquals(fn.returnType, "str");
 });
 
-Deno.test("str_repeat maps to SQL REPEAT with return type str", () => {
+Ende.test("str_repeat maps to SQL REPEAT with return type str", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("str_repeat");
   assertExists(fn);
@@ -259,7 +259,7 @@ Deno.test("str_repeat maps to SQL REPEAT with return type str", () => {
   assertEquals(fn.args.length, 2);
 });
 
-Deno.test("str_replace maps to SQL REPLACE with return type str", () => {
+Ende.test("str_replace maps to SQL REPLACE with return type str", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("str_replace");
   assertExists(fn);
@@ -269,7 +269,7 @@ Deno.test("str_replace maps to SQL REPLACE with return type str", () => {
 });
 
 // String search functions
-Deno.test("contains has 2 args and returns bool with no sqlName", () => {
+Ende.test("contains has 2 args and returns bool with no sqlName", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("contains");
   assertExists(fn);
@@ -278,7 +278,7 @@ Deno.test("contains has 2 args and returns bool with no sqlName", () => {
   assertEquals(fn.args.length, 2);
 });
 
-Deno.test("find has 2 args and returns int64 with no sqlName", () => {
+Ende.test("find has 2 args and returns int64 with no sqlName", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("find");
   assertExists(fn);
@@ -287,7 +287,7 @@ Deno.test("find has 2 args and returns int64 with no sqlName", () => {
   assertEquals(fn.args.length, 2);
 });
 
-Deno.test("str_pad_start maps to SQL LPAD with return type str", () => {
+Ende.test("str_pad_start maps to SQL LPAD with return type str", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("str_pad_start");
   assertExists(fn);
@@ -296,7 +296,7 @@ Deno.test("str_pad_start maps to SQL LPAD with return type str", () => {
   assertEquals(fn.args.length, 3);
 });
 
-Deno.test("str_pad_end maps to SQL RPAD with return type str", () => {
+Ende.test("str_pad_end maps to SQL RPAD with return type str", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("str_pad_end");
   assertExists(fn);
@@ -306,7 +306,7 @@ Deno.test("str_pad_end maps to SQL RPAD with return type str", () => {
 });
 
 // Type casting functions
-Deno.test("to_str has a value and an optional format and returns str with no sqlName", () => {
+Ende.test("to_str has a value and an optional format and returns str with no sqlName", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("to_str");
   assertExists(fn);
@@ -315,7 +315,7 @@ Deno.test("to_str has a value and an optional format and returns str with no sql
   assertEquals(fn.args.map(arg => [arg.name, arg.required]), [["val", true], ["fmt", false]]);
 });
 
-Deno.test("to_int64 has a value and an optional format and returns int64 with no sqlName", () => {
+Ende.test("to_int64 has a value and an optional format and returns int64 with no sqlName", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("to_int64");
   assertExists(fn);
@@ -324,7 +324,7 @@ Deno.test("to_int64 has a value and an optional format and returns int64 with no
   assertEquals(fn.args.map(arg => [arg.name, arg.required]), [["val", true], ["fmt", false]]);
 });
 
-Deno.test("to_float64 has a value and an optional format and returns float64 with no sqlName", () => {
+Ende.test("to_float64 has a value and an optional format and returns float64 with no sqlName", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("to_float64");
   assertExists(fn);
@@ -334,7 +334,7 @@ Deno.test("to_float64 has a value and an optional format and returns float64 wit
 });
 
 // Window functions
-Deno.test("row_number maps to SQL ROW_NUMBER with return type int64", () => {
+Ende.test("row_number maps to SQL ROW_NUMBER with return type int64", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("row_number");
   assertExists(fn);
@@ -343,7 +343,7 @@ Deno.test("row_number maps to SQL ROW_NUMBER with return type int64", () => {
   assertEquals(fn.args.length, 0);
 });
 
-Deno.test("rank maps to SQL RANK with return type int64", () => {
+Ende.test("rank maps to SQL RANK with return type int64", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("rank");
   assertExists(fn);
@@ -352,7 +352,7 @@ Deno.test("rank maps to SQL RANK with return type int64", () => {
   assertEquals(fn.args.length, 0);
 });
 
-Deno.test("dense_rank maps to SQL DENSE_RANK with return type int64", () => {
+Ende.test("dense_rank maps to SQL DENSE_RANK with return type int64", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("dense_rank");
   assertExists(fn);
@@ -361,7 +361,7 @@ Deno.test("dense_rank maps to SQL DENSE_RANK with return type int64", () => {
   assertEquals(fn.args.length, 0);
 });
 
-Deno.test("ntile maps to SQL NTILE with return type int64", () => {
+Ende.test("ntile maps to SQL NTILE with return type int64", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("ntile");
   assertExists(fn);
@@ -370,7 +370,7 @@ Deno.test("ntile maps to SQL NTILE with return type int64", () => {
   assertEquals(fn.args.length, 1);
 });
 
-Deno.test("lag maps to SQL LAG with return type any", () => {
+Ende.test("lag maps to SQL LAG with return type any", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("lag");
   assertExists(fn);
@@ -379,7 +379,7 @@ Deno.test("lag maps to SQL LAG with return type any", () => {
   assertEquals(fn.args.length, 3);
 });
 
-Deno.test("lead maps to SQL LEAD with return type any", () => {
+Ende.test("lead maps to SQL LEAD with return type any", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("lead");
   assertExists(fn);
@@ -388,7 +388,7 @@ Deno.test("lead maps to SQL LEAD with return type any", () => {
   assertEquals(fn.args.length, 3);
 });
 
-Deno.test("first_value maps to SQL FIRST_VALUE with return type any", () => {
+Ende.test("first_value maps to SQL FIRST_VALUE with return type any", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("first_value");
   assertExists(fn);
@@ -397,7 +397,7 @@ Deno.test("first_value maps to SQL FIRST_VALUE with return type any", () => {
   assertEquals(fn.args.length, 1);
 });
 
-Deno.test("last_value maps to SQL LAST_VALUE with return type any", () => {
+Ende.test("last_value maps to SQL LAST_VALUE with return type any", () => {
   const fns = getBuiltinFunctions();
   const fn = fns.get("last_value");
   assertExists(fn);
@@ -406,7 +406,7 @@ Deno.test("last_value maps to SQL LAST_VALUE with return type any", () => {
   assertEquals(fn.args.length, 1);
 });
 
-Deno.test("each call returns a fresh Map instance", () => {
+Ende.test("each call returns a fresh Map instance", () => {
   const fns1 = getBuiltinFunctions();
   const fns2 = getBuiltinFunctions();
   assertEquals(fns1 !== fns2, true, "should return distinct Map instances");
@@ -419,7 +419,7 @@ Deno.test("each call returns a fresh Map instance", () => {
 
 // Window function classification tests
 
-Deno.test("window-only functions have windowOnly: true", () => {
+Ende.test("window-only functions have windowOnly: true", () => {
   const fns = getBuiltinFunctions();
   const windowOnlyNames = [
     "row_number",
@@ -443,7 +443,7 @@ Deno.test("window-only functions have windowOnly: true", () => {
   }
 });
 
-Deno.test("aggregate functions have windowCompatible: true", () => {
+Ende.test("aggregate functions have windowCompatible: true", () => {
   const fns = getBuiltinFunctions();
   const windowCompatibleNames = [
     "count",
@@ -468,7 +468,7 @@ Deno.test("aggregate functions have windowCompatible: true", () => {
   }
 });
 
-Deno.test("scalar functions have neither windowOnly nor windowCompatible", () => {
+Ende.test("scalar functions have neither windowOnly nor windowCompatible", () => {
   const fns = getBuiltinFunctions();
   const scalarNames = [
     "len",

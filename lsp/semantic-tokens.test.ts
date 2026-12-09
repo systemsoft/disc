@@ -5,7 +5,7 @@
  * Semantic-tokens provider tests (LSP Phase 8c)
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import {
   provideSemanticTokens,
   SEMANTIC_TOKEN_LEGEND,
@@ -16,7 +16,7 @@ function tokenTypeIdx(name: typeof SEMANTIC_TOKEN_TYPES[number]): number {
   return SEMANTIC_TOKEN_TYPES.indexOf(name);
 }
 
-Deno.test("SEMANTIC_TOKEN_LEGEND - declares the expected token type ordering", () => {
+Ende.test("SEMANTIC_TOKEN_LEGEND - declares the expected token type ordering", () => {
   // Ordering matters: token data references types by index, so a
   // change here is a wire-protocol change.
   assertEquals(SEMANTIC_TOKEN_LEGEND.tokenTypes, [
@@ -30,43 +30,43 @@ Deno.test("SEMANTIC_TOKEN_LEGEND - declares the expected token type ordering", (
   ]);
 });
 
-Deno.test("provideSemanticTokens - empty document returns empty data", () => {
+Ende.test("provideSemanticTokens - empty document returns empty data", () => {
   const out = provideSemanticTokens("");
   assertEquals(out.data, []);
 });
 
-Deno.test("provideSemanticTokens - keyword maps to `keyword`", () => {
+Ende.test("provideSemanticTokens - keyword maps to `keyword`", () => {
   const out = provideSemanticTokens("module");
   // Single token: deltaLine=0, deltaStart=0, length=6, type=keyword, mod=0
   assertEquals(out.data, [0, 0, 6, tokenTypeIdx("keyword"), 0]);
 });
 
-Deno.test("provideSemanticTokens - PascalCase ident maps to `type`", () => {
+Ende.test("provideSemanticTokens - PascalCase ident maps to `type`", () => {
   const out = provideSemanticTokens("User");
   assertEquals(out.data, [0, 0, 4, tokenTypeIdx("type"), 0]);
 });
 
-Deno.test("provideSemanticTokens - lowerCase ident maps to `property`", () => {
+Ende.test("provideSemanticTokens - lowerCase ident maps to `property`", () => {
   const out = provideSemanticTokens("name");
   assertEquals(out.data, [0, 0, 4, tokenTypeIdx("property"), 0]);
 });
 
-Deno.test("provideSemanticTokens - string literal maps to `string`", () => {
+Ende.test("provideSemanticTokens - string literal maps to `string`", () => {
   const out = provideSemanticTokens(`"hello"`);
   assertEquals(out.data, [0, 0, 7, tokenTypeIdx("string"), 0]);
 });
 
-Deno.test("provideSemanticTokens - integer literal maps to `number`", () => {
+Ende.test("provideSemanticTokens - integer literal maps to `number`", () => {
   const out = provideSemanticTokens("42");
   assertEquals(out.data, [0, 0, 2, tokenTypeIdx("number"), 0]);
 });
 
-Deno.test("provideSemanticTokens - float literal maps to `number`", () => {
+Ende.test("provideSemanticTokens - float literal maps to `number`", () => {
   const out = provideSemanticTokens("3.14");
   assertEquals(out.data, [0, 0, 4, tokenTypeIdx("number"), 0]);
 });
 
-Deno.test("provideSemanticTokens - multiple tokens on same line use column deltas", () => {
+Ende.test("provideSemanticTokens - multiple tokens on same line use column deltas", () => {
   const out = provideSemanticTokens("type User");
   assertEquals(out.data, [
     // type at (0, 0, 4) — keyword
@@ -84,7 +84,7 @@ Deno.test("provideSemanticTokens - multiple tokens on same line use column delta
   ]);
 });
 
-Deno.test("provideSemanticTokens - tokens on different lines use line deltas", () => {
+Ende.test("provideSemanticTokens - tokens on different lines use line deltas", () => {
   const out = provideSemanticTokens("module\ntype");
   assertEquals(out.data, [
     // module at line 0
@@ -102,7 +102,7 @@ Deno.test("provideSemanticTokens - tokens on different lines use line deltas", (
   ]);
 });
 
-Deno.test("provideSemanticTokens - punctuation/braces are not emitted as tokens", () => {
+Ende.test("provideSemanticTokens - punctuation/braces are not emitted as tokens", () => {
   // Braces aren't useful semantic-token highlights; the editor's
   // tree-sitter / TextMate grammar handles punctuation already.
   const out = provideSemanticTokens("type User { }");
@@ -110,7 +110,7 @@ Deno.test("provideSemanticTokens - punctuation/braces are not emitted as tokens"
   assertEquals(out.data.length, 2 * 5);
 });
 
-Deno.test("provideSemanticTokens - full SDL block produces valid token stream", () => {
+Ende.test("provideSemanticTokens - full SDL block produces valid token stream", () => {
   const text = `module default {
   type User {
     required name: str;
@@ -129,7 +129,7 @@ Deno.test("provideSemanticTokens - full SDL block produces valid token stream", 
   assertEquals(out.data.slice(0, 5), [0, 0, 6, tokenTypeIdx("keyword"), 0]);
 });
 
-Deno.test("provideSemanticTokens - emits monotonically non-negative deltas", () => {
+Ende.test("provideSemanticTokens - emits monotonically non-negative deltas", () => {
   const text = `module default {
   type User { name: str; };
 }`;

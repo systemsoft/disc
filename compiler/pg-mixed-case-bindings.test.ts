@@ -15,7 +15,7 @@
  * Requires PostgreSQL: set DISC_PG_TEST_URL or DISC_PG_AUTO=1.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import type { ConnectionPool } from "../lib/connection-pool.ts";
 import { unwrapExactNumbers } from "../lib/exact-json.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
@@ -81,7 +81,7 @@ async function withHandler(fn: (run: Run) => Promise<void>): Promise<void> {
   }
 }
 
-Deno.test({
+Ende.test({
   name: "PG mixed-case with bindings, for variables and named selects",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -108,7 +108,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG mixed-case mutation bindings: insert, update and delete results, and a for over a capitalised variable",
   ignore: !canRunPgTests(),
   fn: async () => {

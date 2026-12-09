@@ -112,11 +112,11 @@ export class AuthExtensionAdapter extends BaseExtension {
    * Bind `request` to the connection it arrived on, then run `handler`.
    * Without the binding the auth rate limiter can't see the caller's
    * address and every caller shares one "anonymous" bucket. `info` is
-   * absent only when a handler is invoked outside `Deno.serve`.
+   * absent only when a handler is invoked outside `Ende.serve`.
    */
   private dispatch(
     request: Request,
-    info: Deno.ServeHandlerInfo | undefined,
+    info: Ende.ServeHandlerInfo | undefined,
     handler: RequestHandler
   ): Response | Promise<Response> {
     if (info) {

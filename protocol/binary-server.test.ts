@@ -5,7 +5,7 @@
  * Tests for the binary protocol TCP server (protocol/binary-server.ts).
  */
 
-import { assertEquals, assertNotEquals } from "@std/assert";
+import { assertEquals, assertNotEquals } from "@ende/assert";
 import { createTestSchema } from "../compiler/context.ts";
 import { BinaryProtocolServer } from "./binary-server.ts";
 import {
@@ -41,7 +41,7 @@ const ZERO_UUID = new Uint8Array(16);
  * Returns { mtype, payload } or null if connection closed.
  */
 async function readMessage(
-  conn: Deno.TcpConn
+  conn: Ende.TcpConn
 ): Promise<{ mtype: number; payload: Uint8Array; } | null> {
   const header = new Uint8Array(5);
   const headerRead = await readExact(conn, header);
@@ -69,7 +69,7 @@ async function readMessage(
  * Read exactly buf.length bytes into buf. Returns false if connection closed.
  */
 async function readExact(
-  conn: Deno.TcpConn,
+  conn: Ende.TcpConn,
   buf: Uint8Array
 ): Promise<boolean> {
   let offset = 0;
@@ -112,7 +112,7 @@ function decode(raw: { mtype: number; payload: Uint8Array; }): ServerMessage {
  * Send a client message over a TCP connection.
  */
 async function sendMessage(
-  conn: Deno.TcpConn,
+  conn: Ende.TcpConn,
   msg: ClientMessage
 ): Promise<void> {
   const bytes = encodeClientMessage(msg);
@@ -195,7 +195,7 @@ function parseMsg(query: string): ClientMessage {
  * Returns all received messages.
  */
 async function performNoAuthHandshake(
-  conn: Deno.TcpConn
+  conn: Ende.TcpConn
 ): Promise<ServerMessage[]> {
   const messages: ServerMessage[] = [];
 
@@ -235,7 +235,7 @@ async function performNoAuthHandshake(
 // Tests
 // ---------------------------------------------------------------------------
 
-Deno.test("binary-server - starts and accepts TCP connection", async () => {
+Ende.test("binary-server - starts and accepts TCP connection", async () => {
   const server = new BinaryProtocolServer({
     port: 0,
     schema: createSchema()
@@ -243,7 +243,7 @@ Deno.test("binary-server - starts and accepts TCP connection", async () => {
   await server.start();
   assertNotEquals(server.port, 0);
 
-  const conn = await Deno.connect({
+  const conn = await Ende.connect({
     hostname: "127.0.0.1",
     port: server.port
   });
@@ -251,14 +251,14 @@ Deno.test("binary-server - starts and accepts TCP connection", async () => {
   await server.stop();
 });
 
-Deno.test("binary-server - no-auth handshake returns correct sequence", async () => {
+Ende.test("binary-server - no-auth handshake returns correct sequence", async () => {
   const server = new BinaryProtocolServer({
     port: 0,
     schema: createSchema()
   });
   await server.start();
 
-  const conn = await Deno.connect({
+  const conn = await Ende.connect({
     hostname: "127.0.0.1",
     port: server.port
   });
@@ -295,7 +295,7 @@ Deno.test("binary-server - no-auth handshake returns correct sequence", async ()
   await server.stop();
 });
 
-Deno.test("binary-server - auth handshake with SCRAM-SHA-256", async () => {
+Ende.test("binary-server - auth handshake with SCRAM-SHA-256", async () => {
   const password = "testpassword";
   const server = new BinaryProtocolServer({
     port: 0,
@@ -304,7 +304,7 @@ Deno.test("binary-server - auth handshake with SCRAM-SHA-256", async () => {
   });
   await server.start();
 
-  const conn = await Deno.connect({
+  const conn = await Ende.connect({
     hostname: "127.0.0.1",
     port: server.port
   });
@@ -392,7 +392,7 @@ Deno.test("binary-server - auth handshake with SCRAM-SHA-256", async () => {
   await server.stop();
 });
 
-Deno.test("binary-server - wrong password during SCRAM auth", async () => {
+Ende.test("binary-server - wrong password during SCRAM auth", async () => {
   const password = "correct-password";
   const server = new BinaryProtocolServer({
     port: 0,
@@ -401,7 +401,7 @@ Deno.test("binary-server - wrong password during SCRAM auth", async () => {
   });
   await server.start();
 
-  const conn = await Deno.connect({
+  const conn = await Ende.connect({
     hostname: "127.0.0.1",
     port: server.port
   });
@@ -459,14 +459,14 @@ Deno.test("binary-server - wrong password during SCRAM auth", async () => {
   await server.stop();
 });
 
-Deno.test("binary-server - Parse message returns CommandDataDescription", async () => {
+Ende.test("binary-server - Parse message returns CommandDataDescription", async () => {
   const server = new BinaryProtocolServer({
     port: 0,
     schema: createSchema()
   });
   await server.start();
 
-  const conn = await Deno.connect({
+  const conn = await Ende.connect({
     hostname: "127.0.0.1",
     port: server.port
   });
@@ -488,14 +488,14 @@ Deno.test("binary-server - Parse message returns CommandDataDescription", async 
   await server.stop();
 });
 
-Deno.test("binary-server - Execute simple query returns Data + CommandComplete + ReadyForCommand", async () => {
+Ende.test("binary-server - Execute simple query returns Data + CommandComplete + ReadyForCommand", async () => {
   const server = new BinaryProtocolServer({
     port: 0,
     schema: createSchema()
   });
   await server.start();
 
-  const conn = await Deno.connect({
+  const conn = await Ende.connect({
     hostname: "127.0.0.1",
     port: server.port
   });
@@ -531,14 +531,14 @@ Deno.test("binary-server - Execute simple query returns Data + CommandComplete +
   await server.stop();
 });
 
-Deno.test("binary-server - Sync message returns ReadyForCommand", async () => {
+Ende.test("binary-server - Sync message returns ReadyForCommand", async () => {
   const server = new BinaryProtocolServer({
     port: 0,
     schema: createSchema()
   });
   await server.start();
 
-  const conn = await Deno.connect({
+  const conn = await Ende.connect({
     hostname: "127.0.0.1",
     port: server.port
   });
@@ -562,14 +562,14 @@ Deno.test("binary-server - Sync message returns ReadyForCommand", async () => {
   await server.stop();
 });
 
-Deno.test("binary-server - Terminate closes connection gracefully", async () => {
+Ende.test("binary-server - Terminate closes connection gracefully", async () => {
   const server = new BinaryProtocolServer({
     port: 0,
     schema: createSchema()
   });
   await server.start();
 
-  const conn = await Deno.connect({
+  const conn = await Ende.connect({
     hostname: "127.0.0.1",
     port: server.port
   });
@@ -589,14 +589,14 @@ Deno.test("binary-server - Terminate closes connection gracefully", async () => 
   await server.stop();
 });
 
-Deno.test("binary-server - Flush is a no-op", async () => {
+Ende.test("binary-server - Flush is a no-op", async () => {
   const server = new BinaryProtocolServer({
     port: 0,
     schema: createSchema()
   });
   await server.start();
 
-  const conn = await Deno.connect({
+  const conn = await Ende.connect({
     hostname: "127.0.0.1",
     port: server.port
   });
@@ -616,14 +616,14 @@ Deno.test("binary-server - Flush is a no-op", async () => {
   await server.stop();
 });
 
-Deno.test("binary-server - multiple sequential queries on same connection", async () => {
+Ende.test("binary-server - multiple sequential queries on same connection", async () => {
   const server = new BinaryProtocolServer({
     port: 0,
     schema: createSchema()
   });
   await server.start();
 
-  const conn = await Deno.connect({
+  const conn = await Ende.connect({
     hostname: "127.0.0.1",
     port: server.port
   });
@@ -657,7 +657,7 @@ Deno.test("binary-server - multiple sequential queries on same connection", asyn
   await server.stop();
 });
 
-Deno.test("binary-server - connectionCount tracks active connections", async () => {
+Ende.test("binary-server - connectionCount tracks active connections", async () => {
   const server = new BinaryProtocolServer({
     port: 0,
     schema: createSchema()
@@ -665,7 +665,7 @@ Deno.test("binary-server - connectionCount tracks active connections", async () 
   await server.start();
   assertEquals(server.connectionCount, 0);
 
-  const conn1 = await Deno.connect({
+  const conn1 = await Ende.connect({
     hostname: "127.0.0.1",
     port: server.port
   });
@@ -675,7 +675,7 @@ Deno.test("binary-server - connectionCount tracks active connections", async () 
   await new Promise(r => setTimeout(r, 20));
   assertEquals(server.connectionCount, 1);
 
-  const conn2 = await Deno.connect({
+  const conn2 = await Ende.connect({
     hostname: "127.0.0.1",
     port: server.port
   });
@@ -694,7 +694,7 @@ Deno.test("binary-server - connectionCount tracks active connections", async () 
   await server.stop();
 });
 
-Deno.test("binary-server - onConnection and onDisconnect callbacks", async () => {
+Ende.test("binary-server - onConnection and onDisconnect callbacks", async () => {
   let connected = 0;
   let disconnected = 0;
 
@@ -710,7 +710,7 @@ Deno.test("binary-server - onConnection and onDisconnect callbacks", async () =>
   });
   await server.start();
 
-  const conn = await Deno.connect({
+  const conn = await Ende.connect({
     hostname: "127.0.0.1",
     port: server.port
   });
@@ -728,14 +728,14 @@ Deno.test("binary-server - onConnection and onDisconnect callbacks", async () =>
   await server.stop();
 });
 
-Deno.test("binary-server - server stop closes all connections", async () => {
+Ende.test("binary-server - server stop closes all connections", async () => {
   const server = new BinaryProtocolServer({
     port: 0,
     schema: createSchema()
   });
   await server.start();
 
-  const conn = await Deno.connect({
+  const conn = await Ende.connect({
     hostname: "127.0.0.1",
     port: server.port
   });
@@ -761,14 +761,14 @@ Deno.test("binary-server - server stop closes all connections", async () => {
 // P0-08: DoS — oversized message allocation must be rejected before allocation
 // ---------------------------------------------------------------------------
 
-Deno.test("binary-server - rejects oversized messages with ErrorResponse (P0-08)", async () => {
+Ende.test("binary-server - rejects oversized messages with ErrorResponse (P0-08)", async () => {
   const server = new BinaryProtocolServer({
     port: 0,
     schema: createSchema()
   });
   await server.start();
 
-  const conn = await Deno.connect({
+  const conn = await Ende.connect({
     hostname: "127.0.0.1",
     port: server.port
   });
@@ -799,7 +799,7 @@ Deno.test("binary-server - rejects oversized messages with ErrorResponse (P0-08)
 // P0-09: Prepared statement cache must be bounded (LRU eviction)
 // ---------------------------------------------------------------------------
 
-Deno.test("binary-server - BinaryConnection stmt cache is bounded (P0-09)", async () => {
+Ende.test("binary-server - BinaryConnection stmt cache is bounded (P0-09)", async () => {
   // We can't easily drive 1000+ queries through the server without a full
   // schema, so exercise the cache directly via the BinaryConnection.
   const { BinaryConnection, MAX_STATEMENT_CACHE_SIZE } = await import(
@@ -814,13 +814,13 @@ Deno.test("binary-server - BinaryConnection stmt cache is bounded (P0-09)", asyn
       return Promise.resolve(0);
     }
   };
-  // deno-lint-ignore no-explicit-any
+  // ende-lint-ignore no-explicit-any
   const bc = new BinaryConnection(fakeConn as any, createSchema());
 
   // Fill past the cap to force eviction
   const cap = MAX_STATEMENT_CACHE_SIZE;
   for (let i = 0; i < cap + 10; i++) {
-    // deno-lint-ignore no-explicit-any
+    // ende-lint-ignore no-explicit-any
     (bc as any).stmtCache.set(`query_${i}`, {
       commandText: `query_${i}`,
       inputDescId: ZERO_UUID,

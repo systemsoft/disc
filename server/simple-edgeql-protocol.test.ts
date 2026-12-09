@@ -7,7 +7,7 @@
  * A backtick-quoted EdgeQL name can hold any character but a backtick.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { createTestSchema } from "../compiler/context.ts";
 import { SimpleEdgeQLProtocolHandler, substituteVariables } from "./simple-edgeql-protocol.ts";
 import type * as Types from "./types.ts";
@@ -28,7 +28,7 @@ async function sqlOf(query: string, variables?: Record<string, unknown>): Promis
   return (response.data as { sql: string; }).sql;
 }
 
-Deno.test("simple protocol: a shape's names are a quoted key and a quoted column", async () => {
+Ende.test("simple protocol: a shape's names are a quoted key and a quoted column", async () => {
   assertEquals(await sqlOf("select User { name }"), `SELECT jsonb_build_object('name', "name") FROM users`);
   assertEquals(
     await sqlOf("select User { `a'b\"c` }"),
@@ -36,7 +36,7 @@ Deno.test("simple protocol: a shape's names are a quoted key and a quoted column
   );
 });
 
-Deno.test("simple protocol: a variable is a string literal with its quotes doubled, whatever it holds", () => {
+Ende.test("simple protocol: a variable is a string literal with its quotes doubled, whatever it holds", () => {
   // Only a number or boolean is written bare; anything else is quoted, and a
   // `$name` inside a value is not substituted again.
   assertEquals(

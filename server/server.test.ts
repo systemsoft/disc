@@ -5,7 +5,7 @@
  * Tests for Disc Server
  */
 
-import { assertEquals, assertInstanceOf, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertInstanceOf, assertStringIncludes } from "@ende/assert";
 import type { ConnectionPool } from "../lib/connection-pool.ts";
 import { EnvMock } from "../tests/test-utils.ts";
 import {
@@ -18,7 +18,7 @@ import { EdgeQLProtocolHandler } from "./protocol.ts";
 import { buildEnvOptions, DiscServer } from "./server.ts";
 import { SimpleEdgeQLProtocolHandler } from "./simple-edgeql-protocol.ts";
 
-Deno.test("Server Config - Default Values", () => {
+Ende.test("Server Config - Default Values", () => {
   const server = new DiscServer();
   const config = server.get_config();
 
@@ -29,7 +29,7 @@ Deno.test("Server Config - Default Values", () => {
   assertEquals(config.maxConnections, 100);
 });
 
-Deno.test("Server Config - Custom Values", () => {
+Ende.test("Server Config - Custom Values", () => {
   const server = new DiscServer({
     host: "0.0.0.0",
     port: 8080,
@@ -45,7 +45,7 @@ Deno.test("Server Config - Custom Values", () => {
   assertEquals(config.maxConnections, 50);
 });
 
-Deno.test("Protocol Handler - Validate EdgeQL Request", () => {
+Ende.test("Protocol Handler - Validate EdgeQL Request", () => {
   const handler = new EdgeQLProtocolHandler();
 
   // Valid request
@@ -68,7 +68,7 @@ Deno.test("Protocol Handler - Validate EdgeQL Request", () => {
   assertStringIncludes(invalidErrors[0].message, "Query is required");
 });
 
-Deno.test("Protocol Handler - Query Too Large", () => {
+Ende.test("Protocol Handler - Query Too Large", () => {
   const handler = new EdgeQLProtocolHandler();
 
   const largeQuery = "select User { name }".repeat(10000); // > 100KB
@@ -82,7 +82,7 @@ Deno.test("Protocol Handler - Query Too Large", () => {
   assertStringIncludes(errors[0].message, "Query too large");
 });
 
-Deno.test("Protocol Handler - Syntax Validation", () => {
+Ende.test("Protocol Handler - Syntax Validation", () => {
   const handler = new EdgeQLProtocolHandler();
 
   // Unbalanced braces
@@ -96,7 +96,7 @@ Deno.test("Protocol Handler - Syntax Validation", () => {
   assertStringIncludes(errors[0].message, "Unbalanced braces");
 });
 
-Deno.test("Session Manager - Create and Retrieve Session", () => {
+Ende.test("Session Manager - Create and Retrieve Session", () => {
   const manager = new SessionManager();
   const session = manager.createSession("test_db");
 
@@ -109,7 +109,7 @@ Deno.test("Session Manager - Create and Retrieve Session", () => {
   assertEquals(retrieved?.database, "test_db");
 });
 
-Deno.test("Session Manager - Update Activity", async () => {
+Ende.test("Session Manager - Update Activity", async () => {
   const manager = new SessionManager();
   const session = manager.createSession("test_db");
   const originalTime = session.lastActivity;
@@ -122,7 +122,7 @@ Deno.test("Session Manager - Update Activity", async () => {
   assertEquals(updated!.lastActivity > originalTime, true);
 });
 
-Deno.test("Session Manager - Close Session", () => {
+Ende.test("Session Manager - Close Session", () => {
   const manager = new SessionManager();
 
   const session = manager.createSession("test_db");
@@ -132,7 +132,7 @@ Deno.test("Session Manager - Close Session", () => {
   assertEquals(manager.getSession(session.sessionId), null);
 });
 
-Deno.test("Connection Manager - Create Connection", () => {
+Ende.test("Connection Manager - Create Connection", () => {
   const manager = new ConnectionManager();
   const connection = manager.createConnection("http", "127.0.0.1");
 
@@ -142,7 +142,7 @@ Deno.test("Connection Manager - Create Connection", () => {
   assertEquals(typeof connection.session.sessionId, "string");
 });
 
-Deno.test("Connection Manager - Get Stats", () => {
+Ende.test("Connection Manager - Get Stats", () => {
   const manager = new ConnectionManager();
 
   manager.createConnection("http", "127.0.0.1");
@@ -157,7 +157,7 @@ Deno.test("Connection Manager - Get Stats", () => {
   assertEquals(stats.websocket, 1);
 });
 
-Deno.test("Transaction Manager - Begin Transaction", () => {
+Ende.test("Transaction Manager - Begin Transaction", () => {
   const manager = new TransactionManager();
 
   const transaction = manager.beginTransaction("session_001", {
@@ -172,7 +172,7 @@ Deno.test("Transaction Manager - Begin Transaction", () => {
   assertEquals(Array.isArray(transaction.statements), true);
 });
 
-Deno.test("Transaction Manager - Commit Transaction", async () => {
+Ende.test("Transaction Manager - Commit Transaction", async () => {
   const manager = new TransactionManager();
   const transaction = manager.beginTransaction("session_001");
   assertEquals(manager.getTransaction(transaction.id) !== null, true);
@@ -181,7 +181,7 @@ Deno.test("Transaction Manager - Commit Transaction", async () => {
   assertEquals(manager.getTransaction(transaction.id), null);
 });
 
-Deno.test("Transaction Manager - Rollback Transaction", async () => {
+Ende.test("Transaction Manager - Rollback Transaction", async () => {
   const manager = new TransactionManager();
   const transaction = manager.beginTransaction("session_001");
   assertEquals(manager.getTransaction(transaction.id) !== null, true);
@@ -190,7 +190,7 @@ Deno.test("Transaction Manager - Rollback Transaction", async () => {
   assertEquals(manager.getTransaction(transaction.id), null);
 });
 
-Deno.test("Protocol Handler - Mock Query Execution", async () => {
+Ende.test("Protocol Handler - Mock Query Execution", async () => {
   const handler = new EdgeQLProtocolHandler();
 
   const request = {
@@ -219,7 +219,7 @@ Deno.test("Protocol Handler - Mock Query Execution", async () => {
   assertEquals(typeof response.extensions?.queryHash, "string");
 });
 
-Deno.test("Protocol Handler - Error Handling", async () => {
+Ende.test("Protocol Handler - Error Handling", async () => {
   const handler = new EdgeQLProtocolHandler();
 
   const request = {
@@ -249,7 +249,7 @@ Deno.test("Protocol Handler - Error Handling", async () => {
 
 // --- Transaction identity (HTTP transaction routes, stage 1) ---
 
-Deno.test("Transaction Manager - ids are unguessable", () => {
+Ende.test("Transaction Manager - ids are unguessable", () => {
   const manager = new TransactionManager();
   const ids = new Set<string>();
 
@@ -265,7 +265,7 @@ Deno.test("Transaction Manager - ids are unguessable", () => {
   assertEquals(ids.size, 200);
 });
 
-Deno.test("Transaction Manager - records the owning user when given one", () => {
+Ende.test("Transaction Manager - records the owning user when given one", () => {
   const manager = new TransactionManager();
 
   const owned = manager.beginTransaction("session_001", { ownerUserId: "user_42" });
@@ -276,7 +276,7 @@ Deno.test("Transaction Manager - records the owning user when given one", () => 
   assertEquals(anonymous.ownerUserId, undefined);
 });
 
-Deno.test("Transaction Manager - ensureBegun resolves without a pool", async () => {
+Ende.test("Transaction Manager - ensureBegun resolves without a pool", async () => {
   const manager = new TransactionManager();
   const transaction = manager.beginTransaction("session_001");
 
@@ -284,7 +284,7 @@ Deno.test("Transaction Manager - ensureBegun resolves without a pool", async () 
   assertEquals(manager.getTransaction(transaction.id) !== null, true);
 });
 
-Deno.test("Transaction Manager - ensureBegun rejects an unknown id", async () => {
+Ende.test("Transaction Manager - ensureBegun rejects an unknown id", async () => {
   const manager = new TransactionManager();
   let threw = false;
 
@@ -301,7 +301,7 @@ Deno.test("Transaction Manager - ensureBegun rejects an unknown id", async () =>
 
 /** The pool the protocol handler built for `databaseUrl` (never connected: `initialize()` is not called). */
 function handlerPool(server: DiscServer): ConnectionPool {
-  // deno-lint-ignore no-explicit-any
+  // ende-lint-ignore no-explicit-any
   const pool = (server as any).protocolHandler.pool as ConnectionPool | undefined;
   if (!pool) {
     throw new Error("the protocol handler has no pool");
@@ -309,23 +309,23 @@ function handlerPool(server: DiscServer): ConnectionPool {
   return pool;
 }
 
-Deno.test("Server Config - S6: the protocol handler's pool is capped by maxConnections", () => {
+Ende.test("Server Config - S6: the protocol handler's pool is capped by maxConnections", () => {
   const server = new DiscServer({ databaseUrl: "postgresql://localhost:5432/never_connected", maxConnections: 7, protocol: "full" });
   assertEquals(handlerPool(server).getMaxConnections(), 7);
 });
 
-Deno.test("Server Config - S6: the default maxConnections (100) reaches the pool", () => {
+Ende.test("Server Config - S6: the default maxConnections (100) reaches the pool", () => {
   const server = new DiscServer({ databaseUrl: "postgresql://localhost:5432/never_connected", protocol: "full" });
   assertEquals(handlerPool(server).getMaxConnections(), 100);
 });
 
-Deno.test("Server Config - S6: a handler built on its own keeps its own default of 10", () => {
+Ende.test("Server Config - S6: a handler built on its own keeps its own default of 10", () => {
   const handler = new FullProtocolHandler({ databaseUrl: "postgresql://localhost:5432/never_connected" });
-  // deno-lint-ignore no-explicit-any
+  // ende-lint-ignore no-explicit-any
   assertEquals(((handler as any).pool as ConnectionPool).getMaxConnections(), 10);
 });
 
-Deno.test("Server Config - the protocol defaults to the full compiler; \"simple\" is an explicit opt-in", () => {
+Ende.test("Server Config - the protocol defaults to the full compiler; \"simple\" is an explicit opt-in", () => {
   // The simple handler enforces no access policies, so an undefined `protocol`
   // must not select it. This matches the env path (`DISC_PROTOCOL` unset → full).
   assertInstanceOf(new DiscServer({}).getProtocolHandler(), FullProtocolHandler);
@@ -334,12 +334,12 @@ Deno.test("Server Config - the protocol defaults to the full compiler; \"simple\
   assertInstanceOf(new DiscServer({ protocol: "simple" }).getProtocolHandler(), SimpleEdgeQLProtocolHandler);
 });
 
-Deno.test("Server Config - maxRequestBodyBytes lands on the server config", () => {
+Ende.test("Server Config - maxRequestBodyBytes lands on the server config", () => {
   assertEquals(new DiscServer({ maxRequestBodyBytes: 123456 }).get_config().maxRequestBodyBytes, 123456);
   assertEquals(new DiscServer({}).get_config().maxRequestBodyBytes, undefined);
 });
 
-Deno.test("Server Config - buildEnvOptions reads DISC_MAX_REQUEST_BODY_BYTES; unset or invalid leaves it undefined", () => {
+Ende.test("Server Config - buildEnvOptions reads DISC_MAX_REQUEST_BODY_BYTES; unset or invalid leaves it undefined", () => {
   const env = new EnvMock();
   try {
     env.clear("DISC_MAX_REQUEST_BODY_BYTES");

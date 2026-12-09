@@ -11,7 +11,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -48,14 +48,14 @@ function field<T extends { name: string; }>(fields: T[], name: string): T {
 
 // --- multi-module fixture --------------------------------------------------
 
-Deno.test("schemaToIR - module grouping and ordering", () => {
+Ende.test("schemaToIR - module grouping and ordering", () => {
   const ir = schemaToIR(createMultiModuleTestSchema());
   assertEquals(ir.version, IR_VERSION);
   assertEquals(ir.modules.map(m => m.name), ["default", "api", "payment"]);
   assertEquals(ir.multiModule, true);
 });
 
-Deno.test("schemaToIR - multiModule is false when no type declares a module", () => {
+Ende.test("schemaToIR - multiModule is false when no type declares a module", () => {
   const schema: Schema = {
     types: new Map<string, TypeDef>([
       ["Thing", { name: "Thing", kind: "object", tableName: "things", properties: new Map(), links: new Map() }]
@@ -65,7 +65,7 @@ Deno.test("schemaToIR - multiModule is false when no type declares a module", ()
   assertEquals(schemaToIR(schema).multiModule, false);
 });
 
-Deno.test("schemaToIR - enums land in their module with members", () => {
+Ende.test("schemaToIR - enums land in their module with members", () => {
   const ir = schemaToIR(createMultiModuleTestSchema());
   assertEquals(mod(ir.modules, "default").enums.map(e => e.name.name), ["MerchantStatus"]);
   assertEquals(mod(ir.modules, "default").enums[0].members, ["active", "suspended", "pending"]);
@@ -74,7 +74,7 @@ Deno.test("schemaToIR - enums land in their module with members", () => {
   assertEquals(payment.enums[0].members, ["pending", "completed", "failed", "refunded"]);
 });
 
-Deno.test("schemaToIR - base fields carry cardinality and flags", () => {
+Ende.test("schemaToIR - base fields carry cardinality and flags", () => {
   const ir = schemaToIR(createMultiModuleTestSchema());
   const merchant = obj(mod(ir.modules, "default"), "Merchant");
 
@@ -96,7 +96,7 @@ Deno.test("schemaToIR - base fields carry cardinality and flags", () => {
   assertEquals(apiKeys.type, { kind: "object", name: { module: "api", name: "ApiKey" } });
 });
 
-Deno.test("schemaToIR - exclusive constraint and required single link", () => {
+Ende.test("schemaToIR - exclusive constraint and required single link", () => {
   const ir = schemaToIR(createMultiModuleTestSchema());
   const apiKey = obj(mod(ir.modules, "api"), "ApiKey");
 
@@ -109,7 +109,7 @@ Deno.test("schemaToIR - exclusive constraint and required single link", () => {
   assertEquals(merchantLink.type, { kind: "object", name: { module: "default", name: "Merchant" } });
 });
 
-Deno.test("schemaToIR - object carries tableName and full constraints", () => {
+Ende.test("schemaToIR - object carries tableName and full constraints", () => {
   const ir = schemaToIR(createMultiModuleTestSchema());
   const merchant = obj(mod(ir.modules, "default"), "Merchant");
   assertEquals(merchant.tableName, "merchants");
@@ -120,13 +120,13 @@ Deno.test("schemaToIR - object carries tableName and full constraints", () => {
   assertEquals(field<Field>(apiKey.fields, "key").constraints, [{ name: "exclusive", args: [] }]);
 });
 
-Deno.test("schemaToIR - decimal scalar preserved", () => {
+Ende.test("schemaToIR - decimal scalar preserved", () => {
   const ir = schemaToIR(createMultiModuleTestSchema());
   const payment = obj(mod(ir.modules, "payment"), "Payment");
   assertEquals(field<Field>(payment.fields, "amount").type, { kind: "scalar", scalar: "decimal" });
 });
 
-Deno.test("schemaToIR - insert shape excludes id, links become uuid FKs", () => {
+Ende.test("schemaToIR - insert shape excludes id, links become uuid FKs", () => {
   const ir = schemaToIR(createMultiModuleTestSchema());
   const apiKey = obj(mod(ir.modules, "api"), "ApiKey");
   const insert = apiKey.shapes.insert;
@@ -144,7 +144,7 @@ Deno.test("schemaToIR - insert shape excludes id, links become uuid FKs", () => 
   assertEquals(merchant.optional, false);
 });
 
-Deno.test("schemaToIR - update shape: all optional, id excluded", () => {
+Ende.test("schemaToIR - update shape: all optional, id excluded", () => {
   const ir = schemaToIR(createMultiModuleTestSchema());
   const merchant = obj(mod(ir.modules, "default"), "Merchant");
   const update = merchant.shapes.update;
@@ -156,7 +156,7 @@ Deno.test("schemaToIR - update shape: all optional, id excluded", () => {
   assertEquals(apiKeys.cardinality, "Many");
 });
 
-Deno.test("schemaToIR - filter shape: scalar operands + nested-object link operands", () => {
+Ende.test("schemaToIR - filter shape: scalar operands + nested-object link operands", () => {
   const ir = schemaToIR(createMultiModuleTestSchema());
   const merchant = obj(mod(ir.modules, "default"), "Merchant");
   const filter = merchant.shapes.filter;
@@ -170,14 +170,14 @@ Deno.test("schemaToIR - filter shape: scalar operands + nested-object link opera
   assertEquals(payments.operand, { kind: "object", name: { module: "payment", name: "Payment" } });
 });
 
-Deno.test("schemaToIR - filterVars: every property, no links", () => {
+Ende.test("schemaToIR - filterVars: every property, no links", () => {
   const ir = schemaToIR(createMultiModuleTestSchema());
   const merchant = obj(mod(ir.modules, "default"), "Merchant");
   const names = merchant.shapes.filterVars.fields.map(f => f.name);
   assertEquals(names, ["id", "name", "status"]);
 });
 
-Deno.test("schemaToIR - standard CRUD operations with cardinalities", () => {
+Ende.test("schemaToIR - standard CRUD operations with cardinalities", () => {
   const ir = schemaToIR(createMultiModuleTestSchema());
   const merchant = obj(mod(ir.modules, "default"), "Merchant");
   const byKind = Object.fromEntries(merchant.operations.map(o => [o.kind, o]));
@@ -232,7 +232,7 @@ function gnarlySchema(): Schema {
   };
 }
 
-Deno.test("schemaToIR - collection type refs (array/range/named tuple)", () => {
+Ende.test("schemaToIR - collection type refs (array/range/named tuple)", () => {
   const widget = obj(mod(schemaToIR(gnarlySchema()).modules, "default"), "Widget");
   assertEquals(field<Field>(widget.fields, "tags").type, {
     kind: "array",
@@ -251,13 +251,13 @@ Deno.test("schemaToIR - collection type refs (array/range/named tuple)", () => {
   });
 });
 
-Deno.test("schemaToIR - int64/datetime scalars preserved", () => {
+Ende.test("schemaToIR - int64/datetime scalars preserved", () => {
   const widget = obj(mod(schemaToIR(gnarlySchema()).modules, "default"), "Widget");
   assertEquals(field<Field>(widget.fields, "count").type, { kind: "scalar", scalar: "int64" });
   assertEquals(field<Field>(widget.fields, "created").type, { kind: "scalar", scalar: "datetime" });
 });
 
-Deno.test("schemaToIR - computed and readonly exclusion rules", () => {
+Ende.test("schemaToIR - computed and readonly exclusion rules", () => {
   const widget = obj(mod(schemaToIR(gnarlySchema()).modules, "default"), "Widget");
 
   // computed: present in base fields and filterVars, absent from insert/update/filter

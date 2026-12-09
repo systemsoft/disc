@@ -22,8 +22,8 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
-import { join } from "@std/path";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
+import { join } from "@ende/path";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -32,11 +32,11 @@ const DEFAULT_BINARY = join(REPO_ROOT, "disc");
 
 /*** RUNTIME ------------------------------------------ ***/
 
-Deno.test({
+Ende.test({
   fn: async () => {
     const binary = (await findBinary())!;
 
-    const out = await new Deno.Command(binary, {
+    const out = await new Ende.Command(binary, {
       args: ["--version"],
       stderr: "piped",
       stdout: "piped"
@@ -55,11 +55,11 @@ Deno.test({
   ignore: (await findBinary()) === null
 });
 
-Deno.test({
+Ende.test({
   fn: async () => {
     const binary = (await findBinary())!;
 
-    const out = await new Deno.Command(binary, {
+    const out = await new Ende.Command(binary, {
       args: ["--help"],
       stderr: "piped",
       stdout: "piped"
@@ -92,7 +92,7 @@ async function findBinary(): Promise<string | null> {
     ]
   ) {
     try {
-      const stat = await Deno.stat(candidate);
+      const stat = await Ende.stat(candidate);
 
       if (stat.isFile && (stat.mode ?? 0) & 0o100)
         return candidate;

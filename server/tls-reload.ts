@@ -4,7 +4,7 @@
 /**
  * TLS certificate hot-reload.
  *
- * Watches the configured cert + key files via `Deno.watchFs` and
+ * Watches the configured cert + key files via `Ende.watchFs` and
  * invokes a reload callback on change, debounced to collapse the
  * burst of events that cert-renewal tools (certbot, cert-manager)
  * generate when they write key and cert back-to-back.
@@ -63,7 +63,7 @@ export interface TlsCertWatcherOptions {
  */
 export class TlsCertWatcher {
   private opts: Required<TlsCertWatcherOptions>;
-  private watcher?: Deno.FsWatcher;
+  private watcher?: Ende.FsWatcher;
   private debounceTimer?: ReturnType<typeof setTimeout>;
   private running = false;
   private loopPromise?: Promise<void>;
@@ -86,7 +86,7 @@ export class TlsCertWatcher {
       keyFile: this.opts.keyFile
     });
 
-    this.watcher = Deno.watchFs([this.opts.certFile, this.opts.keyFile]);
+    this.watcher = Ende.watchFs([this.opts.certFile, this.opts.keyFile]);
     this.loopPromise = this.consumeEvents();
   }
 
@@ -111,7 +111,7 @@ export class TlsCertWatcher {
       try {
         await this.loopPromise;
       } catch {
-        // Swallow — Deno.watchFs throws on close which is expected.
+        // Swallow — Ende.watchFs throws on close which is expected.
       }
     }
   }
@@ -153,8 +153,8 @@ export class TlsCertWatcher {
     let key: string;
     try {
       [cert, key] = await Promise.all([
-        Deno.readTextFile(this.opts.certFile),
-        Deno.readTextFile(this.opts.keyFile)
+        Ende.readTextFile(this.opts.certFile),
+        Ende.readTextFile(this.opts.keyFile)
       ]);
     } catch (err) {
       // Mid-rename or partial write — log and bail; another event

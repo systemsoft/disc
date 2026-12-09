@@ -9,7 +9,7 @@
  * value setting on INSERT/UPDATE.
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 import { Module } from "../schema/converter.ts";
 import { SDLParser } from "../schema/parser.ts";
 import { SchemaValidator } from "../schema/validator.ts";
@@ -68,7 +68,7 @@ function generateRollbackDDL(
 // Parser Tests
 // ============================================================
 
-Deno.test("Parser - rewrite with single event (insert)", () => {
+Ende.test("Parser - rewrite with single event (insert)", () => {
   const doc = parseSDL(`
     module default {
       type Post {
@@ -104,7 +104,7 @@ Deno.test("Parser - rewrite with single event (insert)", () => {
   assertStringIncludes(prop.rewrites![0].using, "datetime_of_statement()");
 });
 
-Deno.test("Parser - rewrite with multiple events (insert, update)", () => {
+Ende.test("Parser - rewrite with multiple events (insert, update)", () => {
   const doc = parseSDL(`
     module default {
       type Post {
@@ -133,7 +133,7 @@ Deno.test("Parser - rewrite with multiple events (insert, update)", () => {
   assertEquals(prop.rewrites![0].events, ["insert", "update"]);
 });
 
-Deno.test("Parser - rewrite with __old__ reference expression", () => {
+Ende.test("Parser - rewrite with __old__ reference expression", () => {
   const doc = parseSDL(`
     module default {
       type Counter {
@@ -165,7 +165,7 @@ Deno.test("Parser - rewrite with __old__ reference expression", () => {
   assertStringIncludes(prop.rewrites![0].using, "__old__");
 });
 
-Deno.test("Parser - property with both constraint and rewrite", () => {
+Ende.test("Parser - property with both constraint and rewrite", () => {
   const doc = parseSDL(`
     module default {
       type Post {
@@ -197,7 +197,7 @@ Deno.test("Parser - property with both constraint and rewrite", () => {
   assertEquals(prop.rewrites!.length, 1);
 });
 
-Deno.test("Parser - type with multiple properties having rewrites", () => {
+Ende.test("Parser - type with multiple properties having rewrites", () => {
   const doc = parseSDL(`
     module default {
       type Post {
@@ -238,7 +238,7 @@ Deno.test("Parser - type with multiple properties having rewrites", () => {
 // Validator Tests
 // ============================================================
 
-Deno.test("Validator - valid rewrite passes validation", () => {
+Ende.test("Validator - valid rewrite passes validation", () => {
   const doc = parseSDL(`
     module default {
       type Post {
@@ -258,7 +258,7 @@ Deno.test("Validator - valid rewrite passes validation", () => {
   assertEquals(rewriteErrors.length, 0);
 });
 
-Deno.test("Validator - duplicate event across multiple rewrites on same property produces error", () => {
+Ende.test("Validator - duplicate event across multiple rewrites on same property produces error", () => {
   // Manually construct a document with duplicate rewrite events since the
   // parser would need two separate rewrite declarations on the same property
   const doc = parseSDL(`
@@ -283,7 +283,7 @@ Deno.test("Validator - duplicate event across multiple rewrites on same property
   assertEquals(dupeErrors.length >= 1, true);
 });
 
-Deno.test("Validator - rewrite with empty using expression produces error", () => {
+Ende.test("Validator - rewrite with empty using expression produces error", () => {
   // We need to manually construct this since the parser would normally fail,
   // but we can test the validator directly with a constructed AST
   const validator = new SchemaValidator();
@@ -329,7 +329,7 @@ Deno.test("Validator - rewrite with empty using expression produces error", () =
 // Differ Tests
 // ============================================================
 
-Deno.test("Differ - new type with rewrite generates CreateType with rewrite in property", () => {
+Ende.test("Differ - new type with rewrite generates CreateType with rewrite in property", () => {
   const operations = diffFromEmpty(`
     module default {
       type Post {
@@ -360,7 +360,7 @@ Deno.test("Differ - new type with rewrite generates CreateType with rewrite in p
   );
 });
 
-Deno.test("Differ - add rewrite to existing property produces AddRewrite", () => {
+Ende.test("Differ - add rewrite to existing property produces AddRewrite", () => {
   const operations = diffSchemas(
     `
     module default {
@@ -397,7 +397,7 @@ Deno.test("Differ - add rewrite to existing property produces AddRewrite", () =>
   assertEquals(addRewrite.rewrite.events, ["insert"]);
 });
 
-Deno.test("Differ - remove rewrite from existing property produces DropRewrite", () => {
+Ende.test("Differ - remove rewrite from existing property produces DropRewrite", () => {
   const operations = diffSchemas(
     `
     module default {
@@ -433,7 +433,7 @@ Deno.test("Differ - remove rewrite from existing property produces DropRewrite",
   assertEquals(dropRewrite.events, ["insert"]);
 });
 
-Deno.test("Differ - modify rewrite body generates DropRewrite + AddRewrite", () => {
+Ende.test("Differ - modify rewrite body generates DropRewrite + AddRewrite", () => {
   const operations = diffSchemas(
     `
     module default {
@@ -477,7 +477,7 @@ Deno.test("Differ - modify rewrite body generates DropRewrite + AddRewrite", () 
   assertStringIncludes(addRewrite.rewrite.body, "datetime_current()");
 });
 
-Deno.test("Differ - multiple rewrites on different properties", () => {
+Ende.test("Differ - multiple rewrites on different properties", () => {
   const operations = diffFromEmpty(`
     module default {
       type Post {
@@ -511,7 +511,7 @@ Deno.test("Differ - multiple rewrites on different properties", () => {
   assertEquals(updatedAtProp!.rewrites![0].events, ["insert", "update"]);
 });
 
-Deno.test("Differ - adding a property with a rewrite to an existing type creates its trigger", () => {
+Ende.test("Differ - adding a property with a rewrite to an existing type creates its trigger", () => {
   const ddl = generateDDL(diffSchemas(
     `module default { type Post { required title: str; } }`,
     `module default { type Post { required title: str; stamp: datetime { rewrite insert using (datetime_of_statement()); }; } }`
@@ -521,7 +521,7 @@ Deno.test("Differ - adding a property with a rewrite to an existing type creates
   assertEquals(ddl.some(s => s.startsWith("CREATE TRIGGER post__stamp__rewrite BEFORE INSERT ON post")), true, ddl.join("\n"));
 });
 
-Deno.test("Differ - dropping a property with a rewrite drops its trigger and function", () => {
+Ende.test("Differ - dropping a property with a rewrite drops its trigger and function", () => {
   const ddl = generateDDL(diffSchemas(
     `module default { type Post { required title: str; stamp: datetime { rewrite insert using (datetime_of_statement()); }; } }`,
     `module default { type Post { required title: str; } }`
@@ -531,7 +531,7 @@ Deno.test("Differ - dropping a property with a rewrite drops its trigger and fun
   assertEquals(ddl.includes("DROP FUNCTION IF EXISTS post__stamp__rewrite_fn();"), true, ddl.join("\n"));
 });
 
-Deno.test("Differ - switching a rewrite's events drops the old trigger before creating the new one", () => {
+Ende.test("Differ - switching a rewrite's events drops the old trigger before creating the new one", () => {
   const ddl = generateDDL(diffSchemas(
     `module default { type Post { stamp: datetime { rewrite insert, update using (datetime_of_statement()); }; } }`,
     `module default { type Post { stamp: datetime { rewrite insert using (datetime_of_statement()); }; } }`
@@ -542,7 +542,7 @@ Deno.test("Differ - switching a rewrite's events drops the old trigger before cr
   assertEquals(drop >= 0 && create > drop, true, ddl.join("\n"));
 });
 
-Deno.test("Differ - a parent's changed rewrite is changed on its subtype's table too", () => {
+Ende.test("Differ - a parent's changed rewrite is changed on its subtype's table too", () => {
   const ops = diffSchemas(
     `module default { abstract type Stamped { stamp: datetime { rewrite insert using (datetime_of_statement()); }; } type Post extending Stamped { title: str; } }`,
     `module default { abstract type Stamped { stamp: datetime { rewrite insert using (datetime_current()); }; } type Post extending Stamped { title: str; } }`
@@ -556,7 +556,7 @@ Deno.test("Differ - a parent's changed rewrite is changed on its subtype's table
   assertEquals(altered, ["Post", "Stamped"]);
 });
 
-Deno.test("DDL - separate insert and update rewrites on one property get separate triggers", () => {
+Ende.test("DDL - separate insert and update rewrites on one property get separate triggers", () => {
   const ddl = generateDDL(diffFromEmpty(`
     module default {
       type Post {
@@ -579,7 +579,7 @@ Deno.test("DDL - separate insert and update rewrites on one property get separat
 // DDL Tests
 // ============================================================
 
-Deno.test("DDL - generateCreateRewrite output for INSERT only event", () => {
+Ende.test("DDL - generateCreateRewrite output for INSERT only event", () => {
   const operation: Types.CreateTypeOperation = {
     kind: "CreateType",
     typeName: "Post",
@@ -627,7 +627,7 @@ Deno.test("DDL - generateCreateRewrite output for INSERT only event", () => {
   assertStringIncludes(trigStatements[0], "FOR EACH ROW");
 });
 
-Deno.test("DDL - generateCreateRewrite output for UPDATE only event", () => {
+Ende.test("DDL - generateCreateRewrite output for UPDATE only event", () => {
   const operation: Types.CreateTypeOperation = {
     kind: "CreateType",
     typeName: "Post",
@@ -662,7 +662,7 @@ Deno.test("DDL - generateCreateRewrite output for UPDATE only event", () => {
   assertEquals(trigStatements[0].includes("INSERT"), false);
 });
 
-Deno.test("DDL - generateCreateRewrite output for INSERT, UPDATE combined", () => {
+Ende.test("DDL - generateCreateRewrite output for INSERT, UPDATE combined", () => {
   const operation: Types.CreateTypeOperation = {
     kind: "CreateType",
     typeName: "Post",
@@ -695,7 +695,7 @@ Deno.test("DDL - generateCreateRewrite output for INSERT, UPDATE combined", () =
   assertStringIncludes(trigStatements[0], "BEFORE INSERT OR UPDATE");
 });
 
-Deno.test("DDL - variable substitution: datetime_of_statement() -> statement_timestamp()", () => {
+Ende.test("DDL - variable substitution: datetime_of_statement() -> statement_timestamp()", () => {
   const operation: Types.CreateTypeOperation = {
     kind: "CreateType",
     typeName: "Post",
@@ -729,7 +729,7 @@ Deno.test("DDL - variable substitution: datetime_of_statement() -> statement_tim
   assertEquals(fnStatement!.includes("datetime_of_statement"), false);
 });
 
-Deno.test("DDL - variable substitution: __old__ -> OLD", () => {
+Ende.test("DDL - variable substitution: __old__ -> OLD", () => {
   const operation: Types.CreateTypeOperation = {
     kind: "CreateType",
     typeName: "Counter",
@@ -763,7 +763,7 @@ Deno.test("DDL - variable substitution: __old__ -> OLD", () => {
   assertEquals(fnStatement!.includes("__old__"), false);
 });
 
-Deno.test("DDL - generateDropRewrite output", () => {
+Ende.test("DDL - generateDropRewrite output", () => {
   const operation: Types.AlterTypeOperation = {
     kind: "AlterType",
     typeName: "Post",
@@ -788,7 +788,7 @@ Deno.test("DDL - generateDropRewrite output", () => {
   assertStringIncludes(dropFnStatements[0], "post__created_at__rewrite_fn");
 });
 
-Deno.test("DDL - generateCreateType includes rewrites in output", () => {
+Ende.test("DDL - generateCreateType includes rewrites in output", () => {
   const operation: Types.CreateTypeOperation = {
     kind: "CreateType",
     typeName: "Post",
@@ -856,7 +856,7 @@ Deno.test("DDL - generateCreateType includes rewrites in output", () => {
 // Rollback DDL Tests
 // ============================================================
 
-Deno.test("DDL - rollback for AddRewrite generates DROP TRIGGER + DROP FUNCTION", () => {
+Ende.test("DDL - rollback for AddRewrite generates DROP TRIGGER + DROP FUNCTION", () => {
   const operation: Types.AlterTypeOperation = {
     kind: "AlterType",
     typeName: "Post",
@@ -883,7 +883,7 @@ Deno.test("DDL - rollback for AddRewrite generates DROP TRIGGER + DROP FUNCTION"
   assertStringIncludes(dropFnStatements[0], "post__created_at__rewrite_fn");
 });
 
-Deno.test("DDL - rollback for DropRewrite produces manual rollback comment", () => {
+Ende.test("DDL - rollback for DropRewrite produces manual rollback comment", () => {
   const operation: Types.AlterTypeOperation = {
     kind: "AlterType",
     typeName: "Post",
@@ -907,7 +907,7 @@ Deno.test("DDL - rollback for DropRewrite produces manual rollback comment", () 
 // End-to-end: SDL (parsed) -> Differ -> DDL
 // ============================================================
 
-Deno.test("End-to-end - SDL with insert rewrite produces correct DDL", () => {
+Ende.test("End-to-end - SDL with insert rewrite produces correct DDL", () => {
   const modules = parseToModules(`
     module default {
       type Post {
@@ -947,7 +947,7 @@ Deno.test("End-to-end - SDL with insert rewrite produces correct DDL", () => {
   assertStringIncludes(createTrig!, "FOR EACH ROW");
 });
 
-Deno.test("End-to-end - SDL with insert+update rewrite produces correct DDL", () => {
+Ende.test("End-to-end - SDL with insert+update rewrite produces correct DDL", () => {
   const modules = parseToModules(`
     module default {
       type Post {
@@ -972,7 +972,7 @@ Deno.test("End-to-end - SDL with insert+update rewrite produces correct DDL", ()
   assertStringIncludes(createTrig!, "BEFORE INSERT OR UPDATE");
 });
 
-Deno.test("End-to-end - schema with rewrite extracts to compiler context (RewriteDef on PropertyDef)", () => {
+Ende.test("End-to-end - schema with rewrite extracts to compiler context (RewriteDef on PropertyDef)", () => {
   const modules = parseToModules(`
     module default {
       type Post {
@@ -1013,7 +1013,7 @@ Deno.test("End-to-end - schema with rewrite extracts to compiler context (Rewrit
   assertEquals(updatedAtProp!.rewrites![0].events, ["insert", "update"]);
 });
 
-Deno.test("End-to-end - full pipeline: SDL -> parse -> diff -> DDL -> verify content", () => {
+Ende.test("End-to-end - full pipeline: SDL -> parse -> diff -> DDL -> verify content", () => {
   // Test the complete pipeline from raw SDL text to DDL output
   const sdl = `
     module default {

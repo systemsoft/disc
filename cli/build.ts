@@ -1,7 +1,7 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-// deno-lint-ignore-file no-console
+// ende-lint-ignore-file no-console
 /**
  * CLI Build Command Implementation - Deno native compilation
  *
@@ -17,7 +17,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { join, relative } from "@std/path";
+import { join, relative } from "@ende/path";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -59,7 +59,7 @@ export interface BuildOptions {
  */
 export function shouldRebuildUi(
   options: Pick<BuildOptions, "release">,
-  env: (key: string) => string | undefined = key => Deno.env.get(key)
+  env: (key: string) => string | undefined = key => Ende.env.get(key)
 ): boolean {
   return options.release === true || env("DISC_BUILD_REBUILD_UI") === "1";
 }
@@ -67,7 +67,7 @@ export function shouldRebuildUi(
 /** Whether `path` exists and is a directory. */
 async function directoryExists(path: string): Promise<boolean> {
   try {
-    return (await Deno.stat(path)).isDirectory;
+    return (await Ende.stat(path)).isDirectory;
   } catch {
     return false;
   }
@@ -123,7 +123,7 @@ export class BuildCommand {
     if (options.lite)
       return;
 
-    if (Deno.env.get("DISC_BUILD_NO_BUNDLE_PG") === "1")
+    if (Ende.env.get("DISC_BUILD_NO_BUNDLE_PG") === "1")
       return;
 
     const opOutHint = `To opt out of PG embedding explicitly, set DISC_BUILD_NO_BUNDLE_PG=1 ` +
@@ -186,7 +186,7 @@ export class BuildCommand {
     if (!options.platform)
       return;
 
-    if (Deno.env.get("DISC_BUILD_NO_BUNDLE_SDK") === "1")
+    if (Ende.env.get("DISC_BUILD_NO_BUNDLE_SDK") === "1")
       return;
 
     const opOutHint = `To opt out of SDK embedding explicitly, set ` +
@@ -255,9 +255,7 @@ export class BuildCommand {
       "--allow-write",
       "--allow-env",
       "--allow-run",
-      /*** `lib/database.ts` imports the Postgres client from deno.land and the import map uses
-           jsr:, which Ende 2026.12.07 and later refuse to fetch without import permission ***/
-      "--allow-import=deno.land:443,jsr.io:443",
+      "--allow-import=jsr.io:443",
       "--output",
       outputPath
     ];
@@ -276,7 +274,7 @@ export class BuildCommand {
       args.push("--include", "ui/build");
 
     /*** Bundle I Phase 2: embed the PG distribution files. Each absolute path becomes its own
-         --include flag; the runtime resolves them back via `Deno.readFile(new URL("file://..."))`
+         --include flag; the runtime resolves them back via `Ende.readFile(new URL("file://..."))`
          — see `postgres/embedded-pg.ts`. ***/
     for (const p of embeddedPgPaths) {
       args.push("--include", p);
@@ -335,7 +333,7 @@ export class BuildCommand {
               write (no-op when contents match), so an unchanged `ui/build/` never churns the file; it
               only rewrites when the bundle genuinely changed. ***/
       const rebuildUi = shouldRebuildUi(options);
-      const uiBuildPresent = await directoryExists(join(Deno.cwd(), "ui", "build"));
+      const uiBuildPresent = await directoryExists(join(Ende.cwd(), "ui", "build"));
 
       if (rebuildUi || !uiBuildPresent) {
         if (!rebuildUi)
@@ -385,10 +383,10 @@ export class BuildCommand {
 
         if (options.platform) {
           console.log(`  Staging PG for cross-compile target ${options.platform}…`);
-          pgSourceOverride = await ensurePlatformPgStaging(Deno.cwd(), options.platform);
+          pgSourceOverride = await ensurePlatformPgStaging(Ende.cwd(), options.platform);
         }
 
-        const refreshed = await refreshEmbeddedPgManifest(Deno.cwd(), "18.4", pgSourceOverride);
+        const refreshed = await refreshEmbeddedPgManifest(Ende.cwd(), "18.4", pgSourceOverride);
         embeddedPgPaths = refreshed.includePaths;
         embeddedPgSourceDir = refreshed.pgSourceDir;
 
@@ -425,7 +423,7 @@ export class BuildCommand {
     let embeddedSdkPaths: string[] = [];
 
     try {
-      const refreshed = await refreshEmbeddedSdkManifest(Deno.cwd());
+      const refreshed = await refreshEmbeddedSdkManifest(Ende.cwd());
       embeddedSdkPaths = refreshed.includePaths;
 
       if (refreshed.wrote)
@@ -464,7 +462,7 @@ export class BuildCommand {
     const [runtime] = runtimeExecutables();
     console.log(`  Command: ${runtime} ${compileArgs.join(" ")}`);
 
-    const command = new Deno.Command(runtime, {
+    const command = new Ende.Command(runtime, {
       args: compileArgs,
       stderr: "inherit",
       stdout: "inherit"
@@ -477,7 +475,7 @@ export class BuildCommand {
 
     /*** Report binary size ***/
     try {
-      const stat = await Deno.stat(outputPath);
+      const stat = await Ende.stat(outputPath);
       const sizeMb = (stat.size / (1024 * 1024)).toFixed(2);
       console.log(`\nBuild complete!`);
       console.log(`  Binary: ${outputPath} (${sizeMb} MB)`);
@@ -580,7 +578,7 @@ export async function generateEmbeddedPgManifest(options: { manifestDir: string;
   let exists = false;
 
   try {
-    const stat = await Deno.stat(options.sourceDir);
+    const stat = await Ende.stat(options.sourceDir);
     exists = stat.isDirectory;
   } catch {
     exists = false;
@@ -596,7 +594,7 @@ export async function generateEmbeddedPgManifest(options: { manifestDir: string;
 
   for (const e of entries) {
     if (e.linkTarget === undefined)
-      digests.set(e.rel, await sha256Hex(await Deno.readFile(e.abs)));
+      digests.set(e.rel, await sha256Hex(await Ende.readFile(e.abs)));
   }
 
   /*** Fugly identation is to ensure generated files look good ***/
@@ -634,7 +632,7 @@ export async function generateEmbeddedPgManifest(options: { manifestDir: string;
  * Every \`sourceUrl\` here is constructed from \`import.meta.resolve()\`
  * with a path relative to this manifest file. \`deno compile --include\`
  * bakes the file into the binary; at runtime
- * \`Deno.readFile(sourceUrl)\` hits Deno’s embedded VFS because the
+ * \`Ende.readFile(sourceUrl)\` hits Deno’s embedded VFS because the
  * resolution flows through the module graph rather than a bare absolute
  * \`file://\` URL (which would fall through to the real filesystem and
  * fail on a different machine than the one that built the binary).
@@ -675,7 +673,7 @@ export async function generateEmbeddedSdkManifest(options: { manifestDir: string
   let exists = false;
 
   try {
-    const stat = await Deno.stat(options.sourceDir);
+    const stat = await Ende.stat(options.sourceDir);
     exists = stat.isDirectory;
   } catch {
     exists = false;
@@ -709,7 +707,7 @@ export async function generateEmbeddedSdkManifest(options: { manifestDir: string
  * Every \`sourceUrl\` here is constructed from \`import.meta.resolve()\`
  * with a path relative to this manifest file. \`deno compile --include\`
  * bakes the file into the binary; at runtime
- * \`Deno.readFile(sourceUrl)\` hits Deno’s embedded VFS because the
+ * \`Ende.readFile(sourceUrl)\` hits Deno’s embedded VFS because the
  * resolution flows through the module graph rather than a bare absolute
  * \`file://\` URL (which would fall through to the real filesystem and
  * fail on a different machine than the one that built the binary).
@@ -795,13 +793,13 @@ export function platformPgStagingDir(rootDir: string, platform: string, pgVersio
  * even if a cache exists, so size-conscious builds opt out cleanly).
  */
 export async function refreshEmbeddedPgManifest(
-  rootDir: string = Deno.cwd(),
+  rootDir: string = Ende.cwd(),
   pgVersion: string = "18.4",
   pgSourceDirOverride?: string
 ): Promise<RefreshEmbeddedPgResult> {
   const manifestDir = join(rootDir, "postgres");
   const manifestPath = join(manifestDir, "embedded-pg-manifest.ts");
-  const optOut = Deno.env.get("DISC_BUILD_NO_BUNDLE_PG") === "1";
+  const optOut = Ende.env.get("DISC_BUILD_NO_BUNDLE_PG") === "1";
   /*** Override wins over both opt-out and the default `<DISC_HOME>` path — cross-platform builds
        (Bundle I follow-up) supply a per-platform staging dir
        under `dist/embedded-pg/<platform>/<version>/`. ***/
@@ -814,7 +812,7 @@ export async function refreshEmbeddedPgManifest(
   let existing = "";
 
   try {
-    existing = await Deno.readTextFile(manifestPath);
+    existing = await Ende.readTextFile(manifestPath);
   } catch {
     /*** Missing — write fresh. ***/
   }
@@ -822,7 +820,7 @@ export async function refreshEmbeddedPgManifest(
   const wrote = existing !== generated;
 
   if (wrote)
-    await Deno.writeTextFile(manifestPath, generated);
+    await Ende.writeTextFile(manifestPath, generated);
 
   /*** Walk the source dir directly for the include path list — the new manifest format embeds URLs
        via `import.meta.resolve(...)` rather than absolute `file://` literals, so a regex over the
@@ -832,7 +830,7 @@ export async function refreshEmbeddedPgManifest(
   let exists = false;
 
   try {
-    const stat = await Deno.stat(pgSourceDir);
+    const stat = await Ende.stat(pgSourceDir);
     exists = stat.isDirectory;
   } catch {
     exists = false;
@@ -864,7 +862,7 @@ export async function refreshEmbeddedPgManifest(
  * empty manifest + zero include paths — the binary still builds, just
  * without an embedded SDK.
  */
-export async function refreshEmbeddedSdkManifest(rootDir: string = Deno.cwd()): Promise<RefreshEmbeddedSdkResult> {
+export async function refreshEmbeddedSdkManifest(rootDir: string = Ende.cwd()): Promise<RefreshEmbeddedSdkResult> {
   const manifestDir = join(rootDir, "codegen");
   const manifestPath = join(manifestDir, "embedded-sdk-manifest.ts");
   const sdkSourceDir = join(rootDir, "sdk");
@@ -872,7 +870,7 @@ export async function refreshEmbeddedSdkManifest(rootDir: string = Deno.cwd()): 
   let existing = "";
 
   try {
-    existing = await Deno.readTextFile(manifestPath);
+    existing = await Ende.readTextFile(manifestPath);
   } catch {
     /*** Missing — write fresh. ***/
   }
@@ -880,7 +878,7 @@ export async function refreshEmbeddedSdkManifest(rootDir: string = Deno.cwd()): 
   const wrote = existing !== generated;
 
   if (wrote)
-    await Deno.writeTextFile(manifestPath, generated);
+    await Ende.writeTextFile(manifestPath, generated);
 
   /*** Walk the source dir directly for the include path list — the new manifest format embeds URLs
        via `import.meta.resolve(...)` rather than absolute `file://` literals, so a regex over the
@@ -890,7 +888,7 @@ export async function refreshEmbeddedSdkManifest(rootDir: string = Deno.cwd()): 
   let exists = false;
 
   try {
-    const stat = await Deno.stat(sdkSourceDir);
+    const stat = await Ende.stat(sdkSourceDir);
     exists = stat.isDirectory;
   } catch {
     exists = false;
@@ -932,11 +930,11 @@ export interface UiBuildResult {
  * `bun run build`) so the caller can decide whether to fail loud (cross-
  * compile / release) or warn + continue (host dev build).
  */
-export async function runUiBuild(rootDir: string = Deno.cwd()): Promise<UiBuildResult> {
+export async function runUiBuild(rootDir: string = Ende.cwd()): Promise<UiBuildResult> {
   const uiDir = join(rootDir, "ui");
 
   try {
-    const stat = await Deno.stat(uiDir);
+    const stat = await Ende.stat(uiDir);
 
     if (!stat.isDirectory)
       return { ran: false, reason: `ui directory not found at ${uiDir}` };
@@ -948,7 +946,7 @@ export async function runUiBuild(rootDir: string = Deno.cwd()): Promise<UiBuildR
        $PATH ourselves so PATHEXT, hash tables, and shell-style lookup all match what `bun run`
        would see at the real build step. ***/
   try {
-    const probe = await new Deno.Command("bun", {
+    const probe = await new Ende.Command("bun", {
       args: ["--version"],
       stderr: "null",
       stdout: "null"
@@ -965,11 +963,11 @@ export async function runUiBuild(rootDir: string = Deno.cwd()): Promise<UiBuildR
   const nodeModules = join(uiDir, "node_modules");
 
   try {
-    await Deno.stat(nodeModules);
+    await Ende.stat(nodeModules);
   } catch {
     console.log("  Installing ui/ dependencies (bun install)…");
 
-    const install = await new Deno.Command("bun", {
+    const install = await new Ende.Command("bun", {
       args: ["install"],
       cwd: uiDir,
       stderr: "inherit",
@@ -983,7 +981,7 @@ export async function runUiBuild(rootDir: string = Deno.cwd()): Promise<UiBuildR
 
   console.log("  Building UI (bun run build)…");
 
-  const build = await new Deno.Command("bun", {
+  const build = await new Ende.Command("bun", {
     args: ["run", "build"],
     cwd: uiDir,
     stderr: "inherit",
@@ -1003,12 +1001,12 @@ export async function runUiBuild(rootDir: string = Deno.cwd()): Promise<UiBuildR
  * (`BuildCommand.execute`) has already decided whether the UI is in
  * scope (`!options.lite`).
  */
-export async function refreshUiManifest(rootDir: string = Deno.cwd()): Promise<{ path: string; wrote: boolean; }> {
+export async function refreshUiManifest(rootDir: string = Ende.cwd()): Promise<{ path: string; wrote: boolean; }> {
   const buildDir = join(rootDir, "ui", "build");
   const manifestPath = join(rootDir, "server", "ui-asset-manifest.ts");
 
   try {
-    const stat = await Deno.stat(buildDir);
+    const stat = await Ende.stat(buildDir);
 
     if (!stat.isDirectory)
       return { path: manifestPath, wrote: false };
@@ -1022,7 +1020,7 @@ export async function refreshUiManifest(rootDir: string = Deno.cwd()): Promise<{
   let existing = "";
 
   try {
-    existing = await Deno.readTextFile(manifestPath);
+    existing = await Ende.readTextFile(manifestPath);
   } catch {
     /*** Missing — write fresh. ***/
   }
@@ -1030,7 +1028,7 @@ export async function refreshUiManifest(rootDir: string = Deno.cwd()): Promise<{
   if (existing === generated)
     return { path: manifestPath, wrote: false };
 
-  await Deno.writeTextFile(manifestPath, generated);
+  await Ende.writeTextFile(manifestPath, generated);
 
   return { path: manifestPath, wrote: true };
 }
@@ -1043,12 +1041,12 @@ export async function refreshUiManifest(rootDir: string = Deno.cwd()): Promise<{
  * `$HOME/.disc`. Returned as an absolute path.
  */
 function defaultDiscHome(): string {
-  const explicit = Deno.env.get("DISC_HOME");
+  const explicit = Ende.env.get("DISC_HOME");
 
   if (explicit)
     return explicit;
 
-  const home = Deno.env.get("HOME") ?? Deno.env.get("USERPROFILE") ?? "/tmp";
+  const home = Ende.env.get("HOME") ?? Ende.env.get("USERPROFILE") ?? "/tmp";
   return join(home, ".disc");
 }
 
@@ -1061,7 +1059,7 @@ async function listBuildArtifacts(buildDir: string): Promise<string[]> {
   const out: string[] = [];
 
   async function walk(dir: string): Promise<void> {
-    for await (const entry of Deno.readDir(dir)) {
+    for await (const entry of Ende.readDir(dir)) {
       const full = join(dir, entry.name);
 
       if (entry.isDirectory)
@@ -1114,7 +1112,7 @@ interface PgSourceEntry {
 }
 
 async function walkPgSource(rootDir: string, dir: string, entries: PgSourceEntry[]): Promise<void> {
-  for await (const entry of Deno.readDir(dir)) {
+  for await (const entry of Ende.readDir(dir)) {
     const full = join(dir, entry.name);
 
     if (entry.isDirectory) {
@@ -1129,7 +1127,7 @@ async function walkPgSource(rootDir: string, dir: string, entries: PgSourceEntry
     // old code skipped them via `!entry.isFile`, so the extracted binary was
     // missing them and `initdb` failed to load ICU on macOS.
     if (entry.isSymlink) {
-      entries.push({ abs: full, linkTarget: await Deno.readLink(full), rel });
+      entries.push({ abs: full, linkTarget: await Ende.readLink(full), rel });
       continue;
     }
 
@@ -1147,7 +1145,7 @@ async function walkPgSource(rootDir: string, dir: string, entries: PgSourceEntry
  * parent function at the top level (lint: `no-inner-declarations`).
  */
 async function walkSdkSource(rootDir: string, dir: string, entries: { abs: string; rel: string; }[]): Promise<void> {
-  for await (const entry of Deno.readDir(dir)) {
+  for await (const entry of Ende.readDir(dir)) {
     const full = join(dir, entry.name);
 
     if (entry.isDirectory) {

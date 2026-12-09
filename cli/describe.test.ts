@@ -10,7 +10,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -29,7 +29,7 @@ import type {
 
 /*** --- describeAllTypes — list view --- ***/
 
-Deno.test("describeAllTypes - groups by module with default first", () => {
+Ende.test("describeAllTypes - groups by module with default first", () => {
   const schema = buildSchema([
     {
       kind: "object",
@@ -72,12 +72,12 @@ Deno.test("describeAllTypes - groups by module with default first", () => {
   assertStringIncludes(out, "Key");
 });
 
-Deno.test("describeAllTypes - empty schema reports no types", () => {
+Ende.test("describeAllTypes - empty schema reports no types", () => {
   const out = describeAllTypes({ types: new Map(), functions: new Map() });
   assertEquals(out, "No types defined in schema.");
 });
 
-Deno.test("describeAllTypes - distinguishes abstract and enum kinds", () => {
+Ende.test("describeAllTypes - distinguishes abstract and enum kinds", () => {
   const schema = buildSchema([
     {
       abstract: true,
@@ -107,12 +107,12 @@ Deno.test("describeAllTypes - distinguishes abstract and enum kinds", () => {
 
 /*** --- describeType — single-type detail view --- ***/
 
-Deno.test("describeType - returns null for unknown type", () => {
+Ende.test("describeType - returns null for unknown type", () => {
   const schema = buildSchema([]);
   assertEquals(describeType(schema, "Nope"), null);
 });
 
-Deno.test("describeType - resolves bare name in default module", () => {
+Ende.test("describeType - resolves bare name in default module", () => {
   const schema = buildSchema([
     {
       kind: "object",
@@ -134,7 +134,7 @@ Deno.test("describeType - resolves bare name in default module", () => {
   assertStringIncludes(out, "Module: default");
 });
 
-Deno.test("describeType - emits full property metadata", () => {
+Ende.test("describeType - emits full property metadata", () => {
   const schema = buildSchema([
     {
       kind: "object",
@@ -191,7 +191,7 @@ Deno.test("describeType - emits full property metadata", () => {
   assertStringIncludes(out, "postCount: int32 [computed]");
 });
 
-Deno.test("describeType - emits link cardinality and target", () => {
+Ende.test("describeType - emits link cardinality and target", () => {
   const schema = buildSchema([
     {
       kind: "object",
@@ -236,7 +236,7 @@ Deno.test("describeType - emits link cardinality and target", () => {
   assertStringIncludes(postOut, "author -> User [required, single]");
 });
 
-Deno.test("describeType - emits indexes", () => {
+Ende.test("describeType - emits indexes", () => {
   const indexes: IndexDef[] = [
     { expression: ".email", name: "users_email_idx" },
     { expression: "(.firstName, .lastName)" }
@@ -260,7 +260,7 @@ Deno.test("describeType - emits indexes", () => {
   assertStringIncludes(out, "on (.firstName, .lastName)");
 });
 
-Deno.test("describeType - emits access policies", () => {
+Ende.test("describeType - emits access policies", () => {
   const policies: AccessPolicy[] = [
     {
       actions: [
@@ -296,7 +296,7 @@ Deno.test("describeType - emits access policies", () => {
   assertStringIncludes(out, "deny delete");
 });
 
-Deno.test("describeType - reports abstract, parent, subtypes, discriminator", () => {
+Ende.test("describeType - reports abstract, parent, subtypes, discriminator", () => {
   const schema = buildSchema([
     {
       abstract: true,
@@ -329,7 +329,7 @@ Deno.test("describeType - reports abstract, parent, subtypes, discriminator", ()
   assertStringIncludes(circle, "Extends: Shape");
 });
 
-Deno.test("describeType - emits enum values for scalar enum types", () => {
+Ende.test("describeType - emits enum values for scalar enum types", () => {
   const schema = buildSchema([
     {
       enumValues: ["active", "inactive", "pending"],
@@ -347,7 +347,7 @@ Deno.test("describeType - emits enum values for scalar enum types", () => {
   assertStringIncludes(out, "Values: active, inactive, pending");
 });
 
-Deno.test("describeType - omits implicit `id` property", () => {
+Ende.test("describeType - omits implicit `id` property", () => {
   const schema = buildSchema([
     {
       kind: "object",
@@ -372,7 +372,7 @@ Deno.test("describeType - omits implicit `id` property", () => {
   assertStringIncludes(propsBlock, "name: str [required]");
 });
 
-Deno.test("describeType - emits triggers when present", () => {
+Ende.test("describeType - emits triggers when present", () => {
   const schema = buildSchema([
     {
       kind: "object",

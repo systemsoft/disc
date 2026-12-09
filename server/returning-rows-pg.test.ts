@@ -16,7 +16,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { canRunPgTests, getTestDsn, resetTestDatabase } from "../tests/pg-test-harness.ts";
@@ -39,7 +39,7 @@ interface Reply {
   text: string;
 }
 
-Deno.test({
+Ende.test({
   name: "PG returning rows: int64 columns survive the HTTP response, on a cache miss and on a cache hit",
   ignore: !canRunPgTests(),
   sanitizeOps: false,
@@ -52,7 +52,7 @@ Deno.test({
 
     const manager = new SchemaManager({ pool });
     await manager.initialize();
-    const applied = await manager.applySchema(await Deno.readTextFile(FIXTURE_URL));
+    const applied = await manager.applySchema(await Ende.readTextFile(FIXTURE_URL));
     assert(applied.ok, `applySchema failed: ${JSON.stringify(applied)}`);
     const schema = manager.getSchema();
     assert(schema);
@@ -62,10 +62,10 @@ Deno.test({
       config: { databaseUrl: dsn, enableCors: false, enableWebsockets: false, host: "127.0.0.1", maxConnections: 4, port: 0, requestTimeout: 30000 },
       protocolHandler: new EdgeQLProtocolHandler({ connectionPool: pool, schema })
     });
-    const listener = Deno.serve(
+    const listener = Ende.serve(
       { hostname: "127.0.0.1", onListen() {}, port: 0 },
-      (request: Request, info: Deno.ServeHandlerInfo) =>
-        // deno-lint-ignore no-explicit-any
+      (request: Request, info: Ende.ServeHandlerInfo) =>
+        // ende-lint-ignore no-explicit-any
         (server as any).handleRequest(request, info)
     );
 

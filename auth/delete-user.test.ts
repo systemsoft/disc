@@ -11,7 +11,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assertEquals, assertRejects } from "@std/assert";
+import { assertEquals, assertRejects } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -21,7 +21,7 @@ import { TestDatabase } from "./test-database.ts";
 
 /*** RUNTIME ------------------------------------------ ***/
 
-Deno.test("deleteUser — removes the user and every row keyed to them", async () => {
+Ende.test("deleteUser — removes the user and every row keyed to them", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -49,7 +49,7 @@ Deno.test("deleteUser — removes the user and every row keyed to them", async (
   }
 });
 
-Deno.test("deleteUser — leaves other users untouched", async () => {
+Ende.test("deleteUser — leaves other users untouched", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -67,7 +67,7 @@ Deno.test("deleteUser — leaves other users untouched", async () => {
   }
 });
 
-Deno.test("deleteUser — the deleted user’s token no longer verifies", async () => {
+Ende.test("deleteUser — the deleted user’s token no longer verifies", async () => {
   const { db, provider } = await makeProvider();
 
   try {
@@ -82,7 +82,7 @@ Deno.test("deleteUser — the deleted user’s token no longer verifies", async 
   }
 });
 
-Deno.test("deleteUser — unknown user throws USER_NOT_FOUND with status 404", async () => {
+Ende.test("deleteUser — unknown user throws USER_NOT_FOUND with status 404", async () => {
   const { db, provider } = await makeProvider();
 
   try {

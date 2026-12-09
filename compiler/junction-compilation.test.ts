@@ -11,7 +11,7 @@
  * - SchemaManager.modulesToSchema() detects M2M and sets junctionTable on both LinkDefs
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { DDLGenerator } from "../migration/ddl.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
@@ -151,7 +151,7 @@ function createReciprocalSchema(): Schema {
 // Test 1: Junction table link with shape
 // ---------------------------------------------------------------------------
 
-Deno.test("Junction compilation - SELECT User { name, memberships: { name } } uses INNER JOIN through junction", () => {
+Ende.test("Junction compilation - SELECT User { name, memberships: { name } } uses INNER JOIN through junction", () => {
   const schema = createUserTeamSchema();
 
   const sql = compileWithSchema(
@@ -208,7 +208,7 @@ Deno.test("Junction compilation - SELECT User { name, memberships: { name } } us
 // Test 2: Junction table link reference without shape
 // ---------------------------------------------------------------------------
 
-Deno.test("Junction compilation - SELECT User { memberships } without shape generates subquery through junction", () => {
+Ende.test("Junction compilation - SELECT User { memberships } without shape generates subquery through junction", () => {
   const schema = createUserTeamSchema();
 
   const sql = compileWithSchema(
@@ -244,7 +244,7 @@ Deno.test("Junction compilation - SELECT User { memberships } without shape gene
 // Test 3: Reciprocal junction table (reverse direction)
 // ---------------------------------------------------------------------------
 
-Deno.test("Junction compilation - SELECT Team { name, members: { name } } uses same junction with swapped columns", () => {
+Ende.test("Junction compilation - SELECT Team { name, members: { name } } uses same junction with swapped columns", () => {
   const schema = createReciprocalSchema();
 
   const sql = compileWithSchema(
@@ -307,7 +307,7 @@ Deno.test("Junction compilation - SELECT Team { name, members: { name } } uses s
 // Test 4: DDL deduplication — reciprocal M2M produces only one junction table
 // ---------------------------------------------------------------------------
 
-Deno.test("DDL deduplication - reciprocal multi-links create exactly one junction table", () => {
+Ende.test("DDL deduplication - reciprocal multi-links create exactly one junction table", () => {
   const generator = new DDLGenerator();
 
   // Simulate two CreateType operations — one for each side of a many-to-many
@@ -399,7 +399,7 @@ Deno.test("DDL deduplication - reciprocal multi-links create exactly one junctio
 // Test 5: SchemaManager M2M detection sets junctionTable on both LinkDefs
 // ---------------------------------------------------------------------------
 
-Deno.test("SchemaManager - bidirectional M2M: stored side + computed backlink share one junction", () => {
+Ende.test("SchemaManager - bidirectional M2M: stored side + computed backlink share one junction", () => {
   // Bidirectional M2M is one stored `multi` link plus a computed backlink on
   // the other side (mutual stored multi links are rejected — Disc can't tell
   // which pairs with which). Both sides resolve to the same junction table,
@@ -523,7 +523,7 @@ Deno.test("SchemaManager - bidirectional M2M: stored side + computed backlink sh
 
 const MULTI_SELECT = "(select Team filter .id in array_unpack(<array<uuid>>$ids))";
 
-Deno.test("Junction write - INSERT with multi-link set emits source INSERT + junction INSERT CTE", () => {
+Ende.test("Junction write - INSERT with multi-link set emits source INSERT + junction INSERT CTE", () => {
   const schema = createUserTeamSchema();
 
   const sql = compileWithSchema(
@@ -547,7 +547,7 @@ Deno.test("Junction write - INSERT with multi-link set emits source INSERT + jun
   assertStringIncludes(lower, "from\nins");
 });
 
-Deno.test("Junction write - UPDATE := (replace) deletes targets not in the new set then inserts it", () => {
+Ende.test("Junction write - UPDATE := (replace) deletes targets not in the new set then inserts it", () => {
   const schema = createUserTeamSchema();
 
   const sql = compileWithSchema(
@@ -571,7 +571,7 @@ Deno.test("Junction write - UPDATE := (replace) deletes targets not in the new s
   assertStringIncludes(lower, "upd.id");
 });
 
-Deno.test("Junction write - UPDATE += (add) emits junction INSERT with ON CONFLICT DO NOTHING", () => {
+Ende.test("Junction write - UPDATE += (add) emits junction INSERT with ON CONFLICT DO NOTHING", () => {
   const schema = createUserTeamSchema();
 
   const sql = compileWithSchema(
@@ -586,7 +586,7 @@ Deno.test("Junction write - UPDATE += (add) emits junction INSERT with ON CONFLI
   assertEquals(lower.includes("delete from user_memberships"), false);
 });
 
-Deno.test("Junction write - UPDATE -= (remove) emits junction DELETE on the target-id set", () => {
+Ende.test("Junction write - UPDATE -= (remove) emits junction DELETE on the target-id set", () => {
   const schema = createUserTeamSchema();
 
   const sql = compileWithSchema(
@@ -602,7 +602,7 @@ Deno.test("Junction write - UPDATE -= (remove) emits junction DELETE on the targ
   assertEquals(lower.includes("insert into user_memberships"), false);
 });
 
-Deno.test("Junction write - UPDATE mixing a scalar SET + multi-link += uses one CTE with a real UPDATE source", () => {
+Ende.test("Junction write - UPDATE mixing a scalar SET + multi-link += uses one CTE with a real UPDATE source", () => {
   const schema = createUserTeamSchema();
 
   const sql = compileWithSchema(
@@ -621,7 +621,7 @@ Deno.test("Junction write - UPDATE mixing a scalar SET + multi-link += uses one 
   assertStringIncludes(lower, "on conflict do nothing");
 });
 
-Deno.test("Junction write - reciprocal multi-link += uses the correctly-oriented (swapped) junction columns", () => {
+Ende.test("Junction write - reciprocal multi-link += uses the correctly-oriented (swapped) junction columns", () => {
   const schema = createReciprocalSchema();
 
   // Team.members is the reverse side: junctionSourceColumn=target_id (Team),

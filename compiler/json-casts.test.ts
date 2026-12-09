@@ -14,7 +14,7 @@
  * has a test below.
  */
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { SQLCodeGenerator } from "./codegen.ts";
@@ -54,33 +54,33 @@ async function compile(edgeql: string): Promise<string> {
 
 const J = "CAST($1 AS jsonb)";
 
-Deno.test("json cast: <str> of a subscript extracts the text, without JSON quotes", async () => {
+Ende.test("json cast: <str> of a subscript extracts the text, without JSON quotes", async () => {
   assertEquals(await compile("select <str>(<json>$j)['k']"), `SELECT (disc_json_index(${J}, 'k')) #>> '{}'`);
 });
 
-Deno.test("json cast: <str> of a json cast itself", async () => {
+Ende.test("json cast: <str> of a json cast itself", async () => {
   assertEquals(await compile("select <str><json>$j"), `SELECT ${J} #>> '{}'`);
 });
 
-Deno.test("json cast: numeric, bool and uuid cast the extracted text", async () => {
+Ende.test("json cast: numeric, bool and uuid cast the extracted text", async () => {
   assertEquals(await compile("select <int64>(<json>$j)['n']"), `SELECT CAST((disc_json_index(${J}, 'n')) #>> '{}' AS bigint)`);
   assertEquals(await compile("select <float64>(<json>$j)['n']"), `SELECT CAST((disc_json_index(${J}, 'n')) #>> '{}' AS double precision)`);
   assertEquals(await compile("select <bool>(<json>$j)['b']"), `SELECT CAST((disc_json_index(${J}, 'b')) #>> '{}' AS boolean)`);
   assertEquals(await compile("select <uuid>(<json>$j)['id']"), `SELECT CAST((disc_json_index(${J}, 'id')) #>> '{}' AS uuid)`);
 });
 
-Deno.test("json cast: an enum casts the extracted text", async () => {
+Ende.test("json cast: an enum casts the extracted text", async () => {
   const sql = await compile("select <Level>(<json>$j)['level']");
 
   assertStringIncludes(sql, `CAST((disc_json_index(${J}, 'level')) #>> '{}' AS`);
   assert(/AS "?disc_enum_level"?\)/i.test(sql), sql);
 });
 
-Deno.test("json cast: <json> of json stays a plain cast", async () => {
+Ende.test("json cast: <json> of json stays a plain cast", async () => {
   assertEquals(await compile("select <json>(<json>$j)['k']"), `SELECT CAST(disc_json_index(${J}, 'k') AS jsonb)`);
 });
 
-Deno.test("json cast: <array<str>> rebuilds the array in order; [] gives an empty array, JSON null gives NULL", async () => {
+Ende.test("json cast: <array<str>> rebuilds the array in order; [] gives an empty array, JSON null gives NULL", async () => {
   const sql = await compile("select <array<str>>(<json>$j)['parents']");
   const operand = `disc_json_index(${J}, 'parents')`;
 
@@ -91,18 +91,18 @@ Deno.test("json cast: <array<str>> rebuilds the array in order; [] gives an empt
   );
 });
 
-Deno.test("json cast: <array<int64>> casts the rebuilt array", async () => {
+Ende.test("json cast: <array<int64>> casts the rebuilt array", async () => {
   assertStringIncludes(await compile("select <array<int64>>(<json>$j)['sizes']"), "ORDER BY e.ord) AS bigint[]) END");
 });
 
-Deno.test("json cast: <array<json>> keeps the elements as json", async () => {
+Ende.test("json cast: <array<json>> keeps the elements as json", async () => {
   const sql = await compile("select <array<json>>(<json>$j)['items']");
 
   assertStringIncludes(sql, "FROM jsonb_array_elements(disc_json_index(CAST($1 AS jsonb), 'items'))");
   assertStringIncludes(sql, "AS jsonb[]) END");
 });
 
-Deno.test("json cast: <bytes> from json is a compile error naming base64_decode", async () => {
+Ende.test("json cast: <bytes> from json is a compile error naming base64_decode", async () => {
   for (const query of ["select <bytes>(<json>$j)['content']", "select <array<bytes>>(<json>$j)['chunks']"]) {
     let message = "";
     try {
@@ -115,7 +115,7 @@ Deno.test("json cast: <bytes> from json is a compile error naming base64_decode"
   }
 });
 
-Deno.test("json cast: the json parameter stays typed jsonb for the binding layer", async () => {
+Ende.test("json cast: the json parameter stays typed jsonb for the binding layer", async () => {
   for (const query of ["select <str>(<json>$j)['k']", "select <array<str>>(<json>$j)['parents']", "select <int64>(<json>$j)['n']"]) {
     assertEquals(buildParameterTypeMap(await compileStatement(query)).get(1), "jsonb", query);
   }
@@ -123,15 +123,15 @@ Deno.test("json cast: the json parameter stays typed jsonb for the binding layer
 
 // ── Recognized operand forms ─────────────────────────────────────────────
 
-Deno.test("json operand: a string-keyed subscript, whatever its base", async () => {
+Ende.test("json operand: a string-keyed subscript, whatever its base", async () => {
   assertStringIncludes(await compile("select Event { k := <str>.meta['k'] }"), "(disc_json_index(event_1.meta, 'k')) #>> '{}'");
 });
 
-Deno.test("json operand: an integer subscript on a json operand", async () => {
+Ende.test("json operand: an integer subscript on a json operand", async () => {
   assertStringIncludes(await compile("select <str>(<json>$j)['items'][0]"), `(disc_json_index(disc_json_index(${J}, 'items'), 0)) #>> '{}'`);
 });
 
-Deno.test("json operand: a call to a function that returns json", async () => {
+Ende.test("json operand: a call to a function that returns json", async () => {
   // `json_get` of a key that isn't there is empty: no row.
   assertEquals(
     await compile("select <str>json_get(<json>$j, 'k')"),
@@ -140,16 +140,16 @@ Deno.test("json operand: a call to a function that returns json", async () => {
   assertStringIncludes(await compile("select <str>to_json('1')"), "#>> '{}'");
 });
 
-Deno.test("json operand: a with-bound name whose binding is json", async () => {
+Ende.test("json operand: a with-bound name whose binding is json", async () => {
   assertEquals(await compile("with row := <json>$j select <str>row['k']"), `SELECT (disc_json_index(${J}, 'k')) #>> '{}'`);
   assertEquals(await compile("with row := <json>$j select <int64>row"), `SELECT CAST(${J} #>> '{}' AS bigint)`);
 });
 
-Deno.test("json operand: a json property", async () => {
+Ende.test("json operand: a json property", async () => {
   assertStringIncludes(await compile("select Event { m := <str>.meta }"), "'m', event_1.meta #>> '{}'");
 });
 
-Deno.test("json operand: anything else keeps the plain cast", async () => {
+Ende.test("json operand: anything else keeps the plain cast", async () => {
   assertEquals(await compile("select <str>$s"), "SELECT CAST($1 AS text)");
   assertStringIncludes(await compile("select Event { n := <str>.name }"), "CAST(event_1.name AS text)");
   assertStringIncludes(await compile("select Event { t := <array<str>>.tags }"), "CAST(event_1.tags AS text[])");

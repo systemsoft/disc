@@ -1,15 +1,15 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-// deno-lint-ignore-file no-console
+// ende-lint-ignore-file no-console
 /**
  * CLI Watch Command Implementation - File watching for development
  */
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { dirname } from "@std/path";
-import { ensureDir } from "@std/fs";
+import { dirname } from "@ende/path";
+import { ensureDir } from "@ende/fs";
 
 /*** IMPORT ------------------------------------------- ***/
 
@@ -64,7 +64,7 @@ export class WatchCommand {
 
     try {
       /*** Verify schema file exists ***/
-      const schemaExists = await Deno.stat(schemaFile).then(() => true).catch(() => false);
+      const schemaExists = await Ende.stat(schemaFile).then(() => true).catch(() => false);
 
       if (!schemaExists) {
         console.log(`[WARN] Schema file not found: ${schemaFile}`);
@@ -136,7 +136,7 @@ export class WatchCommand {
     if (dir && dir !== ".")
       await ensureDir(dir);
 
-    await Deno.writeTextFile(schemaFile, defaultSchema);
+    await Ende.writeTextFile(schemaFile, defaultSchema);
     console.log(`[ OK ] Created default schema at ${schemaFile}`);
     console.log("");
   }
@@ -222,7 +222,7 @@ export class WatchCommand {
       /*** Parse current schema with error recovery so all SDL syntax errors surface in one go —
            `parse()` would bail on the first one and the user would have to fix-save-fix-save in a
            hot loop. ***/
-      const schemaContent = await Deno.readTextFile(schemaFile);
+      const schemaContent = await Ende.readTextFile(schemaFile);
       const parser = new SDLParser(schemaContent);
       const { document: ast, errors } = parser.parseWithRecovery();
 
@@ -274,7 +274,7 @@ export class WatchCommand {
     } catch (error) {
       /*** Detect the "file was deleted mid-watch" case and print a specific message so the user
            knows why we stopped working. ***/
-      if (error instanceof Deno.errors.NotFound)
+      if (error instanceof Ende.errors.NotFound)
         console.error(`[WARN]  Schema file disappeared: ${schemaFile}. Restore it or run "disc watch" again to pick up a different path.`);
       else
         console.error(`[FAIL] Schema processing failed: ${(error as Error).message}`);
@@ -317,7 +317,7 @@ export class WatchCommand {
   private async runMigration(newModules: Module[], dryRun = false): Promise<void> {
     try {
       /*** Get database URL ***/
-      const databaseUrl = Deno.env.get("DATABASE_URL") || "postgresql://localhost:5432/disc";
+      const databaseUrl = Ende.env.get("DATABASE_URL") || "postgresql://localhost:5432/disc";
       /*** Initialize tracker ***/
       const tracker = new MigrationTracker(databaseUrl);
       const initResult = await tracker.initialize();
@@ -400,8 +400,8 @@ export class WatchCommand {
       this.stop();
     };
 
-    Deno.addSignalListener("SIGINT", handler);
-    Deno.addSignalListener("SIGTERM", handler);
+    Ende.addSignalListener("SIGINT", handler);
+    Ende.addSignalListener("SIGTERM", handler);
   }
 
   private async startFileWatcher(schemaFile: string, outputDir: string, delayMs: number): Promise<void> {
@@ -414,7 +414,7 @@ export class WatchCommand {
         schemaFile.substring(0, schemaFile.lastIndexOf("/")) :
         ".";
 
-      const watcher = Deno.watchFs([schemaDir], {
+      const watcher = Ende.watchFs([schemaDir], {
         recursive: false
       });
 

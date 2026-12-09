@@ -12,7 +12,7 @@
  * Requires PostgreSQL: set DISC_PG_TEST_URL or DISC_PG_AUTO=1.
  */
 
-import { assertEquals, assertRejects, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertRejects, assertStringIncludes } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { canRunPgTests, getTestDsn, makePool, resetTestDatabase } from "../tests/pg-test-harness.ts";
 import { SchemaManager } from "./schema-manager.ts";
@@ -79,7 +79,7 @@ async function migrationCount(pool: ConnectionPool): Promise<number> {
   return (await pool.query(`SELECT count(*)::int AS n FROM disc_migrations`)).rows[0].n as number;
 }
 
-Deno.test({
+Ende.test({
   name: "PG alter link: restrict → delete source makes deleting the target cascade",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -109,7 +109,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG alter link: a link change the migrator cannot make fails and records nothing",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -135,7 +135,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG alter link: deferred restrict lets a transaction delete a target it unlinks before COMMIT; restrict fails at the delete",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -194,7 +194,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG alter link: a multi link's deferred restrict checks its junction rows at COMMIT",
   ignore: !canRunPgTests(),
   fn: async () => {

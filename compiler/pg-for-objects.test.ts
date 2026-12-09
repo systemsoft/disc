@@ -16,7 +16,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import type { ConnectionPool } from "../lib/connection-pool.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { canRunPgTests, getTestDsn, makePool } from "../tests/pg-test-harness.ts";
@@ -97,7 +97,7 @@ async function rows(pool: ConnectionPool, sql: string): Promise<Record<string, u
   return (await pool.query(sql)).rows as Record<string, unknown>[];
 }
 
-Deno.test({
+Ende.test({
   name: "PG for over objects: a select body sees each object",
   ignore: !RUN_PG,
   fn: () =>
@@ -126,7 +126,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG for over objects: a with binding or a path as the iterator",
   ignore: !RUN_PG,
   fn: () =>
@@ -142,7 +142,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG for over objects: an insert body runs once per object",
   ignore: !RUN_PG,
   fn: () =>
@@ -161,7 +161,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG for over objects: an update body updates each object",
   ignore: !RUN_PG,
   fn: () =>
@@ -186,7 +186,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG for over objects: a delete body deletes each object",
   ignore: !RUN_PG,
   fn: () =>

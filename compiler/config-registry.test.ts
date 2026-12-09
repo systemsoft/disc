@@ -11,7 +11,7 @@
  * from the registry, so adding a key is one entry rather than two.
  */
 
-import { assertEquals, assertThrows } from "@std/assert";
+import { assertEquals, assertThrows } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { ConfigurationError } from "../lib/errors.ts";
 import { SQLCodeGenerator } from "./codegen.ts";
@@ -42,7 +42,7 @@ function compileEdgeQL(source: string): string {
 // Registry lookup
 // =========================================================================
 
-Deno.test("config-registry - lookupConfigKey returns metadata for known key", () => {
+Ende.test("config-registry - lookupConfigKey returns metadata for known key", () => {
   const def = lookupConfigKey("work_mem");
   assertEquals(def !== undefined, true);
   assertEquals(def!.name, "work_mem");
@@ -50,17 +50,17 @@ Deno.test("config-registry - lookupConfigKey returns metadata for known key", ()
   assertEquals(def!.secret, false);
 });
 
-Deno.test("config-registry - lookupConfigKey returns mapped pgName for renamed key", () => {
+Ende.test("config-registry - lookupConfigKey returns mapped pgName for renamed key", () => {
   const def = lookupConfigKey("query_execution_timeout");
   assertEquals(def !== undefined, true);
   assertEquals(def!.pgName, "statement_timeout");
 });
 
-Deno.test("config-registry - lookupConfigKey returns undefined for unknown key", () => {
+Ende.test("config-registry - lookupConfigKey returns undefined for unknown key", () => {
   assertEquals(lookupConfigKey("nope_not_a_real_key"), undefined);
 });
 
-Deno.test("config-registry - the registry is the CONFIGURE allowlist", () => {
+Ende.test("config-registry - the registry is the CONFIGURE allowlist", () => {
   // Every key CONFIGURE accepts: Gel's documented keys that map to a
   // PostgreSQL setting, plus the PostgreSQL-named keys Disc already had
   // (less `listen_addresses` and `log_min_duration_statement`, see below).
@@ -82,14 +82,14 @@ Deno.test("config-registry - the registry is the CONFIGURE allowlist", () => {
   ]);
 });
 
-Deno.test("config-registry - Gel's keys map to the PostgreSQL settings Gel backs them with", () => {
+Ende.test("config-registry - Gel's keys map to the PostgreSQL settings Gel backs them with", () => {
   assertEquals(lookupConfigKey("session_idle_transaction_timeout")?.pgName, "idle_in_transaction_session_timeout");
   assertEquals(lookupConfigKey("query_work_mem")?.pgName, "work_mem");
   assertEquals(lookupConfigKey("effective_io_concurrency")?.pgName, "effective_io_concurrency");
   assertEquals(lookupConfigKey("default_statistics_target")?.pgName, "default_statistics_target");
 });
 
-Deno.test("config-registry - only the timeouts may be configured per session", () => {
+Ende.test("config-registry - only the timeouts may be configured per session", () => {
   const session = getConfigRegistry()
     .filter(d => d.defaultScope === "session")
     .map(d => d.name)
@@ -102,7 +102,7 @@ Deno.test("config-registry - only the timeouts may be configured per session", (
   ]);
 });
 
-Deno.test("config-registry - all current keys are non-secret (Postgres tuning knobs)", () => {
+Ende.test("config-registry - all current keys are non-secret (Postgres tuning knobs)", () => {
   for (const def of CONFIG_REGISTRY) {
     assertEquals(
       def.secret,
@@ -116,17 +116,17 @@ Deno.test("config-registry - all current keys are non-secret (Postgres tuning kn
 // maskIfSecret helper
 // =========================================================================
 
-Deno.test("config-registry - maskIfSecret returns value for non-secret key", () => {
+Ende.test("config-registry - maskIfSecret returns value for non-secret key", () => {
   assertEquals(maskIfSecret("work_mem", "256MB"), "256MB");
 });
 
-Deno.test("config-registry - maskIfSecret returns null for unknown key (fail-closed)", () => {
+Ende.test("config-registry - maskIfSecret returns null for unknown key (fail-closed)", () => {
   // Unknown keys could be anything, including secrets we haven't catalogued.
   // Default to masking to err on the side of safety.
   assertEquals(maskIfSecret("unknown_future_key", "sensitive!"), null);
 });
 
-Deno.test("config-registry - maskIfSecret returns null for explicitly secret key", () => {
+Ende.test("config-registry - maskIfSecret returns null for explicitly secret key", () => {
   // Inject a synthetic secret entry to exercise the mask path without
   // shipping a real secret in the registry yet (no CONFIGURE-able
   // secrets exist in disc today; jwtSecret etc. are constructor args).
@@ -152,24 +152,24 @@ Deno.test("config-registry - maskIfSecret returns null for explicitly secret key
 // CONFIGURE compilation regression — derived map must still work
 // =========================================================================
 
-Deno.test("config-registry - CONFIGURE SYSTEM SET work_mem still compiles via registry", () => {
+Ende.test("config-registry - CONFIGURE SYSTEM SET work_mem still compiles via registry", () => {
   const sql = compileEdgeQL("CONFIGURE SYSTEM SET work_mem := '256MB'");
   assertEquals(sql.includes("ALTER SYSTEM SET work_mem"), true);
 });
 
-Deno.test("config-registry - CONFIGURE maps Gel's query_work_mem to work_mem", () => {
+Ende.test("config-registry - CONFIGURE maps Gel's query_work_mem to work_mem", () => {
   const sql = compileEdgeQL("CONFIGURE SYSTEM SET query_work_mem := '64MB'");
   assertEquals(sql, "ALTER SYSTEM SET work_mem = '64MB'");
 });
 
-Deno.test("config-registry - CONFIGURE renames query_execution_timeout to statement_timeout", () => {
+Ende.test("config-registry - CONFIGURE renames query_execution_timeout to statement_timeout", () => {
   const sql = compileEdgeQL(
     "CONFIGURE SESSION SET query_execution_timeout := 30000"
   );
   assertEquals(sql.includes("statement_timeout"), true);
 });
 
-Deno.test("config-registry - CONFIGURE rejects a key the registry doesn't list (Gel's ConfigurationError)", () => {
+Ende.test("config-registry - CONFIGURE rejects a key the registry doesn't list (Gel's ConfigurationError)", () => {
   // Unknown keys used to pass straight to PostgreSQL (`SET LOCAL <key>`,
   // `ALTER SYSTEM SET <key>`), which reached every PostgreSQL setting.
   for (
@@ -185,7 +185,7 @@ Deno.test("config-registry - CONFIGURE rejects a key the registry doesn't list (
   }
 });
 
-Deno.test("config-registry - CONFIGURE never reaches a dangerous PostgreSQL setting", () => {
+Ende.test("config-registry - CONFIGURE never reaches a dangerous PostgreSQL setting", () => {
   // Secrets, file paths, code loading, logging, networking, replication and
   // superuser-only settings — none is in the registry, at any scope.
   const dangerous = [
@@ -218,7 +218,7 @@ Deno.test("config-registry - CONFIGURE never reaches a dangerous PostgreSQL sett
   }
 });
 
-Deno.test("config-registry - CONFIGURE SESSION rejects a system-level key (as Gel does)", () => {
+Ende.test("config-registry - CONFIGURE SESSION rejects a system-level key (as Gel does)", () => {
   for (const query of ["CONFIGURE SESSION SET work_mem := '1GB'", "CONFIGURE SESSION RESET shared_buffers"]) {
     assertThrows(() => compileEdgeQL(query), ConfigurationError, "is a system-level configuration parameter", query);
   }
@@ -226,7 +226,7 @@ Deno.test("config-registry - CONFIGURE SESSION rejects a system-level key (as Ge
   assertEquals(compileEdgeQL("CONFIGURE SYSTEM RESET work_mem"), "ALTER SYSTEM RESET work_mem");
 });
 
-Deno.test("config-registry - CONFIGURE SESSION accepts a session-level key", () => {
+Ende.test("config-registry - CONFIGURE SESSION accepts a session-level key", () => {
   assertEquals(
     compileEdgeQL("CONFIGURE SESSION SET session_idle_transaction_timeout := '5s'"),
     "SET LOCAL idle_in_transaction_session_timeout = '5s'"
@@ -238,7 +238,7 @@ Deno.test("config-registry - CONFIGURE SESSION accepts a session-level key", () 
 // cfg::describe_settings() introspection function
 // =========================================================================
 
-Deno.test("config-registry - cfg::describe_settings() compiles to JSON of registry", () => {
+Ende.test("config-registry - cfg::describe_settings() compiles to JSON of registry", () => {
   const sql = compileEdgeQL("SELECT cfg::describe_settings()");
   // The registry is serialized as a JSON literal cast to jsonb.
   assertEquals(sql.includes("::jsonb"), true);

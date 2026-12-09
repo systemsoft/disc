@@ -12,7 +12,7 @@
  * Set DISC_PG_TEST_URL or DISC_PG_AUTO=1 to enable them.
  */
 
-import { assertEquals, assertExists } from "@std/assert";
+import { assertEquals, assertExists } from "@ende/assert";
 import {
   canRunPgTests,
   dropTables,
@@ -35,7 +35,7 @@ const RUN_PG = canRunPgTests();
 // A. MigrationEngine + Pool Tests
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Migration: executeStatements via pool creates table in PG",
   ignore: !RUN_PG,
   fn: async () => {
@@ -120,7 +120,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Migration: executeMigration records to disc_migrations tracker table",
   ignore: !RUN_PG,
   fn: async () => {
@@ -192,7 +192,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Migration: dryRun mode does not touch database",
   ignore: !RUN_PG,
   fn: async () => {
@@ -263,7 +263,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Migration: transaction rollback on DDL failure",
   ignore: !RUN_PG,
   fn: async () => {
@@ -362,7 +362,7 @@ Deno.test({
 // B. SchemaManager + Pool Tests
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Migration: SchemaManager applySchema creates tables from SDL",
   ignore: !RUN_PG,
   fn: async () => {
@@ -428,7 +428,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Migration: SchemaManager applySchema handles schema evolution (ALTER TABLE)",
   ignore: !RUN_PG,
   fn: async () => {
@@ -504,7 +504,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Migration: SchemaManager getSchema returns valid Schema after apply",
   ignore: !RUN_PG,
   fn: async () => {

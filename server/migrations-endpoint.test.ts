@@ -11,7 +11,7 @@
  *   - returns 503 when the provider throws (tracker init failure, etc.)
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 import type { MigrationHistoryEntry } from "../migration/types.ts";
 import {
   handleGetMigrations,
@@ -43,7 +43,7 @@ function entry(
   };
 }
 
-Deno.test("GET /migrations - returns 200 with wrapped migrations array", async () => {
+Ende.test("GET /migrations - returns 200 with wrapped migrations array", async () => {
   const history = [entry({ name: "create_item" }), entry({ name: "add_user" })];
   const response = await handleGetMigrations(
     makeCtx(() => Promise.resolve(history))
@@ -57,14 +57,14 @@ Deno.test("GET /migrations - returns 200 with wrapped migrations array", async (
   assertEquals(body.migrations[1].name, "add_user");
 });
 
-Deno.test("GET /migrations - returns JSON content-type", async () => {
+Ende.test("GET /migrations - returns JSON content-type", async () => {
   const response = await handleGetMigrations(
     makeCtx(() => Promise.resolve([]))
   );
   assertEquals(response.headers.get("Content-Type"), "application/json");
 });
 
-Deno.test("GET /migrations - empty history yields { migrations: [] }", async () => {
+Ende.test("GET /migrations - empty history yields { migrations: [] }", async () => {
   const response = await handleGetMigrations(
     makeCtx(() => Promise.resolve([]))
   );
@@ -74,7 +74,7 @@ Deno.test("GET /migrations - empty history yields { migrations: [] }", async () 
   assertEquals(body.migrations, []);
 });
 
-Deno.test("GET /migrations - 503 when provider throws (tracker uninitialized)", async () => {
+Ende.test("GET /migrations - 503 when provider throws (tracker uninitialized)", async () => {
   const response = await handleGetMigrations(
     makeCtx(() => {
       throw new Error("Migration tracker not initialized");
@@ -87,7 +87,7 @@ Deno.test("GET /migrations - 503 when provider throws (tracker uninitialized)", 
   assertStringIncludes(body.details, "not initialized");
 });
 
-Deno.test("GET /migrations - 503 when provider rejects async", async () => {
+Ende.test("GET /migrations - 503 when provider rejects async", async () => {
   const response = await handleGetMigrations(
     makeCtx(() => Promise.reject(new Error("pool drained")))
   );
@@ -98,7 +98,7 @@ Deno.test("GET /migrations - 503 when provider rejects async", async () => {
   assertStringIncludes(body.details, "pool drained");
 });
 
-Deno.test("GET /migrations - non-Error thrown values are coerced to string", async () => {
+Ende.test("GET /migrations - non-Error thrown values are coerced to string", async () => {
   const response = await handleGetMigrations(
     makeCtx(() => {
       throw "raw string failure"; // unusual but possible
@@ -110,7 +110,7 @@ Deno.test("GET /migrations - non-Error thrown values are coerced to string", asy
   assertStringIncludes(body.details, "raw string failure");
 });
 
-Deno.test("GET /migrations - preserves all history-entry fields", async () => {
+Ende.test("GET /migrations - preserves all history-entry fields", async () => {
   const ts = new Date("2026-04-01T12:34:56Z");
   const e = entry({
     id: "m20260401T123456_xyz",

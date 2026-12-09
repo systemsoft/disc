@@ -5,7 +5,7 @@
  * Tests for Migration Engine
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 import { Module, SDLConverter } from "../schema/converter.ts";
 import { SDLParser } from "../schema/parser.ts";
 import { DDLGenerator } from "./ddl.ts";
@@ -147,7 +147,7 @@ const config: Types.MigrationConfig = {
   rollbackOnError: true
 };
 
-Deno.test("Schema Differ - Add Type", () => {
+Ende.test("Schema Differ - Add Type", () => {
   const differ = new SchemaDiffer();
   const oldSchema: Module[] = [];
   const newSchema = createTestSchema();
@@ -164,7 +164,7 @@ Deno.test("Schema Differ - Add Type", () => {
   assertEquals(createOp.properties[1].name, "email");
 });
 
-Deno.test("Schema Differ - Remove Type", () => {
+Ende.test("Schema Differ - Remove Type", () => {
   const differ = new SchemaDiffer();
   const oldSchema = createTestSchema();
   const newSchema: Module[] = [];
@@ -178,7 +178,7 @@ Deno.test("Schema Differ - Remove Type", () => {
   assertEquals(dropOp.typeName, "User");
 });
 
-Deno.test("Schema Differ - Add Property", () => {
+Ende.test("Schema Differ - Add Property", () => {
   const differ = new SchemaDiffer();
   const oldSchema = createTestSchema();
   const newSchema = createExtendedTestSchema();
@@ -199,7 +199,7 @@ Deno.test("Schema Differ - Add Property", () => {
   assertEquals(addPropOp.property.required, false);
 });
 
-Deno.test("DDL Generator - Create Type", () => {
+Ende.test("DDL Generator - Create Type", () => {
   const generator = new DDLGenerator();
   const operation: Types.CreateTypeOperation = {
     kind: "CreateType",
@@ -236,7 +236,7 @@ Deno.test("DDL Generator - Create Type", () => {
   assertStringIncludes(createTableSQL, "email TEXT NOT NULL");
 });
 
-Deno.test("DDL Generator - camelCase property → snake_case column", () => {
+Ende.test("DDL Generator - camelCase property → snake_case column", () => {
   // Regression: PostgreSQL lowercases unquoted identifiers, so emitting
   // `"createdAt"` (quoted) breaks unquoted lookups from the EdgeQL compiler.
   // CLAUDE.md requires snake_case for all SQL identifiers.
@@ -292,7 +292,7 @@ Deno.test("DDL Generator - camelCase property → snake_case column", () => {
   );
 });
 
-Deno.test("DDL Generator - Add Property", () => {
+Ende.test("DDL Generator - Add Property", () => {
   const generator = new DDLGenerator();
   const operation: Types.AlterTypeOperation = {
     kind: "AlterType",
@@ -322,7 +322,7 @@ Deno.test("DDL Generator - Add Property", () => {
   assertStringIncludes(statements[0], "DEFAULT TRUE");
 });
 
-Deno.test("DDL Generator - Create Link", () => {
+Ende.test("DDL Generator - Create Link", () => {
   const generator = new DDLGenerator();
   const operation: Types.CreateTypeOperation = {
     kind: "CreateType",
@@ -369,7 +369,7 @@ Deno.test("DDL Generator - Create Link", () => {
   assertEquals(junctionTable !== undefined, true);
 });
 
-Deno.test("Migration Engine - Plan Initial Migration", () => {
+Ende.test("Migration Engine - Plan Initial Migration", () => {
   const engine = new MigrationEngine(config);
   const schema = createTestSchema();
 
@@ -386,7 +386,7 @@ Deno.test("Migration Engine - Plan Initial Migration", () => {
   }
 });
 
-Deno.test("Migration Engine - a new type's index does not change the migration name", () => {
+Ende.test("Migration Engine - a new type's index does not change the migration name", () => {
   const engine = new MigrationEngine(config);
   const schema = new SDLConverter().convertToModules(
     new SDLParser(`module default { type Item { required name: str; index on (.name); }; };`).parse()
@@ -401,7 +401,7 @@ Deno.test("Migration Engine - a new type's index does not change the migration n
   }
 });
 
-Deno.test("Migration Engine - Plan Schema Evolution", () => {
+Ende.test("Migration Engine - Plan Schema Evolution", () => {
   const engine = new MigrationEngine(config);
   const oldSchema = createTestSchema();
   const newSchema = createExtendedTestSchema();
@@ -431,7 +431,7 @@ Deno.test("Migration Engine - Plan Schema Evolution", () => {
   }
 });
 
-Deno.test("Migration Engine - Generate DDL", () => {
+Ende.test("Migration Engine - Generate DDL", () => {
   const engine = new MigrationEngine(config);
   const schema = createTestSchema();
 
@@ -452,7 +452,7 @@ Deno.test("Migration Engine - Generate DDL", () => {
   }
 });
 
-Deno.test("Migration Engine - Validate Migration", () => {
+Ende.test("Migration Engine - Validate Migration", () => {
   const engine = new MigrationEngine(config);
 
   // Create a plan with potentially dangerous operations
@@ -483,7 +483,7 @@ Deno.test("Migration Engine - Validate Migration", () => {
   }
 });
 
-Deno.test("Migration Engine - Execute Migration", async () => {
+Ende.test("Migration Engine - Execute Migration", async () => {
   const engine = new MigrationEngine({ ...config, dryRun: true });
   const schema = createTestSchema();
 
@@ -503,7 +503,7 @@ Deno.test("Migration Engine - Execute Migration", async () => {
   }
 });
 
-Deno.test("Migration Engine - Track Migration State", async () => {
+Ende.test("Migration Engine - Track Migration State", async () => {
   const engine = new MigrationEngine(config);
   const schema = createTestSchema();
 
@@ -529,7 +529,7 @@ Deno.test("Migration Engine - Track Migration State", async () => {
   }
 });
 
-Deno.test("DDL Generator - Type Mapping", () => {
+Ende.test("DDL Generator - Type Mapping", () => {
   const generator = new DDLGenerator();
   const operation: Types.CreateTypeOperation = {
     kind: "CreateType",
@@ -598,7 +598,7 @@ Deno.test("DDL Generator - Type Mapping", () => {
   assertStringIncludes(createTable, "datetime_field TIMESTAMP WITH TIME ZONE");
 });
 
-Deno.test("DDL Generator - Identifier Escaping", () => {
+Ende.test("DDL Generator - Identifier Escaping", () => {
   const generator = new DDLGenerator();
   const operation: Types.CreateTypeOperation = {
     kind: "CreateType",
@@ -660,7 +660,7 @@ function makeTwoMigrationPlan(engine: MigrationEngine): Types.MigrationPlan {
   };
 }
 
-Deno.test("Migration Engine - executeMigration emits progress events in order", async () => {
+Ende.test("Migration Engine - executeMigration emits progress events in order", async () => {
   const events: Types.MigrationProgressEvent[] = [];
   const engine = new MigrationEngine({
     ...config,
@@ -712,7 +712,7 @@ Deno.test("Migration Engine - executeMigration emits progress events in order", 
   assertEquals(firstStart?.total, 2);
 });
 
-Deno.test("Migration Engine - listener throws are swallowed", async () => {
+Ende.test("Migration Engine - listener throws are swallowed", async () => {
   const engine = new MigrationEngine({
     ...config,
     dryRun: true,
@@ -736,7 +736,7 @@ Deno.test("Migration Engine - listener throws are swallowed", async () => {
   }
 });
 
-Deno.test("Migration Engine - executeMigrationWithRollback emits failed event with rollbackAttempted", async () => {
+Ende.test("Migration Engine - executeMigrationWithRollback emits failed event with rollbackAttempted", async () => {
   const events: Types.MigrationProgressEvent[] = [];
   const engine = new MigrationEngine({
     ...config,
@@ -754,7 +754,7 @@ Deno.test("Migration Engine - executeMigrationWithRollback emits failed event wi
     return;
   }
 
-  // deno-lint-ignore no-explicit-any
+  // ende-lint-ignore no-explicit-any
   const generator = (engine as any).ddlGenerator as DDLGenerator;
   generator.generateDDL = (_ops: Types.MigrationOperation[]) => {
     throw new Error("simulated DDL failure");
@@ -774,7 +774,7 @@ Deno.test("Migration Engine - executeMigrationWithRollback emits failed event wi
   assertEquals(events[events.length - 1].kind, "plan-failed");
 });
 
-Deno.test("Migration Engine - colon-form and link-keyword links produce identical DDL", async () => {
+Ende.test("Migration Engine - colon-form and link-keyword links produce identical DDL", async () => {
   const { SDLParser } = await import("../schema/parser.ts");
   const { normalizeModules, SDLConverter } = await import("../schema/converter.ts");
 
@@ -854,7 +854,7 @@ function userSchema(
   ] as Module[];
 }
 
-Deno.test("classifyDrift - identical schemas → none", () => {
+Ende.test("classifyDrift - identical schemas → none", () => {
   const engine = new MigrationEngine(config);
   const schema = userSchema([strProp("name", true), strProp("email", true)]);
   // Two independently built but identical schemas — zero diff ops.
@@ -863,7 +863,7 @@ Deno.test("classifyDrift - identical schemas → none", () => {
   assertEquals(engine.classifyDrift(schema, current), "none");
 });
 
-Deno.test("classifyDrift - added optional property + new type → compatible", () => {
+Ende.test("classifyDrift - added optional property + new type → compatible", () => {
   const engine = new MigrationEngine(config);
   const old = userSchema([strProp("name", true), strProp("email", true)]);
   // current adds an optional `bio` prop AND a brand-new Post type. Both are
@@ -882,7 +882,7 @@ Deno.test("classifyDrift - added optional property + new type → compatible", (
   assertEquals(engine.classifyDrift(old, current), "compatible");
 });
 
-Deno.test("classifyDrift - removed property → breaking", () => {
+Ende.test("classifyDrift - removed property → breaking", () => {
   const engine = new MigrationEngine(config);
   // old has `email`; current dropped it. Direction matters: an old client
   // still selecting `email` would break, so old→current must be breaking.
@@ -892,7 +892,7 @@ Deno.test("classifyDrift - removed property → breaking", () => {
   assertEquals(engine.classifyDrift(old, current), "breaking");
 });
 
-Deno.test("classifyDrift - changed property type → breaking", () => {
+Ende.test("classifyDrift - changed property type → breaking", () => {
   const engine = new MigrationEngine(config);
   const old = userSchema([strProp("name", true), strProp("email", true)]);
   // `email` changes from str to int32 — an unsafe/ambiguous conversion.
@@ -913,7 +913,7 @@ Deno.test("classifyDrift - changed property type → breaking", () => {
   assertEquals(engine.classifyDrift(old, current), "breaking");
 });
 
-Deno.test("classifyDrift - optional property made required → breaking", () => {
+Ende.test("classifyDrift - optional property made required → breaking", () => {
   const engine = new MigrationEngine(config);
   // old `bio` is optional; current makes it required — existing NULL rows
   // would fail SET NOT NULL, so this is breaking.
@@ -923,7 +923,7 @@ Deno.test("classifyDrift - optional property made required → breaking", () => 
   assertEquals(engine.classifyDrift(old, current), "breaking");
 });
 
-Deno.test("MigrationEngine - initial migration creates tables for linked abstract types", async () => {
+Ende.test("MigrationEngine - initial migration creates tables for linked abstract types", async () => {
   // Regression: `planMigration(null, …)` used to route through a separate
   // initial-migration path that skipped abstract types while still emitting
   // FKs to them — a concrete type linking to an abstract target (here

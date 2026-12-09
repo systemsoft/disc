@@ -8,7 +8,7 @@
  * so that missing relations return an empty array instead of null.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { SQLCodeGenerator } from "./codegen.ts";
 import { EdgeQLCompiler } from "./compiler.ts";
@@ -28,7 +28,7 @@ function compileEdgeQL(source: string): string {
   return codegen.generate(result.value);
 }
 
-Deno.test("optional multi-link gets COALESCE wrapper", () => {
+Ende.test("optional multi-link gets COALESCE wrapper", () => {
   const sql = compileEdgeQL("select User { name, posts: { title } }");
 
   // The posts link is optional (required: false) and multi (multi: true),
@@ -41,7 +41,7 @@ Deno.test("optional multi-link gets COALESCE wrapper", () => {
   );
 });
 
-Deno.test("required single link does NOT get COALESCE wrapper", () => {
+Ende.test("required single link does NOT get COALESCE wrapper", () => {
   const sql = compileEdgeQL("select Post { title, author: { name } }");
 
   // The author link is required (required: true) and single (multi: false),
@@ -53,7 +53,7 @@ Deno.test("required single link does NOT get COALESCE wrapper", () => {
   );
 });
 
-Deno.test("optional multi-link preserves subquery structure with COALESCE", () => {
+Ende.test("optional multi-link preserves subquery structure with COALESCE", () => {
   const sql = compileEdgeQL("select User { posts: { title, body } }");
 
   // Should have COALESCE wrapping the entire subquery

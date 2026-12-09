@@ -20,7 +20,7 @@
  * Requires PostgreSQL: set DISC_PG_TEST_URL or DISC_PG_AUTO=1.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import type { ConnectionPool } from "../lib/connection-pool.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
@@ -112,7 +112,7 @@ async function withSeed(fn: (run: Run) => Promise<void>): Promise<void> {
 
 const names = (rows: unknown[]): unknown[] => rows.map(row => (row as { name: string; }).name);
 
-Deno.test({
+Ende.test({
   name: "PG aggregates over one value in a filter and an order by: per object, through a chain of single links",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -141,7 +141,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG aggregates over one value in an update's, a delete's and a nested shape's filter",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -160,7 +160,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG aggregates over one value in an access policy's condition, and over a group's rows in its filter",
   ignore: !canRunPgTests(),
   fn: async () => {

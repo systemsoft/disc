@@ -5,7 +5,7 @@
  * Tests for SCRAM-SHA-256 authentication (protocol/scram.ts).
  */
 
-import { assertEquals, assertNotEquals, assertThrows } from "@std/assert";
+import { assertEquals, assertNotEquals, assertThrows } from "@ende/assert";
 import {
   buildClientFinalMessage,
   buildClientFirstMessage,
@@ -25,7 +25,7 @@ const textDecoder = new TextDecoder();
 // deriveKeys
 // ---------------------------------------------------------------------------
 
-Deno.test("scram - deriveKeys produces 32-byte stored and server keys", async () => {
+Ende.test("scram - deriveKeys produces 32-byte stored and server keys", async () => {
   const salt = new Uint8Array(16);
   crypto.getRandomValues(salt);
   const { storedKey, serverKey } = await deriveKeys("password", salt, 4096);
@@ -33,7 +33,7 @@ Deno.test("scram - deriveKeys produces 32-byte stored and server keys", async ()
   assertEquals(serverKey.length, 32);
 });
 
-Deno.test("scram - deriveKeys is deterministic for same inputs", async () => {
+Ende.test("scram - deriveKeys is deterministic for same inputs", async () => {
   const salt = textEncoder.encode("fixed-salt-value");
   const k1 = await deriveKeys("mypassword", salt, 4096);
   const k2 = await deriveKeys("mypassword", salt, 4096);
@@ -41,7 +41,7 @@ Deno.test("scram - deriveKeys is deterministic for same inputs", async () => {
   assertEquals(k1.serverKey, k2.serverKey);
 });
 
-Deno.test("scram - deriveKeys produces different keys for different passwords", async () => {
+Ende.test("scram - deriveKeys produces different keys for different passwords", async () => {
   const salt = textEncoder.encode("same-salt");
   const k1 = await deriveKeys("password1", salt, 4096);
   const k2 = await deriveKeys("password2", salt, 4096);
@@ -49,7 +49,7 @@ Deno.test("scram - deriveKeys produces different keys for different passwords", 
   assertNotEquals(toBase64(k1.serverKey), toBase64(k2.serverKey));
 });
 
-Deno.test("scram - deriveKeys produces different keys for different salts", async () => {
+Ende.test("scram - deriveKeys produces different keys for different salts", async () => {
   const salt1 = textEncoder.encode("salt-alpha");
   const salt2 = textEncoder.encode("salt-bravo");
   const k1 = await deriveKeys("samepass", salt1, 4096);
@@ -61,7 +61,7 @@ Deno.test("scram - deriveKeys produces different keys for different salts", asyn
 // parseClientFirstMessage
 // ---------------------------------------------------------------------------
 
-Deno.test("scram - parseClientFirstMessage extracts username and nonce", () => {
+Ende.test("scram - parseClientFirstMessage extracts username and nonce", () => {
   const msg = textEncoder.encode("n,,n=testuser,r=rOprNGfwEbeRWgbNEkqO");
   const result = parseClientFirstMessage(msg);
   assertEquals(result.gs2Header, "n,,");
@@ -73,7 +73,7 @@ Deno.test("scram - parseClientFirstMessage extracts username and nonce", () => {
   );
 });
 
-Deno.test("scram - parseClientFirstMessage throws on missing nonce", () => {
+Ende.test("scram - parseClientFirstMessage throws on missing nonce", () => {
   const msg = textEncoder.encode("n,,n=user");
   assertThrows(
     () => parseClientFirstMessage(msg),
@@ -82,7 +82,7 @@ Deno.test("scram - parseClientFirstMessage throws on missing nonce", () => {
   );
 });
 
-Deno.test("scram - parseClientFirstMessage throws on missing username", () => {
+Ende.test("scram - parseClientFirstMessage throws on missing username", () => {
   const msg = textEncoder.encode("n,,r=somenonce");
   assertThrows(
     () => parseClientFirstMessage(msg),
@@ -91,7 +91,7 @@ Deno.test("scram - parseClientFirstMessage throws on missing username", () => {
   );
 });
 
-Deno.test("scram - parseClientFirstMessage throws on malformed input", () => {
+Ende.test("scram - parseClientFirstMessage throws on malformed input", () => {
   const msg = textEncoder.encode("garbage");
   assertThrows(
     () => parseClientFirstMessage(msg),
@@ -104,7 +104,7 @@ Deno.test("scram - parseClientFirstMessage throws on malformed input", () => {
 // generateServerFirstMessage
 // ---------------------------------------------------------------------------
 
-Deno.test("scram - generateServerFirstMessage format is correct", () => {
+Ende.test("scram - generateServerFirstMessage format is correct", () => {
   const salt = textEncoder.encode("abcdefghijklmnop");
   const { serverNonce, serverFirstMessage } = generateServerFirstMessage(
     "clientNonce123",
@@ -135,7 +135,7 @@ Deno.test("scram - generateServerFirstMessage format is correct", () => {
 // Full SCRAM flow: client-first -> server-first -> client-final -> verify
 // ---------------------------------------------------------------------------
 
-Deno.test("scram - full SCRAM-SHA-256 flow succeeds with correct password", async () => {
+Ende.test("scram - full SCRAM-SHA-256 flow succeeds with correct password", async () => {
   const password = "correcthorsebatterystaple";
   const clientNonce = "client-nonce-abc123";
 
@@ -190,7 +190,7 @@ Deno.test("scram - full SCRAM-SHA-256 flow succeeds with correct password", asyn
   assertNotEquals(result.serverSignature, "");
 });
 
-Deno.test("scram - full SCRAM flow fails with wrong password", async () => {
+Ende.test("scram - full SCRAM flow fails with wrong password", async () => {
   const correctPassword = "rightpassword";
   const wrongPassword = "wrongpassword";
   const clientNonce = "nonce-wrong-pass";
@@ -247,7 +247,7 @@ Deno.test("scram - full SCRAM flow fails with wrong password", async () => {
   assertEquals(result.valid, false);
 });
 
-Deno.test("scram - verifyClientFinalMessage rejects tampered nonce", async () => {
+Ende.test("scram - verifyClientFinalMessage rejects tampered nonce", async () => {
   const password = "password123";
   const clientNonce = "nonce-tamper-test";
 
@@ -295,7 +295,7 @@ Deno.test("scram - verifyClientFinalMessage rejects tampered nonce", async () =>
   assertEquals(result.valid, false);
 });
 
-Deno.test("scram - verifyClientFinalMessage rejects empty proof", async () => {
+Ende.test("scram - verifyClientFinalMessage rejects empty proof", async () => {
   const msg = textEncoder.encode("c=biws,r=somenonce");
   const state: ScramServerState = {
     username: "test",
@@ -321,14 +321,14 @@ Deno.test("scram - verifyClientFinalMessage rejects empty proof", async () => {
 // Base64 helpers
 // ---------------------------------------------------------------------------
 
-Deno.test("scram - toBase64 and fromBase64 round-trip", () => {
+Ende.test("scram - toBase64 and fromBase64 round-trip", () => {
   const original = new Uint8Array([0, 1, 2, 127, 128, 255]);
   const encoded = toBase64(original);
   const decoded = fromBase64(encoded);
   assertEquals(decoded, original);
 });
 
-Deno.test("scram - toBase64 produces correct encoding", () => {
+Ende.test("scram - toBase64 produces correct encoding", () => {
   const data = textEncoder.encode("Hello");
   assertEquals(toBase64(data), "SGVsbG8=");
 });
@@ -337,7 +337,7 @@ Deno.test("scram - toBase64 produces correct encoding", () => {
 // buildClientFirstMessage
 // ---------------------------------------------------------------------------
 
-Deno.test("scram - buildClientFirstMessage produces correct format", () => {
+Ende.test("scram - buildClientFirstMessage produces correct format", () => {
   const { message, clientFirstMessageBare } = buildClientFirstMessage(
     "user",
     "abc123"
@@ -351,7 +351,7 @@ Deno.test("scram - buildClientFirstMessage produces correct format", () => {
 // P0-10: iteration count floor
 // ---------------------------------------------------------------------------
 
-Deno.test("scram - deriveKeys rejects iteration counts below MIN_SCRAM_ITERATIONS (P0-10)", async () => {
+Ende.test("scram - deriveKeys rejects iteration counts below MIN_SCRAM_ITERATIONS (P0-10)", async () => {
   const { MIN_SCRAM_ITERATIONS } = await import("./scram.ts");
   const salt = textEncoder.encode("0123456789abcdef");
 
@@ -381,7 +381,7 @@ Deno.test("scram - deriveKeys rejects iteration counts below MIN_SCRAM_ITERATION
 // P0-11: channel-binding validation
 // ---------------------------------------------------------------------------
 
-Deno.test("scram - verifyClientFinalMessage rejects mismatched channel binding (P0-11)", async () => {
+Ende.test("scram - verifyClientFinalMessage rejects mismatched channel binding (P0-11)", async () => {
   const password = "correctpassword";
   const clientNonce = "client-nonce-xyz";
 

@@ -46,7 +46,7 @@ type ClientLogger = DiscClientConfig["logger"];
  */
 function readEnvVar(name: string): string | undefined {
   try {
-    // deno-lint-ignore no-explicit-any
+    // ende-lint-ignore no-explicit-any
     const g = globalThis as any;
     const runtime = g.Ende ?? g.Deno;
     if (runtime?.env?.get) {
@@ -83,7 +83,7 @@ function resolveBaseUrl(logger?: ClientLogger): string | undefined {
     return fromEnv;
   }
 
-  // deno-lint-ignore no-explicit-any
+  // ende-lint-ignore no-explicit-any
   const runtime = (globalThis as any).Ende ?? (globalThis as any).Deno;
   if (!runtime?.readTextFileSync || !runtime?.cwd) {
     return undefined;

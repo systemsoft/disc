@@ -5,7 +5,7 @@
  * Tests for Migration Rollback Functionality
  */
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
 import { Module } from "../schema/converter.ts";
 import { DDLGenerator } from "./ddl.ts";
 import { MigrationEngine } from "./engine.ts";
@@ -64,7 +64,7 @@ function createSimpleSchema(): Module[] {
   ];
 }
 
-Deno.test("DDL Generator - Generate Rollback SQL for CreateType", () => {
+Ende.test("DDL Generator - Generate Rollback SQL for CreateType", () => {
   const generator = new DDLGenerator();
   const operation: Types.CreateTypeOperation = {
     kind: "CreateType",
@@ -89,7 +89,7 @@ Deno.test("DDL Generator - Generate Rollback SQL for CreateType", () => {
   assertStringIncludes(rollbackSQL[0], "user");
 });
 
-Deno.test("DDL Generator - Generate Rollback SQL for DropType", () => {
+Ende.test("DDL Generator - Generate Rollback SQL for DropType", () => {
   const generator = new DDLGenerator();
   const operation: Types.DropTypeOperation = {
     kind: "DropType",
@@ -105,7 +105,7 @@ Deno.test("DDL Generator - Generate Rollback SQL for DropType", () => {
   assertStringIncludes(rollbackSQL[0], "-- MANUAL");
 });
 
-Deno.test("DDL Generator - Generate Rollback SQL for AddProperty", () => {
+Ende.test("DDL Generator - Generate Rollback SQL for AddProperty", () => {
   const generator = new DDLGenerator();
   const operation: Types.AlterTypeOperation = {
     kind: "AlterType",
@@ -132,7 +132,7 @@ Deno.test("DDL Generator - Generate Rollback SQL for AddProperty", () => {
   assertStringIncludes(rollbackSQL[0], "DROP COLUMN IF EXISTS active");
 });
 
-Deno.test("DDL Generator - Generate Rollback SQL for DropProperty", () => {
+Ende.test("DDL Generator - Generate Rollback SQL for DropProperty", () => {
   const generator = new DDLGenerator();
   const operation: Types.AlterTypeOperation = {
     kind: "AlterType",
@@ -155,7 +155,7 @@ Deno.test("DDL Generator - Generate Rollback SQL for DropProperty", () => {
   assertStringIncludes(rollbackSQL[3], "RAISE EXCEPTION");
 });
 
-Deno.test("DDL Generator - Generate Rollback SQL for AlterProperty", () => {
+Ende.test("DDL Generator - Generate Rollback SQL for AlterProperty", () => {
   const generator = new DDLGenerator();
   const operation: Types.AlterTypeOperation = {
     kind: "AlterType",
@@ -194,7 +194,7 @@ Deno.test("DDL Generator - Generate Rollback SQL for AlterProperty", () => {
   assertEquals(requiredChangeRollback !== undefined, true);
 });
 
-Deno.test("Migration Engine - Generate Migration with Rollback", () => {
+Ende.test("Migration Engine - Generate Migration with Rollback", () => {
   const config = createTestConfig();
   const engine = new MigrationEngine(config);
   const schema = createSimpleSchema();
@@ -215,7 +215,7 @@ Deno.test("Migration Engine - Generate Migration with Rollback", () => {
   }
 });
 
-Deno.test("Migration Engine - Execute Migration with Rollback on Error", async () => {
+Ende.test("Migration Engine - Execute Migration with Rollback on Error", async () => {
   const config = createTestConfig({ rollbackOnError: true });
   const engine = new MigrationEngine(config);
 
@@ -262,7 +262,7 @@ Deno.test("Migration Engine - Execute Migration with Rollback on Error", async (
   }
 });
 
-Deno.test("Migration Engine - Rollback Specific Migration", async () => {
+Ende.test("Migration Engine - Rollback Specific Migration", async () => {
   const config = createTestConfig();
   const engine = new MigrationEngine(config);
   const schema = createSimpleSchema();
@@ -289,7 +289,7 @@ Deno.test("Migration Engine - Rollback Specific Migration", async () => {
   }
 });
 
-Deno.test("Migration Engine - Rollback To Specific Migration", async () => {
+Ende.test("Migration Engine - Rollback To Specific Migration", async () => {
   const config = createTestConfig();
   const engine = new MigrationEngine(config);
 
@@ -335,7 +335,7 @@ Deno.test("Migration Engine - Rollback To Specific Migration", async () => {
   assertEquals(engine.isMigrationApplied(migrationIds[2]), false);
 });
 
-Deno.test("Migration Engine - Validate Rollback Safety", () => {
+Ende.test("Migration Engine - Validate Rollback Safety", () => {
   const config = createTestConfig();
   const engine = new MigrationEngine(config);
 
@@ -384,7 +384,7 @@ Deno.test("Migration Engine - Validate Rollback Safety", () => {
   }
 });
 
-Deno.test("Migration Engine - Create Migration Checkpoint", async () => {
+Ende.test("Migration Engine - Create Migration Checkpoint", async () => {
   const config = createTestConfig({ backupBeforeMigration: true });
   const engine = new MigrationEngine(config);
 
@@ -402,7 +402,7 @@ Deno.test("Migration Engine - Create Migration Checkpoint", async () => {
   }
 });
 
-Deno.test("Migration Engine - Restore From Checkpoint", async () => {
+Ende.test("Migration Engine - Restore From Checkpoint", async () => {
   const config = createTestConfig();
   const engine = new MigrationEngine(config);
 
@@ -433,7 +433,7 @@ Deno.test("Migration Engine - Restore From Checkpoint", async () => {
   }
 });
 
-Deno.test("DDL Generator - rollback leaves the caller's operation order intact", () => {
+Ende.test("DDL Generator - rollback leaves the caller's operation order intact", () => {
   // The engine builds rollback SQL before the forward DDL from the same
   // array; reversing it in place ran multi-step migrations backwards.
   const operations: Types.DropTypeOperation[] = [
@@ -446,7 +446,7 @@ Deno.test("DDL Generator - rollback leaves the caller's operation order intact",
   assertEquals(operations.map(operation => operation.typeName), ["First", "Second"]);
 });
 
-Deno.test("DDL Generator - rollback leaves nested alter operations in order", () => {
+Ende.test("DDL Generator - rollback leaves nested alter operations in order", () => {
   const operation: Types.AlterTypeOperation = {
     kind: "AlterType",
     operations: [
@@ -480,7 +480,7 @@ function indexOfStatement(statements: string[], text: string): number {
   return statements.findIndex(statement => statement.includes(text));
 }
 
-Deno.test("DDL Generator - CreateType rollback drops the type's junction tables before the table", () => {
+Ende.test("DDL Generator - CreateType rollback drops the type's junction tables before the table", () => {
   const rollback = new DDLGenerator().generateRollbackDDL([
     Types.createTypeOperation("Video", [prop("title")], [
       link("tags", "Tag", { multi: true, properties: [prop("weight", { type: "int64" })] }),
@@ -496,7 +496,7 @@ Deno.test("DDL Generator - CreateType rollback drops the type's junction tables 
   assertEquals(indexOfStatement(rollback, "video_owner"), -1, "a single link has no junction");
 });
 
-Deno.test("DDL Generator - CreateType rollback drops the functions of its triggers, rewrites and delete-target links", () => {
+Ende.test("DDL Generator - CreateType rollback drops the functions of its triggers, rewrites and delete-target links", () => {
   const operation = Types.createTypeOperation("Video", [
     prop("slug", { rewrites: [{ body: "str_lower(__subject__.title)", events: ["insert"] }] })
   ], [
@@ -522,7 +522,7 @@ Deno.test("DDL Generator - CreateType rollback drops the functions of its trigge
   }
 });
 
-Deno.test("DDL Generator - CreateType rollback drops only the junction the forward DDL created for a reciprocal link", () => {
+Ende.test("DDL Generator - CreateType rollback drops only the junction the forward DDL created for a reciprocal link", () => {
   const operations = [
     Types.createTypeOperation("Group", [], [link("users", "User", { multi: true })]),
     Types.createTypeOperation("User", [], [link("groups", "Group", { multi: true })])
@@ -537,7 +537,7 @@ Deno.test("DDL Generator - CreateType rollback drops only the junction the forwa
   assertEquals(indexOfStatement(rollback, "user_groups"), -1, "user_groups was never created, so rollback leaves that name alone");
 });
 
-Deno.test("DDL Generator - AddLink rollback drops a delete-target link's trigger and function", () => {
+Ende.test("DDL Generator - AddLink rollback drops a delete-target link's trigger and function", () => {
   for (const multi of [false, true]) {
     const rollback = new DDLGenerator()
       .generateRollbackDDL([{
@@ -556,7 +556,7 @@ Deno.test("DDL Generator - AddLink rollback drops a delete-target link's trigger
   }
 });
 
-Deno.test("DDL Generator - AddProperty rollback drops the snake_case column the forward DDL added", () => {
+Ende.test("DDL Generator - AddProperty rollback drops the snake_case column the forward DDL added", () => {
   const rollback = new DDLGenerator().generateRollbackDDL([{
     kind: "AlterType",
     operations: [Types.addPropertyOperation(prop("displayName"))],

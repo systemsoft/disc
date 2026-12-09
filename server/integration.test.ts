@@ -10,7 +10,7 @@ import {
   assertEquals,
   assertExists,
   assertStringIncludes
-} from "@std/assert";
+} from "@ende/assert";
 import { DiscServer } from "./server.ts";
 import * as Types from "./types.ts";
 
@@ -114,7 +114,7 @@ class ServerTestHarness {
   }
 }
 
-Deno.test({
+Ende.test({
   name: "Server Integration - Basic Server Startup",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -137,7 +137,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Server Integration - Health Check Endpoint",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -160,7 +160,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Server Integration - Stats Endpoint",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -184,7 +184,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Server Integration - CORS Headers",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -220,7 +220,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Server Integration - Valid EdgeQL Select Query",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -250,7 +250,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Server Integration - Valid EdgeQL Insert Query",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -270,7 +270,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Server Integration - EdgeQL Query with Variables",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -294,7 +294,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Server Integration - Invalid EdgeQL Syntax",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -315,7 +315,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Server Integration - Empty Query Validation",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -337,7 +337,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Server Integration - Large Query Rejection",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -360,7 +360,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Server Integration - Invalid JSON Request",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -385,7 +385,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Server Integration - Wrong HTTP Method",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -409,7 +409,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Server Integration - Unknown Endpoint",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -430,7 +430,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Server Integration - Request Timeout Handling",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -451,7 +451,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Server Integration - Session Management",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -478,7 +478,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Server Integration - Client Info Parsing",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -499,7 +499,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Server Integration - Explain Mode",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -524,7 +524,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Server Integration - Dry Run Mode",
   sanitizeResources: false,
   sanitizeOps: false,

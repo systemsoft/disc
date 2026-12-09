@@ -1,8 +1,8 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-// deno-lint-ignore-file no-explicit-any
-import { assertEquals, assertStringIncludes } from "@std/assert";
+// ende-lint-ignore-file no-explicit-any
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 
 import { SDLParser } from "../schema/parser.ts";
 import { SchemaValidator } from "../schema/validator.ts";
@@ -78,7 +78,7 @@ function planUnsafeDelta(initialSdl: string, nextSdl: string) {
 
 // ── classifyUnsafeOperations ───────────────────────────────────────────
 
-Deno.test("classifyUnsafeOperations - additive migration is safe", () => {
+Ende.test("classifyUnsafeOperations - additive migration is safe", () => {
   const { engine, plan } = planUnsafeDelta(safeInitial, safeAdditive);
   const flagged = engine.classifyUnsafeOperations(plan);
   assertEquals(flagged.length, 0);
@@ -97,7 +97,7 @@ Deno.test("classifyUnsafeOperations - additive migration is safe", () => {
 // applied. Disc's classifier surfaces them via the unsafe-gate so a
 // non-interactive caller can refuse / re-prompt.
 
-Deno.test("Gel #1840: ChangeType without explicit cast is ambiguous", () => {
+Ende.test("Gel #1840: ChangeType without explicit cast is ambiguous", () => {
   const before = `
     module default {
       type User {
@@ -124,7 +124,7 @@ Deno.test("Gel #1840: ChangeType without explicit cast is ambiguous", () => {
   assertStringIncludes(ambiguous[0].reason, "cast to the new type");
 });
 
-Deno.test("Gel #1840: optional → required flip is ambiguous", () => {
+Ende.test("Gel #1840: optional → required flip is ambiguous", () => {
   const before = `
     module default {
       type User {
@@ -147,7 +147,7 @@ Deno.test("Gel #1840: optional → required flip is ambiguous", () => {
   assertStringIncludes(ambiguous[0].reason, "NULL");
 });
 
-Deno.test("Gel #1840: ambiguous ops gate applySchema like unsafe", async () => {
+Ende.test("Gel #1840: ambiguous ops gate applySchema like unsafe", async () => {
   const manager = new SchemaManager({ dryRun: true });
   await manager.initialize();
   await manager.applySchema(`
@@ -178,7 +178,7 @@ Deno.test("Gel #1840: ambiguous ops gate applySchema like unsafe", async () => {
   }
 });
 
-Deno.test("classifyUnsafeOperations - DropProperty is unsafe", () => {
+Ende.test("classifyUnsafeOperations - DropProperty is unsafe", () => {
   const { engine, plan } = planUnsafeDelta(safeInitial, dropProperty);
   const unsafe = engine.classifyUnsafeOperations(plan);
   assertEquals(unsafe.length, 1);
@@ -186,7 +186,7 @@ Deno.test("classifyUnsafeOperations - DropProperty is unsafe", () => {
   assertStringIncludes(unsafe[0].reason, "drops a column");
 });
 
-Deno.test("classifyUnsafeOperations - DropType is unsafe", () => {
+Ende.test("classifyUnsafeOperations - DropType is unsafe", () => {
   const { engine, plan } = planUnsafeDelta(safeInitial, dropType);
   const unsafe = engine.classifyUnsafeOperations(plan);
   // DropType (User) plus possibly a CreateType (Post) — only the drop
@@ -198,7 +198,7 @@ Deno.test("classifyUnsafeOperations - DropType is unsafe", () => {
 
 // ── SchemaManager.applySchema gate ─────────────────────────────────────
 
-Deno.test("applySchema - refuses unsafe migration without allowUnsafe", async () => {
+Ende.test("applySchema - refuses unsafe migration without allowUnsafe", async () => {
   const manager = new SchemaManager({ dryRun: true });
   await manager.initialize();
   // Seed initial state in dry-run mode (mutates currentModules).
@@ -228,7 +228,7 @@ Deno.test("applySchema - refuses unsafe migration without allowUnsafe", async ()
   }
 });
 
-Deno.test("applySchema - dry-run never refuses (it mutates nothing)", async () => {
+Ende.test("applySchema - dry-run never refuses (it mutates nothing)", async () => {
   const manager = new SchemaManager({ dryRun: true });
   await manager.initialize();
   await manager.applySchema(safeInitial);
@@ -238,7 +238,7 @@ Deno.test("applySchema - dry-run never refuses (it mutates nothing)", async () =
   assertEquals(result.ok, true);
 });
 
-Deno.test("applySchema - allowUnsafe bypasses the gate", async () => {
+Ende.test("applySchema - allowUnsafe bypasses the gate", async () => {
   const manager = new SchemaManager({ dryRun: true });
   await manager.initialize();
   await manager.applySchema(safeInitial);
@@ -251,7 +251,7 @@ Deno.test("applySchema - allowUnsafe bypasses the gate", async () => {
   assertEquals(result.ok, true);
 });
 
-Deno.test("applySchema - safe additive migration always succeeds", async () => {
+Ende.test("applySchema - safe additive migration always succeeds", async () => {
   const manager = new SchemaManager({ dryRun: true });
   await manager.initialize();
   await manager.applySchema(safeInitial);

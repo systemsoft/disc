@@ -8,7 +8,7 @@
  * the property type and that argument counts are validated.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import * as AST from "./ast.ts";
 import { SchemaValidator } from "./validator.ts";
 
@@ -50,7 +50,7 @@ function makeDocument(
 // Argument count validation
 // ============================================================
 
-Deno.test("Validator - max_len_value without args produces error", () => {
+Ende.test("Validator - max_len_value without args produces error", () => {
   const doc = makeDocument("str", [{
     kind: "Constraint",
     name: { kind: "Identifier", value: "max_len_value" }
@@ -66,7 +66,7 @@ Deno.test("Validator - max_len_value without args produces error", () => {
   );
 });
 
-Deno.test("Validator - one_of without args produces error", () => {
+Ende.test("Validator - one_of without args produces error", () => {
   const doc = makeDocument("str", [{
     kind: "Constraint",
     name: { kind: "Identifier", value: "one_of" },
@@ -83,7 +83,7 @@ Deno.test("Validator - one_of without args produces error", () => {
   );
 });
 
-Deno.test("Validator - expression without on produces error", () => {
+Ende.test("Validator - expression without on produces error", () => {
   const doc = makeDocument("int32", [{
     kind: "Constraint",
     name: { kind: "Identifier", value: "expression" }
@@ -103,7 +103,7 @@ Deno.test("Validator - expression without on produces error", () => {
 // Type compatibility validation
 // ============================================================
 
-Deno.test("Validator - max_len_value on non-string type produces error", () => {
+Ende.test("Validator - max_len_value on non-string type produces error", () => {
   const doc = makeDocument("int32", [{
     kind: "Constraint",
     name: { kind: "Identifier", value: "max_len_value" },
@@ -123,7 +123,7 @@ Deno.test("Validator - max_len_value on non-string type produces error", () => {
   );
 });
 
-Deno.test("Validator - max_len_value on str type is valid", () => {
+Ende.test("Validator - max_len_value on str type is valid", () => {
   const doc = makeDocument("str", [{
     kind: "Constraint",
     name: { kind: "Identifier", value: "max_len_value" },
@@ -136,7 +136,7 @@ Deno.test("Validator - max_len_value on str type is valid", () => {
   assertEquals(result.ok, true);
 });
 
-Deno.test("Validator - min_value on str type produces error", () => {
+Ende.test("Validator - min_value on str type produces error", () => {
   const doc = makeDocument("str", [{
     kind: "Constraint",
     name: { kind: "Identifier", value: "min_value" },
@@ -156,7 +156,7 @@ Deno.test("Validator - min_value on str type produces error", () => {
   );
 });
 
-Deno.test("Validator - min_value on int64 type is valid", () => {
+Ende.test("Validator - min_value on int64 type is valid", () => {
   const doc = makeDocument("int64", [{
     kind: "Constraint",
     name: { kind: "Identifier", value: "min_value" },
@@ -169,7 +169,7 @@ Deno.test("Validator - min_value on int64 type is valid", () => {
   assertEquals(result.ok, true);
 });
 
-Deno.test("Validator - max_ex_value on float64 type is valid", () => {
+Ende.test("Validator - max_ex_value on float64 type is valid", () => {
   const doc = makeDocument("float64", [{
     kind: "Constraint",
     name: { kind: "Identifier", value: "max_ex_value" },
@@ -182,7 +182,7 @@ Deno.test("Validator - max_ex_value on float64 type is valid", () => {
   assertEquals(result.ok, true);
 });
 
-Deno.test("Validator - min_ex_value on bool type produces error", () => {
+Ende.test("Validator - min_ex_value on bool type produces error", () => {
   const doc = makeDocument("bool", [{
     kind: "Constraint",
     name: { kind: "Identifier", value: "min_ex_value" },
@@ -206,7 +206,7 @@ Deno.test("Validator - min_ex_value on bool type produces error", () => {
 // Valid constraint usage
 // ============================================================
 
-Deno.test("Validator - one_of with valid args is accepted", () => {
+Ende.test("Validator - one_of with valid args is accepted", () => {
   const doc = makeDocument("str", [{
     kind: "Constraint",
     name: { kind: "Identifier", value: "one_of" },
@@ -222,7 +222,7 @@ Deno.test("Validator - one_of with valid args is accepted", () => {
   assertEquals(result.ok, true);
 });
 
-Deno.test("Validator - exclusive constraint with no args is valid", () => {
+Ende.test("Validator - exclusive constraint with no args is valid", () => {
   const doc = makeDocument("str", [{
     kind: "Constraint",
     name: { kind: "Identifier", value: "exclusive" }
@@ -238,7 +238,7 @@ Deno.test("Validator - exclusive constraint with no args is valid", () => {
 // Unsupported constraint name rejection
 // ============================================================
 
-Deno.test("Validator - max_length is rejected with a max_len_value hint", () => {
+Ende.test("Validator - max_length is rejected with a max_len_value hint", () => {
   const doc = makeDocument("str", [{
     kind: "Constraint",
     name: { kind: "Identifier", value: "max_length" },
@@ -257,7 +257,7 @@ Deno.test("Validator - max_length is rejected with a max_len_value hint", () => 
   assertEquals(error!.context?.hint?.includes("max_len_value"), true);
 });
 
-Deno.test("Validator - min_length is rejected with a min_len_value hint", () => {
+Ende.test("Validator - min_length is rejected with a min_len_value hint", () => {
   const doc = makeDocument("str", [{
     kind: "Constraint",
     name: { kind: "Identifier", value: "min_length" },
@@ -273,7 +273,7 @@ Deno.test("Validator - min_length is rejected with a min_len_value hint", () => 
   assertEquals(error!.context?.hint?.includes("min_len_value"), true);
 });
 
-Deno.test("Validator - regex is rejected with a regexp hint", () => {
+Ende.test("Validator - regex is rejected with a regexp hint", () => {
   const doc = makeDocument("str", [{
     kind: "Constraint",
     name: { kind: "Identifier", value: "regex" },
@@ -289,7 +289,7 @@ Deno.test("Validator - regex is rejected with a regexp hint", () => {
   assertEquals(error!.context?.hint?.includes("regexp"), true);
 });
 
-Deno.test("Validator - unknown constraint name is rejected", () => {
+Ende.test("Validator - unknown constraint name is rejected", () => {
   const doc = makeDocument("str", [{
     kind: "Constraint",
     name: { kind: "Identifier", value: "totally_made_up" }
@@ -308,7 +308,7 @@ Deno.test("Validator - unknown constraint name is rejected", () => {
   );
 });
 
-Deno.test("Validator - canonical max_len_value is still accepted", () => {
+Ende.test("Validator - canonical max_len_value is still accepted", () => {
   const doc = makeDocument("str", [{
     kind: "Constraint",
     name: { kind: "Identifier", value: "max_len_value" },
@@ -321,7 +321,7 @@ Deno.test("Validator - canonical max_len_value is still accepted", () => {
   assertEquals(result.ok, true);
 });
 
-Deno.test("Validator - expression with on expression is valid", () => {
+Ende.test("Validator - expression with on expression is valid", () => {
   const doc = makeDocument("int32", [{
     kind: "Constraint",
     name: { kind: "Identifier", value: "expression" },

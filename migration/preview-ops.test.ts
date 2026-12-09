@@ -7,7 +7,7 @@
  * operation(s)" to operators (gh/geldata#8899).
  */
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 import { SchemaManager } from "./schema-manager.ts";
 
 const SDL_INITIAL = `
@@ -27,7 +27,7 @@ type User {
 
 const SDL_INVALID = `type User { this is not valid SDL syntax`;
 
-Deno.test("previewMigrationOps — empty SDL diff returns 0 ops (in sync)", async () => {
+Ende.test("previewMigrationOps — empty SDL diff returns 0 ops (in sync)", async () => {
   const mgr = new SchemaManager({ dryRun: true });
   await mgr.initialize();
   // Apply the initial SDL so subsequent preview against the same
@@ -39,7 +39,7 @@ Deno.test("previewMigrationOps — empty SDL diff returns 0 ops (in sync)", asyn
   assertEquals(preview.value.length, 0);
 });
 
-Deno.test("previewMigrationOps — SDL drift surfaces the pending ops", async () => {
+Ende.test("previewMigrationOps — SDL drift surfaces the pending ops", async () => {
   const mgr = new SchemaManager({ dryRun: true });
   await mgr.initialize();
   const apply = await mgr.applySchema(SDL_INITIAL);
@@ -55,7 +55,7 @@ Deno.test("previewMigrationOps — SDL drift surfaces the pending ops", async ()
   }
 });
 
-Deno.test("previewMigrationOps — initial schema (no prior apply) lists CREATE ops", async () => {
+Ende.test("previewMigrationOps — initial schema (no prior apply) lists CREATE ops", async () => {
   const mgr = new SchemaManager({ dryRun: true });
   await mgr.initialize();
   // No applySchema beforehand → previewing against an empty applied
@@ -69,7 +69,7 @@ Deno.test("previewMigrationOps — initial schema (no prior apply) lists CREATE 
   );
 });
 
-Deno.test("previewMigrationOps — invalid SDL returns parse error", async () => {
+Ende.test("previewMigrationOps — invalid SDL returns parse error", async () => {
   const mgr = new SchemaManager({ dryRun: true });
   await mgr.initialize();
   const preview = mgr.previewMigrationOps(SDL_INVALID);

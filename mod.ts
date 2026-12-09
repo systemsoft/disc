@@ -36,7 +36,7 @@ export * as CLI from "./cli/api.ts";
 export const VERSION = (() => {
   try {
     const url = new URL("./version.txt", import.meta.url);
-    const raw = Deno.readTextFileSync(url);
+    const raw = Ende.readTextFileSync(url);
     const trimmed = raw.trim();
     return trimmed.length > 0 ? trimmed : "0.0.0-dev";
   } catch {

@@ -17,7 +17,7 @@
  * Requires PostgreSQL: set DISC_PG_TEST_URL or DISC_PG_AUTO=1.
  */
 
-import { assertEquals, assertRejects } from "@std/assert";
+import { assertEquals, assertRejects } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { canRunPgTests, getTestDsn, makePool, resetTestDatabase } from "../tests/pg-test-harness.ts";
 import { SchemaManager } from "./schema-manager.ts";
@@ -106,7 +106,7 @@ async function run(fn: (pool: ConnectionPool) => Promise<void>): Promise<void> {
   }
 }
 
-Deno.test({
+Ende.test({
   name: "PG rewrite migrate: adding a property with a rewrite to an existing type creates its trigger",
   ignore: !canRunPgTests(),
   fn: () =>
@@ -123,7 +123,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG rewrite migrate: changing a rewrite's expression and events replaces its trigger",
   ignore: !canRunPgTests(),
   fn: () =>
@@ -157,7 +157,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG rewrite migrate: dropping a property with a rewrite drops its trigger and function",
   ignore: !canRunPgTests(),
   fn: () =>
@@ -174,7 +174,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG rewrite migrate: a rewrite missing from a database migrated before the fix is repaired, once",
   ignore: !canRunPgTests(),
   fn: () =>
@@ -211,7 +211,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG rewrite migrate: rollbacks recreate a dropped property's rewrite and drop an added one",
   ignore: !canRunPgTests(),
   fn: () =>

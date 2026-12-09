@@ -3,8 +3,8 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assertEquals, assertRejects, assertStringIncludes } from "@std/assert";
-import { join } from "@std/path";
+import { assertEquals, assertRejects, assertStringIncludes } from "@ende/assert";
+import { join } from "@ende/path";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -14,7 +14,7 @@ import { PgUpgradeCommand } from "./pg-upgrade.ts";
 
 /*** RUNTIME ------------------------------------------ ***/
 
-Deno.test("PgUpgradeCommand - rejects unknown target version", async () => {
+Ende.test("PgUpgradeCommand - rejects unknown target version", async () => {
   const command = new PgUpgradeCommand();
 
   await assertRejects(
@@ -28,7 +28,7 @@ Deno.test("PgUpgradeCommand - rejects unknown target version", async () => {
   );
 });
 
-Deno.test("PgUpgradeCommand - error includes available versions", async () => {
+Ende.test("PgUpgradeCommand - error includes available versions", async () => {
   const command = new PgUpgradeCommand();
 
   await assertRejects(
@@ -42,7 +42,7 @@ Deno.test("PgUpgradeCommand - error includes available versions", async () => {
   );
 });
 
-Deno.test("PgUpgradeCommand - rejects same version upgrade", () => {
+Ende.test("PgUpgradeCommand - rejects same version upgrade", () => {
   /*** This test will throw "not found" first since we don’t have a real instance But we can test
        the version comparison logic directly ***/
   const command = new PgUpgradeCommand();
@@ -54,7 +54,7 @@ Deno.test("PgUpgradeCommand - rejects same version upgrade", () => {
   assertEquals(compareVersions("16.0", "16.4"), -1);
 });
 
-Deno.test("PgUpgradeCommand - compareVersions handles different lengths", () => {
+Ende.test("PgUpgradeCommand - compareVersions handles different lengths", () => {
   const command = new PgUpgradeCommand();
   const compareVersions = (command as any).compareVersions.bind(command);
 
@@ -63,7 +63,7 @@ Deno.test("PgUpgradeCommand - compareVersions handles different lengths", () => 
   assertEquals(compareVersions("16.4.1", "16.4"), 1);
 });
 
-Deno.test("PgUpgradeCommand - getAvailableVersions returns known versions", () => {
+Ende.test("PgUpgradeCommand - getAvailableVersions returns known versions", () => {
   const command = new PgUpgradeCommand();
   const getAvailableVersions = (command as any).getAvailableVersions.bind(command);
   const versions = getAvailableVersions();
@@ -74,7 +74,7 @@ Deno.test("PgUpgradeCommand - getAvailableVersions returns known versions", () =
   assertEquals(versions.length, 3);
 });
 
-Deno.test("PgUpgradeCommand - instance not found error", async () => {
+Ende.test("PgUpgradeCommand - instance not found error", async () => {
   const command = new PgUpgradeCommand();
 
   await assertRejects(
@@ -97,20 +97,20 @@ async function withFakeInstance(
   major: string,
   fn: (command: PgUpgradeCommand, capture: ConsoleCapture) => Promise<void>
 ): Promise<void> {
-  const root = await Deno.makeTempDir({ prefix: "disc-pgup-" });
+  const root = await Ende.makeTempDir({ prefix: "disc-pgup-" });
   const instancesDir = join(root, "instances");
-  const saved = { binaryDir: Deno.env.get("DISC_PG_BINARY_DIR"), offline: Deno.env.get("DISC_OFFLINE") };
+  const saved = { binaryDir: Ende.env.get("DISC_PG_BINARY_DIR"), offline: Ende.env.get("DISC_OFFLINE") };
   const capture = new ConsoleCapture();
 
   try {
     for (const version of ["16.4", "18.4"]) {
-      await Deno.mkdir(join(root, "pg", version, "bin"), { recursive: true });
-      await Deno.writeTextFile(join(root, "pg", version, "bin", "postgres"), "fake");
+      await Ende.mkdir(join(root, "pg", version, "bin"), { recursive: true });
+      await Ende.writeTextFile(join(root, "pg", version, "bin", "postgres"), "fake");
     }
-    await Deno.mkdir(join(instancesDir, "legacy", "data"), { recursive: true });
-    await Deno.writeTextFile(join(instancesDir, "legacy", "data", "PG_VERSION"), `${major}\n`);
-    Deno.env.set("DISC_PG_BINARY_DIR", join(root, "pg"));
-    Deno.env.set("DISC_OFFLINE", "1");
+    await Ende.mkdir(join(instancesDir, "legacy", "data"), { recursive: true });
+    await Ende.writeTextFile(join(instancesDir, "legacy", "data", "PG_VERSION"), `${major}\n`);
+    Ende.env.set("DISC_PG_BINARY_DIR", join(root, "pg"));
+    Ende.env.set("DISC_OFFLINE", "1");
 
     capture.start();
     await fn(new PgUpgradeCommand({ postgresManager: new PostgresManager(instancesDir) }), capture);
@@ -118,15 +118,15 @@ async function withFakeInstance(
     capture.stop();
     for (const [key, value] of [["DISC_PG_BINARY_DIR", saved.binaryDir], ["DISC_OFFLINE", saved.offline]] as const) {
       if (value === undefined)
-        Deno.env.delete(key);
+        Ende.env.delete(key);
       else
-        Deno.env.set(key, value);
+        Ende.env.set(key, value);
     }
-    await Deno.remove(root, { recursive: true });
+    await Ende.remove(root, { recursive: true });
   }
 }
 
-Deno.test("PgUpgradeCommand - dry run reports the version the instance's data dir actually runs", async () => {
+Ende.test("PgUpgradeCommand - dry run reports the version the instance's data dir actually runs", async () => {
   await withFakeInstance("16", async (command, capture) => {
     await command.execute({ dryRun: true, project: "legacy", targetVersion: "18.4" });
 
@@ -137,7 +137,7 @@ Deno.test("PgUpgradeCommand - dry run reports the version the instance's data di
   });
 });
 
-Deno.test("PgUpgradeCommand - an 18 data dir is not 'upgraded' to 18.4", async () => {
+Ende.test("PgUpgradeCommand - an 18 data dir is not 'upgraded' to 18.4", async () => {
   await withFakeInstance("18", async command => {
     await assertRejects(
       () => command.execute({ dryRun: true, project: "legacy", targetVersion: "18.4" }),

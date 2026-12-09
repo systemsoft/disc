@@ -56,7 +56,7 @@ export class SubscriptionClient {
   private reconnectAttempt = 0;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 
-  // deno-lint-ignore no-explicit-any
+  // ende-lint-ignore no-explicit-any
   private subscriptions = new Map<string, ActiveSubscription<any>>();
 
   constructor(config?: DiscClientConfig, options?: SubscriptionClientConfig) {

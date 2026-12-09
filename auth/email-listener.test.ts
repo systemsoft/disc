@@ -12,7 +12,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -33,7 +33,7 @@ const baseEvent = {
 
 /*** RUNTIME ------------------------------------------ ***/
 
-Deno.test("EmailEventListener - sends verification email with correct recipient + content", async () => {
+Ende.test("EmailEventListener - sends verification email with correct recipient + content", async () => {
   const { mailer, sends } = makeStubMailer();
 
   const listener = new EmailEventListener({
@@ -58,7 +58,7 @@ Deno.test("EmailEventListener - sends verification email with correct recipient 
   assert(sends[0].email.html);
 });
 
-Deno.test("EmailEventListener - sends password reset email with correct recipient + content", async () => {
+Ende.test("EmailEventListener - sends password reset email with correct recipient + content", async () => {
   const { mailer, sends } = makeStubMailer();
 
   const listener = new EmailEventListener({
@@ -81,7 +81,7 @@ Deno.test("EmailEventListener - sends password reset email with correct recipien
   assertStringIncludes(sends[0].email.text, "tok-reset-1");
 });
 
-Deno.test("EmailEventListener - sends magic link email with correct recipient + content", async () => {
+Ende.test("EmailEventListener - sends magic link email with correct recipient + content", async () => {
   const { mailer, sends } = makeStubMailer();
 
   const listener = new EmailEventListener({
@@ -104,7 +104,7 @@ Deno.test("EmailEventListener - sends magic link email with correct recipient + 
   assertStringIncludes(sends[0].email.text, "tok-magic-1");
 });
 
-Deno.test("EmailEventListener - sends magic code email with correct recipient + content", async () => {
+Ende.test("EmailEventListener - sends magic code email with correct recipient + content", async () => {
   const { mailer, sends } = makeStubMailer();
 
   const listener = new EmailEventListener({
@@ -127,7 +127,7 @@ Deno.test("EmailEventListener - sends magic code email with correct recipient + 
   assertStringIncludes(sends[0].email.text, "482917");
 });
 
-Deno.test("EmailEventListener - non-email events are ignored", async () => {
+Ende.test("EmailEventListener - non-email events are ignored", async () => {
   const { mailer, sends } = makeStubMailer();
 
   const listener = new EmailEventListener({
@@ -143,7 +143,7 @@ Deno.test("EmailEventListener - non-email events are ignored", async () => {
   assertEquals(sends.length, 0);
 });
 
-Deno.test("EmailEventListener - resolveRecipient returning null skips send without throwing", async () => {
+Ende.test("EmailEventListener - resolveRecipient returning null skips send without throwing", async () => {
   const { mailer, sends } = makeStubMailer();
 
   const listener = new EmailEventListener({
@@ -161,7 +161,7 @@ Deno.test("EmailEventListener - resolveRecipient returning null skips send witho
   assertEquals(sends.length, 0);
 });
 
-Deno.test("EmailEventListener - resolveRecipient throwing is swallowed", async () => {
+Ende.test("EmailEventListener - resolveRecipient throwing is swallowed", async () => {
   const { mailer, sends } = makeStubMailer();
 
   const listener = new EmailEventListener({
@@ -180,7 +180,7 @@ Deno.test("EmailEventListener - resolveRecipient throwing is swallowed", async (
   assertEquals(sends.length, 0);
 });
 
-Deno.test("EmailEventListener - mailer send throwing is swallowed", async () => {
+Ende.test("EmailEventListener - mailer send throwing is swallowed", async () => {
   const failingMailer: Mailer = {
     send: () => Promise.reject(new Error("smtp 421"))
   };
@@ -199,7 +199,7 @@ Deno.test("EmailEventListener - mailer send throwing is swallowed", async () => 
   });
 });
 
-Deno.test("EmailEventListener - per-event template overrides take precedence", async () => {
+Ende.test("EmailEventListener - per-event template overrides take precedence", async () => {
   const { mailer, sends } = makeStubMailer();
 
   const listener = new EmailEventListener({

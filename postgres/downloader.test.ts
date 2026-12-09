@@ -1,18 +1,18 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-import { assertEquals, assertExists, assertRejects, assertThrows } from "@std/assert";
-import { ensureDir } from "@std/fs";
-import { join } from "@std/path";
+import { assertEquals, assertExists, assertRejects, assertThrows } from "@ende/assert";
+import { ensureDir } from "@ende/fs";
+import { join } from "@ende/path";
 import { sha256Hex } from "../lib/crypto.ts";
 import { detectPgPlatform, PostgresBinaryDownloader, SUPPORTED_POSTGRES_VERSIONS } from "./downloader.ts";
 
 const TEST_BASE_DIR = join(
-  Deno.makeTempDirSync(),
+  Ende.makeTempDirSync(),
   "disc-postgres-download-test"
 );
 
-Deno.test("PostgresBinaryDownloader - platform detection", () => {
+Ende.test("PostgresBinaryDownloader - platform detection", () => {
   const downloader = new PostgresBinaryDownloader(TEST_BASE_DIR);
 
   // Should detect current platform
@@ -29,7 +29,7 @@ Deno.test("PostgresBinaryDownloader - platform detection", () => {
   assertEquals(supportedPlatforms.includes(platform), true);
 });
 
-Deno.test("PostgresBinaryDownloader - opts shape accepts explicit platform override", () => {
+Ende.test("PostgresBinaryDownloader - opts shape accepts explicit platform override", () => {
   // Bundle I follow-up: cross-platform builds need to instantiate the
   // downloader for a target platform other than the host. The opts
   // shape lets callers pin both `baseDir` and `platform`.
@@ -48,14 +48,14 @@ Deno.test("PostgresBinaryDownloader - opts shape accepts explicit platform overr
   assertEquals(manifest.platform, "linux-arm64");
 });
 
-Deno.test("PostgresBinaryDownloader - back-compat: string baseDir argument still works", () => {
+Ende.test("PostgresBinaryDownloader - back-compat: string baseDir argument still works", () => {
   // The old `new PostgresBinaryDownloader(baseDir)` form must keep
   // working for existing call sites.
   const downloader = new PostgresBinaryDownloader(TEST_BASE_DIR);
   assertEquals((downloader as any).baseDir, TEST_BASE_DIR);
 });
 
-Deno.test("PostgresBinaryDownloader - manifest retrieval", () => {
+Ende.test("PostgresBinaryDownloader - manifest retrieval", () => {
   const downloader = new PostgresBinaryDownloader(TEST_BASE_DIR);
 
   // Get manifest for version 16.4
@@ -69,7 +69,7 @@ Deno.test("PostgresBinaryDownloader - manifest retrieval", () => {
   assertEquals(noManifest, null);
 });
 
-Deno.test("PostgresBinaryDownloader - creates version directory structure", async () => {
+Ende.test("PostgresBinaryDownloader - creates version directory structure", async () => {
   const downloader = new PostgresBinaryDownloader(TEST_BASE_DIR);
   const version = "16.4";
   const versionDir = join(TEST_BASE_DIR, version);
@@ -79,8 +79,8 @@ Deno.test("PostgresBinaryDownloader - creates version directory structure", asyn
 
   // Create a mock postgres binary
   const postgresPath = join(versionDir, "bin", "postgres");
-  await Deno.writeTextFile(postgresPath, "#!/bin/sh\necho 'mock postgres'");
-  await Deno.chmod(postgresPath, 0o755);
+  await Ende.writeTextFile(postgresPath, "#!/bin/sh\necho 'mock postgres'");
+  await Ende.chmod(postgresPath, 0o755);
 
   // Check if already downloaded
   const result = await downloader.ensurePostgres(version);
@@ -88,21 +88,21 @@ Deno.test("PostgresBinaryDownloader - creates version directory structure", asyn
 
   // Verify structure
   const binDir = join(versionDir, "bin");
-  const binDirStat = await Deno.stat(binDir);
+  const binDirStat = await Ende.stat(binDir);
   assertEquals(binDirStat.isDirectory, true);
 
   // Cleanup
-  await Deno.remove(TEST_BASE_DIR, { recursive: true });
+  await Ende.remove(TEST_BASE_DIR, { recursive: true });
 });
 
-Deno.test("PostgresBinaryDownloader - handles missing binaries", async () => {
+Ende.test("PostgresBinaryDownloader - handles missing binaries", async () => {
   const downloader = new PostgresBinaryDownloader(TEST_BASE_DIR);
   const version = "16.4";
   const versionDir = join(TEST_BASE_DIR, version);
 
   // Ensure directory doesn't exist
   try {
-    await Deno.remove(versionDir, { recursive: true });
+    await Ende.remove(versionDir, { recursive: true });
   } catch {
     // Directory might not exist
   }
@@ -111,17 +111,17 @@ Deno.test("PostgresBinaryDownloader - handles missing binaries", async () => {
   // For testing, we mock the download by creating the structure
   await ensureDir(join(versionDir, "bin"));
   const postgresPath = join(versionDir, "bin", "postgres");
-  await Deno.writeTextFile(postgresPath, "#!/bin/sh\necho 'mock postgres'");
-  await Deno.chmod(postgresPath, 0o755);
+  await Ende.writeTextFile(postgresPath, "#!/bin/sh\necho 'mock postgres'");
+  await Ende.chmod(postgresPath, 0o755);
 
   const result = await downloader.ensurePostgres(version);
   assertEquals(result, versionDir);
 
   // Cleanup
-  await Deno.remove(TEST_BASE_DIR, { recursive: true });
+  await Ende.remove(TEST_BASE_DIR, { recursive: true });
 });
 
-Deno.test("PostgresBinaryDownloader - 18.4 is published for every supported platform", () => {
+Ende.test("PostgresBinaryDownloader - 18.4 is published for every supported platform", () => {
   // 18.4 is the current default; it must resolve for all platforms,
   // including windows-x64, or a default `disc init` / build would fail.
   for (
@@ -143,7 +143,7 @@ Deno.test("PostgresBinaryDownloader - 18.4 is published for every supported plat
   }
 });
 
-Deno.test("PostgresBinaryDownloader - resolves the windows-amd64 JAR for a windows target", () => {
+Ende.test("PostgresBinaryDownloader - resolves the windows-amd64 JAR for a windows target", () => {
   // Pin the downloader to windows-x64 so the manifest lookup is exercised
   // regardless of the host the test runs on. Windows PG comes from Zonky's
   // `windows-amd64` artifact, same as every other platform.
@@ -158,7 +158,7 @@ Deno.test("PostgresBinaryDownloader - resolves the windows-amd64 JAR for a windo
   assertEquals(manifest.url.includes("embedded-postgres-binaries-windows-amd64"), true);
 });
 
-Deno.test("PostgresBinaryDownloader - makeExecutable sets correct permissions", async () => {
+Ende.test("PostgresBinaryDownloader - makeExecutable sets correct permissions", async () => {
   const downloader = new PostgresBinaryDownloader(TEST_BASE_DIR);
   const versionDir = join(TEST_BASE_DIR, "test-perms");
   const binDir = join(versionDir, "bin");
@@ -169,9 +169,9 @@ Deno.test("PostgresBinaryDownloader - makeExecutable sets correct permissions", 
 
   for (const binary of binaries) {
     const path = join(binDir, binary);
-    await Deno.writeTextFile(path, `#!/bin/sh\necho '${binary}'`);
+    await Ende.writeTextFile(path, `#!/bin/sh\necho '${binary}'`);
     // Set non-executable initially
-    await Deno.chmod(path, 0o644);
+    await Ende.chmod(path, 0o644);
   }
 
   // Make executable
@@ -180,16 +180,16 @@ Deno.test("PostgresBinaryDownloader - makeExecutable sets correct permissions", 
   // Check permissions
   for (const binary of binaries) {
     const path = join(binDir, binary);
-    const stat = await Deno.stat(path);
+    const stat = await Ende.stat(path);
     const mode = stat.mode! & 0o777;
     assertEquals(mode, 0o755);
   }
 
   // Cleanup
-  await Deno.remove(TEST_BASE_DIR, { recursive: true });
+  await Ende.remove(TEST_BASE_DIR, { recursive: true });
 });
 
-Deno.test("PostgresBinaryDownloader - extractArchive handles different formats", async () => {
+Ende.test("PostgresBinaryDownloader - extractArchive handles different formats", async () => {
   // Ensure test directory exists (may have been cleaned up by prior test)
   await ensureDir(TEST_BASE_DIR);
 
@@ -198,8 +198,8 @@ Deno.test("PostgresBinaryDownloader - extractArchive handles different formats",
   const tarPath = join(TEST_BASE_DIR, "test.tar.xz");
 
   // Create mock archives
-  await Deno.writeTextFile(zipPath, "mock zip content");
-  await Deno.writeTextFile(tarPath, "mock tar content");
+  await Ende.writeTextFile(zipPath, "mock zip content");
+  await Ende.writeTextFile(tarPath, "mock tar content");
 
   // The actual extraction would fail with mock files,
   // but we're testing the format detection logic
@@ -210,7 +210,7 @@ Deno.test("PostgresBinaryDownloader - extractArchive handles different formats",
   assertEquals(tarExt, "tar");
 
   // Cleanup
-  await Deno.remove(TEST_BASE_DIR, { recursive: true });
+  await Ende.remove(TEST_BASE_DIR, { recursive: true });
 });
 
 // gh/geldata#3406 — offline setup. The Gel issue asked for a way to
@@ -227,11 +227,11 @@ Deno.test("PostgresBinaryDownloader - extractArchive handles different formats",
 // "no network at all" path. Bundle I (single-binary distribution)
 // handles the third case where PG is embedded inside the compiled
 // binary; the env-var hooks here cover the deno-source workflow.
-Deno.test("PostgresBinaryDownloader - DISC_PG_BINARY_DIR overrides default baseDir (Bundle NN — gh/geldata#3406)", () => {
-  const original = Deno.env.get("DISC_PG_BINARY_DIR");
+Ende.test("PostgresBinaryDownloader - DISC_PG_BINARY_DIR overrides default baseDir (Bundle NN — gh/geldata#3406)", () => {
+  const original = Ende.env.get("DISC_PG_BINARY_DIR");
   try {
     const stagedRoot = "/opt/disc-staged-pg";
-    Deno.env.set("DISC_PG_BINARY_DIR", stagedRoot);
+    Ende.env.set("DISC_PG_BINARY_DIR", stagedRoot);
     const downloader = new PostgresBinaryDownloader();
     // Field is private; cast through an unknown index for the assertion.
     assertEquals(
@@ -240,18 +240,18 @@ Deno.test("PostgresBinaryDownloader - DISC_PG_BINARY_DIR overrides default baseD
     );
   } finally {
     if (original === undefined) {
-      Deno.env.delete("DISC_PG_BINARY_DIR");
+      Ende.env.delete("DISC_PG_BINARY_DIR");
     } else {
-      Deno.env.set("DISC_PG_BINARY_DIR", original);
+      Ende.env.set("DISC_PG_BINARY_DIR", original);
     }
   }
 });
 
-Deno.test("PostgresBinaryDownloader - DISC_OFFLINE=1 throws with actionable message (Bundle NN — gh/geldata#3406)", async () => {
-  const tempDir = await Deno.makeTempDir();
-  const offlineOriginal = Deno.env.get("DISC_OFFLINE");
+Ende.test("PostgresBinaryDownloader - DISC_OFFLINE=1 throws with actionable message (Bundle NN — gh/geldata#3406)", async () => {
+  const tempDir = await Ende.makeTempDir();
+  const offlineOriginal = Ende.env.get("DISC_OFFLINE");
   try {
-    Deno.env.set("DISC_OFFLINE", "1");
+    Ende.env.set("DISC_OFFLINE", "1");
     const downloader = new PostgresBinaryDownloader(tempDir);
     await assertRejects(
       () => downloader.download("16.4"),
@@ -260,11 +260,11 @@ Deno.test("PostgresBinaryDownloader - DISC_OFFLINE=1 throws with actionable mess
     );
   } finally {
     if (offlineOriginal === undefined) {
-      Deno.env.delete("DISC_OFFLINE");
+      Ende.env.delete("DISC_OFFLINE");
     } else {
-      Deno.env.set("DISC_OFFLINE", offlineOriginal);
+      Ende.env.set("DISC_OFFLINE", offlineOriginal);
     }
-    await Deno.remove(tempDir, { recursive: true });
+    await Ende.remove(tempDir, { recursive: true });
   }
 });
 
@@ -274,17 +274,17 @@ Deno.test("PostgresBinaryDownloader - DISC_OFFLINE=1 throws with actionable mess
 async function buildFakeZonkyJar(dir: string): Promise<Uint8Array> {
   const tree = join(dir, "tree");
   await ensureDir(join(tree, "bin"));
-  await Deno.writeTextFile(join(tree, "bin", "postgres"), "#!/bin/sh\necho fake\n");
+  await Ende.writeTextFile(join(tree, "bin", "postgres"), "#!/bin/sh\necho fake\n");
 
   const run = async (cmd: string, args: string[]): Promise<void> => {
-    const out = await new Deno.Command(cmd, { args, stderr: "piped", stdout: "piped" }).output();
+    const out = await new Ende.Command(cmd, { args, stderr: "piped", stdout: "piped" }).output();
     if (!out.success)
       throw new Error(`${cmd} failed: ${new TextDecoder().decode(out.stderr)}`);
   };
 
   await run("tar", ["-cJf", join(dir, "postgres-fake.txz"), "-C", tree, "."]);
   await run("zip", ["-q", "-j", join(dir, "fake.jar"), join(dir, "postgres-fake.txz")]);
-  return await Deno.readFile(join(dir, "fake.jar"));
+  return await Ende.readFile(join(dir, "fake.jar"));
 }
 
 function fetchReturning(body: Uint8Array): { calls: string[]; fetch: typeof fetch; } {
@@ -296,7 +296,7 @@ function fetchReturning(body: Uint8Array): { calls: string[]; fetch: typeof fetc
   return { calls, fetch: fakeFetch as typeof fetch };
 }
 
-Deno.test("PostgresBinaryDownloader - pins a SHA-256 for every supported version × platform", () => {
+Ende.test("PostgresBinaryDownloader - pins a SHA-256 for every supported version × platform", () => {
   for (const version of SUPPORTED_POSTGRES_VERSIONS) {
     for (const platform of ["darwin-arm64", "linux-arm64", "linux-x64", "windows-x64"]) {
       const downloader = new PostgresBinaryDownloader({ baseDir: "/nonexistent", platform });
@@ -307,34 +307,34 @@ Deno.test("PostgresBinaryDownloader - pins a SHA-256 for every supported version
   }
 });
 
-Deno.test("PostgresBinaryDownloader - checksum mismatch discards the download and caches nothing", async () => {
-  const baseDir = await Deno.makeTempDir({ prefix: "disc-dl-mismatch-" });
-  const offline = Deno.env.get("DISC_OFFLINE");
+Ende.test("PostgresBinaryDownloader - checksum mismatch discards the download and caches nothing", async () => {
+  const baseDir = await Ende.makeTempDir({ prefix: "disc-dl-mismatch-" });
+  const offline = Ende.env.get("DISC_OFFLINE");
 
   try {
-    Deno.env.delete("DISC_OFFLINE");
+    Ende.env.delete("DISC_OFFLINE");
     const { calls, fetch } = fetchReturning(new TextEncoder().encode("not the real jar"));
     const downloader = new PostgresBinaryDownloader({ baseDir, fetch });
 
     await assertRejects(() => downloader.download("16.4"), Error, "Checksum mismatch");
     assertEquals(calls.length, 1);
     /*** Nothing was written: no version dir, so the next run downloads again. ***/
-    assertEquals([...Deno.readDirSync(baseDir)].length, 0);
+    assertEquals([...Ende.readDirSync(baseDir)].length, 0);
     assertEquals(await downloader.cachedVersions(), []);
   } finally {
     if (offline !== undefined)
-      Deno.env.set("DISC_OFFLINE", offline);
-    await Deno.remove(baseDir, { recursive: true });
+      Ende.env.set("DISC_OFFLINE", offline);
+    await Ende.remove(baseDir, { recursive: true });
   }
 });
 
-Deno.test("PostgresBinaryDownloader - a download matching the pinned checksum is extracted and cached", async () => {
-  const baseDir = await Deno.makeTempDir({ prefix: "disc-dl-match-" });
-  const workDir = await Deno.makeTempDir({ prefix: "disc-dl-jar-" });
-  const offline = Deno.env.get("DISC_OFFLINE");
+Ende.test("PostgresBinaryDownloader - a download matching the pinned checksum is extracted and cached", async () => {
+  const baseDir = await Ende.makeTempDir({ prefix: "disc-dl-match-" });
+  const workDir = await Ende.makeTempDir({ prefix: "disc-dl-jar-" });
+  const offline = Ende.env.get("DISC_OFFLINE");
 
   try {
-    Deno.env.delete("DISC_OFFLINE");
+    Ende.env.delete("DISC_OFFLINE");
     const jar = await buildFakeZonkyJar(workDir);
     const { calls, fetch } = fetchReturning(jar);
     const downloader = new PostgresBinaryDownloader({ baseDir, fetch });
@@ -347,9 +347,9 @@ Deno.test("PostgresBinaryDownloader - a download matching the pinned checksum is
 
     assertEquals(versionDir, join(baseDir, "16.4"));
     assertEquals(calls.length, 1);
-    assertEquals((await Deno.stat(join(versionDir, "bin", "postgres"))).isFile, true);
+    assertEquals((await Ende.stat(join(versionDir, "bin", "postgres"))).isFile, true);
     /*** The archive itself isn't left behind. ***/
-    assertEquals([...Deno.readDirSync(versionDir)].map(e => e.name).sort(), ["bin"]);
+    assertEquals([...Ende.readDirSync(versionDir)].map(e => e.name).sort(), ["bin"]);
     assertEquals(await downloader.cachedVersions(), ["16.4"]);
 
     /*** Cached: a second call doesn't fetch. ***/
@@ -357,42 +357,42 @@ Deno.test("PostgresBinaryDownloader - a download matching the pinned checksum is
     assertEquals(calls.length, 1);
   } finally {
     if (offline !== undefined)
-      Deno.env.set("DISC_OFFLINE", offline);
-    await Deno.remove(baseDir, { recursive: true });
-    await Deno.remove(workDir, { recursive: true });
+      Ende.env.set("DISC_OFFLINE", offline);
+    await Ende.remove(baseDir, { recursive: true });
+    await Ende.remove(workDir, { recursive: true });
   }
 });
 
-Deno.test("PostgresBinaryDownloader - default cache honours DISC_HOME like the rest of Disc", () => {
-  const previous = { discHome: Deno.env.get("DISC_HOME"), override: Deno.env.get("DISC_PG_BINARY_DIR") };
-  Deno.env.set("DISC_HOME", "/tmp/disc-home-probe");
-  Deno.env.delete("DISC_PG_BINARY_DIR");
+Ende.test("PostgresBinaryDownloader - default cache honours DISC_HOME like the rest of Disc", () => {
+  const previous = { discHome: Ende.env.get("DISC_HOME"), override: Ende.env.get("DISC_PG_BINARY_DIR") };
+  Ende.env.set("DISC_HOME", "/tmp/disc-home-probe");
+  Ende.env.delete("DISC_PG_BINARY_DIR");
 
   try {
-    // deno-lint-ignore no-explicit-any
+    // ende-lint-ignore no-explicit-any
     assertEquals((new PostgresBinaryDownloader() as any).baseDir, "/tmp/disc-home-probe/postgres");
   } finally {
     for (const [name, value] of [["DISC_HOME", previous.discHome], ["DISC_PG_BINARY_DIR", previous.override]] as const) {
       if (value === undefined)
-        Deno.env.delete(name);
+        Ende.env.delete(name);
       else
-        Deno.env.set(name, value);
+        Ende.env.set(name, value);
     }
   }
 });
 
-Deno.test("detectPgPlatform rejects Intel macOS, which Disc doesn't support", () => {
+Ende.test("detectPgPlatform rejects Intel macOS, which Disc doesn't support", () => {
   assertThrows(() => detectPgPlatform("darwin", "x86_64"), Error, "Unsupported platform: darwin-x86_64");
 });
 
-Deno.test("detectPgPlatform maps each supported host to its slug", () => {
+Ende.test("detectPgPlatform maps each supported host to its slug", () => {
   assertEquals(detectPgPlatform("darwin", "aarch64"), "darwin-arm64");
   assertEquals(detectPgPlatform("linux", "aarch64"), "linux-arm64");
   assertEquals(detectPgPlatform("linux", "x86_64"), "linux-x64");
   assertEquals(detectPgPlatform("windows", "x86_64"), "windows-x64");
 });
 
-Deno.test("PostgresBinaryDownloader - has no darwin-x64 download for any version", () => {
+Ende.test("PostgresBinaryDownloader - has no darwin-x64 download for any version", () => {
   for (const version of SUPPORTED_POSTGRES_VERSIONS) {
     const downloader = new PostgresBinaryDownloader({ baseDir: "/nonexistent", platform: "darwin-x64" });
     assertEquals((downloader as any).getManifest(version), null, version);

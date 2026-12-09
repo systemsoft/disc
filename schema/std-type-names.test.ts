@@ -12,7 +12,7 @@
  * (`scalar type TicketNo extending sequence;`), not a property's type.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { SDLConverter, type Module } from "./converter.ts";
 import { SDLParser } from "./parser.ts";
 import { SchemaValidator } from "./validator.ts";
@@ -61,11 +61,11 @@ const STD_SDL = `module default {
   };
 };`;
 
-Deno.test("std:: names: the validator accepts std::-qualified scalar names everywhere a type goes", () => {
+Ende.test("std:: names: the validator accepts std::-qualified scalar names everywhere a type goes", () => {
   assertEquals(validate(STD_SDL), []);
 });
 
-Deno.test("std:: names: the parser reads a std:: scalar as its bare name, including inside collections", () => {
+Ende.test("std:: names: the parser reads a std:: scalar as its bare name, including inside collections", () => {
   assertEquals(propertyTypes(STD_SDL, "Item"), {
     big: "bigint",
     count: "Count",
@@ -79,11 +79,11 @@ Deno.test("std:: names: the parser reads a std:: scalar as its bare name, includ
   });
 });
 
-Deno.test("std:: names: an unknown std:: name is still an error", () => {
+Ende.test("std:: names: an unknown std:: name is still an error", () => {
   assertEquals(validate(`type Thing { x: std::nope; };`), ["Type 'std::nope' is not defined"]);
 });
 
-Deno.test("sequence: a scalar may extend sequence (bare or std::)", () => {
+Ende.test("sequence: a scalar may extend sequence (bare or std::)", () => {
   assertEquals(
     validate(`module default {
       scalar type TicketNo extending sequence;
@@ -94,7 +94,7 @@ Deno.test("sequence: a scalar may extend sequence (bare or std::)", () => {
   );
 });
 
-Deno.test("sequence: a property cannot use sequence directly", () => {
+Ende.test("sequence: a property cannot use sequence directly", () => {
   const errors = validate(`type Ticket { number: sequence; };`);
   assertEquals(errors.length, 1);
   assertEquals(errors[0].includes("scalar type"), true, errors[0]);

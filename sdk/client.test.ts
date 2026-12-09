@@ -1,8 +1,8 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-// deno-lint-ignore-file
-import { assertEquals, assertInstanceOf, assertRejects } from "@std/assert";
+// ende-lint-ignore-file
+import { assertEquals, assertInstanceOf, assertRejects } from "@ende/assert";
 
 import { createClient, DiscClient } from "./client.ts";
 import {
@@ -40,23 +40,23 @@ function mockFetch(
 
 // --- Tests ---
 
-Deno.test("client - createClient factory", () => {
+Ende.test("client - createClient factory", () => {
   const client = createClient({ baseUrl: "http://example.com:1234" });
   assertInstanceOf(client, DiscClient);
   assertEquals(client.getBaseUrl(), "http://example.com:1234");
 });
 
-Deno.test("client - default config", () => {
+Ende.test("client - default config", () => {
   const client = new DiscClient();
   assertEquals(client.getBaseUrl(), "http://localhost:5656");
 });
 
-Deno.test("client - strips trailing slash from baseUrl", () => {
+Ende.test("client - strips trailing slash from baseUrl", () => {
   const client = new DiscClient({ baseUrl: "http://localhost:5656/" });
   assertEquals(client.getBaseUrl(), "http://localhost:5656");
 });
 
-Deno.test("client - query returns data", async () => {
+Ende.test("client - query returns data", async () => {
   const restore = mockFetch(_url => new Response(JSON.stringify({ data: [{ name: "Ada" }] })));
   try {
     const client = new DiscClient();
@@ -69,7 +69,7 @@ Deno.test("client - query returns data", async () => {
   }
 });
 
-Deno.test("client - query passes variables", async () => {
+Ende.test("client - query passes variables", async () => {
   let capturedBody = "";
   const restore = mockFetch((_url, init) => {
     capturedBody = init?.body as string;
@@ -85,7 +85,7 @@ Deno.test("client - query passes variables", async () => {
   }
 });
 
-Deno.test("client - query serializes bigint variables as numeric strings", async () => {
+Ende.test("client - query serializes bigint variables as numeric strings", async () => {
   // Regression: int64 fields are typed `bigint` by codegen, and passing one
   // back as a variable used to throw "Do not know how to serialize a BigInt".
   let capturedBody = "";
@@ -107,7 +107,7 @@ Deno.test("client - query serializes bigint variables as numeric strings", async
   }
 });
 
-Deno.test("client - query sends Uint8Array variables as base64, not as an index map", async () => {
+Ende.test("client - query sends Uint8Array variables as base64, not as an index map", async () => {
   let capturedBody = "";
   const restore = mockFetch((_url, init) => {
     capturedBody = init?.body as string;
@@ -126,7 +126,7 @@ Deno.test("client - query sends Uint8Array variables as base64, not as an index 
   }
 });
 
-Deno.test("client - query revives the bytes paths it is given", async () => {
+Ende.test("client - query revives the bytes paths it is given", async () => {
   const restore = mockFetch(() => new Response(JSON.stringify({ data: [{ content: "H4sA/w==", object_id: "H4sA" }] })));
   try {
     const client = new DiscClient();
@@ -143,7 +143,7 @@ Deno.test("client - query revives the bytes paths it is given", async () => {
 
 const PRECISE_BODY = `{"data":[{"big":12345678901234567890,"dec":0.1000000000000000055511151231257827,"i64":9007199254740993,"n":1.5}]}`;
 
-Deno.test("client - query keeps every digit of bigint, decimal and int64 numbers", async () => {
+Ende.test("client - query keeps every digit of bigint, decimal and int64 numbers", async () => {
   const restore = mockFetch(() => new Response(PRECISE_BODY));
   try {
     const client = new DiscClient();
@@ -164,7 +164,7 @@ Deno.test("client - query keeps every digit of bigint, decimal and int64 numbers
   }
 });
 
-Deno.test("client - a transaction's query keeps every digit too", async () => {
+Ende.test("client - a transaction's query keeps every digit too", async () => {
   const { restore } = transactionServer({ "/query": () => new Response(PRECISE_BODY), "/transaction/commit": OK });
   try {
     const client = new DiscClient();
@@ -175,102 +175,105 @@ Deno.test("client - a transaction's query keeps every digit too", async () => {
   }
 });
 
-Deno.test("client - resolves baseUrl from disc.toml [server] port", () => {
-  const tmp = Deno.makeTempDirSync();
-  const cwd = Deno.cwd();
+Ende.test("client - resolves baseUrl from disc.toml [server] port", () => {
+  const tmp = Ende.makeTempDirSync();
+  const cwd = Ende.cwd();
   try {
-    Deno.writeTextFileSync(
+    Ende.writeTextFileSync(
       `${tmp}/disc.toml`,
       `name = "demo"\n[server]\nport = 7777\nhost = "0.0.0.0"\n`
     );
-    Deno.chdir(tmp);
+    Ende.chdir(tmp);
     const client = new DiscClient();
     assertEquals(client.getBaseUrl(), "http://0.0.0.0:7777");
   } finally {
-    Deno.chdir(cwd);
-    Deno.removeSync(tmp, { recursive: true });
+    Ende.chdir(cwd);
+    Ende.removeSync(tmp, { recursive: true });
   }
 });
 
-Deno.test("client - explicit baseUrl overrides disc.toml", () => {
-  const tmp = Deno.makeTempDirSync();
-  const cwd = Deno.cwd();
+Ende.test("client - explicit baseUrl overrides disc.toml", () => {
+  const tmp = Ende.makeTempDirSync();
+  const cwd = Ende.cwd();
   try {
-    Deno.writeTextFileSync(
+    Ende.writeTextFileSync(
       `${tmp}/disc.toml`,
       `name = "demo"\n[server]\nport = 7777\n`
     );
-    Deno.chdir(tmp);
+    Ende.chdir(tmp);
     const client = new DiscClient({ baseUrl: "http://example.com:1234" });
     assertEquals(client.getBaseUrl(), "http://example.com:1234");
   } finally {
-    Deno.chdir(cwd);
-    Deno.removeSync(tmp, { recursive: true });
+    Ende.chdir(cwd);
+    Ende.removeSync(tmp, { recursive: true });
   }
 });
 
-Deno.test("client - resolves baseUrl from DISC_SERVER_URL env", () => {
-  Deno.env.set("DISC_SERVER_URL", "http://env-host:8888");
+Ende.test("client - resolves baseUrl from DISC_SERVER_URL env", () => {
+  Ende.env.set("DISC_SERVER_URL", "http://env-host:8888");
   try {
     const client = new DiscClient();
     assertEquals(client.getBaseUrl(), "http://env-host:8888");
   } finally {
-    Deno.env.delete("DISC_SERVER_URL");
+    Ende.env.delete("DISC_SERVER_URL");
   }
 });
 
-Deno.test("client - reads env through the Ende global before Deno", () => {
-  const original = Object.getOwnPropertyDescriptor(globalThis, "Ende");
-  Object.defineProperty(globalThis, "Ende", {
+Ende.test("client - reads env through the Ende global before Deno", () => {
+  // Under Ende, globalThis.Ende is non-configurable and can't be swapped, but
+  // globalThis.Deno (an alias) can. Shadow Deno with a decoy: if the client
+  // consulted Deno first it would see the decoy value instead of the real one.
+  const original = Object.getOwnPropertyDescriptor(globalThis, "Deno");
+  Ende.env.set("DISC_SERVER_URL", "http://ende-host:9999");
+  Object.defineProperty(globalThis, "Deno", {
     configurable: true,
-    value: { env: { get: (name: string) => name === "DISC_SERVER_URL" ? "http://ende-host:9999" : undefined } }
+    value: { env: { get: () => "http://deno-decoy:1111" } }
   });
   try {
     const client = new DiscClient();
     assertEquals(client.getBaseUrl(), "http://ende-host:9999");
   } finally {
     if (original) {
-      Object.defineProperty(globalThis, "Ende", original);
-    } else {
-      delete (globalThis as Record<string, unknown>).Ende;
+      Object.defineProperty(globalThis, "Deno", original);
     }
+    Ende.env.delete("DISC_SERVER_URL");
   }
 });
 
-Deno.test("client - DISC_SERVER_URL takes precedence over disc.toml", () => {
-  const tmp = Deno.makeTempDirSync();
-  const cwd = Deno.cwd();
-  Deno.env.set("DISC_SERVER_URL", "http://env-host:8888");
+Ende.test("client - DISC_SERVER_URL takes precedence over disc.toml", () => {
+  const tmp = Ende.makeTempDirSync();
+  const cwd = Ende.cwd();
+  Ende.env.set("DISC_SERVER_URL", "http://env-host:8888");
   try {
-    Deno.writeTextFileSync(`${tmp}/disc.toml`, `name = "demo"\n[server]\nport = 7777\n`);
-    Deno.chdir(tmp);
+    Ende.writeTextFileSync(`${tmp}/disc.toml`, `name = "demo"\n[server]\nport = 7777\n`);
+    Ende.chdir(tmp);
     const client = new DiscClient();
     assertEquals(client.getBaseUrl(), "http://env-host:8888");
   } finally {
-    Deno.env.delete("DISC_SERVER_URL");
-    Deno.chdir(cwd);
-    Deno.removeSync(tmp, { recursive: true });
+    Ende.env.delete("DISC_SERVER_URL");
+    Ende.chdir(cwd);
+    Ende.removeSync(tmp, { recursive: true });
   }
 });
 
-Deno.test("client - explicit baseUrl overrides DISC_SERVER_URL", () => {
-  Deno.env.set("DISC_SERVER_URL", "http://env-host:8888");
+Ende.test("client - explicit baseUrl overrides DISC_SERVER_URL", () => {
+  Ende.env.set("DISC_SERVER_URL", "http://env-host:8888");
   try {
     const client = new DiscClient({ baseUrl: "http://explicit:1234" });
     assertEquals(client.getBaseUrl(), "http://explicit:1234");
   } finally {
-    Deno.env.delete("DISC_SERVER_URL");
+    Ende.env.delete("DISC_SERVER_URL");
   }
 });
 
-Deno.test("client - warns via logger when disc.toml read fails", () => {
+Ende.test("client - warns via logger when disc.toml read fails", () => {
   // A non-NotFound read error (e.g. permission denied) should surface through
   // the logger instead of silently falling back to localhost.
-  const original = Deno.readTextFileSync;
-  Deno.env.delete("DISC_SERVER_URL");
+  const original = Ende.readTextFileSync;
+  Ende.env.delete("DISC_SERVER_URL");
   const warnings: string[] = [];
-  (Deno as { readTextFileSync: typeof Deno.readTextFileSync; }).readTextFileSync = () => {
-    throw new Deno.errors.PermissionDenied("denied");
+  (Deno as { readTextFileSync: typeof Ende.readTextFileSync; }).readTextFileSync = () => {
+    throw new Ende.errors.PermissionDenied("denied");
   };
   try {
     const client = new DiscClient({
@@ -280,11 +283,11 @@ Deno.test("client - warns via logger when disc.toml read fails", () => {
     assertEquals(warnings.length >= 1, true);
     assertEquals(warnings[0].includes("could not read"), true);
   } finally {
-    (Deno as { readTextFileSync: typeof Deno.readTextFileSync; }).readTextFileSync = original;
+    (Deno as { readTextFileSync: typeof Ende.readTextFileSync; }).readTextFileSync = original;
   }
 });
 
-Deno.test("client - query throws DiscQueryError on server errors", async () => {
+Ende.test("client - query throws DiscQueryError on server errors", async () => {
   const restore = mockFetch(() =>
     new Response(JSON.stringify({
       errors: [{ message: "Unknown type 'Foo'" }]
@@ -302,7 +305,7 @@ Deno.test("client - query throws DiscQueryError on server errors", async () => {
   }
 });
 
-Deno.test("client - queryRaw returns full envelope", async () => {
+Ende.test("client - queryRaw returns full envelope", async () => {
   const restore = mockFetch(() =>
     new Response(JSON.stringify({
       data: [1, 2, 3],
@@ -319,7 +322,7 @@ Deno.test("client - queryRaw returns full envelope", async () => {
   }
 });
 
-Deno.test("client - queryRaw does not throw on errors", async () => {
+Ende.test("client - queryRaw does not throw on errors", async () => {
   const restore = mockFetch(() =>
     new Response(JSON.stringify({
       errors: [{ message: "Some error" }]
@@ -334,7 +337,7 @@ Deno.test("client - queryRaw does not throw on errors", async () => {
   }
 });
 
-Deno.test("client - health endpoint", async () => {
+Ende.test("client - health endpoint", async () => {
   const restore = mockFetch(url => {
     if (url.endsWith("/health")) {
       return new Response(JSON.stringify({ status: "healthy" }));
@@ -350,7 +353,7 @@ Deno.test("client - health endpoint", async () => {
   }
 });
 
-Deno.test("client - isAlive returns true when server responds", async () => {
+Ende.test("client - isAlive returns true when server responds", async () => {
   const restore = mockFetch(() => new Response(JSON.stringify({ status: "alive" })));
   try {
     const client = new DiscClient();
@@ -360,7 +363,7 @@ Deno.test("client - isAlive returns true when server responds", async () => {
   }
 });
 
-Deno.test("client - isAlive returns false on error", async () => {
+Ende.test("client - isAlive returns false on error", async () => {
   const restore = mockFetch(() => {
     throw new TypeError("fetch failed");
   });
@@ -372,7 +375,7 @@ Deno.test("client - isAlive returns false on error", async () => {
   }
 });
 
-Deno.test("client - isReady returns true when server is ready", async () => {
+Ende.test("client - isReady returns true when server is ready", async () => {
   const restore = mockFetch(() => new Response(JSON.stringify({ status: "healthy" })));
   try {
     const client = new DiscClient();
@@ -382,7 +385,7 @@ Deno.test("client - isReady returns true when server is ready", async () => {
   }
 });
 
-Deno.test("client - isReady returns false on 503", async () => {
+Ende.test("client - isReady returns false on 503", async () => {
   const restore = mockFetch(() => {
     throw new TypeError("fetch failed");
   });
@@ -394,7 +397,7 @@ Deno.test("client - isReady returns false on 503", async () => {
   }
 });
 
-Deno.test("client - stats endpoint", async () => {
+Ende.test("client - stats endpoint", async () => {
   const restore = mockFetch(() => new Response(JSON.stringify({ uptimeMs: 12345 })));
   try {
     const client = new DiscClient();
@@ -405,7 +408,7 @@ Deno.test("client - stats endpoint", async () => {
   }
 });
 
-Deno.test("client - setAuthToken adds Authorization header", async () => {
+Ende.test("client - setAuthToken adds Authorization header", async () => {
   let capturedHeaders: Headers | undefined;
   const restore = mockFetch((_url, init) => {
     capturedHeaders = new Headers(init?.headers as HeadersInit);
@@ -421,7 +424,7 @@ Deno.test("client - setAuthToken adds Authorization header", async () => {
   }
 });
 
-Deno.test("client - clearAuthToken removes Authorization", async () => {
+Ende.test("client - clearAuthToken removes Authorization", async () => {
   let capturedHeaders: Headers | undefined;
   const restore = mockFetch((_url, init) => {
     capturedHeaders = new Headers(init?.headers as HeadersInit);
@@ -438,7 +441,7 @@ Deno.test("client - clearAuthToken removes Authorization", async () => {
   }
 });
 
-Deno.test("client - 401 throws DiscAuthError", async () => {
+Ende.test("client - 401 throws DiscAuthError", async () => {
   const restore = mockFetch(() => new Response("Unauthorized", { status: 401 }));
   try {
     const client = new DiscClient();
@@ -451,7 +454,7 @@ Deno.test("client - 401 throws DiscAuthError", async () => {
   }
 });
 
-Deno.test("client - 403 throws DiscAuthError", async () => {
+Ende.test("client - 403 throws DiscAuthError", async () => {
   const restore = mockFetch(() => new Response("Forbidden", { status: 403 }));
   try {
     const client = new DiscClient();
@@ -464,7 +467,7 @@ Deno.test("client - 403 throws DiscAuthError", async () => {
   }
 });
 
-Deno.test("client - 500 throws DiscServerError", async () => {
+Ende.test("client - 500 throws DiscServerError", async () => {
   const restore = mockFetch(() => new Response("Internal Server Error", { status: 500 }));
   try {
     const client = new DiscClient();
@@ -477,7 +480,7 @@ Deno.test("client - 500 throws DiscServerError", async () => {
   }
 });
 
-Deno.test("client - network error throws DiscConnectionError", async () => {
+Ende.test("client - network error throws DiscConnectionError", async () => {
   const restore = mockFetch(() => {
     throw new TypeError("fetch failed");
   });
@@ -492,7 +495,7 @@ Deno.test("client - network error throws DiscConnectionError", async () => {
   }
 });
 
-Deno.test("client - retries on network error", async () => {
+Ende.test("client - retries on network error", async () => {
   let attempts = 0;
   const restore = mockFetch(() => {
     attempts++;
@@ -511,7 +514,7 @@ Deno.test("client - retries on network error", async () => {
   }
 });
 
-Deno.test("client - retries exhausted throws", async () => {
+Ende.test("client - retries exhausted throws", async () => {
   const restore = mockFetch(() => {
     throw new TypeError("fetch failed");
   });
@@ -526,7 +529,7 @@ Deno.test("client - retries exhausted throws", async () => {
   }
 });
 
-Deno.test("client - custom headers are sent", async () => {
+Ende.test("client - custom headers are sent", async () => {
   let capturedHeaders: Headers | undefined;
   const restore = mockFetch((_url, init) => {
     capturedHeaders = new Headers(init?.headers as HeadersInit);
@@ -543,7 +546,7 @@ Deno.test("client - custom headers are sent", async () => {
   }
 });
 
-Deno.test("client - transaction commits on success", async () => {
+Ende.test("client - transaction commits on success", async () => {
   const calls: string[] = [];
   const restore = mockFetch((url, _init) => {
     if (url.endsWith("/transaction/begin")) {
@@ -572,7 +575,7 @@ Deno.test("client - transaction commits on success", async () => {
   }
 });
 
-Deno.test("client - transaction rolls back on error", async () => {
+Ende.test("client - transaction rolls back on error", async () => {
   const calls: string[] = [];
   const restore = mockFetch(url => {
     if (url.endsWith("/transaction/begin")) {
@@ -608,7 +611,7 @@ Deno.test("client - transaction rolls back on error", async () => {
 
 // --- Transaction wire protocol (HTTP transaction routes) ---
 
-Deno.test("client - transaction options travel in the begin body", async () => {
+Ende.test("client - transaction options travel in the begin body", async () => {
   let beginBody: string | undefined;
   const restore = mockFetch((url, init) => {
     if (url.endsWith("/transaction/begin")) {
@@ -637,7 +640,7 @@ Deno.test("client - transaction options travel in the begin body", async () => {
   }
 });
 
-Deno.test("client - transaction without options sends no begin body", async () => {
+Ende.test("client - transaction without options sends no begin body", async () => {
   let beginBody: string | undefined | null = "unset";
   const restore = mockFetch((url, init) => {
     if (url.endsWith("/transaction/begin")) {
@@ -659,7 +662,7 @@ Deno.test("client - transaction without options sends no begin body", async () =
   }
 });
 
-Deno.test("client - commit sends the transaction id as a header, not in the URL", async () => {
+Ende.test("client - commit sends the transaction id as a header, not in the URL", async () => {
   let commitUrl: string | undefined;
   let commitTxId: string | null = null;
 
@@ -709,7 +712,7 @@ function transactionServer(routes: Record<string, () => Response>): { calls: str
 const OK = () => new Response(JSON.stringify({ ok: true }));
 const ROW = () => new Response(JSON.stringify({ data: [{ id: "r" }] }));
 
-Deno.test("client - S3: a 413 { error } body rejects query() with DiscProtocolError instead of resolving undefined", async () => {
+Ende.test("client - S3: a 413 { error } body rejects query() with DiscProtocolError instead of resolving undefined", async () => {
   const restore = mockFetch(() => new Response(JSON.stringify({ error: "Request body too large (max 4194304 bytes)" }), { status: 413 }));
   try {
     const client = new DiscClient();
@@ -721,7 +724,7 @@ Deno.test("client - S3: a 413 { error } body rejects query() with DiscProtocolEr
   }
 });
 
-Deno.test("client - S3: a non-JSON 4xx body is a DiscProtocolError carrying the text", async () => {
+Ende.test("client - S3: a non-JSON 4xx body is a DiscProtocolError carrying the text", async () => {
   const restore = mockFetch(() => new Response("Too Many Requests", { status: 429 }));
   try {
     const client = new DiscClient();
@@ -733,7 +736,7 @@ Deno.test("client - S3: a non-JSON 4xx body is a DiscProtocolError carrying the 
   }
 });
 
-Deno.test("client - a 400 { errors } body with a SQLSTATE throws the typed query error", async () => {
+Ende.test("client - a 400 { errors } body with a SQLSTATE throws the typed query error", async () => {
   const restore = mockFetch(() =>
     new Response(
       JSON.stringify({
@@ -756,7 +759,7 @@ Deno.test("client - a 400 { errors } body with a SQLSTATE throws the typed query
   }
 });
 
-Deno.test("client - a 200 envelope with errors also goes through the typed factory", async () => {
+Ende.test("client - a 200 envelope with errors also goes through the typed factory", async () => {
   const restore = mockFetch(() => new Response(JSON.stringify({ errors: [{ extensions: { sqlState: "40001" }, message: "could not serialize access" }] })));
   try {
     const client = new DiscClient();
@@ -766,7 +769,7 @@ Deno.test("client - a 200 envelope with errors also goes through the typed facto
   }
 });
 
-Deno.test("client - S3: transaction() rejects when the commit is a 404 (the server no longer knows the transaction)", async () => {
+Ende.test("client - S3: transaction() rejects when the commit is a 404 (the server no longer knows the transaction)", async () => {
   const { calls, restore } = transactionServer({
     "/query": ROW,
     "/transaction/commit": () => new Response(JSON.stringify({ error: "Unknown transaction: \"tx-p7\"" }), { status: 404 })
@@ -781,7 +784,7 @@ Deno.test("client - S3: transaction() rejects when the commit is a 404 (the serv
   }
 });
 
-Deno.test("client - S3: a 409 TRANSACTION_ABORTED commit rejects transaction()", async () => {
+Ende.test("client - S3: a 409 TRANSACTION_ABORTED commit rejects transaction()", async () => {
   const { restore } = transactionServer({
     "/query": ROW,
     "/transaction/commit": () =>
@@ -803,7 +806,7 @@ Deno.test("client - S3: a 409 TRANSACTION_ABORTED commit rejects transaction()",
   }
 });
 
-Deno.test("client - S4: a failed commit is sent once even with retries configured, and transaction() rejects", async () => {
+Ende.test("client - S4: a failed commit is sent once even with retries configured, and transaction() rejects", async () => {
   let commits = 0;
   const { calls, restore } = transactionServer({
     "/query": ROW,
@@ -824,7 +827,7 @@ Deno.test("client - S4: a failed commit is sent once even with retries configure
   }
 });
 
-Deno.test("client - S4: a query carrying X-Transaction-ID is not retried on a network error", async () => {
+Ende.test("client - S4: a query carrying X-Transaction-ID is not retried on a network error", async () => {
   let queries = 0;
   const restore = mockFetch((url, init) => {
     const path = new URL(url).pathname;
@@ -846,7 +849,7 @@ Deno.test("client - S4: a query carrying X-Transaction-ID is not retried on a ne
   }
 });
 
-Deno.test("client - S4: a plain query is still retried on a network error", async () => {
+Ende.test("client - S4: a plain query is still retried on a network error", async () => {
   let attempts = 0;
   const restore = mockFetch(() => {
     attempts++;
@@ -864,7 +867,7 @@ Deno.test("client - S4: a plain query is still retried on a network error", asyn
   }
 });
 
-Deno.test("client - S11: a caught statement error still fails the transaction — rollback, never commit", async () => {
+Ende.test("client - S11: a caught statement error still fails the transaction — rollback, never commit", async () => {
   const { calls, restore } = transactionServer({
     "/query": () => new Response(JSON.stringify({ errors: [{ extensions: { sqlState: "23505" }, message: "duplicate key" }] }), { status: 400 }),
     "/transaction/rollback": OK
@@ -894,7 +897,7 @@ Deno.test("client - S11: a caught statement error still fails the transaction �
 
 // --- Derived clients (withToken / withHeaders) ---
 
-Deno.test("client - withToken returns a derived client with its own credential and the parent's config", async () => {
+Ende.test("client - withToken returns a derived client with its own credential and the parent's config", async () => {
   const seen: Array<{ auth: string | null; url: string; }> = [];
   const restore = mockFetch((url, init) => {
     seen.push({ auth: new Headers(init?.headers).get("Authorization"), url });
@@ -919,7 +922,7 @@ Deno.test("client - withToken returns a derived client with its own credential a
   }
 });
 
-Deno.test("client - withHeaders returns a derived client that does not inherit the parent's token", async () => {
+Ende.test("client - withHeaders returns a derived client that does not inherit the parent's token", async () => {
   const seen: Headers[] = [];
   const restore = mockFetch((_url, init) => {
     seen.push(new Headers(init?.headers));
@@ -949,7 +952,7 @@ Deno.test("client - withHeaders returns a derived client that does not inherit t
   }
 });
 
-Deno.test("client - two derived clients in flight concurrently each send their own Authorization", async () => {
+Ende.test("client - two derived clients in flight concurrently each send their own Authorization", async () => {
   const seen: Array<{ auth: string | null; query: string; }> = [];
   const restore = mockFetch(async (_url, init) => {
     const body = JSON.parse(String(init?.body)) as { query: string; };
@@ -972,7 +975,7 @@ Deno.test("client - two derived clients in flight concurrently each send their o
   }
 });
 
-Deno.test("client - a Transaction inherits the credential of the client that created it", async () => {
+Ende.test("client - a Transaction inherits the credential of the client that created it", async () => {
   const seen: Array<{ auth: string | null; path: string; }> = [];
   const restore = mockFetch((url, init) => {
     seen.push({ auth: new Headers(init?.headers).get("Authorization"), path: new URL(url).pathname });

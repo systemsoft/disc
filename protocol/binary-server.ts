@@ -2399,7 +2399,7 @@ export interface BinaryServerOptions {
 // ---------------------------------------------------------------------------
 
 export class BinaryProtocolServer {
-  private listener?: Deno.TcpListener | Deno.TlsListener;
+  private listener?: Ende.TcpListener | Ende.TlsListener;
   private connections = new Set<BinaryConnection>();
   private _port = 0;
   private running = false;
@@ -2414,9 +2414,9 @@ export class BinaryProtocolServer {
     const hostname = this.options.hostname ?? "127.0.0.1";
     if (this.options.tls) {
       // Gel clients require ALPN "edgedb-binary" after the TLS handshake.
-      const cert = Deno.readTextFileSync(this.options.tls.certFile);
-      const key = Deno.readTextFileSync(this.options.tls.keyFile);
-      this.listener = Deno.listenTls({
+      const cert = Ende.readTextFileSync(this.options.tls.certFile);
+      const key = Ende.readTextFileSync(this.options.tls.keyFile);
+      this.listener = Ende.listenTls({
         hostname,
         port: this.options.port,
         cert,
@@ -2424,13 +2424,13 @@ export class BinaryProtocolServer {
         alpnProtocols: ["edgedb-binary"]
       });
     } else {
-      this.listener = Deno.listen({
+      this.listener = Ende.listen({
         hostname,
         port: this.options.port,
         transport: "tcp"
       });
     }
-    this._port = (this.listener.addr as Deno.NetAddr).port;
+    this._port = (this.listener.addr as Ende.NetAddr).port;
     this.running = true;
     this.acceptLoop();
   }
@@ -2532,7 +2532,7 @@ export class BinaryConnection {
   private stmtCache = new QueryCache<CachedStatement>(MAX_STATEMENT_CACHE_SIZE);
 
   constructor(
-    private conn: Deno.TcpConn | Deno.TlsConn,
+    private conn: Ende.TcpConn | Ende.TlsConn,
     private _schema: Schema,
     private password?: string,
     private executor?: BinaryQueryExecutor

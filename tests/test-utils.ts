@@ -5,13 +5,13 @@
  * Test utilities for Disc database tests
  */
 
-import { join } from "@std/path";
+import { join } from "@ende/path";
 
 /**
  * Create a temporary directory for test files
  */
 export async function createTempDir(): Promise<string> {
-  const tempDir = await Deno.makeTempDir({ prefix: "disc_test_" });
+  const tempDir = await Ende.makeTempDir({ prefix: "disc_test_" });
   return tempDir;
 }
 
@@ -20,7 +20,7 @@ export async function createTempDir(): Promise<string> {
  */
 export async function cleanupTempDir(dir: string): Promise<void> {
   try {
-    await Deno.remove(dir, { recursive: true });
+    await Ende.remove(dir, { recursive: true });
   } catch {
     // Ignore cleanup errors
   }
@@ -34,7 +34,7 @@ export async function createTestSchema(
   content: string
 ): Promise<string> {
   const schemaPath = join(dir, "schema.disc");
-  await Deno.writeTextFile(schemaPath, content);
+  await Ende.writeTextFile(schemaPath, content);
   return schemaPath;
 }
 
@@ -90,9 +90,9 @@ export class ConsoleCapture {
   private errors: string[] = [];
 
   constructor() {
-    // deno-lint-ignore no-console
+    // ende-lint-ignore no-console
     this.originalLog = console.log;
-    // deno-lint-ignore no-console
+    // ende-lint-ignore no-console
     this.originalError = console.error;
   }
 
@@ -105,12 +105,12 @@ export class ConsoleCapture {
     this.logs = [];
     this.errors = [];
 
-    // deno-lint-ignore no-console
+    // ende-lint-ignore no-console
     console.log = (...args: unknown[]) => {
       this.logs.push(args.join(" "));
     };
 
-    // deno-lint-ignore no-console
+    // ende-lint-ignore no-console
     console.error = (...args: unknown[]) => {
       this.errors.push(args.join(" "));
     };
@@ -122,9 +122,9 @@ export class ConsoleCapture {
   }
 
   stop(): void {
-    // deno-lint-ignore no-console
+    // ende-lint-ignore no-console
     console.log = this.originalLog;
-    // deno-lint-ignore no-console
+    // ende-lint-ignore no-console
     console.error = this.originalError;
   }
 
@@ -172,25 +172,25 @@ export class EnvMock {
 
   set(key: string, value: string): void {
     if (!(key in this.original)) {
-      this.original[key] = Deno.env.get(key);
+      this.original[key] = Ende.env.get(key);
     }
-    Deno.env.set(key, value);
+    Ende.env.set(key, value);
   }
 
   /** Delete an environment variable (saves original for restore) */
   clear(key: string): void {
     if (!(key in this.original)) {
-      this.original[key] = Deno.env.get(key);
+      this.original[key] = Ende.env.get(key);
     }
-    Deno.env.delete(key);
+    Ende.env.delete(key);
   }
 
   restore(): void {
     for (const [key, value] of Object.entries(this.original)) {
       if (value === undefined) {
-        Deno.env.delete(key);
+        Ende.env.delete(key);
       } else {
-        Deno.env.set(key, value);
+        Ende.env.set(key, value);
       }
     }
     this.original = {};
@@ -246,16 +246,16 @@ export function assertErrorContains(
  */
 export function mockCliArgs(args: string[]): () => void {
   // Store original args
-  const originalArgs = [...Deno.args];
+  const originalArgs = [...Ende.args];
 
   // Replace args
-  Deno.args.length = 0;
-  Deno.args.push(...args);
+  Ende.args.length = 0;
+  Ende.args.push(...args);
 
   // Return cleanup function
   return () => {
-    Deno.args.length = 0;
-    Deno.args.push(...originalArgs);
+    Ende.args.length = 0;
+    Ende.args.push(...originalArgs);
   };
 }
 

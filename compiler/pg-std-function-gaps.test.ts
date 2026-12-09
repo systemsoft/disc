@@ -15,7 +15,7 @@
  * Requires PostgreSQL: set DISC_PG_TEST_URL or DISC_PG_AUTO=1.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import type { ConnectionPool } from "../lib/connection-pool.ts";
 import { unwrapExactNumbers } from "../lib/exact-json.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
@@ -80,7 +80,7 @@ async function withHandler(fn: (run: Run, values: Values) => Promise<void>): Pro
   }
 }
 
-Deno.test({
+Ende.test({
   name: "PG len(): arrays count elements (any element type), bytes count bytes, str counts characters",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -96,7 +96,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG set-returning argument: aggregates over array_unpack / json_array_unpack return the set's aggregate",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -116,7 +116,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG set-returning argument: exists, filter/order over a with binding, enumerate",
   ignore: !canRunPgTests(),
   fn: async () => {

@@ -9,7 +9,7 @@
  * Set DISC_PG_TEST_URL or DISC_PG_AUTO=1 to enable them.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import {
   canRunPgTests,
   dropTables,
@@ -82,7 +82,7 @@ async function applyCreateTableMigration(
 // Tests
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "PG Rollback: Apply migration then rollback - verify table is dropped",
   ignore: !RUN_PG,
   fn: async () => {
@@ -139,7 +139,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Rollback: Apply 3 migrations, rollback-to first - verify only first table remains",
   ignore: !RUN_PG,
   fn: async () => {
@@ -220,7 +220,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Rollback: getMigrationStatus shows correct count after migrations",
   ignore: !RUN_PG,
   fn: async () => {
@@ -268,7 +268,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Rollback: Rollback with no migrations applied - appropriate error",
   ignore: !RUN_PG,
   fn: async () => {
@@ -305,7 +305,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Rollback: Rollback preserves other tables not in rollback SQL",
   ignore: !RUN_PG,
   fn: async () => {

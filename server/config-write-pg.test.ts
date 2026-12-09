@@ -12,7 +12,7 @@
  * Requires a running PostgreSQL — set DISC_PG_TEST_URL or DISC_PG_AUTO=1.
  */
 
-import { assertEquals, assertExists } from "@std/assert";
+import { assertEquals, assertExists } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { canRunPgTests, getTestDsn } from "../tests/pg-test-harness.ts";
 import { SimpleEdgeQLProtocolHandler } from "./simple-edgeql-protocol.ts";
@@ -35,7 +35,7 @@ async function resetSetting(pool: ConnectionPool, pgName: string): Promise<void>
   await pool.query("SELECT pg_reload_conf()");
 }
 
-Deno.test({
+Ende.test({
   name: "PG /config write: SIGHUP setting round-trips via ALTER SYSTEM + reload",
   ignore: !RUN_PG,
   fn: async () => {
@@ -61,7 +61,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG /config write: aliased key (query_execution_timeout) maps to statement_timeout",
   ignore: !RUN_PG,
   fn: async () => {
@@ -94,7 +94,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG /config write: restart-class setting reports pendingRestart",
   ignore: !RUN_PG,
   fn: async () => {
@@ -139,7 +139,7 @@ Deno.test({
  * each one verify an INDEPENDENT read agrees with what the handler reported —
  * which can only hold if it waited rather than sampling early.
  */
-Deno.test({
+Ende.test({
   name: "PG /config write: pendingRestart is not sampled before the reload lands",
   ignore: !RUN_PG,
   fn: async () => {
@@ -176,7 +176,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG /config write: PostgreSQL rejects an invalid value (surfaces as throw)",
   ignore: !RUN_PG,
   fn: async () => {

@@ -5,10 +5,10 @@
  * `.disc` formatter tests (LSP Phase 8b)
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { formatSdl, provideFormatting } from "./formatting.ts";
 
-Deno.test("formatSdl - re-indents flat SDL by brace depth", () => {
+Ende.test("formatSdl - re-indents flat SDL by brace depth", () => {
   const input = `module default {
 type User {
 required name: str;
@@ -22,7 +22,7 @@ required name: str;
   assertEquals(formatSdl(input), expected);
 });
 
-Deno.test("formatSdl - already-formatted input is returned unchanged (idempotent)", () => {
+Ende.test("formatSdl - already-formatted input is returned unchanged (idempotent)", () => {
   const input = `module default {
   type User {
     required name: str;
@@ -33,7 +33,7 @@ Deno.test("formatSdl - already-formatted input is returned unchanged (idempotent
   assertEquals(formatSdl(formatSdl(input)), input);
 });
 
-Deno.test("formatSdl - closing brace lines de-indent before printing", () => {
+Ende.test("formatSdl - closing brace lines de-indent before printing", () => {
   const input = `module default {
   type User {
     name: str;
@@ -47,7 +47,7 @@ Deno.test("formatSdl - closing brace lines de-indent before printing", () => {
   assertEquals(formatSdl(input), expected);
 });
 
-Deno.test("formatSdl - single-line braces are left alone (net depth 0)", () => {
+Ende.test("formatSdl - single-line braces are left alone (net depth 0)", () => {
   // `type X { };` opens and closes on the same line — depth stays at
   // module level both before and after.
   const input = `module default {
@@ -61,7 +61,7 @@ type Y { };
   assertEquals(formatSdl(input), expected);
 });
 
-Deno.test("formatSdl - nested braces grow indentation correctly", () => {
+Ende.test("formatSdl - nested braces grow indentation correctly", () => {
   const input = `module default {
 type Cfg {
 options: {
@@ -79,7 +79,7 @@ foo: str;
   assertEquals(formatSdl(input), expected);
 });
 
-Deno.test("formatSdl - blank lines are preserved (no trailing whitespace)", () => {
+Ende.test("formatSdl - blank lines are preserved (no trailing whitespace)", () => {
   const input = `module default {
   type User {
     name: str;
@@ -91,7 +91,7 @@ Deno.test("formatSdl - blank lines are preserved (no trailing whitespace)", () =
   assertEquals(formatSdl(input), input);
 });
 
-Deno.test("formatSdl - comments re-indent like normal lines", () => {
+Ende.test("formatSdl - comments re-indent like normal lines", () => {
   const input = `module default {
 // header comment
 type User {
@@ -109,7 +109,7 @@ required name: str;
   assertEquals(formatSdl(input), expected);
 });
 
-Deno.test("formatSdl - trailing newline is preserved", () => {
+Ende.test("formatSdl - trailing newline is preserved", () => {
   const input = `module default {
   type X { };
 }
@@ -119,7 +119,7 @@ Deno.test("formatSdl - trailing newline is preserved", () => {
   assertEquals(out, input);
 });
 
-Deno.test("formatSdl - missing trailing newline is not added", () => {
+Ende.test("formatSdl - missing trailing newline is not added", () => {
   const input = `module default {
   type X { };
 }`;
@@ -127,7 +127,7 @@ Deno.test("formatSdl - missing trailing newline is not added", () => {
   assertEquals(out.endsWith("\n"), false);
 });
 
-Deno.test("formatSdl - braces inside string literals are not counted", () => {
+Ende.test("formatSdl - braces inside string literals are not counted", () => {
   // Strings can contain `{` and `}` — the formatter must not let
   // them affect depth tracking. (This is a pragmatic simplification:
   // we strip strings before counting.)
@@ -144,7 +144,7 @@ Deno.test("formatSdl - braces inside string literals are not counted", () => {
 // provideFormatting — LSP wrapper
 // =====================================================================
 
-Deno.test("provideFormatting - returns a single TextEdit covering the whole document", () => {
+Ende.test("provideFormatting - returns a single TextEdit covering the whole document", () => {
   const text = `module default {
 type X {};
 }`;
@@ -155,7 +155,7 @@ type X {};
   assertEquals(edits[0].newText, formatSdl(text));
 });
 
-Deno.test("provideFormatting - returns empty array when text is already formatted", () => {
+Ende.test("provideFormatting - returns empty array when text is already formatted", () => {
   const text = `module default {
   type X { };
 }`;

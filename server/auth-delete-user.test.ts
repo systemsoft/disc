@@ -12,7 +12,7 @@
  * the user’s sessions.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { AuthRoutes } from "../auth/integration.ts";
 import { AuthMiddleware } from "../auth/middleware.ts";
 import { AuthProvider } from "../auth/provider.ts";
@@ -84,8 +84,8 @@ async function createHarness(config: Partial<ServerConfig> = { serviceToken: SER
       const info = {
         completed: Promise.resolve(),
         remoteAddr: { hostname: "127.0.0.1", port: 40000, transport: "tcp" }
-      } as unknown as Deno.ServeHandlerInfo;
-      // deno-lint-ignore no-explicit-any
+      } as unknown as Ende.ServeHandlerInfo;
+      // ende-lint-ignore no-explicit-any
       const response: Response = await (server as any).handleRequest(request, info);
       const text = await response.text();
 
@@ -102,7 +102,7 @@ async function userExists(db: TestDatabase, userId: string): Promise<boolean> {
 
 const DELETE_PATH = "/auth/admin/users/delete";
 
-Deno.test("auth delete user: the service token deletes the user and their sessions", async () => {
+Ende.test("auth delete user: the service token deletes the user and their sessions", async () => {
   const harness = await createHarness();
 
   try {
@@ -120,7 +120,7 @@ Deno.test("auth delete user: the service token deletes the user and their sessio
   }
 });
 
-Deno.test("auth delete user: works when requireAuth is on", async () => {
+Ende.test("auth delete user: works when requireAuth is on", async () => {
   const harness = await createHarness({ requireAuth: true, serviceToken: SERVICE_TOKEN });
 
   try {
@@ -132,7 +132,7 @@ Deno.test("auth delete user: works when requireAuth is on", async () => {
   }
 });
 
-Deno.test("auth delete user: an unknown user is a 404, not a 500", async () => {
+Ende.test("auth delete user: an unknown user is a 404, not a 500", async () => {
   const harness = await createHarness();
 
   try {
@@ -144,7 +144,7 @@ Deno.test("auth delete user: an unknown user is a 404, not a 500", async () => {
   }
 });
 
-Deno.test("auth delete user: a missing userId is a 400", async () => {
+Ende.test("auth delete user: a missing userId is a 400", async () => {
   const harness = await createHarness();
 
   try {
@@ -156,7 +156,7 @@ Deno.test("auth delete user: a missing userId is a 400", async () => {
   }
 });
 
-Deno.test("auth delete user: requires the service token", async () => {
+Ende.test("auth delete user: requires the service token", async () => {
   const harness = await createHarness();
 
   try {
@@ -177,7 +177,7 @@ Deno.test("auth delete user: requires the service token", async () => {
   }
 });
 
-Deno.test("auth delete user: refused when no service token is configured", async () => {
+Ende.test("auth delete user: refused when no service token is configured", async () => {
   const harness = await createHarness({});
 
   try {

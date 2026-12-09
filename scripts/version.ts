@@ -63,7 +63,7 @@ if (import.meta.main) {
   let current: string | null = null;
 
   try {
-    current = await Deno.readTextFile("version.txt");
+    current = await Ende.readTextFile("version.txt");
   } catch {
     /*** First stamp in a fresh checkout, or no read permission for it —
          either way, today's bare date is the right answer. ***/
@@ -71,33 +71,33 @@ if (import.meta.main) {
 
   const version = nextVersion(current, dateStamp(new Date()));
 
-  await Deno.writeTextFile("version.txt", version);
+  await Ende.writeTextFile("version.txt", version);
 
   /*** ende.json ***/
   const endeJsonPath = "ende.json";
-  const endeJson = await Deno.readTextFile(endeJsonPath);
+  const endeJson = await Ende.readTextFile(endeJsonPath);
 
   // Anchor to the top-level key (2-space indent) so task names containing
   // "version" are never rewritten.
-  await Deno.writeTextFile(
+  await Ende.writeTextFile(
     endeJsonPath,
     endeJson.replace(/^( {2}"version"\s*:\s*)"[^"]*"/m, `$1"${version}"`)
   );
 
   /*** lib/version.ts ***/
   const versionTsPath = "lib/version.ts";
-  const versionFile = await Deno.readTextFile(versionTsPath);
+  const versionFile = await Ende.readTextFile(versionTsPath);
 
-  await Deno.writeTextFile(
+  await Ende.writeTextFile(
     versionTsPath,
     versionFile.replace(/(export const DISC_VERSION =\s*)"[^"]*";/, `$1"${version}";`)
   );
 
   /*** deploy/helm/disc/Chart.yaml ***/
   const chartYamlPath = "deploy/helm/disc/Chart.yaml";
-  const chartYaml = await Deno.readTextFile(chartYamlPath);
+  const chartYaml = await Ende.readTextFile(chartYamlPath);
 
-  await Deno.writeTextFile(
+  await Ende.writeTextFile(
     chartYamlPath,
     chartYaml.replace(/(appVersion:\s*)"[^"]*"/, `$1"${version}"`)
   );

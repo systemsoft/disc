@@ -14,7 +14,7 @@
  * - createTestSchema includes globals map
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import {
   createTestSchema,
@@ -27,7 +27,7 @@ import {
 // Tests: SchemaManager extracts globals from SDL
 // ---------------------------------------------------------------------------
 
-Deno.test("Globals - SchemaManager extracts GlobalDef from SDL", () => {
+Ende.test("Globals - SchemaManager extracts GlobalDef from SDL", () => {
   const sdl = `
     module default {
       type User {
@@ -63,7 +63,7 @@ Deno.test("Globals - SchemaManager extracts GlobalDef from SDL", () => {
   assertEquals(globalDef.default, undefined);
 });
 
-Deno.test("Globals - SchemaManager extracts global with required, default, and readonly", () => {
+Ende.test("Globals - SchemaManager extracts global with required, default, and readonly", () => {
   const sdl = `
     module default {
       type User {
@@ -96,7 +96,7 @@ Deno.test("Globals - SchemaManager extracts global with required, default, and r
 // Tests: resolveGlobal with exact qualified name
 // ---------------------------------------------------------------------------
 
-Deno.test("Globals - resolveGlobal with exact qualified name", () => {
+Ende.test("Globals - resolveGlobal with exact qualified name", () => {
   const globals = new Map<string, GlobalDef>([
     ["default::current_user_id", {
       name: "current_user_id",
@@ -126,7 +126,7 @@ Deno.test("Globals - resolveGlobal with exact qualified name", () => {
 // Tests: resolveGlobal with module scope resolution
 // ---------------------------------------------------------------------------
 
-Deno.test("Globals - resolveGlobal with module scope resolution", () => {
+Ende.test("Globals - resolveGlobal with module scope resolution", () => {
   const globals = new Map<string, GlobalDef>([
     ["auth::current_user_id", {
       name: "current_user_id",
@@ -156,7 +156,7 @@ Deno.test("Globals - resolveGlobal with module scope resolution", () => {
 // Tests: resolveGlobal with "default" fallback
 // ---------------------------------------------------------------------------
 
-Deno.test("Globals - resolveGlobal with default fallback", () => {
+Ende.test("Globals - resolveGlobal with default fallback", () => {
   const globals = new Map<string, GlobalDef>([
     ["default::current_user_id", {
       name: "current_user_id",
@@ -186,7 +186,7 @@ Deno.test("Globals - resolveGlobal with default fallback", () => {
 // Tests: resolveGlobal returns undefined for unknown global
 // ---------------------------------------------------------------------------
 
-Deno.test("Globals - resolveGlobal returns undefined for unknown global", () => {
+Ende.test("Globals - resolveGlobal returns undefined for unknown global", () => {
   const globals = new Map<string, GlobalDef>([
     ["default::current_user_id", {
       name: "current_user_id",
@@ -217,7 +217,7 @@ Deno.test("Globals - resolveGlobal returns undefined for unknown global", () => 
 // Tests: createTestSchema includes globals map
 // ---------------------------------------------------------------------------
 
-Deno.test("Globals - createTestSchema includes globals map", () => {
+Ende.test("Globals - createTestSchema includes globals map", () => {
   const schema = createTestSchema();
 
   assertEquals(schema.globals !== undefined, true);

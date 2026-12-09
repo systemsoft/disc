@@ -17,7 +17,7 @@
  * Set DISC_PG_TEST_URL or DISC_PG_AUTO=1 to enable them.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import {
   canRunPgTests,
@@ -39,7 +39,7 @@ const RUN_PG = canRunPgTests();
 // Test 1: DDL — range<int32> column creation
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Range E2E: range<int32> property creates int4range column in PostgreSQL",
   ignore: !RUN_PG,
   fn: async () => {
@@ -98,7 +98,7 @@ Deno.test({
 // Test 2: DDL — multirange<int64> column creation
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Range E2E: multirange<int64> property creates int8multirange column in PostgreSQL",
   ignore: !RUN_PG,
   fn: async () => {
@@ -157,7 +157,7 @@ Deno.test({
 // Test 3: INSERT + SELECT range value round-trip
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Range E2E: INSERT int4range value via raw SQL, SELECT back and verify bounds",
   ignore: !RUN_PG,
   fn: async () => {
@@ -226,7 +226,7 @@ Deno.test({
 // Test 4: range_get_lower() and range_get_upper() via PG LOWER/UPPER
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Range E2E: LOWER() and UPPER() return correct bounds of int4range",
   ignore: !RUN_PG,
   fn: async () => {
@@ -264,7 +264,7 @@ Deno.test({
 // Test 5: range_is_empty() via PG ISEMPTY
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Range E2E: ISEMPTY() correctly identifies empty and non-empty ranges",
   ignore: !RUN_PG,
   fn: async () => {
@@ -302,7 +302,7 @@ Deno.test({
 // Test 6: contains(range, elem) via PG @> operator
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Range E2E: @> operator checks element containment in range",
   ignore: !RUN_PG,
   fn: async () => {
@@ -368,7 +368,7 @@ Deno.test({
 // Test 7: overlaps(r1, r2) via PG && operator
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Range E2E: && operator detects range overlap",
   ignore: !RUN_PG,
   fn: async () => {
@@ -406,7 +406,7 @@ Deno.test({
 // Test 8: @> operator in a FILTER clause — find rows where range contains value
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Range E2E: @> operator in WHERE clause filters rows by range containment",
   ignore: !RUN_PG,
   fn: async () => {
@@ -473,7 +473,7 @@ Deno.test({
 // Test 9: Range with datetime type — tstzrange round-trip
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Range E2E: range<datetime> creates tstzrange column and round-trips timestamp ranges",
   ignore: !RUN_PG,
   fn: async () => {
@@ -570,7 +570,7 @@ Deno.test({
 // Test 10: Multirange construction and round-trip
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Range E2E: multirange<int64> column stores and round-trips multirange values",
   ignore: !RUN_PG,
   fn: async () => {

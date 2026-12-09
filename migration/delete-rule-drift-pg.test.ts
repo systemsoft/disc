@@ -13,7 +13,7 @@
  * Requires PostgreSQL: set DISC_PG_TEST_URL or DISC_PG_AUTO=1.
  */
 
-import { assertEquals, assertRejects, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertRejects, assertStringIncludes } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { canRunPgTests, getTestDsn, makePool, resetTestDatabase } from "../tests/pg-test-harness.ts";
 import { SchemaManager } from "./schema-manager.ts";
@@ -85,7 +85,7 @@ async function run(fn: (pool: ConnectionPool) => Promise<void>): Promise<void> {
   }
 }
 
-Deno.test({
+Ende.test({
   name: "PG delete-rule drift: a single link's FK left at RESTRICT is re-added with CASCADE, once",
   ignore: !canRunPgTests(),
   fn: () =>
@@ -116,7 +116,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG delete-rule drift: a deferred restrict link's FK left at plain RESTRICT is re-added deferred, once",
   ignore: !canRunPgTests(),
   fn: () =>
@@ -139,7 +139,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG delete-rule drift: a multi link's junction FK left at RESTRICT is re-added with CASCADE, once",
   ignore: !canRunPgTests(),
   fn: () =>
@@ -165,7 +165,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG delete-rule drift: a missing delete-target trigger is created, once",
   ignore: !canRunPgTests(),
   fn: () =>
@@ -202,7 +202,7 @@ async function triggerTimings(pool: ConnectionPool, trigger: string): Promise<st
   return result.rows.map(row => row.timing as string);
 }
 
-Deno.test({
+Ende.test({
   name: "PG delete-rule drift: a single link's BEFORE delete-target trigger is replaced by an AFTER one, once",
   ignore: !canRunPgTests(),
   fn: () =>
@@ -233,7 +233,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG delete-rule drift: a multi link's delete-target trigger on the source table moves to the junction, once",
   ignore: !canRunPgTests(),
   fn: () =>
@@ -263,7 +263,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG delete-rule drift: a delete-target trigger the link no longer declares is dropped, once",
   ignore: !canRunPgTests(),
   fn: () =>
@@ -289,7 +289,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG delete-rule drift: a foreign key that doesn't exist at all is reported, not re-created",
   ignore: !canRunPgTests(),
   fn: () =>
@@ -304,7 +304,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG delete-rule drift: source-delete triggers created now are left alone by the next migrate",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -324,7 +324,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG delete-rule drift: a delete-target trigger running another policy's body is replaced, once",
   ignore: !canRunPgTests(),
   fn: () =>

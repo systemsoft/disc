@@ -1,7 +1,7 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-import { assertEquals, assertRejects } from "@std/assert";
+import { assertEquals, assertRejects } from "@ende/assert";
 import type { ProjectContext } from "../lib/project-context.ts";
 import { ensurePgRunning } from "./ensure-running.ts";
 
@@ -28,7 +28,7 @@ function makeCtx(overrides: Partial<ProjectContext> = {}): ProjectContext {
 // Guard clause tests — no real PostgreSQL required
 // ---------------------------------------------------------------------------
 
-Deno.test(
+Ende.test(
   "ensurePgRunning - throws for unmanaged instance",
   async () => {
     const ctx = makeCtx({ managed: false });
@@ -41,7 +41,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "ensurePgRunning - requires managed context",
   async () => {
     const ctx = makeCtx({

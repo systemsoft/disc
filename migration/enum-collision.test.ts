@@ -15,7 +15,7 @@
  * Real-PG coverage lives in `migration/enum-collision-pg.test.ts`.
  */
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 import { SDLConverter } from "../schema/converter.ts";
 import { SDLParser } from "../schema/parser.ts";
 import { MigrationEngine } from "./engine.ts";
@@ -69,7 +69,7 @@ function indexOf(statements: string[], fragment: string): number {
   return index;
 }
 
-Deno.test("enum collision - each same-named enum gets its own PG type and columns use it", () => {
+Ende.test("enum collision - each same-named enum gets its own PG type and columns use it", () => {
   const statements = ddl(null, `${DEFAULT_STATUS}\n${AGENTS}`);
   const all = statements.join("\n");
 
@@ -80,7 +80,7 @@ Deno.test("enum collision - each same-named enum gets its own PG type and column
   assert(/CREATE TABLE task \(.*status disc_enum_status\b/.test(all), all);
 });
 
-Deno.test("enum collision - an enum whose name no other enum shares keeps disc_enum_<name>", () => {
+Ende.test("enum collision - an enum whose name no other enum shares keeps disc_enum_<name>", () => {
   const all = ddl(null, AGENTS).join("\n");
 
   assert(all.includes("CREATE TYPE disc_enum_status AS ENUM ('Idle', 'Working')"), all);
@@ -88,7 +88,7 @@ Deno.test("enum collision - an enum whose name no other enum shares keeps disc_e
   assertEquals(all.includes("agents__"), false, all);
 });
 
-Deno.test("enum collision - adding a same-named default enum renames the existing type before creating the new one", () => {
+Ende.test("enum collision - adding a same-named default enum renames the existing type before creating the new one", () => {
   const statements = ddl(AGENTS, `${DEFAULT_STATUS}\n${AGENTS}`);
 
   const rename = indexOf(statements, "ALTER TYPE disc_enum_status RENAME TO disc_enum_agents__status");
@@ -97,7 +97,7 @@ Deno.test("enum collision - adding a same-named default enum renames the existin
   assertEquals(statements.some(s => s.includes("ALTER TABLE agent")), false, statements.join("\n"));
 });
 
-Deno.test("enum collision - removing the default enum renames the other back after dropping it", () => {
+Ende.test("enum collision - removing the default enum renames the other back after dropping it", () => {
   const statements = ddl(`${DEFAULT_STATUS}\n${AGENTS}`, AGENTS);
 
   const drop = indexOf(statements, "DROP TYPE IF EXISTS disc_enum_status;");
@@ -105,18 +105,18 @@ Deno.test("enum collision - removing the default enum renames the other back aft
   assert(drop < rename, statements.join("\n"));
 });
 
-Deno.test("enum collision - a value added to the qualified enum alters the qualified type", () => {
+Ende.test("enum collision - a value added to the qualified enum alters the qualified type", () => {
   const after = AGENTS.replace("enum<Idle, Working>", "enum<Idle, Working, Offline>");
   const all = ddl(`${DEFAULT_STATUS}\n${AGENTS}`, `${DEFAULT_STATUS}\n${after}`).join("\n");
 
   assert(all.includes("ALTER TYPE disc_enum_agents__status ADD VALUE IF NOT EXISTS 'Offline'"), all);
 });
 
-Deno.test("enum collision - rollback of a rename renames back", () => {
+Ende.test("enum collision - rollback of a rename renames back", () => {
   const e = engine();
   const plan = e.planMigration(parseModules(AGENTS), parseModules(`${DEFAULT_STATUS}\n${AGENTS}`));
   assert(plan.ok);
-  // deno-lint-ignore no-explicit-any
+  // ende-lint-ignore no-explicit-any
   const rollback = (e as any).ddlGenerator.generateRollbackDDL(plan.value.migrations[0].operations) as string[];
 
   assert(rollback.some(s => s.includes("ALTER TYPE disc_enum_agents__status RENAME TO disc_enum_status")), rollback.join("\n"));

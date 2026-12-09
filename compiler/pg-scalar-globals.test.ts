@@ -14,7 +14,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import type { ConnectionPool } from "../lib/connection-pool.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
@@ -107,7 +107,7 @@ async function run(pool: ConnectionPool, schema: Schema, ...edgeql: string[]): P
     .sort();
 }
 
-Deno.test({
+Ende.test({
   name: "PG scalar globals: a global of a user scalar compares as its base type",
   ignore: !canRunPgTests(),
   fn: () =>
@@ -121,7 +121,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG scalar globals: a policy reads a user scalar global, and its default, numerically",
   ignore: !canRunPgTests(),
   fn: () =>
@@ -132,7 +132,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG scalar globals: a global of an enum has the enum's type and order",
   ignore: !canRunPgTests(),
   fn: () =>
@@ -144,7 +144,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG scalar globals: a bare scalar name is the global's own module's scalar",
   ignore: !canRunPgTests(),
   fn: () =>

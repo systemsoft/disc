@@ -15,7 +15,7 @@
  * Requires PostgreSQL: set DISC_PG_TEST_URL or DISC_PG_AUTO=1.
  */
 
-import { assert, assertEquals, assertRejects, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertRejects, assertStringIncludes } from "@ende/assert";
 import { CLICommands } from "../cli/commands.ts";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { canRunPgTests, getTestDsn, makePool, resetTestDatabase, tableExists } from "../tests/pg-test-harness.ts";
@@ -104,7 +104,7 @@ async function migrationCount(pool: ConnectionPool): Promise<number> {
 /*** Runs `disc migrate --unsafe` against `sdl`, the way the CLI does: a fresh process (manager) per run. ***/
 async function cliMigrate(dsn: string, dir: string, sdl: string): Promise<void> {
   const schemaFile = `${dir}/default.disc`;
-  await Deno.writeTextFile(schemaFile, sdl);
+  await Ende.writeTextFile(schemaFile, sdl);
   await new CLICommands().migrate({ _: ["migrate"], "backend-dsn": dsn, quiet: true, schema: schemaFile, unsafe: true });
 }
 
@@ -112,7 +112,7 @@ async function cliRollback(dsn: string): Promise<void> {
   await new CLICommands().migrate({ _: ["migrate"], "backend-dsn": dsn, force: true, rollback: true });
 }
 
-Deno.test({
+Ende.test({
   name: "PG: disc migrate --rollback of a migration that dropped a type, a property and links restores the v1 structure",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -121,13 +121,13 @@ Deno.test({
     await pool.initialize();
 
     const capture = new ConsoleCapture();
-    const cwd = Deno.cwd();
+    const cwd = Ende.cwd();
     /*** Run from an empty directory: no disc.toml above it, so the CLI can only reach `--backend-dsn`. ***/
     const tempDir = await createTempDir();
 
     try {
       await resetAll(pool);
-      Deno.chdir(tempDir);
+      Ende.chdir(tempDir);
       capture.start();
 
       await cliMigrate(dsn, tempDir, V1);
@@ -171,7 +171,7 @@ Deno.test({
       assert(await tableExists(dsn, "rbr_channel"));
     } finally {
       capture.stop();
-      Deno.chdir(cwd);
+      Ende.chdir(cwd);
       await cleanupTempDir(tempDir);
       await resetAll(pool);
       await pool.close();
@@ -179,7 +179,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG: rolling back a dropped required property on a table with rows fails and keeps the record",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -188,12 +188,12 @@ Deno.test({
     await pool.initialize();
 
     const capture = new ConsoleCapture();
-    const cwd = Deno.cwd();
+    const cwd = Ende.cwd();
     const tempDir = await createTempDir();
 
     try {
       await resetAll(pool);
-      Deno.chdir(tempDir);
+      Ende.chdir(tempDir);
       capture.start();
 
       await cliMigrate(dsn, tempDir, `module default { type RbrItem { required name: str; required code: str; }; };`);
@@ -206,7 +206,7 @@ Deno.test({
       assertEquals((await pool.query(`SELECT name FROM rbr_item`)).rows, [{ name: "kept" }]);
     } finally {
       capture.stop();
-      Deno.chdir(cwd);
+      Ende.chdir(cwd);
       await cleanupTempDir(tempDir);
       await resetAll(pool);
       await pool.close();

@@ -1,7 +1,7 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-import { assertEquals, assertExists } from "@std/assert";
+import { assertEquals, assertExists } from "@ende/assert";
 
 import {
   createSubscriptionClient,
@@ -61,7 +61,7 @@ type GlobalWithWebSocket = typeof globalThis & {
 function installMockWebSocket(): () => void {
   const original = (globalThis as GlobalWithWebSocket).WebSocket;
   MockWebSocket.instances = [];
-  // deno-lint-ignore no-explicit-any
+  // ende-lint-ignore no-explicit-any
   (globalThis as any).WebSocket = MockWebSocket;
 
   return () => {
@@ -77,7 +77,7 @@ function nextTick(): Promise<void> {
 
 // --- Tests ---
 
-Deno.test("subscription - connect() converts http URL to ws URL", async () => {
+Ende.test("subscription - connect() converts http URL to ws URL", async () => {
   const restore = installMockWebSocket();
   try {
     const client = new SubscriptionClient({ baseUrl: "http://localhost:5656" });
@@ -89,7 +89,7 @@ Deno.test("subscription - connect() converts http URL to ws URL", async () => {
   }
 });
 
-Deno.test(
+Ende.test(
   "subscription - connect() converts https URL to wss URL",
   async () => {
     const restore = installMockWebSocket();
@@ -106,7 +106,7 @@ Deno.test(
   }
 );
 
-Deno.test("subscription - connect() resolves when socket opens", async () => {
+Ende.test("subscription - connect() resolves when socket opens", async () => {
   const restore = installMockWebSocket();
   try {
     const client = new SubscriptionClient();
@@ -118,7 +118,7 @@ Deno.test("subscription - connect() resolves when socket opens", async () => {
   }
 });
 
-Deno.test(
+Ende.test(
   "subscription - subscribe() sends subscribe message over WS",
   async () => {
     const restore = installMockWebSocket();
@@ -146,7 +146,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "subscription - subscribe() returns handle with id and unsubscribe",
   async () => {
     const restore = installMockWebSocket();
@@ -167,7 +167,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "subscription - incoming data message routes to onData callback",
   async () => {
     const restore = installMockWebSocket();
@@ -197,7 +197,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "subscription - incoming error message routes to onError callback",
   async () => {
     const restore = installMockWebSocket();
@@ -228,7 +228,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "subscription - incoming complete message routes to onComplete callback",
   async () => {
     const restore = installMockWebSocket();
@@ -254,7 +254,7 @@ Deno.test(
   }
 );
 
-Deno.test("subscription - unsubscribe() sends unsubscribe message", async () => {
+Ende.test("subscription - unsubscribe() sends unsubscribe message", async () => {
   const restore = installMockWebSocket();
   try {
     const client = new SubscriptionClient();
@@ -282,7 +282,7 @@ Deno.test("subscription - unsubscribe() sends unsubscribe message", async () => 
   }
 });
 
-Deno.test(
+Ende.test(
   "subscription - unsubscribe() removes callbacks (no more dispatching)",
   async () => {
     const restore = installMockWebSocket();
@@ -314,7 +314,7 @@ Deno.test(
   }
 );
 
-Deno.test("subscription - close() closes the WebSocket", async () => {
+Ende.test("subscription - close() closes the WebSocket", async () => {
   const restore = installMockWebSocket();
   try {
     const client = new SubscriptionClient();
@@ -332,7 +332,7 @@ Deno.test("subscription - close() closes the WebSocket", async () => {
   }
 });
 
-Deno.test("subscription - close() prevents auto-reconnect", async () => {
+Ende.test("subscription - close() prevents auto-reconnect", async () => {
   const restore = installMockWebSocket();
   try {
     const client = new SubscriptionClient(
@@ -358,7 +358,7 @@ Deno.test("subscription - close() prevents auto-reconnect", async () => {
   }
 });
 
-Deno.test("subscription - isConnected() returns correct state", async () => {
+Ende.test("subscription - isConnected() returns correct state", async () => {
   const restore = installMockWebSocket();
   try {
     const client = new SubscriptionClient();
@@ -375,7 +375,7 @@ Deno.test("subscription - isConnected() returns correct state", async () => {
   }
 });
 
-Deno.test(
+Ende.test(
   "subscription - subscribe variables are sent in payload",
   async () => {
     const restore = installMockWebSocket();
@@ -407,7 +407,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "subscription - createSubscriptionClient factory returns instance",
   async () => {
     const restore = installMockWebSocket();

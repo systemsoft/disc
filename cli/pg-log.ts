@@ -1,14 +1,14 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-// deno-lint-ignore-file no-console
+// ende-lint-ignore-file no-console
 /**
  * CLI PgLog Command Implementation - PostgreSQL log viewing functionality
  */
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { join } from "@std/path";
+import { join } from "@ende/path";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -33,13 +33,13 @@ export class PgLogCommand {
 
     /*** Check if the log file exists ***/
     try {
-      await Deno.stat(logPath);
+      await Ende.stat(logPath);
     } catch {
       throw new Error(`No log file found at ${logPath}. Is PostgreSQL running for project "${project}"?`);
     }
 
     /*** Read the log file ***/
-    const content = await Deno.readTextFile(logPath);
+    const content = await Ende.readTextFile(logPath);
     let lines = content.split("\n");
 
     /*** Filter by level if provided ***/
@@ -56,12 +56,12 @@ export class PgLogCommand {
 
     /*** Follow mode ***/
     if (options.follow) {
-      const file = await Deno.open(logPath, { read: true });
+      const file = await Ende.open(logPath, { read: true });
       const stat = await file.stat();
       let position = stat.size;
 
       /*** Seek to end of file ***/
-      await file.seek(position, Deno.SeekMode.Start);
+      await file.seek(position, Ende.SeekMode.Start);
 
       const decoder = new TextDecoder();
       let remainder = "";
@@ -72,7 +72,7 @@ export class PgLogCommand {
         running = false;
       };
 
-      Deno.addSignalListener("SIGINT", handler);
+      Ende.addSignalListener("SIGINT", handler);
 
       try {
         while (running) {
@@ -103,7 +103,7 @@ export class PgLogCommand {
           }
         }
       } finally {
-        Deno.removeSignalListener("SIGINT", handler);
+        Ende.removeSignalListener("SIGINT", handler);
         file.close();
       }
     }
@@ -116,7 +116,7 @@ export class PgLogCommand {
    */
   private currentProjectName(): string {
     const ctx = resolveProjectContext();
-    return ctx?.instanceName || Deno.cwd().split("/").pop() || "default";
+    return ctx?.instanceName || Ende.cwd().split("/").pop() || "default";
   }
 
   /**
@@ -139,18 +139,18 @@ export class PgLogCommand {
     let newest: { mtime: number; path: string; } | undefined;
 
     try {
-      for await (const entry of Deno.readDir(collectorDir)) {
+      for await (const entry of Ende.readDir(collectorDir)) {
         if (!entry.isFile || !/^postgresql-.*\.log$/.test(entry.name))
           continue;
 
         const path = join(collectorDir, entry.name);
-        const mtime = (await Deno.stat(path)).mtime?.getTime() ?? 0;
+        const mtime = (await Ende.stat(path)).mtime?.getTime() ?? 0;
 
         if (!newest || mtime > newest.mtime)
           newest = { mtime, path };
       }
     } catch (error) {
-      if (!(error instanceof Deno.errors.NotFound))
+      if (!(error instanceof Ende.errors.NotFound))
         throw error;
     }
 

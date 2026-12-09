@@ -21,7 +21,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assertEquals, assertExists } from "@std/assert";
+import { assertEquals, assertExists } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -59,11 +59,11 @@ const BOOK_ID = "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb";
 
 /*** RUNTIME ------------------------------------------ ***/
 
-Deno.test({
+Ende.test({
   fn: async () => {
     const dsn = await getTestDsn();
     const pool = makePool(dsn);
-    const dir = await Deno.makeTempDir({ prefix: "disc-import-e2e-" });
+    const dir = await Ende.makeTempDir({ prefix: "disc-import-e2e-" });
 
     try {
       await pool.initialize();
@@ -84,10 +84,10 @@ Deno.test({
       const schema = manager.getSchema()!;
 
       /*** Fixture export CSVs: object files + a junction file. ***/
-      await Deno.writeTextFile(`${dir}/public_Shelf.csv`, `id,__type__,name\n${SHELF_ID},t,Main Shelf\n`);
-      await Deno.writeTextFile(`${dir}/public_Label.csv`, `id,__type__,name\n${LABEL_X},t,fiction\n${LABEL_Y},t,classic\n`);
-      await Deno.writeTextFile(`${dir}/public_Book.csv`, `id,__type__,title,shelf_id\n${BOOK_ID},v,My Book,${SHELF_ID}\n`);
-      await Deno.writeTextFile(`${dir}/public_Book.labels.csv`, `source,target\n${BOOK_ID},${LABEL_X}\n${BOOK_ID},${LABEL_Y}\n`);
+      await Ende.writeTextFile(`${dir}/public_Shelf.csv`, `id,__type__,name\n${SHELF_ID},t,Main Shelf\n`);
+      await Ende.writeTextFile(`${dir}/public_Label.csv`, `id,__type__,name\n${LABEL_X},t,fiction\n${LABEL_Y},t,classic\n`);
+      await Ende.writeTextFile(`${dir}/public_Book.csv`, `id,__type__,title,shelf_id\n${BOOK_ID},v,My Book,${SHELF_ID}\n`);
+      await Ende.writeTextFile(`${dir}/public_Book.labels.csv`, `source,target\n${BOOK_ID},${LABEL_X}\n${BOOK_ID},${LABEL_Y}\n`);
 
       /*** Run the import. ***/
       const args = { _: [] } as CLIArgs;
@@ -139,7 +139,7 @@ Deno.test({
       await pool.query(`DROP TABLE IF EXISTS disc_migrations CASCADE`).catch(() => {});
       await pool.query(`DROP TABLE IF EXISTS disc_migration_checkpoints CASCADE`).catch(() => {});
       await pool.close();
-      await Deno.remove(dir, { recursive: true });
+      await Ende.remove(dir, { recursive: true });
     }
   },
   ignore: !RUN_PG,

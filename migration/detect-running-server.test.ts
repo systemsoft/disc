@@ -14,14 +14,14 @@
  * PG-backed: requires DISC_PG_TEST_URL or DISC_PG_AUTO=1.
  */
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { canRunPgTests, getTestDsn } from "../tests/pg-test-harness.ts";
 import { SchemaManager } from "./schema-manager.ts";
 
 const RUN_PG = canRunPgTests();
 
-Deno.test({
+Ende.test({
   name: "detectRunningServers — surfaces a tagged disc-server pool",
   ignore: !RUN_PG,
   fn: async () => {
@@ -74,7 +74,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "detectRunningServers — clean DB returns empty list",
   ignore: !RUN_PG,
   fn: async () => {
@@ -105,7 +105,7 @@ Deno.test({
   }
 });
 
-Deno.test("detectRunningServers — dry-run manager returns empty list (no pool)", async () => {
+Ende.test("detectRunningServers — dry-run manager returns empty list (no pool)", async () => {
   const mgr = new SchemaManager({ dryRun: true });
   await mgr.initialize();
   const result = await mgr.detectRunningServers();

@@ -14,7 +14,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -48,18 +48,18 @@ function rustConfig(): CodegenConfig {
 
 /** Emit the crate into a fresh temp dir and `cargo build --offline` it. */
 async function assertCompiles(schema: Schema, config: CodegenConfig = rustConfig()): Promise<void> {
-  const dir = await Deno.makeTempDir({ prefix: "disc_rust_" });
+  const dir = await Ende.makeTempDir({ prefix: "disc_rust_" });
   try {
     const files = emitRust(schemaToIR(schema), config);
 
     for (const file of files) {
       const full = `${dir}/${file.path}`;
       const slash = full.lastIndexOf("/");
-      await Deno.mkdir(full.slice(0, slash), { recursive: true });
-      await Deno.writeTextFile(full, file.content);
+      await Ende.mkdir(full.slice(0, slash), { recursive: true });
+      await Ende.writeTextFile(full, file.content);
     }
 
-    const cmd = new Deno.Command("cargo", {
+    const cmd = new Ende.Command("cargo", {
       args: ["build", "--offline"],
       cwd: dir,
       stderr: "piped",
@@ -74,14 +74,14 @@ async function assertCompiles(schema: Schema, config: CodegenConfig = rustConfig
 
     assertEquals(out.code, 0);
   } finally {
-    await Deno.remove(dir, { recursive: true });
+    await Ende.remove(dir, { recursive: true });
   }
 }
 
 /** Whether a `cargo` binary is available (skip the gate gracefully if not). */
 async function cargoAvailable(): Promise<boolean> {
   try {
-    const out = await new Deno.Command("cargo", { args: ["--version"], stdout: "null", stderr: "null" }).output();
+    const out = await new Ende.Command("cargo", { args: ["--version"], stdout: "null", stderr: "null" }).output();
     return out.success;
   } catch {
     return false;
@@ -137,14 +137,14 @@ module ledger {
 
 // --- tests -----------------------------------------------------------------
 
-Deno.test("emitRust: multi-module fixture compiles offline", async () => {
+Ende.test("emitRust: multi-module fixture compiles offline", async () => {
   // No cargo on this machine: the compile gate can't run — skip rather than fail.
   if (!(await cargoAvailable()))
     return;
   await assertCompiles(createMultiModuleTestSchema());
 });
 
-Deno.test("emitRust: Nickel schema compiles offline (when present)", async () => {
+Ende.test("emitRust: Nickel schema compiles offline (when present)", async () => {
   if (!(await cargoAvailable()))
     return;
 
@@ -155,7 +155,7 @@ Deno.test("emitRust: Nickel schema compiles offline (when present)", async () =>
   let present = true;
   for (const f of files) {
     try {
-      await Deno.stat(f);
+      await Ende.stat(f);
     } catch {
       present = false;
       break;
@@ -168,7 +168,7 @@ Deno.test("emitRust: Nickel schema compiles offline (when present)", async () =>
   await assertCompiles(schema);
 });
 
-Deno.test("emitRust: produces a Cargo crate skeleton", () => {
+Ende.test("emitRust: produces a Cargo crate skeleton", () => {
   const files = emitRust(schemaToIR(createMultiModuleTestSchema()), rustConfig());
   const paths = files.map(f => f.path);
   assert(paths.some(p => p.endsWith("Cargo.toml")), "emits Cargo.toml");
@@ -176,7 +176,7 @@ Deno.test("emitRust: produces a Cargo crate skeleton", () => {
   assert(paths.some(p => p.endsWith("src/disc_runtime.rs")), "emits src/disc_runtime.rs");
 });
 
-Deno.test("emitRust: includeQueryBuilders=false drops the query builders (keeps data types)", async () => {
+Ende.test("emitRust: includeQueryBuilders=false drops the query builders (keeps data types)", async () => {
   const config: CodegenConfig = { ...rustConfig(), includeQueryBuilders: false };
   const files = emitRust(schemaToIR(createMultiModuleTestSchema()), config);
   const lib = files.find(f => f.path.endsWith("src/lib.rs"))!.content;
@@ -191,7 +191,7 @@ Deno.test("emitRust: includeQueryBuilders=false drops the query builders (keeps 
     await assertCompiles(createMultiModuleTestSchema(), config);
 });
 
-Deno.test("emitRust: includeClient=false yields a types-only crate (no runtime, no builders)", async () => {
+Ende.test("emitRust: includeClient=false yields a types-only crate (no runtime, no builders)", async () => {
   const config: CodegenConfig = { ...rustConfig(), includeClient: false };
   const files = emitRust(schemaToIR(createMultiModuleTestSchema()), config);
   const paths = files.map(f => f.path);
@@ -206,7 +206,7 @@ Deno.test("emitRust: includeClient=false yields a types-only crate (no runtime, 
     await assertCompiles(createMultiModuleTestSchema(), config);
 });
 
-Deno.test("emitRust: includeMutations=false drops write methods, keeps reads", async () => {
+Ende.test("emitRust: includeMutations=false drops write methods, keeps reads", async () => {
   const config: CodegenConfig = { ...rustConfig(), includeMutations: false };
   const files = emitRust(schemaToIR(createMultiModuleTestSchema()), config);
   const lib = files.find(f => f.path.endsWith("src/lib.rs"))!.content;
@@ -221,7 +221,7 @@ Deno.test("emitRust: includeMutations=false drops write methods, keeps reads", a
     await assertCompiles(createMultiModuleTestSchema(), config);
 });
 
-Deno.test("emitRust: bigint and decimal are ExactNumber (serde_json arbitrary_precision), int64 is i64", async () => {
+Ende.test("emitRust: bigint and decimal are ExactNumber (serde_json arbitrary_precision), int64 is i64", async () => {
   // The server sends these as exact JSON numbers. Without arbitrary_precision
   // serde_json reads a number past u64/i64 as an f64 and loses digits; with
   // it, the serde_json::Number inside ExactNumber keeps the source text both ways.
@@ -256,7 +256,7 @@ function floatSchema(): Schema {
   return manager.modulesToSchema(parsed.value);
 }
 
-Deno.test("emitRust: float fields keep their types and read and write NaN and ±Infinity as strings", async () => {
+Ende.test("emitRust: float fields keep their types and read and write NaN and ±Infinity as strings", async () => {
   // JSON has no number for them; the server sends and reads "NaN",
   // "Infinity" and "-Infinity", which serde_json can't put in an f64.
   const lib = emitRust(schemaToIR(floatSchema()), rustConfig()).find(f => f.path.endsWith("src/lib.rs"))!.content;
@@ -279,7 +279,7 @@ Deno.test("emitRust: float fields keep their types and read and write NaN and ±
     await assertCompiles(floatSchema());
 });
 
-Deno.test("emitRust: a Vec of float Vecs goes through disc_float too", async () => {
+Ende.test("emitRust: a Vec of float Vecs goes through disc_float too", async () => {
   // A multi property of float arrays; Disc's schema validator rejects a stored
   // one, so this parses without validation. disc_float's FloatField for Vec<T>
   // covers any nesting.
@@ -296,7 +296,7 @@ Deno.test("emitRust: a Vec of float Vecs goes through disc_float too", async () 
     await assertCompiles(schema);
 });
 
-Deno.test("emitRust: a scalar name two modules declare is typed by the property's own module", async () => {
+Ende.test("emitRust: a scalar name two modules declare is typed by the property's own module", async () => {
   const files = emitRust(schemaToIR(sharedScalarSchema()), rustConfig());
   const all = files.map(f => f.content).join("\n");
   assertStringIncludes(all, "pub balance: Option<crate::ExactNumber>,");

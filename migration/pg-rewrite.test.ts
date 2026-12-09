@@ -12,8 +12,8 @@
  * Set DISC_PG_TEST_URL or DISC_PG_AUTO=1 to enable them.
  */
 
-import { assertEquals } from "@std/assert";
-import { Client } from "https://deno.land/x/postgres@v0.19.3/mod.ts";
+import { assertEquals } from "@ende/assert";
+import { Client } from "@db/postgres";
 import {
   canRunPgTests,
   execSQL,
@@ -60,7 +60,7 @@ async function cleanup(dsn: string, ...tableNames: string[]): Promise<void> {
 // Test 1: INSERT rewrite auto-sets created_at via datetime_of_statement()
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "PG Rewrite: INSERT rewrite auto-sets created_at on insert via BEFORE INSERT trigger",
   ignore: !RUN_PG,
   fn: async () => {
@@ -138,7 +138,7 @@ Deno.test({
 // Test 2: UPDATE rewrite auto-sets updated_at on update
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "PG Rewrite: UPDATE rewrite auto-sets updated_at when row is updated",
   ignore: !RUN_PG,
   fn: async () => {
@@ -241,7 +241,7 @@ Deno.test({
 // Test 3: INSERT+UPDATE combined rewrite
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "PG Rewrite: INSERT+UPDATE combined rewrite auto-sets column on both operations",
   ignore: !RUN_PG,
   fn: async () => {
@@ -351,7 +351,7 @@ Deno.test({
 // Test 4: Rewrite with __old__ reference (counter increment)
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "PG Rewrite: UPDATE rewrite with OLD reference increments counter on each update",
   ignore: !RUN_PG,
   fn: async () => {
@@ -476,7 +476,7 @@ Deno.test({
 // Test 5: DDLGenerator output executes against PG
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "PG Rewrite: DDLGenerator-produced rewrite SQL executes and fires on INSERT",
   ignore: !RUN_PG,
   fn: async () => {

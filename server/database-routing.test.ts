@@ -13,7 +13,7 @@
  * - Session context carries the resolved database name
  */
 
-import { assertEquals, assertExists, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertExists, assertStringIncludes } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import type { DatabaseEntry, DatabaseRegistry } from "./database-registry.ts";
 import type { QueryContext, SessionContext } from "./types.ts";
@@ -103,13 +103,13 @@ function resolveDatabaseName(
 // Database resolution from X-Database header
 // ---------------------------------------------------------------------------
 
-Deno.test("resolveDatabaseName - X-Database header is used when present", () => {
+Ende.test("resolveDatabaseName - X-Database header is used when present", () => {
   const headers = new Headers({ "X-Database": "analytics" });
   const params = new URLSearchParams();
   assertEquals(resolveDatabaseName(headers, params), "analytics");
 });
 
-Deno.test("resolveDatabaseName - X-Database header value is preserved as-is", () => {
+Ende.test("resolveDatabaseName - X-Database header value is preserved as-is", () => {
   const headers = new Headers({ "X-Database": "my_custom_db" });
   const params = new URLSearchParams();
   assertEquals(resolveDatabaseName(headers, params), "my_custom_db");
@@ -119,13 +119,13 @@ Deno.test("resolveDatabaseName - X-Database header value is preserved as-is", ()
 // Database resolution from ?database= query param
 // ---------------------------------------------------------------------------
 
-Deno.test("resolveDatabaseName - ?database= query param is used when no header", () => {
+Ende.test("resolveDatabaseName - ?database= query param is used when no header", () => {
   const headers = new Headers();
   const params = new URLSearchParams({ database: "reporting" });
   assertEquals(resolveDatabaseName(headers, params), "reporting");
 });
 
-Deno.test("resolveDatabaseName - ?database= param value is preserved as-is", () => {
+Ende.test("resolveDatabaseName - ?database= param value is preserved as-is", () => {
   const headers = new Headers();
   const params = new URLSearchParams({ database: "test_db_2" });
   assertEquals(resolveDatabaseName(headers, params), "test_db_2");
@@ -135,13 +135,13 @@ Deno.test("resolveDatabaseName - ?database= param value is preserved as-is", () 
 // Precedence: header > query param > default
 // ---------------------------------------------------------------------------
 
-Deno.test("resolveDatabaseName - header takes precedence over query param", () => {
+Ende.test("resolveDatabaseName - header takes precedence over query param", () => {
   const headers = new Headers({ "X-Database": "from_header" });
   const params = new URLSearchParams({ database: "from_param" });
   assertEquals(resolveDatabaseName(headers, params), "from_header");
 });
 
-Deno.test("resolveDatabaseName - query param takes precedence over default", () => {
+Ende.test("resolveDatabaseName - query param takes precedence over default", () => {
   const headers = new Headers();
   const params = new URLSearchParams({ database: "from_param" });
   assertEquals(resolveDatabaseName(headers, params), "from_param");
@@ -151,13 +151,13 @@ Deno.test("resolveDatabaseName - query param takes precedence over default", () 
 // Default database fallback
 // ---------------------------------------------------------------------------
 
-Deno.test("resolveDatabaseName - defaults to 'disc' when no header or param", () => {
+Ende.test("resolveDatabaseName - defaults to 'disc' when no header or param", () => {
   const headers = new Headers();
   const params = new URLSearchParams();
   assertEquals(resolveDatabaseName(headers, params), "disc");
 });
 
-Deno.test("resolveDatabaseName - defaults to 'disc' when header and param are absent", () => {
+Ende.test("resolveDatabaseName - defaults to 'disc' when header and param are absent", () => {
   const headers = new Headers({ "Content-Type": "application/json" });
   const params = new URLSearchParams({ format: "json" });
   assertEquals(resolveDatabaseName(headers, params), "disc");
@@ -167,7 +167,7 @@ Deno.test("resolveDatabaseName - defaults to 'disc' when header and param are ab
 // Mock registry: getDatabase resolves known databases
 // ---------------------------------------------------------------------------
 
-Deno.test("mock registry - getDatabase returns entry for known name", () => {
+Ende.test("mock registry - getDatabase returns entry for known name", () => {
   const registry = createMockRegistry({
     disc: {},
     analytics: { databaseUrl: "postgresql://localhost:5432/disc_analytics" }
@@ -179,7 +179,7 @@ Deno.test("mock registry - getDatabase returns entry for known name", () => {
   assertStringIncludes(entry.databaseUrl, "disc_analytics");
 });
 
-Deno.test("mock registry - getDatabase returns undefined for unknown name", () => {
+Ende.test("mock registry - getDatabase returns undefined for unknown name", () => {
   const registry = createMockRegistry({ disc: {} });
   assertEquals(registry.getDatabase("nonexistent"), undefined);
 });
@@ -188,7 +188,7 @@ Deno.test("mock registry - getDatabase returns undefined for unknown name", () =
 // Protocol handler pool resolution via registry
 // ---------------------------------------------------------------------------
 
-Deno.test("pool resolution - uses registry pool when session database matches", () => {
+Ende.test("pool resolution - uses registry pool when session database matches", () => {
   const analyticsPool = { _tag: "analytics" } as unknown as ConnectionPool;
   const registry = createMockRegistry({
     disc: {},
@@ -205,7 +205,7 @@ Deno.test("pool resolution - uses registry pool when session database matches", 
   assertEquals(entry.pool, analyticsPool);
 });
 
-Deno.test("pool resolution - falls back to default when database not in registry", () => {
+Ende.test("pool resolution - falls back to default when database not in registry", () => {
   const defaultPool = { _tag: "default" } as unknown as ConnectionPool;
   const registry = createMockRegistry({
     disc: { pool: defaultPool }
@@ -229,7 +229,7 @@ Deno.test("pool resolution - falls back to default when database not in registry
 // Error when requesting unknown database (registry present)
 // ---------------------------------------------------------------------------
 
-Deno.test("database validation - unknown database returns undefined from registry", () => {
+Ende.test("database validation - unknown database returns undefined from registry", () => {
   const registry = createMockRegistry({
     disc: {},
     users: {}
@@ -240,7 +240,7 @@ Deno.test("database validation - unknown database returns undefined from registr
   assertEquals(entry, undefined);
 });
 
-Deno.test("database validation - known database passes validation", () => {
+Ende.test("database validation - known database passes validation", () => {
   const registry = createMockRegistry({
     disc: {},
     users: {}
@@ -255,7 +255,7 @@ Deno.test("database validation - known database passes validation", () => {
 // Backward compat: no registry = existing behavior
 // ---------------------------------------------------------------------------
 
-Deno.test("backward compat - resolvePool returns handler pool when no registry", () => {
+Ende.test("backward compat - resolvePool returns handler pool when no registry", () => {
   // When databaseRegistry is undefined, the protocol handler should
   // use its own this.pool — the existing single-database behavior.
   const handlerPool = { _tag: "handler" } as unknown as ConnectionPool;
@@ -281,7 +281,7 @@ Deno.test("backward compat - resolvePool returns handler pool when no registry",
   assertEquals(resolvedPool, handlerPool);
 });
 
-Deno.test("backward compat - no registry means all requests use default pool", () => {
+Ende.test("backward compat - no registry means all requests use default pool", () => {
   const handlerPool = { _tag: "single" } as unknown as ConnectionPool;
 
   // Multiple contexts with different database names should all
@@ -311,17 +311,17 @@ Deno.test("backward compat - no registry means all requests use default pool", (
 // Session context carries database name
 // ---------------------------------------------------------------------------
 
-Deno.test("session context - database name is set from resolution", () => {
+Ende.test("session context - database name is set from resolution", () => {
   const session = makeSession({ database: "analytics" });
   assertEquals(session.database, "analytics");
 });
 
-Deno.test("session context - database defaults to 'disc' in makeSession", () => {
+Ende.test("session context - database defaults to 'disc' in makeSession", () => {
   const session = makeSession();
   assertEquals(session.database, "disc");
 });
 
-Deno.test("session context - database can be mutated after creation", () => {
+Ende.test("session context - database can be mutated after creation", () => {
   const session = makeSession({ database: "disc" });
   assertEquals(session.database, "disc");
 
@@ -330,7 +330,7 @@ Deno.test("session context - database can be mutated after creation", () => {
   assertEquals(session.database, "analytics");
 });
 
-Deno.test("query context - carries session database through to handler", () => {
+Ende.test("query context - carries session database through to handler", () => {
   const context = makeContext({
     session: makeSession({ database: "reporting" })
   });
@@ -342,7 +342,7 @@ Deno.test("query context - carries session database through to handler", () => {
 // Registry list and default database
 // ---------------------------------------------------------------------------
 
-Deno.test("mock registry - listDatabases returns all registered names", () => {
+Ende.test("mock registry - listDatabases returns all registered names", () => {
   const registry = createMockRegistry({
     disc: {},
     alpha: {},
@@ -356,7 +356,7 @@ Deno.test("mock registry - listDatabases returns all registered names", () => {
   assertEquals(names.includes("beta"), true);
 });
 
-Deno.test("mock registry - getDefaultDatabase returns the disc entry", () => {
+Ende.test("mock registry - getDefaultDatabase returns the disc entry", () => {
   const registry = createMockRegistry({
     disc: { databaseUrl: "postgresql://localhost:5432/disc" },
     other: {}

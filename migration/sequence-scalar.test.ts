@@ -17,7 +17,7 @@
  * Real-PG coverage lives in `migration/sequence-scalar-pg.test.ts`.
  */
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 import { SDLConverter } from "../schema/converter.ts";
 import { SDLParser } from "../schema/parser.ts";
 import { DDLGenerator } from "./ddl.ts";
@@ -74,7 +74,7 @@ module billing {
   };
 };`;
 
-Deno.test("sequence scalar - a sequence per scalar, created before the tables that use it", () => {
+Ende.test("sequence scalar - a sequence per scalar, created before the tables that use it", () => {
   const { forward } = migrate(null, TICKETS);
   const createSeq = forward.indexOf("CREATE SEQUENCE disc_seq_ticketno;");
   const createInvoiceSeq = forward.indexOf("CREATE SEQUENCE disc_seq_billing__invoiceno;");
@@ -87,7 +87,7 @@ Deno.test("sequence scalar - a sequence per scalar, created before the tables th
   assert(createInvoiceSeq < createInvoice, forward.join("\n"));
 });
 
-Deno.test("sequence scalar - its properties are BIGINT columns defaulting to the scalar's sequence", () => {
+Ende.test("sequence scalar - its properties are BIGINT columns defaulting to the scalar's sequence", () => {
   const { forward } = migrate(null, TICKETS);
   const table = (name: string): string => forward.find(s => s.startsWith(`CREATE TABLE ${name} `)) ?? "";
 
@@ -97,7 +97,7 @@ Deno.test("sequence scalar - its properties are BIGINT columns defaulting to the
   assert(table("invoice").includes("number BIGINT DEFAULT nextval('disc_seq_billing__invoiceno')"), table("invoice"));
 });
 
-Deno.test("sequence scalar - adding a property of a sequence scalar adds a defaulted column", () => {
+Ende.test("sequence scalar - adding a property of a sequence scalar adds a defaulted column", () => {
   const { forward } = migrate(
     `module default { scalar type TicketNo extending sequence; type Ticket { required title: str; }; };`,
     `module default { scalar type TicketNo extending sequence; type Ticket { required title: str; number: TicketNo; }; };`
@@ -109,7 +109,7 @@ Deno.test("sequence scalar - adding a property of a sequence scalar adds a defau
   );
 });
 
-Deno.test("sequence scalar - dropping the scalar drops its sequence after the columns", () => {
+Ende.test("sequence scalar - dropping the scalar drops its sequence after the columns", () => {
   const { forward } = migrate(
     `module default { scalar type TicketNo extending sequence; type Ticket { required title: str; number: TicketNo; }; };`,
     `module default { type Ticket { required title: str; }; };`
@@ -122,7 +122,7 @@ Deno.test("sequence scalar - dropping the scalar drops its sequence after the co
   assert(!forward.some(s => s.includes("DROP TYPE")), forward.join("\n"));
 });
 
-Deno.test("sequence scalar - rolling back its creation drops the sequence; rolling back its drop recreates it", () => {
+Ende.test("sequence scalar - rolling back its creation drops the sequence; rolling back its drop recreates it", () => {
   const created = migrate(null, TICKETS);
   assert(created.rollback.includes("DROP SEQUENCE IF EXISTS disc_seq_ticketno;"), created.rollback.join("\n"));
   assert(created.rollback.includes("DROP SEQUENCE IF EXISTS disc_seq_billing__invoiceno;"), created.rollback.join("\n"));
@@ -153,7 +153,7 @@ module billing {
   };
 };`;
 
-Deno.test("sequence scalar - a scalar extending a sequence scalar gets its own sequence and default", () => {
+Ende.test("sequence scalar - a scalar extending a sequence scalar gets its own sequence and default", () => {
   const { forward } = migrate(null, CHAIN);
   const table = (name: string): string => forward.find(s => s.startsWith(`CREATE TABLE ${name} `)) ?? "";
   const counter = forward.findIndex(s => s.startsWith("CREATE TABLE counter "));
@@ -168,7 +168,7 @@ Deno.test("sequence scalar - a scalar extending a sequence scalar gets its own s
   assert(table("run").includes("batch BIGINT DEFAULT nextval('disc_seq_billing__batch')"), table("run"));
 });
 
-Deno.test("sequence scalar - a derived sequence scalar's sequence is dropped with it and restored on rollback", () => {
+Ende.test("sequence scalar - a derived sequence scalar's sequence is dropped with it and restored on rollback", () => {
   const created = migrate(null, CHAIN);
   for (const sequence of ["disc_seq_sub", "disc_seq_leaf", "disc_seq_billing__batch"])
     assert(created.rollback.includes(`DROP SEQUENCE IF EXISTS ${sequence};`), created.rollback.join("\n"));
@@ -184,7 +184,7 @@ Deno.test("sequence scalar - a derived sequence scalar's sequence is dropped wit
   assert(dropped.rollback.includes("CREATE SEQUENCE IF NOT EXISTS disc_seq_sub;"), dropped.rollback.join("\n"));
 });
 
-Deno.test("std:: names - the same schema spelled with std:: names needs no migration", () => {
+Ende.test("std:: names - the same schema spelled with std:: names needs no migration", () => {
   const bare = `module default {
   scalar type Count extending int64;
   type Item {

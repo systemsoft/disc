@@ -1,7 +1,7 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 import { configureLogging, getLogger, Logger } from "./logger.ts";
 
 // Helper to capture log output
@@ -10,7 +10,7 @@ function captureOutput(): { lines: string[]; output: (line: string) => void; } {
   return { lines, output: (line: string) => lines.push(line) };
 }
 
-Deno.test("JSON format outputs valid JSON with required fields", () => {
+Ende.test("JSON format outputs valid JSON with required fields", () => {
   const { lines, output } = captureOutput();
   configureLogging({ level: "DEBUG", format: "json", output });
 
@@ -25,7 +25,7 @@ Deno.test("JSON format outputs valid JSON with required fields", () => {
   assertEquals(typeof entry.timestamp, "string");
 });
 
-Deno.test("text format outputs readable line", () => {
+Ende.test("text format outputs readable line", () => {
   const { lines, output } = captureOutput();
   configureLogging({ level: "DEBUG", format: "text", output });
 
@@ -38,7 +38,7 @@ Deno.test("text format outputs readable line", () => {
   assertStringIncludes(lines[0], "Something happened");
 });
 
-Deno.test("level filtering — DEBUG messages hidden at INFO level", () => {
+Ende.test("level filtering — DEBUG messages hidden at INFO level", () => {
   const { lines, output } = captureOutput();
   configureLogging({ level: "INFO", format: "json", output });
 
@@ -48,7 +48,7 @@ Deno.test("level filtering — DEBUG messages hidden at INFO level", () => {
   assertEquals(lines.length, 0);
 });
 
-Deno.test("level filtering — ERROR messages shown at INFO level", () => {
+Ende.test("level filtering — ERROR messages shown at INFO level", () => {
   const { lines, output } = captureOutput();
   configureLogging({ level: "INFO", format: "json", output });
 
@@ -60,7 +60,7 @@ Deno.test("level filtering — ERROR messages shown at INFO level", () => {
   assertEquals(entry.level, "ERROR");
 });
 
-Deno.test("child context merging", () => {
+Ende.test("child context merging", () => {
   const { lines, output } = captureOutput();
   configureLogging({ level: "DEBUG", format: "json", output });
 
@@ -75,7 +75,7 @@ Deno.test("child context merging", () => {
   assertEquals(entry.message, "Child message");
 });
 
-Deno.test("withRequest scoping adds requestId", () => {
+Ende.test("withRequest scoping adds requestId", () => {
   const { lines, output } = captureOutput();
   configureLogging({ level: "DEBUG", format: "json", output });
 
@@ -89,7 +89,7 @@ Deno.test("withRequest scoping adds requestId", () => {
   assertEquals(entry.clientIp, "127.0.0.1");
 });
 
-Deno.test("configureLogging changes level", () => {
+Ende.test("configureLogging changes level", () => {
   const { lines, output } = captureOutput();
   configureLogging({ level: "ERROR", format: "json", output });
 
@@ -102,7 +102,7 @@ Deno.test("configureLogging changes level", () => {
   assertEquals(entry.level, "ERROR");
 });
 
-Deno.test("configureLogging changes format", () => {
+Ende.test("configureLogging changes format", () => {
   const { lines, output } = captureOutput();
   configureLogging({ level: "DEBUG", format: "text", output });
 
@@ -120,7 +120,7 @@ Deno.test("configureLogging changes format", () => {
   assertEquals(isJson, false);
 });
 
-Deno.test("ISO timestamp validation", () => {
+Ende.test("ISO timestamp validation", () => {
   const { lines, output } = captureOutput();
   configureLogging({ level: "DEBUG", format: "json", output });
 
@@ -136,7 +136,7 @@ Deno.test("ISO timestamp validation", () => {
   assertEquals(ts <= after, true);
 });
 
-Deno.test("extra fields merged into output", () => {
+Ende.test("extra fields merged into output", () => {
   const { lines, output } = captureOutput();
   configureLogging({ level: "DEBUG", format: "json", output });
 
@@ -149,7 +149,7 @@ Deno.test("extra fields merged into output", () => {
   assertEquals(entry.query, "SELECT 1");
 });
 
-Deno.test("module name included in output", () => {
+Ende.test("module name included in output", () => {
   const { lines, output } = captureOutput();
   configureLogging({ level: "DEBUG", format: "json", output });
 
@@ -161,7 +161,7 @@ Deno.test("module name included in output", () => {
   assertEquals(entry.module, "my-specific-module");
 });
 
-Deno.test("getLogger factory creates Logger with module name", () => {
+Ende.test("getLogger factory creates Logger with module name", () => {
   const { lines, output } = captureOutput();
   configureLogging({ level: "DEBUG", format: "json", output });
 

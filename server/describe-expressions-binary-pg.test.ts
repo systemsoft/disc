@@ -19,7 +19,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { BinaryProtocolServer } from "../protocol/binary-server.ts";
@@ -62,7 +62,7 @@ function sortedAnswer(answer: Answer): Answer {
   return { ...answer, values: values.map(value => JSON.parse(value, (_, v) => typeof v === "string" && /^-?\d+n$/.test(v) ? BigInt(v.slice(0, -1)) : v)) };
 }
 
-Deno.test({
+Ende.test({
   name: "PG expression descriptions over the binary protocol: functions, set operators, paths, for, user scalars",
   ignore: !canRunPgTests(),
   sanitizeOps: false,
@@ -101,7 +101,7 @@ Deno.test({
     // A failed query can leave messages unread, so each query gets its own
     // connection; the server's prepared-statement cache is shared.
     const query = async (text: string, args: [string, string][] = []): Promise<Answer> => {
-      const conn = await Deno.connect({ hostname: "127.0.0.1", port: server.port });
+      const conn = await Ende.connect({ hostname: "127.0.0.1", port: server.port });
       const client = new Client(conn);
       try {
         await client.send({
@@ -184,7 +184,7 @@ Deno.test({
             try {
               assertEquals(actual, unordered ? sortedAnswer(expected) : expected);
             } catch {
-              failures.push(`${round}: ${text}: ${Deno.inspect(actual, { depth: 5 })}`);
+              failures.push(`${round}: ${text}: ${Ende.inspect(actual, { depth: 5 })}`);
             }
           } catch (error) {
             failures.push(`${round}: ${text}: ${(error as Error).message}`);

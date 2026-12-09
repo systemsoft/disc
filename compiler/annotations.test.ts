@@ -10,7 +10,7 @@
  *   - Abstract annotations: parsing, validator, SchemaManager
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { emitTypeScript } from "../codegen/emit-typescript.ts";
 import { schemaToIR } from "../codegen/schema-to-ir.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
@@ -63,7 +63,7 @@ function makeType(
 // Introspection tests
 // =========================================================================
 
-Deno.test("Stage 39 - describeType includes annotations on type", () => {
+Ende.test("Stage 39 - describeType includes annotations on type", () => {
   const schema = makeSchema([
     makeType("User", {
       annotations: { description: "A user account", title: "User" }
@@ -75,7 +75,7 @@ Deno.test("Stage 39 - describeType includes annotations on type", () => {
   assertEquals(desc.annotations["title"], "User");
 });
 
-Deno.test("Stage 39 - describeType includes annotations on properties", () => {
+Ende.test("Stage 39 - describeType includes annotations on properties", () => {
   const properties = new Map<string, PropertyDef>([
     ["id", {
       name: "id",
@@ -103,7 +103,7 @@ Deno.test("Stage 39 - describeType includes annotations on properties", () => {
   assertEquals(emailProp!.annotations["description"], "Primary email address");
 });
 
-Deno.test("Stage 39 - describeType includes annotations on links", () => {
+Ende.test("Stage 39 - describeType includes annotations on links", () => {
   const links = new Map<string, LinkDef>([
     ["posts", {
       name: "posts",
@@ -128,7 +128,7 @@ Deno.test("Stage 39 - describeType includes annotations on links", () => {
   );
 });
 
-Deno.test("Stage 39 - describeSchema includes annotations for all types", () => {
+Ende.test("Stage 39 - describeSchema includes annotations for all types", () => {
   const schema = makeSchema([
     makeType("User", {
       annotations: { description: "A user account" }
@@ -145,7 +145,7 @@ Deno.test("Stage 39 - describeSchema includes annotations for all types", () => 
   assertEquals(postType!.annotations["description"], "A blog post");
 });
 
-Deno.test("Stage 39 - empty annotations when none set", () => {
+Ende.test("Stage 39 - empty annotations when none set", () => {
   const schema = makeSchema([makeType("User")]);
   const desc = describeType(schema, "User");
   assertEquals(Object.keys(desc.annotations).length, 0);
@@ -155,7 +155,7 @@ Deno.test("Stage 39 - empty annotations when none set", () => {
   assertEquals(Object.keys(idProp!.annotations).length, 0);
 });
 
-Deno.test("Stage 39 - multiple annotations on same element", () => {
+Ende.test("Stage 39 - multiple annotations on same element", () => {
   const schema = makeSchema([
     makeType("User", {
       annotations: {
@@ -176,7 +176,7 @@ Deno.test("Stage 39 - multiple annotations on same element", () => {
 // Codegen tests
 // =========================================================================
 
-Deno.test("Stage 39 - codegen: type-level @description in interface JSDoc", () => {
+Ende.test("Stage 39 - codegen: type-level @description in interface JSDoc", () => {
   const schema = makeSchema([
     makeType("User", {
       annotations: { description: "A user account" }
@@ -204,7 +204,7 @@ Deno.test("Stage 39 - codegen: type-level @description in interface JSDoc", () =
   );
 });
 
-Deno.test("Stage 39 - codegen: property-level @description in JSDoc tag", () => {
+Ende.test("Stage 39 - codegen: property-level @description in JSDoc tag", () => {
   const properties = new Map<string, PropertyDef>([
     ["id", {
       name: "id",
@@ -245,7 +245,7 @@ Deno.test("Stage 39 - codegen: property-level @description in JSDoc tag", () => 
   );
 });
 
-Deno.test("Stage 39 - codegen: no @description when no annotations", () => {
+Ende.test("Stage 39 - codegen: no @description when no annotations", () => {
   const schema = makeSchema([makeType("User")]);
 
   const files = emitTypeScript(schemaToIR(schema), {
@@ -267,7 +267,7 @@ Deno.test("Stage 39 - codegen: no @description when no annotations", () => {
 // Abstract annotation tests
 // =========================================================================
 
-Deno.test("Stage 39 - SDL parsing: abstract annotation parses correctly", () => {
+Ende.test("Stage 39 - SDL parsing: abstract annotation parses correctly", () => {
   const sdl = `
     module default {
       abstract annotation deprecated;
@@ -294,7 +294,7 @@ Deno.test("Stage 39 - SDL parsing: abstract annotation parses correctly", () => 
   }
 });
 
-Deno.test("Stage 39 - validator: undeclared annotation usage produces error", () => {
+Ende.test("Stage 39 - validator: undeclared annotation usage produces error", () => {
   const sdl = `
     module default {
       type User {
@@ -317,7 +317,7 @@ Deno.test("Stage 39 - validator: undeclared annotation usage produces error", ()
   assertEquals(hasAnnotationError, true);
 });
 
-Deno.test("Stage 39 - validator: built-in annotation description passes", () => {
+Ende.test("Stage 39 - validator: built-in annotation description passes", () => {
   const sdl = `
     module default {
       type User {
@@ -335,7 +335,7 @@ Deno.test("Stage 39 - validator: built-in annotation description passes", () => 
   assertEquals(result.ok, true);
 });
 
-Deno.test("Stage 39 - validator: declared abstract annotation passes", () => {
+Ende.test("Stage 39 - validator: declared abstract annotation passes", () => {
   const sdl = `
     module default {
       abstract annotation custom_note;
@@ -359,7 +359,7 @@ Deno.test("Stage 39 - validator: declared abstract annotation passes", () => {
 // SchemaManager tests
 // =========================================================================
 
-Deno.test("Stage 39 - SchemaManager: annotations extracted from SDL type/property/link", () => {
+Ende.test("Stage 39 - SchemaManager: annotations extracted from SDL type/property/link", () => {
   const sdl = `
     module default {
       type User {
@@ -403,7 +403,7 @@ Deno.test("Stage 39 - SchemaManager: annotations extracted from SDL type/propert
   assertEquals(postsLink!.annotations?.["description"], "'User blog posts'");
 });
 
-Deno.test("Stage 39 - SchemaManager: abstract annotation declarations collected into schema", () => {
+Ende.test("Stage 39 - SchemaManager: abstract annotation declarations collected into schema", () => {
   const sdl = `
     module default {
       abstract annotation custom_note;

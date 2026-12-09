@@ -11,7 +11,7 @@
  * Real-PG coverage lives in `migration/alter-link-pg.test.ts`.
  */
 
-import { assert, assertEquals, assertStringIncludes, assertThrows } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes, assertThrows } from "@ende/assert";
 import { normalizeModules, SDLConverter, type Module } from "../schema/converter.ts";
 import { SDLParser } from "../schema/parser.ts";
 import { DDLGenerator } from "./ddl.ts";
@@ -39,21 +39,21 @@ function initialDDL(sdl: string): string[] {
 const RESTRICT = "required link program: Program;";
 const DELETE_SOURCE = "required link program: Program { on target delete delete source; };";
 
-Deno.test("alter link - restrict → delete source re-adds the FK with ON DELETE CASCADE", () => {
+Ende.test("alter link - restrict → delete source re-adds the FK with ON DELETE CASCADE", () => {
   assertEquals(migrationDDL(bug(RESTRICT), bug(DELETE_SOURCE)), [
     "ALTER TABLE bug DROP CONSTRAINT fk_bug_program_id, " +
     "ADD CONSTRAINT fk_bug_program_id FOREIGN KEY (program_id) REFERENCES program (id) ON DELETE CASCADE;"
   ]);
 });
 
-Deno.test("alter link - the re-added constraint is the one CREATE emits for the new policy", () => {
+Ende.test("alter link - the re-added constraint is the one CREATE emits for the new policy", () => {
   const created = initialDDL(bug(DELETE_SOURCE)).find(statement => statement.includes("fk_bug_program_id"))!;
   const altered = migrationDDL(bug(RESTRICT), bug(DELETE_SOURCE))[0];
 
   assertStringIncludes(altered, created.replace("ALTER TABLE bug ADD ", "").replace(/;$/, ""));
 });
 
-Deno.test("alter link - each on-target-delete policy maps to the FK action CREATE uses", () => {
+Ende.test("alter link - each on-target-delete policy maps to the FK action CREATE uses", () => {
   const cases: [string, string][] = [
     ["cascade", "CASCADE"],
     ["deferred restrict", "NO ACTION DEFERRABLE INITIALLY DEFERRED"],
@@ -71,7 +71,7 @@ Deno.test("alter link - each on-target-delete policy maps to the FK action CREAT
   }
 });
 
-Deno.test("create type - deferred restrict is a NO ACTION FK checked at commit, on a single link and a multi link's junction", () => {
+Ende.test("create type - deferred restrict is a NO ACTION FK checked at commit, on a single link and a multi link's junction", () => {
   const single = initialDDL(bug("required link program: Program { on target delete deferred restrict; };")).join("\n");
   assertStringIncludes(single, "REFERENCES program (id) ON DELETE NO ACTION DEFERRABLE INITIALLY DEFERRED;");
 
@@ -80,7 +80,7 @@ Deno.test("create type - deferred restrict is a NO ACTION FK checked at commit, 
   assertStringIncludes(junction, "REFERENCES program (id) ON DELETE NO ACTION DEFERRABLE INITIALLY DEFERRED");
 });
 
-Deno.test("alter link - switching between restrict and deferred restrict re-adds the FK", () => {
+Ende.test("alter link - switching between restrict and deferred restrict re-adds the FK", () => {
   const deferred = "required link program: Program { on target delete deferred restrict; };";
 
   assertEquals(migrationDDL(bug(RESTRICT), bug(deferred)), [
@@ -103,7 +103,7 @@ Deno.test("alter link - switching between restrict and deferred restrict re-adds
   );
 });
 
-Deno.test("create type - deferred restrict to an abstract type is deferred once, restrict to one keeps RESTRICT", () => {
+Ende.test("create type - deferred restrict to an abstract type is deferred once, restrict to one keeps RESTRICT", () => {
   const sdl = (policy: string): string =>
     `module default {
     abstract type Named { required name: str; };
@@ -119,11 +119,11 @@ Deno.test("create type - deferred restrict to an abstract type is deferred once,
   assertStringIncludes(initialDDL(sdl("restrict")).join("\n"), "REFERENCES named (id) ON DELETE RESTRICT DEFERRABLE INITIALLY DEFERRED;");
 });
 
-Deno.test("alter link - dropping the policy restores the default RESTRICT", () => {
+Ende.test("alter link - dropping the policy restores the default RESTRICT", () => {
   assertStringIncludes(migrationDDL(bug(DELETE_SOURCE), bug(RESTRICT)).join("\n"), "ON DELETE RESTRICT;");
 });
 
-Deno.test("alter link - multi link re-adds its junction table's target FK", () => {
+Ende.test("alter link - multi link re-adds its junction table's target FK", () => {
   const ddl = migrationDDL(
     bug("multi link programs: Program { on target delete restrict; };"),
     bug("multi link programs: Program { on target delete set empty; };")
@@ -135,14 +135,14 @@ Deno.test("alter link - multi link re-adds its junction table's target FK", () =
   ]);
 });
 
-Deno.test("create type - multi link junction honours an explicit on-target-delete policy", () => {
+Ende.test("create type - multi link junction honours an explicit on-target-delete policy", () => {
   const junction = initialDDL(bug("multi link programs: Program { on target delete restrict; };"))
     .find(statement => statement.startsWith("CREATE TABLE bug_programs"))!;
 
   assertStringIncludes(junction, "REFERENCES program (id) ON DELETE RESTRICT");
 });
 
-Deno.test("create type - multi link junction cascades when no policy is set", () => {
+Ende.test("create type - multi link junction cascades when no policy is set", () => {
   const junction = initialDDL(bug("multi link programs: Program;"))
     .find(statement => statement.startsWith("CREATE TABLE bug_programs"))!;
 
@@ -150,14 +150,14 @@ Deno.test("create type - multi link junction cascades when no policy is set", ()
   assertStringIncludes(junction, "REFERENCES program (id) ON DELETE CASCADE");
 });
 
-Deno.test("alter link - multi link restrict keeps linked targets from being deleted", () => {
+Ende.test("alter link - multi link restrict keeps linked targets from being deleted", () => {
   assertStringIncludes(
     migrationDDL(bug("multi link programs: Program;"), bug("multi link programs: Program { on target delete restrict; };")).join("\n"),
     "FOREIGN KEY (target_id) REFERENCES program (id) ON DELETE RESTRICT;"
   );
 });
 
-Deno.test("alter link - on source delete delete target creates the trigger against the link target", () => {
+Ende.test("alter link - on source delete delete target creates the trigger against the link target", () => {
   const ddl = migrationDDL(bug(RESTRICT), bug("required link program: Program { on source delete delete target; };")).join("\n");
 
   assertStringIncludes(ddl, "CREATE OR REPLACE FUNCTION disc_source_delete_bug_program()");
@@ -166,7 +166,7 @@ Deno.test("alter link - on source delete delete target creates the trigger again
   assert(!ddl.includes("--"), ddl);
 });
 
-Deno.test("alter link - on source delete back to allow drops the trigger", () => {
+Ende.test("alter link - on source delete back to allow drops the trigger", () => {
   const ddl = migrationDDL(bug("required link program: Program { on source delete delete target; };"), bug(RESTRICT));
 
   assertEquals(ddl, [
@@ -175,12 +175,12 @@ Deno.test("alter link - on source delete back to allow drops the trigger", () =>
   ]);
 });
 
-Deno.test("alter link - required changes set or drop NOT NULL on the FK column", () => {
+Ende.test("alter link - required changes set or drop NOT NULL on the FK column", () => {
   assertEquals(migrationDDL(bug("link program: Program;"), bug(RESTRICT)), ["ALTER TABLE bug ALTER COLUMN program_id SET NOT NULL;"]);
   assertEquals(migrationDDL(bug(RESTRICT), bug("link program: Program;")), ["ALTER TABLE bug ALTER COLUMN program_id DROP NOT NULL;"]);
 });
 
-Deno.test("alter link - changing the target throws, naming the link and the change", () => {
+Ende.test("alter link - changing the target throws, naming the link and the change", () => {
   const from = `module default {
     type Program { required name: str; };
     type Team { required name: str; };
@@ -194,14 +194,14 @@ Deno.test("alter link - changing the target throws, naming the link and the chan
   assertStringIncludes(error.message, "target");
 });
 
-Deno.test("alter link - single ↔ multi throws instead of emitting a comment", () => {
+Ende.test("alter link - single ↔ multi throws instead of emitting a comment", () => {
   const error = assertThrows(() => migrationDDL(bug("link program: Program;"), bug("multi link program: Program;")), Error);
 
   assertStringIncludes(error.message, "link 'program' on 'bug'");
   assertStringIncludes(error.message, "single → multi");
 });
 
-Deno.test("drop link - a camelCase single link drops its snake_case FK column", () => {
+Ende.test("drop link - a camelCase single link drops its snake_case FK column", () => {
   const ddl = migrationDDL(bug("link pinnedProgram: Program;"), bug("")).join("\n");
 
   assertStringIncludes(ddl, "DROP COLUMN IF EXISTS pinned_program_id;");
@@ -211,7 +211,7 @@ const DELETE_TARGET = "link program: Program { on source delete delete target; }
 const IF_ORPHAN = "link program: Program { on source delete delete target if orphan; };";
 const MULTI_IF_ORPHAN = "multi link programs: Program { on source delete delete target if orphan; };";
 
-Deno.test("create link - delete target if orphan deletes the target only when no other source links it through the same link", () => {
+Ende.test("create link - delete target if orphan deletes the target only when no other source links it through the same link", () => {
   const ddl = initialDDL(bug(IF_ORPHAN));
 
   assert(
@@ -225,7 +225,7 @@ Deno.test("create link - delete target if orphan deletes the target only when no
   assert(ddl.includes("CREATE TRIGGER trg_source_delete_bug_program AFTER DELETE ON bug FOR EACH ROW EXECUTE FUNCTION disc_source_delete_bug_program();"));
 });
 
-Deno.test("create link - a multi link's delete target if orphan checks its junction for other sources", () => {
+Ende.test("create link - a multi link's delete target if orphan checks its junction for other sources", () => {
   const ddl = initialDDL(bug(MULTI_IF_ORPHAN)).join("\n");
 
   assertStringIncludes(
@@ -236,7 +236,7 @@ Deno.test("create link - a multi link's delete target if orphan checks its junct
   assertStringIncludes(ddl, "CREATE TRIGGER trg_source_delete_bug_programs AFTER DELETE ON bug_programs");
 });
 
-Deno.test("alter link - delete target → delete target if orphan replaces the trigger", () => {
+Ende.test("alter link - delete target → delete target if orphan replaces the trigger", () => {
   const ddl = migrationDDL(bug(DELETE_TARGET), bug(IF_ORPHAN));
 
   assertEquals(ddl.slice(0, 2), [
@@ -248,21 +248,21 @@ Deno.test("alter link - delete target → delete target if orphan replaces the t
   assertEquals(ddl.length, 4);
 });
 
-Deno.test("alter link - delete target if orphan → delete target replaces the trigger without the orphan check", () => {
+Ende.test("alter link - delete target if orphan → delete target replaces the trigger without the orphan check", () => {
   const ddl = migrationDDL(bug(IF_ORPHAN), bug(DELETE_TARGET));
 
   assertEquals(ddl.length, 4);
   assertStringIncludes(ddl[2], "BEGIN DELETE FROM program WHERE id = OLD.program_id; RETURN NULL; END;");
 });
 
-Deno.test("alter link - delete target if orphan → allow drops the trigger", () => {
+Ende.test("alter link - delete target if orphan → allow drops the trigger", () => {
   assertEquals(migrationDDL(bug(IF_ORPHAN), bug("link program: Program;")), [
     "DROP TRIGGER IF EXISTS trg_source_delete_bug_program ON bug;",
     "DROP FUNCTION IF EXISTS disc_source_delete_bug_program();"
   ]);
 });
 
-Deno.test("rollback - adding a delete target if orphan link drops its trigger", () => {
+Ende.test("rollback - adding a delete target if orphan link drops its trigger", () => {
   const rollback = new DDLGenerator().generateRollbackDDL(new SchemaDiffer().diff(modules(bug("")), modules(bug(IF_ORPHAN))));
 
   assertEquals(rollback.slice(0, 2), [
@@ -271,20 +271,20 @@ Deno.test("rollback - adding a delete target if orphan link drops its trigger", 
   ]);
 });
 
-Deno.test("rollback - creating a type with a delete target if orphan multi link drops its trigger", () => {
+Ende.test("rollback - creating a type with a delete target if orphan multi link drops its trigger", () => {
   const rollback = new DDLGenerator().generateRollbackDDL(new SchemaDiffer().diff([], modules(bug(MULTI_IF_ORPHAN)))).join("\n");
 
   assertStringIncludes(rollback, "DROP TRIGGER IF EXISTS trg_source_delete_bug_programs ON bug_programs;");
   assertStringIncludes(rollback, "DROP FUNCTION IF EXISTS disc_source_delete_bug_programs();");
 });
 
-Deno.test("rollback - changing only a link's delete rules needs no manual step: the post-rollback repair restores them", () => {
+Ende.test("rollback - changing only a link's delete rules needs no manual step: the post-rollback repair restores them", () => {
   const rollback = new DDLGenerator().generateRollbackDDL(new SchemaDiffer().diff(modules(bug(DELETE_TARGET)), modules(bug(IF_ORPHAN))));
 
   assertEquals(rollback, ["-- ALTER LINK program on bug: delete rules are restored by the repair after the rollback"]);
 });
 
-Deno.test("rollback - making a link required is undone by making it optional again", () => {
+Ende.test("rollback - making a link required is undone by making it optional again", () => {
   const rollback = new DDLGenerator().generateRollbackDDL(
     new SchemaDiffer().diff(modules(bug(IF_ORPHAN)), modules(bug("required link program: Program { on source delete delete target if orphan; };")))
   );
@@ -301,7 +301,7 @@ function items(link: string): string {
   };`;
 }
 
-Deno.test("create type - an inherited delete target if orphan link checks every concrete subtype's link column", () => {
+Ende.test("create type - an inherited delete target if orphan link checks every concrete subtype's link column", () => {
   const ddl = initialDDL(items("link tag: Tag { on source delete delete target if orphan; };")).join("\n");
   const check = "IF NOT EXISTS (SELECT 1 FROM note WHERE tag_id = OLD.tag_id) AND NOT EXISTS (SELECT 1 FROM task WHERE tag_id = OLD.tag_id) " +
     "THEN DELETE FROM tag WHERE id = OLD.tag_id; END IF;";
@@ -311,7 +311,7 @@ Deno.test("create type - an inherited delete target if orphan link checks every 
   }
 });
 
-Deno.test("create type - an inherited multi delete target if orphan link checks every concrete subtype's junction", () => {
+Ende.test("create type - an inherited multi delete target if orphan link checks every concrete subtype's junction", () => {
   const ddl = initialDDL(items("multi link tags: Tag { on source delete delete target if orphan; };")).join("\n");
 
   assertStringIncludes(
@@ -321,7 +321,7 @@ Deno.test("create type - an inherited multi delete target if orphan link checks 
   );
 });
 
-Deno.test("create type - an inherited plain delete target link keeps its body", () => {
+Ende.test("create type - an inherited plain delete target link keeps its body", () => {
   const ddl = initialDDL(items("link tag: Tag { on source delete delete target; };")).join("\n");
 
   assertStringIncludes(ddl, "disc_source_delete_note_tag() RETURNS TRIGGER AS $$ BEGIN DELETE FROM tag WHERE id = OLD.tag_id; RETURN NULL; END;");

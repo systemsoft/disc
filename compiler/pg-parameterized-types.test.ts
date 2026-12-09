@@ -19,7 +19,7 @@
  * Set DISC_PG_TEST_URL or DISC_PG_AUTO=1 to enable them.
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import {
@@ -59,7 +59,7 @@ function compileEdgeQL(source: string): string {
 // Test 1: Array column DDL + query round-trip
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Stage 35: array<str> property creates TEXT[] column and round-trips array data",
   ignore: !RUN_PG,
   fn: async () => {
@@ -144,7 +144,7 @@ Deno.test({
 // Test 2: Tuple as JSONB column DDL + data round-trip
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Stage 35: tuple<str, int64> property creates JSONB column and round-trips tuple data",
   ignore: !RUN_PG,
   fn: async () => {
@@ -231,7 +231,7 @@ Deno.test({
 // Test 3: SET NULL FK — on target delete set empty
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Stage 35: on target delete set empty produces FK with ON DELETE SET NULL",
   ignore: !RUN_PG,
   fn: async () => {
@@ -312,7 +312,7 @@ Deno.test({
 // Test 4: Source delete trigger — on source delete delete target
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Stage 35: on source delete delete target deletes a RESTRICT-linked target when the source is deleted",
   ignore: !RUN_PG,
   fn: async () => {
@@ -411,7 +411,7 @@ Deno.test({
 // Test 5: Link inheritance — abstract link properties carry to concrete links
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Stage 35: link inheritance - abstract link properties are inherited by extending links",
   ignore: !RUN_PG,
   fn: async () => {
@@ -514,7 +514,7 @@ Deno.test({
 // Test 6: Polymorphic function resolution at compile time
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Stage 35: polymorphic function resolution - count() with anytype compiles and executes",
   ignore: !RUN_PG,
   fn: async () => {
@@ -555,7 +555,7 @@ Deno.test({
 // Test 7: Array + tuple combined schema
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Stage 35: combined array + tuple properties create correct column types and round-trip data",
   ignore: !RUN_PG,
   fn: async () => {

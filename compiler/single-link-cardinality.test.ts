@@ -12,7 +12,7 @@
  * Real-PG coverage: `compiler/pg-set-semantics.test.ts`.
  */
 
-import { assertEquals, assertStringIncludes, assertThrows } from "@std/assert";
+import { assertEquals, assertStringIncludes, assertThrows } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { CompilationError } from "../lib/errors.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
@@ -54,7 +54,7 @@ function compile(edgeql: string): string {
 
 const MESSAGE = "possibly more than one element returned by an expression for a link 'author' declared as 'single'";
 
-Deno.test("single link - a select that may keep several objects is a compile error, in an insert and an update", () => {
+Ende.test("single link - a select that may keep several objects is a compile error, in an insert and an update", () => {
   const rejected = [
     "insert Post { author := (select User) }",
     "insert Post { author := (select User filter .name = 'ann') }",
@@ -71,7 +71,7 @@ Deno.test("single link - a select that may keep several objects is a compile err
   assertEquals(error.context?.location?.line, 1);
 });
 
-Deno.test("single link - a select of at most one object compiles, as in Gel", () => {
+Ende.test("single link - a select of at most one object compiles, as in Gel", () => {
   const accepted = [
     "insert Post { author := (select User filter .email = 'a') }",
     "insert Post { author := (select User filter .name = 'ann' and .email = <str>$e) }",
@@ -87,7 +87,7 @@ Deno.test("single link - a select of at most one object compiles, as in Gel", ()
   }
 });
 
-Deno.test("single link - assert_single() accepts any select and checks it at run time", () => {
+Ende.test("single link - assert_single() accepts any select and checks it at run time", () => {
   assertStringIncludes(
     compile("insert Post { author := assert_single((select User filter .name = 'ann')) }"),
     "VALUES (( SELECT disc_assert_single(__set.value, COUNT(*) OVER ()) FROM ( SELECT user_1.id FROM \"user\" AS user_1 WHERE user_1.name = 'ann' ) AS __set(value) LIMIT 1 ))"

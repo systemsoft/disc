@@ -5,12 +5,12 @@
  * Tests for vector index DDL generation
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { generateVectorIndex } from "./index-builder.ts";
 
 // ── IVFFlat index generation ───────────────────────────────────────────
 
-Deno.test("generateVectorIndex - generates IVFFlat DDL with default lists", () => {
+Ende.test("generateVectorIndex - generates IVFFlat DDL with default lists", () => {
   const sql = generateVectorIndex({
     tableName: "documents",
     columnName: "embedding",
@@ -23,7 +23,7 @@ Deno.test("generateVectorIndex - generates IVFFlat DDL with default lists", () =
   );
 });
 
-Deno.test("generateVectorIndex - generates IVFFlat DDL with custom lists param", () => {
+Ende.test("generateVectorIndex - generates IVFFlat DDL with custom lists param", () => {
   const sql = generateVectorIndex({
     tableName: "items",
     columnName: "vec",
@@ -39,7 +39,7 @@ Deno.test("generateVectorIndex - generates IVFFlat DDL with custom lists param",
 
 // ── HNSW index generation ──────────────────────────────────────────────
 
-Deno.test("generateVectorIndex - generates HNSW DDL with default params", () => {
+Ende.test("generateVectorIndex - generates HNSW DDL with default params", () => {
   const sql = generateVectorIndex({
     tableName: "products",
     columnName: "feature_vec",
@@ -52,7 +52,7 @@ Deno.test("generateVectorIndex - generates HNSW DDL with default params", () => 
   );
 });
 
-Deno.test("generateVectorIndex - generates HNSW DDL with custom m and ef_construction", () => {
+Ende.test("generateVectorIndex - generates HNSW DDL with custom m and ef_construction", () => {
   const sql = generateVectorIndex({
     tableName: "embeddings",
     columnName: "vector",

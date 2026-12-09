@@ -1,12 +1,12 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-// deno-lint-ignore-file no-explicit-any
+// ende-lint-ignore-file no-explicit-any
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { afterEach, beforeEach, describe, it } from "@std/testing/bdd";
-import { assert, assertEquals, assertExists, assertRejects } from "@std/assert";
+import { afterEach, beforeEach, describe, it } from "@ende/testing/bdd";
+import { assert, assertEquals, assertExists, assertRejects } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 

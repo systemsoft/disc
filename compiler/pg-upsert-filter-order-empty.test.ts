@@ -17,7 +17,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import type { ConnectionPool } from "../lib/connection-pool.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { canRunPgTests, getTestDsn, makePool } from "../tests/pg-test-harness.ts";
@@ -82,7 +82,7 @@ async function seedProgram(pool: ConnectionPool): Promise<void> {
   await pool.query(`INSERT INTO upsert_program (id, name) VALUES ('${PROGRAM_ID}', 'p1')`);
 }
 
-Deno.test({
+Ende.test({
   name: "PG upsert: else-update filter excludes the conflicting row (set only if empty)",
   ignore: !RUN_PG,
   fn: () =>
@@ -113,7 +113,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG upsert: else-update reads the conflicting row's properties in set and filter",
   ignore: !RUN_PG,
   fn: () =>
@@ -137,7 +137,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG order by: empty first / empty last place empty values for both directions and multi-key",
   ignore: !RUN_PG,
   fn: () =>
@@ -170,7 +170,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG order by: without empty first/last, empty sorts first asc and last desc (Gel's default)",
   ignore: !RUN_PG,
   fn: () =>
@@ -212,7 +212,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG filter: .id in a set literal of uuid parameters",
   ignore: !RUN_PG,
   fn: () =>

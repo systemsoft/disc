@@ -8,7 +8,7 @@
  * the inner FROM. Rows are checked in pg-self-link-paths.test.ts.
  */
 
-import { assert, assertStringIncludes } from "@std/assert";
+import { assert, assertStringIncludes } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { SQLCodeGenerator } from "./codegen.ts";
@@ -47,25 +47,25 @@ async function sqlOf(edgeql: string): Promise<string> {
 
 const MANAGER_NAME = `(SELECT "__l0_manager"."name" FROM "person" "__l0_manager" WHERE "__l0_manager"."id" = "person"."manager_id")`;
 
-Deno.test("self link - update filter and set read the updated row's link", async () => {
+Ende.test("self link - update filter and set read the updated row's link", async () => {
   const sql = await sqlOf("update Person filter .manager.name = 'A' set { title := .manager.name }");
   assertStringIncludes(sql, `SET title = ${MANAGER_NAME}`);
   assertStringIncludes(sql, `WHERE ${MANAGER_NAME} = 'A'`);
 });
 
-Deno.test("self link - delete filter reads the deleted row's link", async () => {
+Ende.test("self link - delete filter reads the deleted row's link", async () => {
   const sql = await sqlOf("delete Person filter .manager.name = 'A'");
   assertStringIncludes(sql, `WHERE ${MANAGER_NAME} = 'A'`);
 });
 
-Deno.test("self link - upsert else-update reads the conflicting row's link", async () => {
+Ende.test("self link - upsert else-update reads the conflicting row's link", async () => {
   const sql = await sqlOf(
     "insert Person { name := 'A' } unless conflict on .name else (update Person filter .manager.name = 'B' set { title := .manager.name })"
   );
   assertStringIncludes(sql, `DO UPDATE SET title = ${MANAGER_NAME} WHERE ${MANAGER_NAME} = 'B'`);
 });
 
-Deno.test("self link - each hop of a link chain has its own alias", async () => {
+Ende.test("self link - each hop of a link chain has its own alias", async () => {
   const sql = await sqlOf("update Person filter .manager.manager.name = 'A' set { title := 'x' }");
   assertStringIncludes(
     sql,
@@ -73,12 +73,12 @@ Deno.test("self link - each hop of a link chain has its own alias", async () => 
   );
 });
 
-Deno.test("self link - backlink count correlates to the outer row", async () => {
+Ende.test("self link - backlink count correlates to the outer row", async () => {
   const sql = await sqlOf("update Person set { title := <str>count(.<manager[is Person]) }");
   assertStringIncludes(sql, `(SELECT COUNT(*) FROM "person" "__bl_manager" WHERE "__bl_manager"."manager_id" = "person"."id")`);
 });
 
-Deno.test("self link - backlink comparison is EXISTS over the backlinked rows, not the forward link", async () => {
+Ende.test("self link - backlink comparison is EXISTS over the backlinked rows, not the forward link", async () => {
   const sql = await sqlOf("update Person filter .<manager[is Person].name = 'B' set { title := 'x' }");
   assertStringIncludes(
     sql,
@@ -86,7 +86,7 @@ Deno.test("self link - backlink comparison is EXISTS over the backlinked rows, n
   );
 });
 
-Deno.test("self link - junction-backed backlink comparison joins through the junction", async () => {
+Ende.test("self link - junction-backed backlink comparison joins through the junction", async () => {
   const sql = await sqlOf("select Person { name } filter .<reports[is Person].name = 'B'");
   assert(
     /EXISTS \(SELECT 1 FROM "person_reports" "__blj_reports" INNER JOIN "person" "__bl_reports" ON "__bl_reports"\."id" = "__blj_reports"\."source_id" WHERE "__blj_reports"\."target_id" = "person_\d+"\."id" AND "__bl_reports"\."name" = 'B'\)/
@@ -95,7 +95,7 @@ Deno.test("self link - junction-backed backlink comparison joins through the jun
   );
 });
 
-Deno.test("self link - nested sub-shapes correlate each level to its parent's alias", async () => {
+Ende.test("self link - nested sub-shapes correlate each level to its parent's alias", async () => {
   const sql = await sqlOf("select Person { manager: { name, manager: { name } } }");
   assertStringIncludes(sql, "FROM person AS person_3 WHERE person_3.id = person_2.manager_id");
   assertStringIncludes(sql, "FROM person AS person_2 WHERE person_2.id = person_1.manager_id");

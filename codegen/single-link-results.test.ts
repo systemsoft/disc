@@ -18,8 +18,8 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assert, assertMatch, assertStringIncludes } from "@std/assert";
-import { join } from "@std/path";
+import { assert, assertMatch, assertStringIncludes } from "@ende/assert";
+import { join } from "@ende/path";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -83,7 +83,7 @@ function content(files: { content: string; path: string; }[], suffix: string): s
   return file.content;
 }
 
-Deno.test("single link results - TypeScript declares a one-element array, null when optional", () => {
+Ende.test("single link results - TypeScript declares a one-element array, null when optional", () => {
   const types = content(emitTypeScript(schemaToIR(schema()), config()), "interfaces.ts");
 
   assertStringIncludes(types, " author: [User];\n");
@@ -96,7 +96,7 @@ Deno.test("single link results - TypeScript declares a one-element array, null w
   assertMatch(types, /export interface PostUpdate \{[^}]*\n\s+editor\?: string;\n/);
 });
 
-Deno.test("single link results - a computed link is typed like a stored one", () => {
+Ende.test("single link results - a computed link is typed like a stored one", () => {
   const mgr = new SchemaManager({ dryRun: true });
   const parsed = mgr.parseSDL(
     `module default {
@@ -131,7 +131,7 @@ Deno.test("single link results - a computed link is typed like a stored one", ()
   assertMatch(types, /export interface PostInsert \{\n\s+\/\*\*[^\n]*\n\s+author: string;\n\s+\}/);
 });
 
-Deno.test("single link results - Rust declares a Vec, optional when the link is", () => {
+Ende.test("single link results - Rust declares a Vec, optional when the link is", () => {
   const lib = emitRust(schemaToIR(schema()), config()).map(f => f.content).join("\n");
 
   assertStringIncludes(lib, "pub author: Vec<crate::User>,");
@@ -139,7 +139,7 @@ Deno.test("single link results - Rust declares a Vec, optional when the link is"
   assertStringIncludes(lib, "pub manager: Option<Vec<crate::User>>,");
 });
 
-Deno.test("single link results - Go declares a slice", () => {
+Ende.test("single link results - Go declares a slice", () => {
   const models = emitGo(schemaToIR(schema()), config()).map(f => f.content).join("\n");
 
   assertStringIncludes(models, "\tAuthor []User `json:\"author,omitempty\"`");
@@ -147,7 +147,7 @@ Deno.test("single link results - Go declares a slice", () => {
   assertStringIncludes(models, "\tManager []User `json:\"manager,omitempty\"`");
 });
 
-Deno.test("single link results - the generated client reads a single link through its array, not as an object", async () => {
+Ende.test("single link results - the generated client reads a single link through its array, not as an object", async () => {
   const tempDir = await createTempDir();
 
   try {
@@ -156,13 +156,13 @@ Deno.test("single link results - the generated client reads a single link throug
 
     const sdkDir = new URL("../sdk/", import.meta.url);
     const targetDir = join(tempDir, "disc-client", "sdk");
-    await Deno.mkdir(targetDir, { recursive: true });
-    for await (const entry of Deno.readDir(sdkDir)) {
+    await Ende.mkdir(targetDir, { recursive: true });
+    for await (const entry of Ende.readDir(sdkDir)) {
       if (entry.isFile && entry.name.endsWith(".ts") && !entry.name.endsWith(".test.ts"))
-        await Deno.copyFile(new URL(entry.name, sdkDir), join(targetDir, entry.name));
+        await Ende.copyFile(new URL(entry.name, sdkDir), join(targetDir, entry.name));
     }
 
-    await Deno.writeTextFile(
+    await Ende.writeTextFile(
       join(tempDir, "consumer.ts"),
       `import type { $default } from "./disc-client/index.ts";
 
@@ -185,7 +185,7 @@ export const update: $default.PostUpdate = { editor: "00000000-0000-0000-0000-00
 `
     );
 
-    const out = await new Deno.Command(Deno.execPath(), { args: ["check", "--no-config", "consumer.ts"], cwd: tempDir, stderr: "piped", stdout: "piped" })
+    const out = await new Ende.Command(Ende.execPath(), { args: ["check", "--no-config", "consumer.ts"], cwd: tempDir, stderr: "piped", stdout: "piped" })
       .output();
     const output = new TextDecoder().decode(out.stdout) + new TextDecoder().decode(out.stderr);
     assert(out.success, `consumer should type-check against the generated client; output:\n${output}`);

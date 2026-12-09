@@ -7,7 +7,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assert } from "@std/assert";
+import { assert } from "@ende/assert";
 
 /*** IMPORT ------------------------------------------- ***/
 
@@ -44,7 +44,7 @@ interface ShellSession {
 
 /*** RUNTIME ------------------------------------------ ***/
 
-Deno.test("CLI Shell - basic shell startup", () => {
+Ende.test("CLI Shell - basic shell startup", () => {
   const console = new ConsoleCapture();
 
   try {
@@ -63,7 +63,7 @@ Deno.test("CLI Shell - basic shell startup", () => {
   }
 });
 
-Deno.test("CLI Shell - custom connection parameters", () => {
+Ende.test("CLI Shell - custom connection parameters", () => {
   const console = new ConsoleCapture();
 
   try {
@@ -84,7 +84,7 @@ Deno.test("CLI Shell - custom connection parameters", () => {
   }
 });
 
-Deno.test("CLI Shell - execute single query", () => {
+Ende.test("CLI Shell - execute single query", () => {
   const console = new ConsoleCapture();
 
   try {
@@ -105,7 +105,7 @@ Deno.test("CLI Shell - execute single query", () => {
   }
 });
 
-Deno.test("CLI Shell - non-interactive mode", () => {
+Ende.test("CLI Shell - non-interactive mode", () => {
   const console = new ConsoleCapture();
 
   try {
@@ -124,7 +124,7 @@ Deno.test("CLI Shell - non-interactive mode", () => {
   }
 });
 
-Deno.test("CLI Shell - help command output", () => {
+Ende.test("CLI Shell - help command output", () => {
   const console = new ConsoleCapture();
 
   try {
@@ -159,7 +159,7 @@ Deno.test("CLI Shell - help command output", () => {
   }
 });
 
-Deno.test("CLI Shell - list types command", () => {
+Ende.test("CLI Shell - list types command", () => {
   const console = new ConsoleCapture();
 
   try {
@@ -182,7 +182,7 @@ Deno.test("CLI Shell - list types command", () => {
   }
 });
 
-Deno.test("CLI Shell - detailed types command", () => {
+Ende.test("CLI Shell - detailed types command", () => {
   const console = new ConsoleCapture();
 
   try {
@@ -218,7 +218,7 @@ Deno.test("CLI Shell - detailed types command", () => {
   }
 });
 
-Deno.test("CLI Shell - query timing", () => {
+Ende.test("CLI Shell - query timing", () => {
   const console = new ConsoleCapture();
 
   try {
@@ -239,7 +239,7 @@ Deno.test("CLI Shell - query timing", () => {
   }
 });
 
-Deno.test("CLI Shell - connection error handling", () => {
+Ende.test("CLI Shell - connection error handling", () => {
   const console = new ConsoleCapture();
 
   try {
@@ -258,7 +258,7 @@ Deno.test("CLI Shell - connection error handling", () => {
   }
 });
 
-Deno.test("CLI Shell - file execution", async () => {
+Ende.test("CLI Shell - file execution", async () => {
   const console = new ConsoleCapture();
   const tempDir = await createTempDir();
 
@@ -277,7 +277,7 @@ Deno.test("CLI Shell - file execution", async () => {
       };
     `;
 
-    await Deno.writeTextFile(queryFile, queryContent);
+    await Ende.writeTextFile(queryFile, queryContent);
 
     /*** Mock \i command execution ***/
     console.log(`disc> \\i ${queryFile}`);
@@ -304,7 +304,7 @@ Deno.test("CLI Shell - file execution", async () => {
   }
 });
 
-Deno.test("CLI Shell - command history", () => {
+Ende.test("CLI Shell - command history", () => {
   const console = new ConsoleCapture();
 
   try {
@@ -329,7 +329,7 @@ Deno.test("CLI Shell - command history", () => {
   }
 });
 
-Deno.test("CLI Shell - auto-completion simulation", () => {
+Ende.test("CLI Shell - auto-completion simulation", () => {
   const console = new ConsoleCapture();
 
   try {
@@ -355,7 +355,7 @@ Deno.test("CLI Shell - auto-completion simulation", () => {
   }
 });
 
-Deno.test("CLI Shell - multi-line query", () => {
+Ende.test("CLI Shell - multi-line query", () => {
   const console = new ConsoleCapture();
 
   try {
@@ -378,7 +378,7 @@ Deno.test("CLI Shell - multi-line query", () => {
   }
 });
 
-Deno.test("CLI Shell - schema from file option", async () => {
+Ende.test("CLI Shell - schema from file option", async () => {
   const console = new ConsoleCapture();
   const tempDir = await createTempDir();
 

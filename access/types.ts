@@ -82,7 +82,7 @@ export interface AccessContext {
   globals?: Map<string, unknown>;
   /**
    * Override for `runtime::has_permission(...)` evaluation. Defaults to
-   * `defaultPermissionChecker` (which delegates to `Deno.permissions
+   * `defaultPermissionChecker` (which delegates to `Ende.permissions
    * .querySync`). Tests inject a mock so they don’t depend on the
    * runner’s `--allow-*` flags. (Disc-original feature #5)
    */

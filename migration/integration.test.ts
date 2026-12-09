@@ -8,7 +8,7 @@
  * Set DISC_PG_TEST_URL or DISC_PG_AUTO=1 to enable them.
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 import { SDLParser } from "../schema/parser.ts";
 import { SchemaValidator } from "../schema/validator.ts";
 import {
@@ -124,7 +124,7 @@ module default {
 }
 `;
 
-Deno.test("Integration - Parse and Generate Initial Migration", () => {
+Ende.test("Integration - Parse and Generate Initial Migration", () => {
   const config = createIntegrationTestConfig();
   const engine = new MigrationEngine(config);
 
@@ -158,7 +158,7 @@ Deno.test("Integration - Parse and Generate Initial Migration", () => {
   }
 });
 
-Deno.test("Integration - Schema Evolution Migration", () => {
+Ende.test("Integration - Schema Evolution Migration", () => {
   const config = createIntegrationTestConfig();
   const engine = new MigrationEngine(config);
   const validator = new SchemaValidator();
@@ -200,7 +200,7 @@ Deno.test("Integration - Schema Evolution Migration", () => {
   }
 });
 
-Deno.test("Integration - Cross-module inheritance via qualified name", async () => {
+Ende.test("Integration - Cross-module inheritance via qualified name", async () => {
   // Regression: a non-default-module type extending `default::BaseRecord`
   // used to silently drop the inherited columns because the differ's
   // `extending` lookup used `baseRef.name.parts.join("::")` verbatim
@@ -257,7 +257,7 @@ Deno.test("Integration - Cross-module inheritance via qualified name", async () 
   assertEquals(hasAmount, true);
 });
 
-Deno.test("Integration - Complex Schema with Inheritance", () => {
+Ende.test("Integration - Complex Schema with Inheritance", () => {
   const config = createIntegrationTestConfig();
   const engine = new MigrationEngine(config);
   const validator = new SchemaValidator();
@@ -293,7 +293,7 @@ Deno.test("Integration - Complex Schema with Inheritance", () => {
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Integration - Full Migration Workflow with Tracker",
   ignore: !RUN_PG,
   fn: async () => {
@@ -341,7 +341,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Integration - Migration Rollback with Tracker",
   ignore: !RUN_PG,
   fn: async () => {
@@ -393,7 +393,7 @@ Deno.test({
   }
 });
 
-Deno.test("Integration - Generate DDL from SDL Schema", () => {
+Ende.test("Integration - Generate DDL from SDL Schema", () => {
   const config = createIntegrationTestConfig();
   const engine = new MigrationEngine(config);
   const validator = new SchemaValidator();
@@ -430,7 +430,7 @@ Deno.test("Integration - Generate DDL from SDL Schema", () => {
   }
 });
 
-Deno.test("Integration - Rollback DDL Generation", () => {
+Ende.test("Integration - Rollback DDL Generation", () => {
   const config = createIntegrationTestConfig();
   const engine = new MigrationEngine(config);
   const validator = new SchemaValidator();
@@ -462,7 +462,7 @@ Deno.test("Integration - Rollback DDL Generation", () => {
   }
 });
 
-Deno.test("Integration - Migration Safety Validation", () => {
+Ende.test("Integration - Migration Safety Validation", () => {
   const config = createIntegrationTestConfig();
   const engine = new MigrationEngine(config);
   const validator = new SchemaValidator();
@@ -516,7 +516,7 @@ module default {
   }
 });
 
-Deno.test("Integration - Data Migration Hints", () => {
+Ende.test("Integration - Data Migration Hints", () => {
   const config = createIntegrationTestConfig();
   const engine = new MigrationEngine(config);
   const validator = new SchemaValidator();
@@ -549,7 +549,7 @@ Deno.test("Integration - Data Migration Hints", () => {
   }
 });
 
-Deno.test("Integration - Performance with Large Schema", () => {
+Ende.test("Integration - Performance with Large Schema", () => {
   const config = createIntegrationTestConfig();
   const engine = new MigrationEngine(config);
   const validator = new SchemaValidator();
@@ -596,7 +596,7 @@ Deno.test("Integration - Performance with Large Schema", () => {
   }
 });
 
-Deno.test("Integration - Error Handling with Invalid SDL", () => {
+Ende.test("Integration - Error Handling with Invalid SDL", () => {
   // Invalid SDL with syntax errors
   const invalidSchema = `
 module default {
@@ -631,7 +631,7 @@ module default {
  * `disc_migrations.schema_modules`, a second apply of the same schema
  * is now a no-op.
  */
-Deno.test({
+Ende.test({
   name: "Integration - second apply of same schema is a no-op (baseline reconstruction)",
   ignore: !RUN_PG,
   fn: async () => {

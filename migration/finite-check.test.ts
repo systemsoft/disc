@@ -15,7 +15,7 @@
  * Real-PG coverage lives in `migration/finite-check-pg.test.ts`.
  */
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 import { SDLConverter } from "../schema/converter.ts";
 import { SDLParser } from "../schema/parser.ts";
 import { DDLGenerator } from "./ddl.ts";
@@ -58,7 +58,7 @@ function finiteChecks(statements: string[]): string[] {
 const DECIMAL = "NOT IN ('NaN', 'Infinity', '-Infinity')";
 const NON_FINITE = "'{NaN,Infinity,-Infinity}'::numeric[]";
 
-Deno.test("finite check - create type: one per decimal or bigint column, single, multi or array", () => {
+Ende.test("finite check - create type: one per decimal or bigint column, single, multi or array", () => {
   const statements = migrate(
     null,
     `scalar type Money extending decimal;
@@ -82,7 +82,7 @@ Deno.test("finite check - create type: one per decimal or bigint column, single,
   ]);
 });
 
-Deno.test("finite check - a decimal link property checks its junction column", () => {
+Ende.test("finite check - a decimal link property checks its junction column", () => {
   const statements = migrate(null, `type Sensor { name: str; }; type Reading { multi link sensors -> Sensor { property weight -> decimal; }; };`);
 
   assertEquals(finiteChecks(statements), [
@@ -90,13 +90,13 @@ Deno.test("finite check - a decimal link property checks its junction column", (
   ]);
 });
 
-Deno.test("finite check - add property", () => {
+Ende.test("finite check - add property", () => {
   const statements = migrate("type Reading { label: str; };", "type Reading { label: str; big: bigint; };");
 
   assertEquals(finiteChecks(statements), [`ALTER TABLE reading ADD CONSTRAINT chk_reading_big_finite CHECK (scale(big) = 0 AND big ${DECIMAL});`]);
 });
 
-Deno.test("finite check - a type change to decimal checks the stored values, then adds the check", () => {
+Ende.test("finite check - a type change to decimal checks the stored values, then adds the check", () => {
   const statements = migrate("type Reading { value: str; };", "type Reading { value: decimal; };");
   const checks = finiteChecks(statements);
 
@@ -108,7 +108,7 @@ Deno.test("finite check - a type change to decimal checks the stored values, the
   assert(statements.indexOf(checks[0]) > statements.findIndex(s => s.includes("ALTER COLUMN value TYPE")), "after the conversion");
 });
 
-Deno.test("finite check - a type change away from decimal drops the check first, and its rollback puts it back", () => {
+Ende.test("finite check - a type change away from decimal drops the check first, and its rollback puts it back", () => {
   const statements = migrate("type Reading { value: decimal; };", "type Reading { value: float64; };");
 
   assertEquals(statements[0], "ALTER TABLE reading DROP CONSTRAINT IF EXISTS chk_reading_value_finite;");
@@ -118,7 +118,7 @@ Deno.test("finite check - a type change away from decimal drops the check first,
   assertEquals(rollback.at(-1), `ALTER TABLE reading ADD CONSTRAINT chk_reading_value_finite CHECK (value ${DECIMAL});`);
 });
 
-Deno.test("finite check - decimal to bigint replaces the check with the integral one", () => {
+Ende.test("finite check - decimal to bigint replaces the check with the integral one", () => {
   const checks = finiteChecks(migrate("type Reading { value: decimal; };", "type Reading { value: bigint; };"));
 
   assertEquals(checks[0], "ALTER TABLE reading DROP CONSTRAINT IF EXISTS chk_reading_value_finite;");
@@ -126,7 +126,7 @@ Deno.test("finite check - decimal to bigint replaces the check with the integral
   assertEquals(checks[2], `ALTER TABLE reading ADD CONSTRAINT chk_reading_value_finite CHECK (scale(value) = 0 AND value ${DECIMAL});`);
 });
 
-Deno.test("finite check - a multi property's type change checks each stored element", () => {
+Ende.test("finite check - a multi property's type change checks each stored element", () => {
   const checks = finiteChecks(migrate("type Reading { multi nums: str; };", "type Reading { multi nums: bigint; };"));
   const validation = checks.find(s => s.startsWith("DO $$"));
 
@@ -141,7 +141,7 @@ Deno.test("finite check - a multi property's type change checks each stored elem
   );
 });
 
-Deno.test("finite check - AddFiniteCheck checks the stored values, then adds the check; its rollback drops it", () => {
+Ende.test("finite check - AddFiniteCheck checks the stored values, then adds the check; its rollback drops it", () => {
   const generator = new DDLGenerator();
   const op: Types.AddFiniteCheckOperation = { columnName: "dec", kind: "AddFiniteCheck", pgType: "DECIMAL", propertyType: "decimal", tableName: "reading" };
   const statements = generator.generateDDL([op]).map(s => s.replace(/\s+/g, " ").trim());
@@ -167,7 +167,7 @@ function checkName(column: Types.DeclaredColumn): string | undefined {
   return new DDLGenerator().finiteCheck(column.tableName, column.columnName, column.propertyType, column.multi === true)?.name;
 }
 
-Deno.test("reconcileFiniteChecks - adds the checks existing columns lack, skipping tables and columns that don't exist yet", async () => {
+Ende.test("reconcileFiniteChecks - adds the checks existing columns lack, skipping tables and columns that don't exist yet", async () => {
   const asked: string[][] = [];
   const operations = await reconcileFiniteChecks(DECLARED, [], checkName, tableNames => {
     asked.push(tableNames);
@@ -184,7 +184,7 @@ Deno.test("reconcileFiniteChecks - adds the checks existing columns lack, skippi
   ]);
 });
 
-Deno.test("reconcileFiniteChecks - skips columns whose type the pending migration changes", async () => {
+Ende.test("reconcileFiniteChecks - skips columns whose type the pending migration changes", async () => {
   const alter: Types.AlterPropertyOperation = {
     changes: [{ kind: "ChangeType", newValue: "decimal", oldValue: "str" }],
     kind: "AlterProperty",
@@ -201,7 +201,7 @@ Deno.test("reconcileFiniteChecks - skips columns whose type the pending migratio
   assertEquals(operations, []);
 });
 
-Deno.test("reconcileFiniteChecks - asks nothing when no column needs a check", async () => {
+Ende.test("reconcileFiniteChecks - asks nothing when no column needs a check", async () => {
   const operations = await reconcileFiniteChecks(DECLARED.slice(3, 4), [], checkName, () => {
     throw new Error("not asked");
   });

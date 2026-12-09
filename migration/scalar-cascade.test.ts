@@ -17,7 +17,7 @@
  *      column dependency has already been removed in the same plan.
  */
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 import { SDLConverter } from "../schema/converter.ts";
 import { SDLParser } from "../schema/parser.ts";
 import { DDLGenerator } from "./ddl.ts";
@@ -41,7 +41,7 @@ function diff(beforeSrc: string, afterSrc: string): Types.MigrationOperation[] {
 // Piece 1 — column wiring via DDLGenerator.setEnumScalars()
 // ---------------------------------------------------------------------
 
-Deno.test("DDLGenerator without setEnumScalars: enum-typed property falls back to TEXT", () => {
+Ende.test("DDLGenerator without setEnumScalars: enum-typed property falls back to TEXT", () => {
   // The historical behavior — preserved for backward compat. Direct
   // callers that haven't been schema-aware get TEXT for unknown types.
   const ops = diff(
@@ -68,7 +68,7 @@ Deno.test("DDLGenerator without setEnumScalars: enum-typed property falls back t
   );
 });
 
-Deno.test("DDLGenerator with setEnumScalars: enum-typed property resolves to disc_enum_<name>", () => {
+Ende.test("DDLGenerator with setEnumScalars: enum-typed property resolves to disc_enum_<name>", () => {
   const ops = diff(
     `module default {
       scalar type Status extending enum<draft, published>;
@@ -92,7 +92,7 @@ Deno.test("DDLGenerator with setEnumScalars: enum-typed property resolves to dis
   assertEquals(ddl.includes("status TEXT"), false);
 });
 
-Deno.test("DDLGenerator: non-enum scalar names in registry are still subject to the fallback chain", () => {
+Ende.test("DDLGenerator: non-enum scalar names in registry are still subject to the fallback chain", () => {
   // The registry is specifically for enum scalars (the only kind that
   // gets a PG type). Built-in names like `str` shouldn't be remapped
   // — the existing typeMap handles them first.
@@ -114,7 +114,7 @@ Deno.test("DDLGenerator: non-enum scalar names in registry are still subject to 
 // from the post-state schema during planMigration.
 // ---------------------------------------------------------------------
 
-Deno.test("MigrationEngine: planMigration sets enum scalars so generated DDL uses disc_enum_<name>", () => {
+Ende.test("MigrationEngine: planMigration sets enum scalars so generated DDL uses disc_enum_<name>", () => {
   const engine = new MigrationEngine({
     migrationsDir: "",
     schemaFile: "",
@@ -153,7 +153,7 @@ Deno.test("MigrationEngine: planMigration sets enum scalars so generated DDL use
 // Piece 2 — cascade-aware operation ordering
 // ---------------------------------------------------------------------
 
-Deno.test("reorderForCascade: CreateScalar comes before CreateType referencing it", () => {
+Ende.test("reorderForCascade: CreateScalar comes before CreateType referencing it", () => {
   // A diff that adds both a new enum and a new type using it. Without
   // the reorder pass, the differ emits CreateType first (object types
   // are processed before scalars), which would trip PG since
@@ -175,7 +175,7 @@ Deno.test("reorderForCascade: CreateScalar comes before CreateType referencing i
   );
 });
 
-Deno.test("reorderForCascade: DropScalar comes after AlterType operations referencing it", () => {
+Ende.test("reorderForCascade: DropScalar comes after AlterType operations referencing it", () => {
   // A diff that removes both the property and the enum it referenced.
   // The DROP COLUMN must fire before DROP TYPE so PG doesn't refuse.
   const ops = diff(
@@ -195,7 +195,7 @@ Deno.test("reorderForCascade: DropScalar comes after AlterType operations refere
   );
 });
 
-Deno.test("reorderForCascade: RecreateScalar comes after object-type changes in the same migration", () => {
+Ende.test("reorderForCascade: RecreateScalar comes after object-type changes in the same migration", () => {
   // Removing an enum value (RecreateScalar reason='removed-values')
   // is destructive; the DO-block guard refuses if columns still
   // reference the type. Operators must drop/migrate dependents first
@@ -220,7 +220,7 @@ Deno.test("reorderForCascade: RecreateScalar comes after object-type changes in 
   );
 });
 
-Deno.test("reorderForCascade: AddEnumValue groups with creates (runs before middle ops)", () => {
+Ende.test("reorderForCascade: AddEnumValue groups with creates (runs before middle ops)", () => {
   // AddEnumValue is non-destructive but conceptually a "growth" op —
   // grouping with creates keeps the rule simple and avoids edge cases
   // where a future migration adds a value AND a property using the
@@ -252,7 +252,7 @@ Deno.test("reorderForCascade: AddEnumValue groups with creates (runs before midd
 // the DDL generator's registry.
 // ---------------------------------------------------------------------
 
-Deno.test("SchemaDiffer.enumScalarNames: returns only enum-typed scalars", () => {
+Ende.test("SchemaDiffer.enumScalarNames: returns only enum-typed scalars", () => {
   const schema = parseModules(
     `module default {
       scalar type Status extending enum<draft, published>;
@@ -285,7 +285,7 @@ Deno.test("SchemaDiffer.enumScalarNames: returns only enum-typed scalars", () =>
   );
 });
 
-Deno.test("SchemaDiffer.enumScalarNames: empty schema returns empty set", () => {
+Ende.test("SchemaDiffer.enumScalarNames: empty schema returns empty set", () => {
   const schema = parseModules("module default {}");
   const names = new SchemaDiffer().enumScalarNames(schema);
   assertEquals(names.size, 0);

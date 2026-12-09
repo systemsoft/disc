@@ -22,7 +22,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { canRunPgTests, getTestDsn, makePool, resetTestDatabase } from "../tests/pg-test-harness.ts";
 import { EdgeQLProtocolHandler } from "./edgeql-protocol.ts";
@@ -55,7 +55,7 @@ function context(): ServerTypes.QueryContext {
   };
 }
 
-Deno.test({
+Ende.test({
   name: "PG bare results: mutations answer the set they wrote, selects of values answer the values (Gel 7.1)",
   ignore: !canRunPgTests(),
   sanitizeOps: false,

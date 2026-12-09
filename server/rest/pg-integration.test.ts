@@ -12,8 +12,8 @@
  * Skipped when PG harness env vars are absent.
  */
 
-import { assert, assertEquals } from "@std/assert";
-import { Client } from "https://deno.land/x/postgres@v0.19.3/mod.ts";
+import { assert, assertEquals } from "@ende/assert";
+import { Client } from "@db/postgres";
 import type { Schema, TypeDef } from "../../compiler/context.ts";
 import { ConnectionPool } from "../../lib/connection-pool.ts";
 import { canRunPgTests, getTestDsn, parseDsn } from "../../tests/pg-test-harness.ts";
@@ -140,7 +140,7 @@ function buildSchema(): Schema {
   };
 }
 
-Deno.test({
+Ende.test({
   name: "REST PG: GET → POST → GET → DELETE roundtrip exercises real EdgeQL pipeline",
   ignore: !RUN_PG,
   sanitizeResources: false,

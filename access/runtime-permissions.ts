@@ -46,7 +46,7 @@ export type PermissionSpec =
 /** Permission state — Deno returns "granted" / "denied" / "prompt". */
 export type PermissionState = "denied" | "granted" | "prompt";
 
-/** Test seam — mockable in unit tests. Default uses Deno.permissions. */
+/** Test seam — mockable in unit tests. Default uses Ende.permissions. */
 export type PermissionChecker = (spec: PermissionSpec) => PermissionState;
 
 const VALID_NAMES = new Set([
@@ -60,16 +60,16 @@ const VALID_NAMES = new Set([
 ]);
 
 /**
- * Default checker — calls `Deno.permissions.querySync` synchronously.
+ * Default checker — calls `Ende.permissions.querySync` synchronously.
  * Synchronous because access policies run in the request-evaluation
  * hot path; making them async would require threading a Promise
  * through every node of the expression tree.
  */
 export const defaultPermissionChecker: PermissionChecker = spec => {
-  /*** Cast safety: PermissionSpec mirrors Deno.PermissionDescriptor shape for each name; the
+  /*** Cast safety: PermissionSpec mirrors Ende.PermissionDescriptor shape for each name; the
        field-name conventions match (path/host/variable/command/kind). Any drift in Deno's API
        would surface as a runtime type error, not a silent miss. ***/
-  const status = Deno.permissions.querySync(spec as Deno.PermissionDescriptor);
+  const status = Ende.permissions.querySync(spec as Ende.PermissionDescriptor);
   return status.state;
 };
 

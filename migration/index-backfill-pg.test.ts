@@ -12,7 +12,7 @@
  * Requires PostgreSQL: set DISC_PG_TEST_URL or DISC_PG_AUTO=1.
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { canRunPgTests, getTestDsn, makePool, resetTestDatabase } from "../tests/pg-test-harness.ts";
 import { SchemaManager } from "./schema-manager.ts";
@@ -57,7 +57,7 @@ async function legacyDeployment(pool: ConnectionPool, sdl: string): Promise<void
   assertEquals(await uniqueIndexes(pool), []);
 }
 
-Deno.test({
+Ende.test({
   name: "PG backfill: a baseline that already declares the constraint gets its missing unique indexes, once",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -65,7 +65,7 @@ Deno.test({
     await pool.initialize();
 
     try {
-      const sdl = await Deno.readTextFile(FIXTURE);
+      const sdl = await Ende.readTextFile(FIXTURE);
       await legacyDeployment(pool, sdl);
       const recorded = await migrationCount(pool);
 
@@ -99,7 +99,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG backfill: duplicate rows fail with the type, the constraint and a query that finds them",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -107,7 +107,7 @@ Deno.test({
     await pool.initialize();
 
     try {
-      const sdl = await Deno.readTextFile(FIXTURE);
+      const sdl = await Ende.readTextFile(FIXTURE);
       await legacyDeployment(pool, sdl);
 
       const program = (await pool.query(`INSERT INTO program (name) VALUES ('a') RETURNING id`)).rows[0].id as string;
@@ -137,7 +137,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG: adding a type-level exclusive to a type whose rows already violate it fails with the same explanation",
   ignore: !canRunPgTests(),
   fn: async () => {

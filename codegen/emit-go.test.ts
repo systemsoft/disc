@@ -16,7 +16,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assert, assertStringIncludes } from "@std/assert";
+import { assert, assertStringIncludes } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -50,18 +50,18 @@ function goConfig(): CodegenConfig {
 
 /** Emit the package into a fresh temp dir and `go build ./...` it (library — no linker). */
 async function assertCompiles(schema: Schema, config: CodegenConfig = goConfig()): Promise<void> {
-  const dir = await Deno.makeTempDir({ prefix: "disc_go_" });
+  const dir = await Ende.makeTempDir({ prefix: "disc_go_" });
   try {
     const files = emitGo(schemaToIR(schema), config);
 
     for (const file of files) {
       const full = `${dir}/${file.path}`;
       const slash = full.lastIndexOf("/");
-      await Deno.mkdir(full.slice(0, slash), { recursive: true });
-      await Deno.writeTextFile(full, file.content);
+      await Ende.mkdir(full.slice(0, slash), { recursive: true });
+      await Ende.writeTextFile(full, file.content);
     }
 
-    const cmd = new Deno.Command("go", {
+    const cmd = new Ende.Command("go", {
       args: ["build", "./..."],
       cwd: dir,
       stderr: "piped",
@@ -76,14 +76,14 @@ async function assertCompiles(schema: Schema, config: CodegenConfig = goConfig()
 
     assert(out.code === 0);
   } finally {
-    await Deno.remove(dir, { recursive: true });
+    await Ende.remove(dir, { recursive: true });
   }
 }
 
 /** Whether a `go build` toolchain is available (skip the gate gracefully if not). */
 async function goAvailable(): Promise<boolean> {
   try {
-    const out = await new Deno.Command("go", { args: ["version"], stdout: "null", stderr: "null" }).output();
+    const out = await new Ende.Command("go", { args: ["version"], stdout: "null", stderr: "null" }).output();
     return out.success;
   } catch {
     return false;
@@ -139,14 +139,14 @@ module ledger {
 
 // --- tests -----------------------------------------------------------------
 
-Deno.test("emitGo: multi-module fixture compiles", async () => {
+Ende.test("emitGo: multi-module fixture compiles", async () => {
   // No go toolchain on this machine: the compile gate can't run — skip rather than fail.
   if (!(await goAvailable()))
     return;
   await assertCompiles(createMultiModuleTestSchema());
 });
 
-Deno.test("emitGo: Nickel schema compiles (when present)", async () => {
+Ende.test("emitGo: Nickel schema compiles (when present)", async () => {
   if (!(await goAvailable()))
     return;
 
@@ -157,7 +157,7 @@ Deno.test("emitGo: Nickel schema compiles (when present)", async () => {
   let present = true;
   for (const f of files) {
     try {
-      await Deno.stat(f);
+      await Ende.stat(f);
     } catch {
       present = false;
       break;
@@ -170,7 +170,7 @@ Deno.test("emitGo: Nickel schema compiles (when present)", async () => {
   await assertCompiles(schema);
 });
 
-Deno.test("emitGo: produces a Go module skeleton", () => {
+Ende.test("emitGo: produces a Go module skeleton", () => {
   const files = emitGo(schemaToIR(createMultiModuleTestSchema()), goConfig());
   const paths = files.map(f => f.path);
   assert(paths.some(p => p.endsWith("go.mod")), "emits go.mod");
@@ -179,7 +179,7 @@ Deno.test("emitGo: produces a Go module skeleton", () => {
   assert(paths.some(p => p.endsWith("queries.go")), "emits queries.go");
 });
 
-Deno.test("emitGo: insert/update bind params in deterministic sorted order", () => {
+Ende.test("emitGo: insert/update bind params in deterministic sorted order", () => {
   // The server binds params positionally and Go marshals the variables map with
   // sorted keys, so the assignment order must be sorted too. A non-deterministic
   // `range obj` here silently corrupts inserts (a value lands in the wrong slot).
@@ -192,7 +192,7 @@ Deno.test("emitGo: insert/update bind params in deterministic sorted order", () 
   assert(!queries.includes("key, val := range obj"), "no order-dependent map iteration");
 });
 
-Deno.test("emitGo: includeQueryBuilders=false drops the query builders (keeps data types)", async () => {
+Ende.test("emitGo: includeQueryBuilders=false drops the query builders (keeps data types)", async () => {
   const config: CodegenConfig = { ...goConfig(), includeQueryBuilders: false };
   const files = emitGo(schemaToIR(createMultiModuleTestSchema()), config);
   const paths = files.map(f => f.path);
@@ -209,7 +209,7 @@ Deno.test("emitGo: includeQueryBuilders=false drops the query builders (keeps da
     await assertCompiles(createMultiModuleTestSchema(), config);
 });
 
-Deno.test("emitGo: includeClient=false yields a types-only package (no runtime, no builders)", async () => {
+Ende.test("emitGo: includeClient=false yields a types-only package (no runtime, no builders)", async () => {
   const config: CodegenConfig = { ...goConfig(), includeClient: false };
   const files = emitGo(schemaToIR(createMultiModuleTestSchema()), config);
   const paths = files.map(f => f.path);
@@ -224,7 +224,7 @@ Deno.test("emitGo: includeClient=false yields a types-only package (no runtime, 
     await assertCompiles(createMultiModuleTestSchema(), config);
 });
 
-Deno.test("emitGo: includeMutations=false drops write methods, keeps reads", async () => {
+Ende.test("emitGo: includeMutations=false drops write methods, keeps reads", async () => {
   const config: CodegenConfig = { ...goConfig(), includeMutations: false };
   const files = emitGo(schemaToIR(createMultiModuleTestSchema()), config);
   const queries = files.find(f => f.path.endsWith("queries.go"))!.content;
@@ -239,7 +239,7 @@ Deno.test("emitGo: includeMutations=false drops write methods, keeps reads", asy
     await assertCompiles(createMultiModuleTestSchema(), config);
 });
 
-Deno.test("emitGo: bigint and decimal are json.Number, int64 is int64", async () => {
+Ende.test("emitGo: bigint and decimal are json.Number, int64 is int64", async () => {
   // The server sends these as exact JSON numbers; a Go string cannot decode a
   // JSON number, and json.Number keeps every digit both ways.
   const models = emitGo(schemaToIR(preciseSchema()), goConfig())
@@ -271,7 +271,7 @@ function floatSchema(): Schema {
   return manager.modulesToSchema(parsed.value);
 }
 
-Deno.test("emitGo: float fields keep their types and read and write NaN and ±Infinity as strings", async () => {
+Ende.test("emitGo: float fields keep their types and read and write NaN and ±Infinity as strings", async () => {
   // JSON has no number for them; the server sends and reads "NaN",
   // "Infinity" and "-Infinity", which encoding/json can't put in a float64.
   const models = emitGo(schemaToIR(floatSchema()), goConfig())
@@ -315,7 +315,7 @@ function floatGridSchema(): Schema {
   return manager.modulesToSchema(parsed.value);
 }
 
-Deno.test("emitGo: slices of float slices read and write NaN and ±Infinity as strings too", async () => {
+Ende.test("emitGo: slices of float slices read and write NaN and ±Infinity as strings too", async () => {
   const models = emitGo(schemaToIR(floatGridSchema()), goConfig())
     .find(f => f.path.endsWith("models.go"))!
     .content;
@@ -331,7 +331,7 @@ Deno.test("emitGo: slices of float slices read and write NaN and ±Infinity as s
     await assertCompiles(floatGridSchema());
 });
 
-Deno.test("emitGo: a scalar name two modules declare is typed by the property's own module", async () => {
+Ende.test("emitGo: a scalar name two modules declare is typed by the property's own module", async () => {
   const files = emitGo(schemaToIR(sharedScalarSchema()), goConfig());
   const all = files.map(f => f.content).join("\n");
   assertStringIncludes(all, "\tBalance *json.Number `json:\"balance,omitempty\"`");

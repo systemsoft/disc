@@ -44,7 +44,7 @@ export async function discoverSchemaFiles(dir: string): Promise<string[]> {
     const files: string[] = [];
 
     try {
-      for await (const entry of Deno.readDir(dir)) {
+      for await (const entry of Ende.readDir(dir)) {
         if (entry.isFile && entry.name.endsWith(`.${ext}`))
           files.push(`${dir}/${entry.name}`);
       }
@@ -195,7 +195,7 @@ export async function loadMultiFileSchemaModules(files: string[]): Promise<Modul
   const manager = new SchemaManager({});
 
   for (const file of files) {
-    const source = await Deno.readTextFile(file);
+    const source = await Ende.readTextFile(file);
     // Parse only — semantic validation is deferred until the files are merged
     // so a type defined in one file and referenced in another doesn't read as
     // undefined when its file is parsed in isolation.
@@ -241,9 +241,9 @@ export async function writeGeneratedFiles(result: Types.CodegenResult, basePath:
   /*** Ensure all output directories exist ***/
   for (const dir of dirs) {
     try {
-      await Deno.mkdir(dir, { recursive: true });
+      await Ende.mkdir(dir, { recursive: true });
     } catch (error) {
-      if (!(error instanceof Deno.errors.AlreadyExists))
+      if (!(error instanceof Ende.errors.AlreadyExists))
         throw error;
     }
   }
@@ -256,7 +256,7 @@ export async function writeGeneratedFiles(result: Types.CodegenResult, basePath:
       file.path :
       `${basePath}/${file.path}`;
 
-    await Deno.writeTextFile(fullPath, file.content);
+    await Ende.writeTextFile(fullPath, file.content);
     writtenPaths.push(fullPath);
     log.info("Generated file", { path: fullPath });
   }
@@ -277,8 +277,8 @@ export async function writeGeneratedFiles(result: Types.CodegenResult, basePath:
        `--no-config` so the generated code is still formatted, with the runtime's defaults. ***/
   if (runFmt && writtenPaths.length > 0) {
     try {
-      const fmt = (runtime: string, extraArgs: string[]): Promise<Deno.CommandOutput> =>
-        new Deno.Command(runtime, {
+      const fmt = (runtime: string, extraArgs: string[]): Promise<Ende.CommandOutput> =>
+        new Ende.Command(runtime, {
           args: ["fmt", "--quiet", ...extraArgs, ...writtenPaths],
           stderr: "piped",
           stdout: "null"
@@ -287,7 +287,7 @@ export async function writeGeneratedFiles(result: Types.CodegenResult, basePath:
 
       const runtimes = runtimeExecutables();
       let runtime: string | undefined;
-      let output: Deno.CommandOutput | undefined;
+      let output: Ende.CommandOutput | undefined;
 
       for (const candidate of runtimes) {
         try {
@@ -295,7 +295,7 @@ export async function writeGeneratedFiles(result: Types.CodegenResult, basePath:
           runtime = candidate;
           break;
         } catch (error) {
-          if (!(error instanceof Deno.errors.NotFound))
+          if (!(error instanceof Ende.errors.NotFound))
             throw error;
         }
       }

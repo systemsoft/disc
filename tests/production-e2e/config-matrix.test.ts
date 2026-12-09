@@ -1,7 +1,7 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-// deno-lint-ignore-file
+// ende-lint-ignore-file
 /**
  * Production E2E: Configuration Matrix Tests
  *
@@ -13,7 +13,7 @@
  * max connections, request timeout, log level/format, and cache size.
  */
 
-import { assertEquals, assertExists } from "@std/assert";
+import { assertEquals, assertExists } from "@ende/assert";
 import { HttpServer } from "../../server/http.ts";
 import { createServerFromEnv } from "../../server/server.ts";
 import type {
@@ -64,7 +64,7 @@ function withTestServer(
   port: number;
   cleanup: () => Promise<void>;
   server: HttpServer;
-  testServer: Deno.HttpServer<Deno.NetAddr>;
+  testServer: Ende.HttpServer<Ende.NetAddr>;
   abortController: AbortController;
 } {
   const config = createTestConfig(configOverrides);
@@ -74,14 +74,14 @@ function withTestServer(
   });
 
   const abortController = new AbortController();
-  const testServer = Deno.serve(
+  const testServer = Ende.serve(
     {
       hostname: "127.0.0.1",
       port: 0,
       signal: abortController.signal,
       onListen() {}
     },
-    (request: Request, info: Deno.ServeHandlerInfo) => {
+    (request: Request, info: Ende.ServeHandlerInfo) => {
       return (server as any).handleRequest(request, info);
     }
   );
@@ -99,7 +99,7 @@ function withTestServer(
 
 // --- Tests ---
 
-Deno.test(
+Ende.test(
   "Production E2E: DISC_HOST + DISC_PORT take effect",
   async () => {
     const env = new EnvMock();
@@ -119,7 +119,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "Production E2E: DATABASE_URL flows through",
   async () => {
     const env = new EnvMock();
@@ -137,7 +137,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "Production E2E: DISC_ENABLE_CORS=false -> no CORS headers",
   async () => {
     const handler = createBasicProtocolHandler();
@@ -158,7 +158,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "Production E2E: DISC_ENABLE_CORS=true -> CORS headers present",
   async () => {
     const handler = createBasicProtocolHandler();
@@ -179,7 +179,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "Production E2E: CORS preflight rejected when CORS disabled",
   async () => {
     const handler = createBasicProtocolHandler();
@@ -205,7 +205,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "Production E2E: DISC_CORS_ORIGINS restricts allowed origins",
   async () => {
     const env = new EnvMock();
@@ -226,7 +226,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "Production E2E: DISC_ENABLE_METRICS=true -> GET /metrics returns 200",
   async () => {
     const handler = createBasicProtocolHandler();
@@ -246,7 +246,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "Production E2E: DISC_ENABLE_METRICS unset -> GET /metrics returns 404",
   async () => {
     const handler = createBasicProtocolHandler();
@@ -264,7 +264,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "Production E2E: DISC_MAX_CONNECTIONS parsed correctly",
   async () => {
     const env = new EnvMock();
@@ -282,7 +282,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "Production E2E: DISC_REQUEST_TIMEOUT parsed correctly",
   async () => {
     const env = new EnvMock();
@@ -300,7 +300,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "Production E2E: DISC_LOG_LEVEL + DISC_LOG_FORMAT parsed without error",
   async () => {
     const env = new EnvMock();
@@ -322,7 +322,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "Production E2E: DISC_CACHE_MAX_SIZE parsed correctly",
   async () => {
     const env = new EnvMock();
@@ -340,7 +340,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "Production E2E: DISC_SHUTDOWN_DRAIN_TIMEOUT flows through to config",
   async () => {
     const env = new EnvMock();
@@ -355,7 +355,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "Production E2E: DISC_REQUIRE_AUTH=true flows through",
   async () => {
     const env = new EnvMock();
@@ -370,7 +370,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "Production E2E: DISC_REQUIRE_AUTH=1 also accepted",
   async () => {
     const env = new EnvMock();
@@ -385,7 +385,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "Production E2E: DISC_READ_ONLY=yes flows through",
   async () => {
     const env = new EnvMock();
@@ -400,7 +400,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "Production E2E: DISC_TRUST_PROXY=false flows through",
   async () => {
     const env = new EnvMock();
@@ -415,7 +415,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "Production E2E: DISC_TLS_CERT_ENV indirection materializes PEM",
   async () => {
     const env = new EnvMock();
@@ -428,14 +428,14 @@ Deno.test(
       const config = (server as any).config;
       assertExists(config.tls);
       // Both should resolve to a temp file path containing the PEM contents
-      const certBody = await Deno.readTextFile(config.tls.certFile);
-      const keyBody = await Deno.readTextFile(config.tls.keyFile);
+      const certBody = await Ende.readTextFile(config.tls.certFile);
+      const keyBody = await Ende.readTextFile(config.tls.keyFile);
       assertEquals(certBody.includes("-----BEGIN CERT-----"), true);
       assertEquals(keyBody.includes("-----BEGIN KEY-----"), true);
       // Cleanup the temp files we just wrote
       try {
-        await Deno.remove(config.tls.certFile);
-        await Deno.remove(config.tls.keyFile);
+        await Ende.remove(config.tls.certFile);
+        await Ende.remove(config.tls.keyFile);
       } catch {
         // ignore
       }
@@ -445,7 +445,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "Production E2E: DISC_BINARY_PORT + DISC_BINARY_PASSWORD flow through",
   async () => {
     const env = new EnvMock();

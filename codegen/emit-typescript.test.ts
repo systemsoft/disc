@@ -17,8 +17,8 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
-import { assertSnapshot } from "@std/testing/snapshot";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
+import { assertSnapshot } from "@ende/testing/snapshot";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -54,7 +54,7 @@ function maskTimestamp(content: string): string {
 }
 
 /** Emit from the IR and snapshot each file (path + timestamp-masked content). */
-async function assertEmittedSnapshot(t: Deno.TestContext, schema: Schema, config: CodegenConfig): Promise<void> {
+async function assertEmittedSnapshot(t: Ende.TestContext, schema: Schema, config: CodegenConfig): Promise<void> {
   const files = emitTypeScript(schemaToIR(schema), config);
 
   for (const file of files) {
@@ -266,26 +266,26 @@ function createQualifiedTargetSchema(): Schema {
 
 // --- tests -----------------------------------------------------------------
 
-Deno.test("emitTypeScript matches golden snapshot (flat schema)", async t => {
+Ende.test("emitTypeScript matches golden snapshot (flat schema)", async t => {
   await assertEmittedSnapshot(t, createTestSchema(), clientConfig());
 });
 
-Deno.test("emitTypeScript matches golden snapshot (multi-module schema)", async t => {
+Ende.test("emitTypeScript matches golden snapshot (multi-module schema)", async t => {
   await assertEmittedSnapshot(t, createMultiModuleTestSchema(), clientConfig());
 });
 
-Deno.test("emitTypeScript matches golden snapshot (computed + collection schema)", async t => {
+Ende.test("emitTypeScript matches golden snapshot (computed + collection schema)", async t => {
   await assertEmittedSnapshot(t, createCollectionTestSchema(), clientConfig());
 });
 
-Deno.test("emitTypeScript matches golden snapshot (module-qualified link target)", async t => {
+Ende.test("emitTypeScript matches golden snapshot (module-qualified link target)", async t => {
   await assertEmittedSnapshot(t, createQualifiedTargetSchema(), clientConfig());
 });
 
 // The generated `delete()` runs a bare `delete T filter .id = <uuid>$id`, which
 // the server answers with the deleted rows; it resolves to `{ deleted: n }`,
 // their count — the type must say so, not `T`.
-Deno.test("emitTypeScript types the builder's delete() as the { deleted } response it resolves to", () => {
+Ende.test("emitTypeScript types the builder's delete() as the { deleted } response it resolves to", () => {
   const files = emitTypeScript(schemaToIR(createTestSchema()), clientConfig());
   const queries = files.find(file => file.path.endsWith("queries.ts"));
   assert(queries, "expected the query builders file");

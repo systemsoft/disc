@@ -222,7 +222,7 @@ export class AccessEvaluator {
 
       case "AccessFunction": {
         /*** `runtime::has_permission` is process-local — Postgres can’t
-             call back into Deno. Pre-evaluate at SQL-emission time and
+             call back into Ende. Pre-evaluate at SQL-emission time and
              inline the verdict as a literal. The Deno permission set is
              fixed for the life of the process, so caching once at SQL
              emission is correct (the policy WHERE clause is recompiled

@@ -1,14 +1,14 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-import { assertEquals, assertExists, assertRejects } from "@std/assert";
-import { join } from "@std/path";
+import { assertEquals, assertExists, assertRejects } from "@ende/assert";
+import { join } from "@ende/path";
 import { canRunPgTests, cleanUpOnExit, findPgBinDir } from "../tests/pg-test-harness.ts";
 import { parsePostgresVersion, readInstanceVersionFile } from "./instance-version.ts";
 import { defaultInstancesDir, PostgresManager } from "./manager.ts";
 
 // Use /tmp directly to keep Unix socket paths under the 108-char limit.
-const TEST_BASE_DIR = Deno.makeTempDirSync({
+const TEST_BASE_DIR = Ende.makeTempDirSync({
   dir: "/tmp",
   prefix: "disc-mgr-"
 });
@@ -21,43 +21,43 @@ const RUN_PG = canRunPgTests();
 const PG_BIN_DIR = findPgBinDir();
 
 // Default-baseDir resolution needs no PostgreSQL binaries — it is pure path math.
-Deno.test("defaultInstancesDir - honors DISC_HOME when set", () => {
-  const prevDiscHome = Deno.env.get("DISC_HOME");
+Ende.test("defaultInstancesDir - honors DISC_HOME when set", () => {
+  const prevDiscHome = Ende.env.get("DISC_HOME");
   try {
-    Deno.env.set("DISC_HOME", "/srv/disc-data");
+    Ende.env.set("DISC_HOME", "/srv/disc-data");
     assertEquals(defaultInstancesDir(), join("/srv/disc-data", "instances"));
   } finally {
     if (prevDiscHome === undefined) {
-      Deno.env.delete("DISC_HOME");
+      Ende.env.delete("DISC_HOME");
     } else {
-      Deno.env.set("DISC_HOME", prevDiscHome);
+      Ende.env.set("DISC_HOME", prevDiscHome);
     }
   }
 });
 
-Deno.test("defaultInstancesDir - falls back to HOME/.disc when DISC_HOME unset", () => {
-  const prevDiscHome = Deno.env.get("DISC_HOME");
-  const prevHome = Deno.env.get("HOME");
+Ende.test("defaultInstancesDir - falls back to HOME/.disc when DISC_HOME unset", () => {
+  const prevDiscHome = Ende.env.get("DISC_HOME");
+  const prevHome = Ende.env.get("HOME");
   try {
-    Deno.env.delete("DISC_HOME");
-    Deno.env.set("HOME", "/home/tester");
+    Ende.env.delete("DISC_HOME");
+    Ende.env.set("HOME", "/home/tester");
     assertEquals(
       defaultInstancesDir(),
       join("/home/tester", ".disc", "instances")
     );
   } finally {
     if (prevDiscHome !== undefined) {
-      Deno.env.set("DISC_HOME", prevDiscHome);
+      Ende.env.set("DISC_HOME", prevDiscHome);
     }
     if (prevHome !== undefined) {
-      Deno.env.set("HOME", prevHome);
+      Ende.env.set("HOME", prevHome);
     } else {
-      Deno.env.delete("HOME");
+      Ende.env.delete("HOME");
     }
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PostgresManager - create instance",
   ignore: !RUN_PG,
   fn: async () => {
@@ -83,7 +83,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PostgresManager - prevent duplicate instances",
   ignore: !RUN_PG,
   fn: async () => {
@@ -105,7 +105,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PostgresManager - start and stop instance",
   ignore: !RUN_PG,
   fn: async () => {
@@ -134,7 +134,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PostgresManager - list instances",
   ignore: !RUN_PG,
   fn: async () => {
@@ -158,7 +158,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PostgresManager - destroy instance with data removal",
   ignore: !RUN_PG,
   fn: async () => {
@@ -170,7 +170,7 @@ Deno.test({
     const instanceDir = join(TEST_BASE_DIR, instanceName);
     const dataDirExists = async () => {
       try {
-        await Deno.stat(instanceDir);
+        await Ende.stat(instanceDir);
         return true;
       } catch {
         return false;
@@ -191,7 +191,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PostgresManager - recover existing instance",
   ignore: !RUN_PG,
   fn: async () => {
@@ -219,7 +219,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PostgresManager - instance with monitor",
   ignore: !RUN_PG,
   fn: async () => {
@@ -247,7 +247,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PostgresManager - backup and restore",
   ignore: !RUN_PG,
   fn: async () => {
@@ -257,7 +257,7 @@ Deno.test({
     const backupPath = join(TEST_BASE_DIR, "backup.tar.gz");
 
     const binaryDir = join(TEST_BASE_DIR, "backup-pg-cache");
-    const previousBinaryDir = Deno.env.get("DISC_PG_BINARY_DIR");
+    const previousBinaryDir = Ende.env.get("DISC_PG_BINARY_DIR");
 
     // Any step can fail while the original runs (the backup restarts it), so
     // all cleanup is in `finally`: it used to follow the assertions, and a
@@ -271,14 +271,14 @@ Deno.test({
       await manager.backupInstance(originalName, backupPath);
 
       // Verify backup file exists
-      const backupStat = await Deno.stat(backupPath);
+      const backupStat = await Ende.stat(backupPath);
       assertEquals(backupStat.isFile, true);
 
       // A restored data dir carries no version.json; recovery runs it on
       // cached binaries of its major, so stage the local PostgreSQL as one.
-      await Deno.mkdir(join(binaryDir, manager.getInstance(originalName)!.getVersion()), { recursive: true });
-      await Deno.symlink(PG_BIN_DIR!, join(binaryDir, manager.getInstance(originalName)!.getVersion(), "bin"));
-      Deno.env.set("DISC_PG_BINARY_DIR", binaryDir);
+      await Ende.mkdir(join(binaryDir, manager.getInstance(originalName)!.getVersion()), { recursive: true });
+      await Ende.symlink(PG_BIN_DIR!, join(binaryDir, manager.getInstance(originalName)!.getVersion(), "bin"));
+      Ende.env.set("DISC_PG_BINARY_DIR", binaryDir);
 
       // Restore to new instance
       await manager.restoreInstance(restoredName, backupPath);
@@ -289,14 +289,14 @@ Deno.test({
       assertEquals(restored.getVersion(), manager.getInstance(originalName)!.getVersion());
     } finally {
       if (previousBinaryDir === undefined)
-        Deno.env.delete("DISC_PG_BINARY_DIR");
+        Ende.env.delete("DISC_PG_BINARY_DIR");
       else
-        Deno.env.set("DISC_PG_BINARY_DIR", previousBinaryDir);
+        Ende.env.set("DISC_PG_BINARY_DIR", previousBinaryDir);
 
       await manager.destroyInstance(originalName, true).catch(() => {});
       await manager.destroyInstance(restoredName, true).catch(() => {});
-      await Deno.remove(backupPath).catch(() => {});
-      await Deno.remove(binaryDir, { recursive: true }).catch(() => {});
+      await Ende.remove(backupPath).catch(() => {});
+      await Ende.remove(binaryDir, { recursive: true }).catch(() => {});
     }
   }
 });
@@ -316,43 +316,43 @@ interface FakeHome {
  * resolution bug turning into a real download.
  */
 async function withFakeHome(fn: (home: FakeHome) => Promise<void>): Promise<void> {
-  const root = await Deno.makeTempDir({ prefix: "disc-mgr-version-" });
+  const root = await Ende.makeTempDir({ prefix: "disc-mgr-version-" });
   const home = { binaryDir: join(root, "pg"), discHome: join(root, "home"), instancesDir: join(root, "home", "instances") };
   const saved = Object.fromEntries(
-    ["DISC_HOME", "DISC_OFFLINE", "DISC_PG_BINARY_DIR"].map(key => [key, Deno.env.get(key)])
+    ["DISC_HOME", "DISC_OFFLINE", "DISC_PG_BINARY_DIR"].map(key => [key, Ende.env.get(key)])
   );
 
   try {
-    Deno.env.set("DISC_HOME", home.discHome);
-    Deno.env.set("DISC_OFFLINE", "1");
-    Deno.env.set("DISC_PG_BINARY_DIR", home.binaryDir);
+    Ende.env.set("DISC_HOME", home.discHome);
+    Ende.env.set("DISC_OFFLINE", "1");
+    Ende.env.set("DISC_PG_BINARY_DIR", home.binaryDir);
     await fn(home);
   } finally {
     for (const [key, value] of Object.entries(saved)) {
       if (value === undefined)
-        Deno.env.delete(key);
+        Ende.env.delete(key);
       else
-        Deno.env.set(key, value);
+        Ende.env.set(key, value);
     }
-    await Deno.remove(root, { recursive: true });
+    await Ende.remove(root, { recursive: true });
   }
 }
 
 async function fakeBinaries(dir: string): Promise<string> {
-  await Deno.mkdir(join(dir, "bin"), { recursive: true });
-  await Deno.writeTextFile(join(dir, "bin", "postgres"), "fake");
+  await Ende.mkdir(join(dir, "bin"), { recursive: true });
+  await Ende.writeTextFile(join(dir, "bin", "postgres"), "fake");
   return join(dir, "bin");
 }
 
 async function fakeDataDir(instancesDir: string, name: string, major: string, versionJson?: object): Promise<void> {
-  await Deno.mkdir(join(instancesDir, name, "data"), { recursive: true });
-  await Deno.writeTextFile(join(instancesDir, name, "data", "PG_VERSION"), `${major}\n`);
+  await Ende.mkdir(join(instancesDir, name, "data"), { recursive: true });
+  await Ende.writeTextFile(join(instancesDir, name, "data", "PG_VERSION"), `${major}\n`);
 
   if (versionJson)
-    await Deno.writeTextFile(join(instancesDir, name, "version.json"), JSON.stringify(versionJson));
+    await Ende.writeTextFile(join(instancesDir, name, "version.json"), JSON.stringify(versionJson));
 }
 
-Deno.test("PostgresManager - a discovered 16 data dir without version.json runs on the newest cached 16.x", async () => {
+Ende.test("PostgresManager - a discovered 16 data dir without version.json runs on the newest cached 16.x", async () => {
   await withFakeHome(async ({ binaryDir, instancesDir }) => {
     await fakeBinaries(join(binaryDir, "16.2"));
     const bin164 = await fakeBinaries(join(binaryDir, "16.4"));
@@ -370,7 +370,7 @@ Deno.test("PostgresManager - a discovered 16 data dir without version.json runs 
   });
 });
 
-Deno.test("PostgresManager - version.json's exact version and binaries are reused", async () => {
+Ende.test("PostgresManager - version.json's exact version and binaries are reused", async () => {
   await withFakeHome(async ({ binaryDir, discHome, instancesDir }) => {
     await fakeBinaries(join(binaryDir, "18.4"));
     const custom = await fakeBinaries(join(discHome, "custom-pg"));
@@ -386,7 +386,7 @@ Deno.test("PostgresManager - version.json's exact version and binaries are reuse
   });
 });
 
-Deno.test("PostgresManager - a version.json that disagrees with the data dir's major is overridden by PG_VERSION", async () => {
+Ende.test("PostgresManager - a version.json that disagrees with the data dir's major is overridden by PG_VERSION", async () => {
   await withFakeHome(async ({ binaryDir, instancesDir }) => {
     await fakeBinaries(join(binaryDir, "16.4"));
     await fakeBinaries(join(binaryDir, "18.4"));
@@ -400,11 +400,11 @@ Deno.test("PostgresManager - a version.json that disagrees with the data dir's m
   });
 });
 
-Deno.test("PostgresManager - an extracted embedded distribution is used when the download cache lacks the version", async () => {
+Ende.test("PostgresManager - an extracted embedded distribution is used when the download cache lacks the version", async () => {
   await withFakeHome(async ({ discHome, instancesDir }) => {
     const embeddedDir = join(discHome, "embedded-postgres", "18.4");
     const embeddedBin = await fakeBinaries(embeddedDir);
-    await Deno.writeTextFile(join(embeddedDir, ".disc-embedded-pg-marker"), "test\n");
+    await Ende.writeTextFile(join(embeddedDir, ".disc-embedded-pg-marker"), "test\n");
     await fakeDataDir(instancesDir, "embedded", "18");
 
     const manager = new PostgresManager(instancesDir);
@@ -417,7 +417,7 @@ Deno.test("PostgresManager - an extracted embedded distribution is used when the
   });
 });
 
-Deno.test("PostgresManager - a data dir of an unsupported major is not recovered with the wrong binaries", async () => {
+Ende.test("PostgresManager - a data dir of an unsupported major is not recovered with the wrong binaries", async () => {
   await withFakeHome(async ({ binaryDir, instancesDir }) => {
     await fakeBinaries(join(binaryDir, "18.4"));
     await fakeDataDir(instancesDir, "ancient", "15");
@@ -429,7 +429,7 @@ Deno.test("PostgresManager - a data dir of an unsupported major is not recovered
   });
 });
 
-Deno.test({
+Ende.test({
   name: "PostgresManager - createInstance records the binaries' actual version in version.json",
   ignore: !RUN_PG,
   fn: async () => {
@@ -439,7 +439,7 @@ Deno.test({
     try {
       const instance = await manager.createInstance(instanceName, { pgBinDir: PG_BIN_DIR! });
       const version = parsePostgresVersion(
-        new TextDecoder().decode(new Deno.Command(join(PG_BIN_DIR!, "postgres"), { args: ["--version"] }).outputSync().stdout)
+        new TextDecoder().decode(new Ende.Command(join(PG_BIN_DIR!, "postgres"), { args: ["--version"] }).outputSync().stdout)
       )!;
 
       assertEquals(instance.getVersion(), version);
@@ -466,19 +466,19 @@ async function seedUpgradeFixture(manager: PostgresManager, name: string): Promi
   await instance.query("CREATE TABLE things (n int)", "extra");
   await instance.query("INSERT INTO things SELECT generate_series(1, 25)", "extra");
   /*** Marks the original data dir, so a test can tell it apart from a restored copy. ***/
-  await Deno.writeTextFile(join(instance.getDataDir(), "disc-original-marker"), "original");
+  await Ende.writeTextFile(join(instance.getDataDir(), "disc-original-marker"), "original");
 }
 
 async function upgradeLeftovers(instanceDir: string): Promise<string[]> {
   const names: string[] = [];
-  for await (const entry of Deno.readDir(instanceDir)) {
+  for await (const entry of Ende.readDir(instanceDir)) {
     if (entry.name.startsWith("data-") || entry.name.startsWith("upgrade-"))
       names.push(entry.name);
   }
   return names;
 }
 
-Deno.test({
+Ende.test({
   name: "PostgresManager - upgradeInstance dumps, restores, verifies and switches the data dir",
   ignore: !RUN_PG,
   fn: async () => {
@@ -513,9 +513,9 @@ Deno.test({
       assertEquals((await upgraded.query<{ n: string; }>("SELECT count(*)::text AS n FROM things", "extra"))[0].n, "25");
 
       /*** The data dir is the restored copy; the original and all scratch files are gone. ***/
-      await assertRejects(() => Deno.stat(join(upgraded.getDataDir(), "disc-original-marker")), Deno.errors.NotFound);
+      await assertRejects(() => Ende.stat(join(upgraded.getDataDir(), "disc-original-marker")), Ende.errors.NotFound);
       assertEquals(await upgradeLeftovers(instanceDir), []);
-      assertEquals((await Deno.stat(backupPath)).isFile, true);
+      assertEquals((await Ende.stat(backupPath)).isFile, true);
 
       const info = await readInstanceVersionFile(instanceDir);
       assertEquals(info?.version, version);
@@ -523,13 +523,13 @@ Deno.test({
       assertEquals(info?.binDir, PG_BIN_DIR);
     } finally {
       await manager.destroyInstance(name, true).catch(() => {});
-      await Deno.remove(backupPath).catch(() => {});
+      await Ende.remove(backupPath).catch(() => {});
     }
   }
 });
 
 for (const failAt of ["verify", "start"] as const) {
-  Deno.test({
+  Ende.test({
     name: `PostgresManager - upgradeInstance failing at "${failAt}" rolls back to the untouched original`,
     ignore: !RUN_PG,
     fn: async () => {
@@ -559,7 +559,7 @@ for (const failAt of ["verify", "start"] as const) {
         /*** Same instance, same (original) data dir, running again, nothing left behind. ***/
         assertEquals(manager.getInstance(name), original);
         assertEquals((await original.status()).running, true);
-        assertEquals(await Deno.readTextFile(join(original.getDataDir(), "disc-original-marker")), "original");
+        assertEquals(await Ende.readTextFile(join(original.getDataDir(), "disc-original-marker")), "original");
         assertEquals((await original.query<{ n: string; }>("SELECT count(*)::text AS n FROM notes"))[0].n, "2");
         assertEquals(await upgradeLeftovers(instanceDir), []);
         assertEquals(await readInstanceVersionFile(instanceDir), infoBefore);
@@ -570,7 +570,7 @@ for (const failAt of ["verify", "start"] as const) {
   });
 }
 
-Deno.test("PostgresManager - handles non-existent instance gracefully", async () => {
+Ende.test("PostgresManager - handles non-existent instance gracefully", async () => {
   const manager = new PostgresManager(TEST_BASE_DIR);
 
   // Operations on non-existent instance should throw or return null/undefined

@@ -16,7 +16,7 @@
  * - resolveAlias with module scope
  */
 
-import { assertEquals, assertStringIncludes, assertThrows } from "@std/assert";
+import { assertEquals, assertStringIncludes, assertThrows } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { CompilationError } from "../lib/errors.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
@@ -61,7 +61,7 @@ function compileWithSchema(schema: Schema, edgeql: string): string {
 // Tests: Basic alias resolution
 // ---------------------------------------------------------------------------
 
-Deno.test("Alias Compilation - basic alias resolves to subquery with WHERE", () => {
+Ende.test("Alias Compilation - basic alias resolves to subquery with WHERE", () => {
   const aliases = new Map<string, AliasDef>([
     ["ActiveUsers", {
       name: "ActiveUsers",
@@ -85,7 +85,7 @@ Deno.test("Alias Compilation - basic alias resolves to subquery with WHERE", () 
 // Tests: Alias with explicit shape
 // ---------------------------------------------------------------------------
 
-Deno.test("Alias Compilation - alias with explicit shape selects named columns", () => {
+Ende.test("Alias Compilation - alias with explicit shape selects named columns", () => {
   const aliases = new Map<string, AliasDef>([
     ["ActiveUsers", {
       name: "ActiveUsers",
@@ -110,7 +110,7 @@ Deno.test("Alias Compilation - alias with explicit shape selects named columns",
 // Tests: Alias with additional filter
 // ---------------------------------------------------------------------------
 
-Deno.test("Alias Compilation - alias with additional filter combines both filters", () => {
+Ende.test("Alias Compilation - alias with additional filter combines both filters", () => {
   const aliases = new Map<string, AliasDef>([
     ["ActiveUsers", {
       name: "ActiveUsers",
@@ -136,7 +136,7 @@ Deno.test("Alias Compilation - alias with additional filter combines both filter
 // Tests: Simple type alias
 // ---------------------------------------------------------------------------
 
-Deno.test("Alias Compilation - simple type alias resolves to underlying table", () => {
+Ende.test("Alias Compilation - simple type alias resolves to underlying table", () => {
   const aliases = new Map<string, AliasDef>([
     ["People", {
       name: "People",
@@ -161,7 +161,7 @@ Deno.test("Alias Compilation - simple type alias resolves to underlying table", 
 // Tests: Alias without shape (implicit)
 // ---------------------------------------------------------------------------
 
-Deno.test("Alias Compilation - alias without shape uses implicit shape", () => {
+Ende.test("Alias Compilation - alias without shape uses implicit shape", () => {
   const aliases = new Map<string, AliasDef>([
     ["ActiveUsers", {
       name: "ActiveUsers",
@@ -183,7 +183,7 @@ Deno.test("Alias Compilation - alias without shape uses implicit shape", () => {
 // Tests: Unknown name still throws
 // ---------------------------------------------------------------------------
 
-Deno.test("Alias Compilation - unknown name still throws CompilationError", () => {
+Ende.test("Alias Compilation - unknown name still throws CompilationError", () => {
   const aliases = new Map<string, AliasDef>();
   const schema = createSchemaWithAliases(aliases);
 
@@ -198,7 +198,7 @@ Deno.test("Alias Compilation - unknown name still throws CompilationError", () =
 // Tests: SchemaManager extracts aliases from SDL
 // ---------------------------------------------------------------------------
 
-Deno.test("Alias Compilation - SchemaManager extracts aliases from SDL", () => {
+Ende.test("Alias Compilation - SchemaManager extracts aliases from SDL", () => {
   const sdl = `
     module default {
       type User {
@@ -237,7 +237,7 @@ Deno.test("Alias Compilation - SchemaManager extracts aliases from SDL", () => {
   assertEquals(alias.targetType, undefined);
 });
 
-Deno.test("Alias Compilation - SchemaManager extracts simple type alias with targetType", () => {
+Ende.test("Alias Compilation - SchemaManager extracts simple type alias with targetType", () => {
   const sdl = `
     module default {
       type User {
@@ -271,7 +271,7 @@ Deno.test("Alias Compilation - SchemaManager extracts simple type alias with tar
 // Tests: resolveAlias with module scope
 // ---------------------------------------------------------------------------
 
-Deno.test("Alias Compilation - resolveAlias with module scope", () => {
+Ende.test("Alias Compilation - resolveAlias with module scope", () => {
   const aliases = new Map<string, AliasDef>([
     ["default::ActiveUsers", {
       name: "default::ActiveUsers",

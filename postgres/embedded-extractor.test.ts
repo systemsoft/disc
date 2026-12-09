@@ -10,8 +10,8 @@
  * second time.
  */
 
-import { assertEquals, assertRejects } from "@std/assert";
-import { join } from "@std/path";
+import { assertEquals, assertRejects } from "@ende/assert";
+import { join } from "@ende/path";
 import { sha256Hex } from "../lib/crypto.ts";
 import {
   extractEmbeddedPg,
@@ -27,14 +27,14 @@ async function makeSourceFile(
   const full = join(dir, relPath);
   const lastSep = Math.max(full.lastIndexOf("/"), full.lastIndexOf("\\"));
   if (lastSep > 0) {
-    await Deno.mkdir(full.slice(0, lastSep), { recursive: true });
+    await Ende.mkdir(full.slice(0, lastSep), { recursive: true });
   }
-  await Deno.writeFile(full, bytes);
+  await Ende.writeFile(full, bytes);
   return new URL(`file://${full}`);
 }
 
-Deno.test("extractEmbeddedPg - writes files with correct contents and modes", async () => {
-  const tmp = await Deno.makeTempDir({ prefix: "disc-embed-" });
+Ende.test("extractEmbeddedPg - writes files with correct contents and modes", async () => {
+  const tmp = await Ende.makeTempDir({ prefix: "disc-embed-" });
   try {
     const src1 = await makeSourceFile(
       tmp,
@@ -56,20 +56,20 @@ Deno.test("extractEmbeddedPg - writes files with correct contents and modes", as
     const result = await extractEmbeddedPg(target, entries);
     assertEquals(result.extracted, 2);
 
-    const written1 = await Deno.readFile(join(target, "bin/postgres"));
+    const written1 = await Ende.readFile(join(target, "bin/postgres"));
     assertEquals(Array.from(written1), [1, 2, 3]);
-    const written2 = await Deno.readFile(join(target, "share/timezones"));
+    const written2 = await Ende.readFile(join(target, "share/timezones"));
     assertEquals(Array.from(written2), [4, 5]);
 
-    const stat1 = await Deno.stat(join(target, "bin/postgres"));
+    const stat1 = await Ende.stat(join(target, "bin/postgres"));
     assertEquals((stat1.mode ?? 0) & 0o111, 0o111);
   } finally {
-    await Deno.remove(tmp, { recursive: true });
+    await Ende.remove(tmp, { recursive: true });
   }
 });
 
-Deno.test("extractEmbeddedPg - idempotent: second call writes nothing when marker present", async () => {
-  const tmp = await Deno.makeTempDir({ prefix: "disc-embed-idem-" });
+Ende.test("extractEmbeddedPg - idempotent: second call writes nothing when marker present", async () => {
+  const tmp = await Ende.makeTempDir({ prefix: "disc-embed-idem-" });
   try {
     const src = await makeSourceFile(
       tmp,
@@ -88,12 +88,12 @@ Deno.test("extractEmbeddedPg - idempotent: second call writes nothing when marke
     assertEquals(second.extracted, 0);
     assertEquals(second.alreadyExtracted, true);
   } finally {
-    await Deno.remove(tmp, { recursive: true });
+    await Ende.remove(tmp, { recursive: true });
   }
 });
 
-Deno.test("isEmbeddedPgExtracted - false before extract, true after", async () => {
-  const tmp = await Deno.makeTempDir({ prefix: "disc-embed-marker-" });
+Ende.test("isEmbeddedPgExtracted - false before extract, true after", async () => {
+  const tmp = await Ende.makeTempDir({ prefix: "disc-embed-marker-" });
   try {
     const target = join(tmp, "target");
     assertEquals(await isEmbeddedPgExtracted(target), false);
@@ -109,12 +109,12 @@ Deno.test("isEmbeddedPgExtracted - false before extract, true after", async () =
 
     assertEquals(await isEmbeddedPgExtracted(target), true);
   } finally {
-    await Deno.remove(tmp, { recursive: true });
+    await Ende.remove(tmp, { recursive: true });
   }
 });
 
-Deno.test("extractEmbeddedPg - re-extracts when marker is missing even if files exist", async () => {
-  const tmp = await Deno.makeTempDir({ prefix: "disc-embed-remarker-" });
+Ende.test("extractEmbeddedPg - re-extracts when marker is missing even if files exist", async () => {
+  const tmp = await Ende.makeTempDir({ prefix: "disc-embed-remarker-" });
   try {
     const src = await makeSourceFile(
       tmp,
@@ -128,17 +128,17 @@ Deno.test("extractEmbeddedPg - re-extracts when marker is missing even if files 
 
     await extractEmbeddedPg(target, entries);
     // Tamper: remove marker.
-    await Deno.remove(join(target, ".disc-embedded-pg-marker"));
+    await Ende.remove(join(target, ".disc-embedded-pg-marker"));
 
     const second = await extractEmbeddedPg(target, entries);
     assertEquals(second.extracted, 1);
   } finally {
-    await Deno.remove(tmp, { recursive: true });
+    await Ende.remove(tmp, { recursive: true });
   }
 });
 
-Deno.test("extractEmbeddedPg - recreates symlink entries (macOS ICU libs)", async () => {
-  const tmp = await Deno.makeTempDir({ prefix: "disc-embed-link-" });
+Ende.test("extractEmbeddedPg - recreates symlink entries (macOS ICU libs)", async () => {
+  const tmp = await Ende.makeTempDir({ prefix: "disc-embed-link-" });
   try {
     // The real-world shape: a versioned file plus an unversioned symlink
     // pointing at it, which PG's binaries load by the unversioned name.
@@ -159,20 +159,20 @@ Deno.test("extractEmbeddedPg - recreates symlink entries (macOS ICU libs)", asyn
 
     // The symlink exists, is an actual symlink, and points at the versioned file.
     const linkPath = join(target, "lib/libicudata.77.dylib");
-    const linfo = await Deno.lstat(linkPath);
+    const linfo = await Ende.lstat(linkPath);
     assertEquals(linfo.isSymlink, true);
-    assertEquals(await Deno.readLink(linkPath), "libicudata.77.1.dylib");
+    assertEquals(await Ende.readLink(linkPath), "libicudata.77.1.dylib");
 
     // Reading through the link resolves to the target file's bytes.
-    const viaLink = await Deno.readFile(linkPath);
+    const viaLink = await Ende.readFile(linkPath);
     assertEquals(Array.from(viaLink), [9, 9, 9]);
   } finally {
-    await Deno.remove(tmp, { recursive: true });
+    await Ende.remove(tmp, { recursive: true });
   }
 });
 
-Deno.test("extractEmbeddedPg - verifies each file against its build-time sha256", async () => {
-  const tmp = await Deno.makeTempDir({ prefix: "disc-embed-sha-" });
+Ende.test("extractEmbeddedPg - verifies each file against its build-time sha256", async () => {
+  const tmp = await Ende.makeTempDir({ prefix: "disc-embed-sha-" });
   try {
     const bytes = new Uint8Array([1, 2, 3]);
     const src = await makeSourceFile(tmp, "src/bin/postgres", bytes);
@@ -194,8 +194,8 @@ Deno.test("extractEmbeddedPg - verifies each file against its build-time sha256"
       Error,
       "failed verification"
     );
-    await assertRejects(() => Deno.stat(badTarget), Deno.errors.NotFound);
+    await assertRejects(() => Ende.stat(badTarget), Ende.errors.NotFound);
   } finally {
-    await Deno.remove(tmp, { recursive: true });
+    await Ende.remove(tmp, { recursive: true });
   }
 });

@@ -5,7 +5,7 @@
  * TLS/HTTPS configuration tests for Disc server
  */
 
-import { assertEquals, assertRejects } from "@std/assert";
+import { assertEquals, assertRejects } from "@ende/assert";
 import { HttpServer } from "./http.ts";
 import { DiscServer } from "./server.ts";
 import { SimpleEdgeQLProtocolHandler } from "./simple-edgeql-protocol.ts";
@@ -15,7 +15,7 @@ import type { ServerConfig } from "./types.ts";
 // Test 1: TLS config is properly set when certFile and keyFile are provided
 // ---------------------------------------------------------------------------
 
-Deno.test("TLS config - certFile and keyFile are stored in ServerConfig", () => {
+Ende.test("TLS config - certFile and keyFile are stored in ServerConfig", () => {
   const server = new DiscServer({
     tls: {
       certFile: "/path/to/cert.pem",
@@ -32,7 +32,7 @@ Deno.test("TLS config - certFile and keyFile are stored in ServerConfig", () => 
 // Test 2: HttpServer.start() throws when certFile does not exist
 // ---------------------------------------------------------------------------
 
-Deno.test(
+Ende.test(
   {
     name: "TLS config - start() throws when certFile does not exist",
     // sanitize: false because HttpServer's SubscriptionHandler heartbeat
@@ -64,7 +64,7 @@ Deno.test(
 
       await assertRejects(
         () => httpServer.start(),
-        Deno.errors.NotFound
+        Ende.errors.NotFound
       );
 
       // Best-effort cleanup of heartbeat interval
@@ -78,7 +78,7 @@ Deno.test(
 //         exists (we use a real temp cert, missing key path)
 // ---------------------------------------------------------------------------
 
-Deno.test(
+Ende.test(
   {
     name: "TLS config - start() throws when keyFile does not exist",
     // sanitize: false because HttpServer's SubscriptionHandler heartbeat
@@ -88,8 +88,8 @@ Deno.test(
     sanitizeResources: false,
     fn: async () => {
       // Write a temporary cert file so only the key is missing
-      const tmpCert = await Deno.makeTempFile({ suffix: ".pem" });
-      await Deno.writeTextFile(
+      const tmpCert = await Ende.makeTempFile({ suffix: ".pem" });
+      await Ende.writeTextFile(
         tmpCert,
         "-----BEGIN CERTIFICATE-----\nfake\n-----END CERTIFICATE-----\n"
       );
@@ -118,13 +118,13 @@ Deno.test(
 
         await assertRejects(
           () => httpServer.start(),
-          Deno.errors.NotFound
+          Ende.errors.NotFound
         );
 
         // Best-effort cleanup of heartbeat interval
         await httpServer.stop();
       } finally {
-        await Deno.remove(tmpCert);
+        await Ende.remove(tmpCert);
       }
     }
   }
@@ -134,7 +134,7 @@ Deno.test(
 // Test 4: redirect and redirectPort default values are correct in ServerConfig
 // ---------------------------------------------------------------------------
 
-Deno.test("TLS config - redirect defaults to undefined when not set", () => {
+Ende.test("TLS config - redirect defaults to undefined when not set", () => {
   const server = new DiscServer({
     tls: {
       certFile: "/path/to/cert.pem",
@@ -147,7 +147,7 @@ Deno.test("TLS config - redirect defaults to undefined when not set", () => {
   assertEquals(config.tls?.redirectPort, undefined);
 });
 
-Deno.test(
+Ende.test(
   "TLS config - redirect and redirectPort are stored when provided",
   () => {
     const server = new DiscServer({
@@ -169,7 +169,7 @@ Deno.test(
 // Test 5: No TLS config when tls is undefined
 // ---------------------------------------------------------------------------
 
-Deno.test("TLS config - tls is undefined by default", () => {
+Ende.test("TLS config - tls is undefined by default", () => {
   const server = new DiscServer();
   const config = server.get_config();
   assertEquals(config.tls, undefined);
@@ -179,7 +179,7 @@ Deno.test("TLS config - tls is undefined by default", () => {
 // Test 6: Redirect handler returns 301 with correct https URL
 // ---------------------------------------------------------------------------
 
-Deno.test(
+Ende.test(
   "TLS redirect - handler returns 301 with correct https URL",
   () => {
     // Use a non-default https port to avoid URL normalization collapsing the

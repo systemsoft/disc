@@ -16,7 +16,7 @@
  * See server/numeric-nonfinite-pg.test.ts for what PostgreSQL answers.
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { SQLCodeGenerator } from "./codegen.ts";
@@ -64,7 +64,7 @@ function compile(edgeql: string): string {
   return new SQLCodeGenerator().generate(compileStatement(edgeql)).replace(/\s+/g, " ");
 }
 
-Deno.test("finite numeric - a cast to decimal or bigint is checked", () => {
+Ende.test("finite numeric - a cast to decimal or bigint is checked", () => {
   assertStringIncludes(compile("select <decimal>$d"), "disc_finite_numeric(CAST($1 AS numeric), 'std::decimal')");
   assertStringIncludes(compile("select <bigint>'12'"), "disc_finite_numeric(CAST(disc_str_to_bigint('12') AS numeric), 'std::bigint')");
   assertStringIncludes(compile("select <decimal><float64>'NaN'"), "disc_finite_numeric(CAST(CAST('NaN' AS double precision) AS numeric), 'std::decimal')");
@@ -72,18 +72,18 @@ Deno.test("finite numeric - a cast to decimal or bigint is checked", () => {
   assertStringIncludes(compile("select <decimal><json>$j"), "disc_finite_numeric(CAST(");
 });
 
-Deno.test("finite numeric - to_decimal and to_bigint are checked", () => {
+Ende.test("finite numeric - to_decimal and to_bigint are checked", () => {
   assertStringIncludes(compile("select to_decimal('1.5')"), "disc_finite_numeric(CAST('1.5' AS numeric), 'std::decimal')");
   assertStringIncludes(compile("select to_bigint('7')"), "disc_finite_numeric(CAST(disc_str_to_bigint('7') AS numeric), 'std::bigint')");
 });
 
-Deno.test("finite numeric - a numeric literal or an integer is not checked", () => {
+Ende.test("finite numeric - a numeric literal or an integer is not checked", () => {
   for (const query of ["select <decimal>7", "select <decimal>-7", "select <bigint>2.5", "select 1.5n", "select Reading { x := <decimal>.n }"]) {
     assertEquals(compile(query).includes("disc_finite_numeric"), false, query);
   }
 });
 
-Deno.test("finite numeric - a value written to a decimal or bigint property without a cast is checked", () => {
+Ende.test("finite numeric - a value written to a decimal or bigint property without a cast is checked", () => {
   assertStringIncludes(compile("insert Reading { label := 'a', dec := $d }"), "disc_finite_numeric(CAST($1 AS numeric), 'std::decimal')");
   assertStringIncludes(compile("insert Reading { label := 'a', dec := .f64 }"), "'std::decimal')");
   assertStringIncludes(compile("update Reading set { big := $b }"), "disc_finite_numeric(CAST($1 AS numeric), 'std::bigint')");
@@ -94,7 +94,7 @@ Deno.test("finite numeric - a value written to a decimal or bigint property with
   );
 });
 
-Deno.test("finite numeric - a cast from a decimal or a float to bigint rounds, as Gel's casts do", () => {
+Ende.test("finite numeric - a cast from a decimal or a float to bigint rounds, as Gel's casts do", () => {
   for (const query of ["select <bigint>1.5n", "select <bigint>2.5", "select Reading { x := <bigint>.dec }", "select <bigint><float64>$f"]) {
     assertStringIncludes(compile(query), "round(", query);
   }
@@ -105,7 +105,7 @@ Deno.test("finite numeric - a cast from a decimal or a float to bigint rounds, a
   assertStringIncludes(compile("select <bigint><float64>$f"), "disc_finite_numeric(");
 });
 
-Deno.test("finite numeric - a float cast to an integer or bigint is a float8 first: PostgreSQL rounds it half to even, as Gel does", () => {
+Ende.test("finite numeric - a float cast to an integer or bigint is a float8 first: PostgreSQL rounds it half to even, as Gel does", () => {
   // A float literal is numeric to PostgreSQL, whose round and int casts go half away from zero.
   assertStringIncludes(compile("select <bigint>2.5"), "round(CAST(2.5 AS double precision))");
   assertStringIncludes(compile("select <int64>2.5"), "CAST(CAST(2.5 AS double precision) AS bigint)");
@@ -118,28 +118,28 @@ Deno.test("finite numeric - a float cast to an integer or bigint is a float8 fir
   assertEquals(compile("select <int64>'2'").includes("double precision"), false);
 });
 
-Deno.test("finite numeric - a decimal or float written to a bigint property is checked, an integer is not", () => {
+Ende.test("finite numeric - a decimal or float written to a bigint property is checked, an integer is not", () => {
   assertStringIncludes(compile("insert Reading { label := 'a', big := 1.5 }"), "'std::bigint')");
   assertStringIncludes(compile("insert Reading { label := 'a', big := 1.5n }"), "'std::bigint')");
   assertEquals(compile("insert Reading { label := 'a', big := 7n }").includes("disc_finite_numeric"), false);
   assertEquals(compile("insert Reading { label := 'a', dec := 1.5n }").includes("disc_finite_numeric"), false);
 });
 
-Deno.test("finite numeric - a cast to a scalar extending bigint is checked as a bigint", () => {
+Ende.test("finite numeric - a cast to a scalar extending bigint is checked as a bigint", () => {
   assertStringIncludes(compile("select <Count>$c"), "disc_finite_numeric(CAST($1 AS numeric), 'std::bigint')");
 });
 
-Deno.test("finite numeric - a checked value is not checked twice, and other properties are not checked", () => {
+Ende.test("finite numeric - a checked value is not checked twice, and other properties are not checked", () => {
   const sql = compile("insert Reading { label := 'a', dec := <decimal>$d, big := 5, n := $n, f64 := $f }");
   assertEquals(sql.split("disc_finite_numeric").length - 1, 1, sql);
 });
 
-Deno.test("finite numeric - a checked parameter still binds as numeric", () => {
+Ende.test("finite numeric - a checked parameter still binds as numeric", () => {
   assertEquals(buildParameterTypeMap(compileStatement("select <decimal>$d")).get(1), "numeric");
   assertEquals(buildParameterTypeMap(compileStatement("insert Reading { label := 'a', dec := $d }")).get(1), "numeric");
 });
 
-Deno.test("finite numeric - a cast of a decimal or float array to array<bigint> rounds each element", () => {
+Ende.test("finite numeric - a cast of a decimal or float array to array<bigint> rounds each element", () => {
   for (
     const query of [
       "select <array<bigint>><array<decimal>>$x",

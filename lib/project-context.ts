@@ -8,7 +8,7 @@
  * and deriving all connection parameters from it.
  */
 
-import { dirname, join } from "@std/path";
+import { dirname, join } from "@ende/path";
 
 /**
  * Subset of `ServerConfig` keys (in `server/types.ts`) that can be set from
@@ -391,12 +391,12 @@ function buildServerOverrides(fields: TomlFields): ServerOverrides | undefined {
  * view of an instance without relocating where the manager creates it.
  */
 export function discHome(): string {
-  const discHome = Deno.env.get("DISC_HOME");
+  const discHome = Ende.env.get("DISC_HOME");
   if (discHome) {
     return discHome;
   }
 
-  const home = Deno.env.get("HOME") || Deno.env.get("USERPROFILE") || "/tmp";
+  const home = Ende.env.get("HOME") || Ende.env.get("USERPROFILE") || "/tmp";
   return join(home, ".disc");
 }
 
@@ -416,7 +416,7 @@ export function findProjectRoot(startDir: string): string | null {
     const candidate = join(current, "disc.toml");
 
     try {
-      const stat = Deno.statSync(candidate);
+      const stat = Ende.statSync(candidate);
       if (stat.isFile) {
         return current;
       }
@@ -435,13 +435,13 @@ export function findProjectRoot(startDir: string): string | null {
 }
 
 /**
- * Locate disc.toml by walking up from `cwd` (defaults to Deno.cwd()), parse
+ * Locate disc.toml by walking up from `cwd` (defaults to Ende.cwd()), parse
  * it, and return a fully resolved ProjectContext.
  *
  * Returns null when no disc.toml can be found.
  */
 export function resolveProjectContext(cwd?: string): ProjectContext | null {
-  const startDir = cwd ?? Deno.cwd();
+  const startDir = cwd ?? Ende.cwd();
   const projectRoot = findProjectRoot(startDir);
 
   if (projectRoot === null) {
@@ -452,7 +452,7 @@ export function resolveProjectContext(cwd?: string): ProjectContext | null {
   let source: string;
 
   try {
-    source = Deno.readTextFileSync(tomlPath);
+    source = Ende.readTextFileSync(tomlPath);
   } catch {
     return null;
   }
@@ -538,7 +538,7 @@ export async function isPgRunning(ctx: ProjectContext): Promise<boolean> {
 
   let contents: string;
   try {
-    contents = await Deno.readTextFile(pidFile);
+    contents = await Ende.readTextFile(pidFile);
   } catch {
     // File does not exist — PostgreSQL is not running
     return false;
@@ -553,14 +553,14 @@ export async function isPgRunning(ctx: ProjectContext): Promise<boolean> {
 
   try {
     // Signal 0 checks existence without sending a real signal
-    Deno.kill(pid, "SIGCONT");
-    // On some platforms kill(pid, 0) is the idiom; Deno.kill accepts signal
+    Ende.kill(pid, "SIGCONT");
+    // On some platforms kill(pid, 0) is the idiom; Ende.kill accepts signal
     // names. We use SIGCONT because Deno does not expose signal 0. A running
     // process will not be affected by SIGCONT when already running.
   } catch {
     // Process does not exist — remove stale PID file
     try {
-      await Deno.remove(pidFile);
+      await Ende.remove(pidFile);
     } catch {
       // Best-effort cleanup; ignore removal errors
     }
@@ -577,7 +577,7 @@ export async function isPgRunning(ctx: ProjectContext): Promise<boolean> {
   const socketPath = join(socketDir, `.s.PGSQL.${port}`);
 
   try {
-    await Deno.lstat(socketPath);
+    await Ende.lstat(socketPath);
     return true;
   } catch {
     // Process is alive but the socket file is gone — orphan state. Do NOT

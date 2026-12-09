@@ -25,7 +25,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assert, assertEquals, assertRejects, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertRejects, assertStringIncludes } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import type { ConnectionPool } from "../lib/connection-pool.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
@@ -233,7 +233,7 @@ async function column(pool: ConnectionPool, sql: string): Promise<unknown[]> {
   return (await pool.query(sql)).rows.map(row => Object.values(row)[0]).sort();
 }
 
-Deno.test({
+Ende.test({
   name: "PG access policy expressions: a condition follows single links, multi links and function calls",
   ignore: !RUN_PG,
   fn: () =>
@@ -246,7 +246,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy expressions: a condition over a backlink ignores the policies of the objects it reads",
   ignore: !RUN_PG,
   fn: () =>
@@ -256,7 +256,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy expressions: a condition over a self link does not recurse",
   ignore: !RUN_PG,
   fn: () =>
@@ -269,7 +269,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy expressions: update and delete reach only objects whose condition holds through links",
   ignore: !RUN_PG,
   fn: () =>
@@ -282,7 +282,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy expressions: written objects are checked through links",
   ignore: !RUN_PG,
   fn: () =>
@@ -308,7 +308,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy when: a policy applies only to the objects its when holds for",
   ignore: !RUN_PG,
   fn: () =>
@@ -335,7 +335,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy deny: a deny's condition removes the objects it holds for from select, update and delete",
   ignore: !RUN_PG,
   fn: () =>
@@ -352,7 +352,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG access policy globals: a str global set to the empty string holds it",
   ignore: !RUN_PG,
   fn: () =>

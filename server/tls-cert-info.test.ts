@@ -11,7 +11,7 @@
  * exist solely to give the parser something deterministic to chew on.
  */
 
-import { assertEquals, assertThrows } from "@std/assert";
+import { assertEquals, assertThrows } from "@ende/assert";
 import { computeCertExpiry, extractNotAfter } from "./tls-cert-info.ts";
 
 // 1-day cert: notAfter = May 7 06:35:01 2026 UTC (UTCTime encoding).
@@ -54,22 +54,22 @@ H0ylB6xg9Qjo+pwMsE9r9nTgRaZSs/2H2qefGWQ9tca+DhxIU076hrxTeWDecgbF
 E18tswqvsKBUm5fMVEOu+iQkdeY0KkuzgzoBqcdCfEH/RQxtlZlvvpJUy7Ts
 -----END CERTIFICATE-----`;
 
-Deno.test("extractNotAfter decodes UTCTime (1-day cert)", () => {
+Ende.test("extractNotAfter decodes UTCTime (1-day cert)", () => {
   const notAfter = extractNotAfter(CERT_UTCTIME_1DAY);
   assertEquals(notAfter.toISOString(), "2026-05-07T06:35:01.000Z");
 });
 
-Deno.test("extractNotAfter decodes UTCTime (30-day cert)", () => {
+Ende.test("extractNotAfter decodes UTCTime (30-day cert)", () => {
   const notAfter = extractNotAfter(CERT_UTCTIME_30D);
   assertEquals(notAfter.toISOString(), "2026-06-05T06:35:05.000Z");
 });
 
-Deno.test("extractNotAfter decodes GeneralizedTime (post-2050 cert)", () => {
+Ende.test("extractNotAfter decodes GeneralizedTime (post-2050 cert)", () => {
   const notAfter = extractNotAfter(CERT_GENERALIZED_TIME);
   assertEquals(notAfter.toISOString(), "2053-09-20T06:35:07.000Z");
 });
 
-Deno.test("extractNotAfter rejects content without PEM markers", () => {
+Ende.test("extractNotAfter rejects content without PEM markers", () => {
   assertThrows(
     () => extractNotAfter("not a certificate"),
     Error,
@@ -77,7 +77,7 @@ Deno.test("extractNotAfter rejects content without PEM markers", () => {
   );
 });
 
-Deno.test("computeCertExpiry yields positive secondsUntilExpiry for future cert", () => {
+Ende.test("computeCertExpiry yields positive secondsUntilExpiry for future cert", () => {
   // Pin "now" to one second after notBefore so we can assert the
   // remaining-seconds count without flake.
   const now = new Date("2026-05-06T06:35:02Z");
@@ -92,7 +92,7 @@ Deno.test("computeCertExpiry yields positive secondsUntilExpiry for future cert"
   );
 });
 
-Deno.test("computeCertExpiry returns negative when cert is already expired", () => {
+Ende.test("computeCertExpiry returns negative when cert is already expired", () => {
   const now = new Date("2027-01-01T00:00:00Z");
   const expiry = computeCertExpiry(CERT_UTCTIME_1DAY, now);
   assertEquals(expiry.secondsUntilExpiry < 0, true);

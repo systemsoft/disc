@@ -17,7 +17,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { BinaryProtocolServer } from "../protocol/binary-server.ts";
@@ -32,7 +32,7 @@ const SDL = `module default {
   }
 }`;
 
-Deno.test({
+Ende.test({
   name: "PG set literal over the binary protocol: select {…} is described as a set of its elements",
   ignore: !canRunPgTests(),
   sanitizeOps: false,
@@ -59,7 +59,7 @@ Deno.test({
       schema
     });
     server.start();
-    const conn = await Deno.connect({ hostname: "127.0.0.1", port: server.port });
+    const conn = await Ende.connect({ hostname: "127.0.0.1", port: server.port });
     const client = new Client(conn);
 
     try {

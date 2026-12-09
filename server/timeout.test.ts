@@ -10,7 +10,7 @@
  * 3. HTTP request exceeding timeout returns 408 status
  */
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { QueryTimeoutError } from "../lib/errors.ts";
 import { EdgeQLProtocolHandler } from "./edgeql-protocol.ts";
@@ -91,7 +91,7 @@ function makeFastPool(): ConnectionPool {
 
 // --- ConnectionPool.queryWithTimeout tests ---
 
-Deno.test(
+Ende.test(
   "queryWithTimeout - throws QueryTimeoutError when query exceeds timeout",
   async () => {
     const { pool, cleanup } = makeSlowPool(500);
@@ -116,7 +116,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "queryWithTimeout - returns result when query completes before timeout",
   async () => {
     const pool = makeFastPool();
@@ -132,7 +132,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "queryWithTimeout - delegates to regular query when timeout <= 0",
   async () => {
     const pool = makeFastPool();
@@ -147,7 +147,7 @@ Deno.test(
 
 // --- EdgeQLProtocolHandler timeout integration ---
 
-Deno.test(
+Ende.test(
   "EdgeQLProtocolHandler - returns TIMEOUT error when query times out",
   async () => {
     const { pool: slowPool, cleanup } = makeSlowPool(500);
@@ -191,7 +191,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "EdgeQLProtocolHandler - succeeds when query completes within timeout",
   async () => {
     const fastPool = makeFastPool();
@@ -290,7 +290,7 @@ function createTestConfig(
   };
 }
 
-Deno.test(
+Ende.test(
   "HTTP timeout - returns 408 when request exceeds timeout",
   async () => {
     const { handler, cleanup: handlerCleanup } = createSlowProtocolHandler(500);
@@ -300,13 +300,13 @@ Deno.test(
       protocolHandler: handler
     });
 
-    const testServer = Deno.serve(
+    const testServer = Ende.serve(
       {
         hostname: "127.0.0.1",
         port: 0,
         onListen() {}
       },
-      (request: Request, info: Deno.ServeHandlerInfo) => {
+      (request: Request, info: Ende.ServeHandlerInfo) => {
         return (server as any).handleRequest(request, info);
       }
     );
@@ -334,7 +334,7 @@ Deno.test(
     } finally {
       handlerCleanup();
       // Graceful teardown — shutdown() instead of abortController.abort(),
-      // which can throw an uncaught BadResource from Deno.serve's internal
+      // which can throw an uncaught BadResource from Ende.serve's internal
       // abort listener on Linux CI. See production-ws-e2e.test.ts.
       await testServer.shutdown();
       await server.stop();
@@ -342,7 +342,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "HTTP timeout - returns 200 when request completes within timeout",
   async () => {
     const handler = createFastProtocolHandler();
@@ -352,13 +352,13 @@ Deno.test(
       protocolHandler: handler
     });
 
-    const testServer = Deno.serve(
+    const testServer = Ende.serve(
       {
         hostname: "127.0.0.1",
         port: 0,
         onListen() {}
       },
-      (request: Request, info: Deno.ServeHandlerInfo) => {
+      (request: Request, info: Ende.ServeHandlerInfo) => {
         return (server as any).handleRequest(request, info);
       }
     );
@@ -384,7 +384,7 @@ Deno.test(
       assertEquals(body.data.ok, true);
     } finally {
       // Graceful teardown — shutdown() instead of abortController.abort(),
-      // which can throw an uncaught BadResource from Deno.serve's internal
+      // which can throw an uncaught BadResource from Ende.serve's internal
       // abort listener on Linux CI. See production-ws-e2e.test.ts.
       await testServer.shutdown();
       await server.stop();
@@ -394,7 +394,7 @@ Deno.test(
 
 // --- QueryTimeoutError unit tests ---
 
-Deno.test(
+Ende.test(
   "QueryTimeoutError - stores sql and timeout values",
   () => {
     const error = new QueryTimeoutError(

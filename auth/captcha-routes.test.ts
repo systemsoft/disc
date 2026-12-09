@@ -8,7 +8,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -27,7 +27,7 @@ interface CapturedRequest {
 
 /*** No captcha configured: existing behavior preserved ***/
 
-Deno.test("register/login — no captcha configured: requests proceed without captchaToken", async () => {
+Ende.test("register/login — no captcha configured: requests proceed without captchaToken", async () => {
   const { db, routes } = await makeRoutes();
 
   try {
@@ -69,7 +69,7 @@ Deno.test("register/login — no captcha configured: requests proceed without ca
 
 /*** Captcha configured: register flow ***/
 
-Deno.test("register — missing captchaToken returns 400 CAPTCHA_REQUIRED", async () => {
+Ende.test("register — missing captchaToken returns 400 CAPTCHA_REQUIRED", async () => {
   const { fetchImpl } = makeFetch(() => new Response(JSON.stringify({ success: true }), { status: 200 }));
   const { db, routes } = await makeRoutes({ provider: "hcaptcha", secret: "shh" }, fetchImpl);
 
@@ -95,7 +95,7 @@ Deno.test("register — missing captchaToken returns 400 CAPTCHA_REQUIRED", asyn
   }
 });
 
-Deno.test("register — valid captcha (verifier returns success) proceeds to 201", async () => {
+Ende.test("register — valid captcha (verifier returns success) proceeds to 201", async () => {
   const { calls, fetchImpl } = makeFetch(() => new Response(JSON.stringify({ success: true }), { status: 200 }));
   const { db, routes } = await makeRoutes({ provider: "hcaptcha", secret: "shh" }, fetchImpl);
 
@@ -125,7 +125,7 @@ Deno.test("register — valid captcha (verifier returns success) proceeds to 201
   }
 });
 
-Deno.test("register — invalid captcha (verifier returns success: false) returns 403 CAPTCHA_FAILED", async () => {
+Ende.test("register — invalid captcha (verifier returns success: false) returns 403 CAPTCHA_FAILED", async () => {
   const { fetchImpl } = makeFetch(() =>
     new Response(
       JSON.stringify({
@@ -168,7 +168,7 @@ Deno.test("register — invalid captcha (verifier returns success: false) return
 
 /*** Captcha configured: login flow ***/
 
-Deno.test("login — missing captchaToken returns 400 CAPTCHA_REQUIRED", async () => {
+Ende.test("login — missing captchaToken returns 400 CAPTCHA_REQUIRED", async () => {
   const { fetchImpl } = makeFetch(() => new Response(JSON.stringify({ success: true }), { status: 200 }));
   const { db, provider, routes } = await makeRoutes({ provider: "hcaptcha", secret: "shh" }, fetchImpl);
 
@@ -200,7 +200,7 @@ Deno.test("login — missing captchaToken returns 400 CAPTCHA_REQUIRED", async (
   }
 });
 
-Deno.test("login — valid captchaToken proceeds and returns 200", async () => {
+Ende.test("login — valid captchaToken proceeds and returns 200", async () => {
   const { fetchImpl } = makeFetch(() => new Response(JSON.stringify({ success: true }), { status: 200 }));
   const { db, provider, routes } = await makeRoutes({ provider: "hcaptcha", secret: "shh" }, fetchImpl);
 
@@ -231,7 +231,7 @@ Deno.test("login — valid captchaToken proceeds and returns 200", async () => {
   }
 });
 
-Deno.test("login — invalid captchaToken returns 403 CAPTCHA_FAILED", async () => {
+Ende.test("login — invalid captchaToken returns 403 CAPTCHA_FAILED", async () => {
   const { fetchImpl } = makeFetch(() => new Response(JSON.stringify({ success: false }), { status: 200 }));
   const { db, provider, routes } = await makeRoutes({ provider: "hcaptcha", secret: "shh" }, fetchImpl);
 
@@ -265,7 +265,7 @@ Deno.test("login — invalid captchaToken returns 403 CAPTCHA_FAILED", async () 
 
 /*** Gate config narrows which endpoints check ***/
 
-Deno.test("gate config — endpoints not listed bypass the captcha check", async () => {
+Ende.test("gate config — endpoints not listed bypass the captcha check", async () => {
   /*** gate=["register"] only — login should NOT require captchaToken ***/
   const { calls, fetchImpl } = makeFetch(() => new Response(JSON.stringify({ success: true }), { status: 200 }));
 

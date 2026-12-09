@@ -19,7 +19,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import type { ConnectionPool } from "../lib/connection-pool.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
@@ -163,7 +163,7 @@ function compileWithPolicies(edgeql: string, schema: Schema): string {
   return new SQLCodeGenerator().generate(result.value);
 }
 
-Deno.test({
+Ende.test({
   name: "PG mutation result links: an insert's multi link, single link and nested inserts",
   ignore: !RUN_PG,
   fn: () =>
@@ -202,7 +202,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG mutation result links: a with binding, link properties, computed properties and backlinks",
   ignore: !RUN_PG,
   fn: () =>
@@ -245,7 +245,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG mutation result links: reads that don't start from the result see the database as before the statement",
   ignore: !RUN_PG,
   fn: () =>
@@ -286,7 +286,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG mutation result links: an update's :=, += and -= of a multi link",
   ignore: !RUN_PG,
   fn: () =>
@@ -320,7 +320,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG mutation result links: an update's single link to a new object, and an upsert's two branches",
   ignore: !RUN_PG,
   fn: () =>
@@ -342,7 +342,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG mutation result links: a for over a set literal of shaped inserts",
   ignore: !RUN_PG,
   fn: () =>
@@ -358,7 +358,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG mutation result links: select policies still hide targets the statement wrote",
   ignore: !RUN_PG,
   fn: () =>
@@ -378,7 +378,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG mutation result links: a multi link declared on an abstract type, and an update of the abstract type",
   ignore: !RUN_PG,
   fn: () =>

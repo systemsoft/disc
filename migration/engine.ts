@@ -1614,7 +1614,7 @@ export class MigrationEngine {
       return null;
     } catch (error) {
       // If directory doesn't exist, that's fine — no data migrations
-      if (!(error instanceof Deno.errors.NotFound)) {
+      if (!(error instanceof Ende.errors.NotFound)) {
         throw error;
       }
       return null;

@@ -6,7 +6,7 @@
  * Ports geldata/gel#5543 (gh/geldata#5524).
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import type { Query } from "./ast.ts";
 import { EdgeQLParser } from "./parser.ts";
 import { containsPersistentConfigure, isWriteQuery } from "./query-capabilities.ts";
@@ -15,25 +15,25 @@ function parse(q: string): Query {
   return new EdgeQLParser(q).parse();
 }
 
-Deno.test("isWriteQuery - SELECT is a read", () => {
+Ende.test("isWriteQuery - SELECT is a read", () => {
   assertEquals(isWriteQuery(parse("SELECT 1")), false);
 });
 
-Deno.test("isWriteQuery - SELECT with shape is a read", () => {
+Ende.test("isWriteQuery - SELECT with shape is a read", () => {
   assertEquals(
     isWriteQuery(parse("SELECT User { name, email }")),
     false
   );
 });
 
-Deno.test("isWriteQuery - INSERT is a write", () => {
+Ende.test("isWriteQuery - INSERT is a write", () => {
   assertEquals(
     isWriteQuery(parse("INSERT User { name := 'alice' }")),
     true
   );
 });
 
-Deno.test("isWriteQuery - UPDATE is a write", () => {
+Ende.test("isWriteQuery - UPDATE is a write", () => {
   assertEquals(
     isWriteQuery(
       parse("UPDATE User FILTER .id = <uuid>$id SET { name := 'bob' }")
@@ -42,39 +42,39 @@ Deno.test("isWriteQuery - UPDATE is a write", () => {
   );
 });
 
-Deno.test("isWriteQuery - DELETE is a write", () => {
+Ende.test("isWriteQuery - DELETE is a write", () => {
   assertEquals(
     isWriteQuery(parse("DELETE User FILTER .id = <uuid>$id")),
     true
   );
 });
 
-Deno.test("isWriteQuery - CONFIGURE SESSION is a read (session-local)", () => {
+Ende.test("isWriteQuery - CONFIGURE SESSION is a read (session-local)", () => {
   assertEquals(
     isWriteQuery(parse("CONFIGURE SESSION SET query_execution_timeout := 1")),
     false
   );
 });
 
-Deno.test("isWriteQuery - CONFIGURE DATABASE is a write", () => {
+Ende.test("isWriteQuery - CONFIGURE DATABASE is a write", () => {
   assertEquals(
     isWriteQuery(parse("CONFIGURE DATABASE SET query_execution_timeout := 1")),
     true
   );
 });
 
-Deno.test("isWriteQuery - CONFIGURE INSTANCE is a write", () => {
+Ende.test("isWriteQuery - CONFIGURE INSTANCE is a write", () => {
   assertEquals(
     isWriteQuery(parse("CONFIGURE INSTANCE SET query_execution_timeout := 1")),
     true
   );
 });
 
-Deno.test("isWriteQuery - DESCRIBE TYPE is a read", () => {
+Ende.test("isWriteQuery - DESCRIBE TYPE is a read", () => {
   assertEquals(isWriteQuery(parse("DESCRIBE TYPE User")), false);
 });
 
-Deno.test("isWriteQuery - SET GLOBAL is a read (session-scoped)", () => {
+Ende.test("isWriteQuery - SET GLOBAL is a read (session-scoped)", () => {
   assertEquals(
     isWriteQuery(parse("SET GLOBAL current_user := <uuid>$id")),
     false
@@ -83,14 +83,14 @@ Deno.test("isWriteQuery - SET GLOBAL is a read (session-scoped)", () => {
 
 // Nested mutations: a write anywhere in the AST makes the query a write.
 
-Deno.test("isWriteQuery - with-bound UPDATE selected in the body is a write", () => {
+Ende.test("isWriteQuery - with-bound UPDATE selected in the body is a write", () => {
   assertEquals(
     isWriteQuery(parse("WITH u := (UPDATE User SET { name := 'bob' }) SELECT u")),
     true
   );
 });
 
-Deno.test("isWriteQuery - with-bound DELETE and INSERT are writes", () => {
+Ende.test("isWriteQuery - with-bound DELETE and INSERT are writes", () => {
   assertEquals(isWriteQuery(parse("WITH d := (DELETE User) SELECT d")), true);
   assertEquals(
     isWriteQuery(parse("WITH i := (INSERT User { name := 'alice' }) SELECT i { id }")),
@@ -98,7 +98,7 @@ Deno.test("isWriteQuery - with-bound DELETE and INSERT are writes", () => {
   );
 });
 
-Deno.test("isWriteQuery - SELECT over a mutation operand is a write", () => {
+Ende.test("isWriteQuery - SELECT over a mutation operand is a write", () => {
   assertEquals(
     isWriteQuery(parse("SELECT (UPDATE User SET { name := 'bob' }) { id }")),
     true
@@ -110,14 +110,14 @@ Deno.test("isWriteQuery - SELECT over a mutation operand is a write", () => {
   );
 });
 
-Deno.test("isWriteQuery - FOR with a mutation body is a write", () => {
+Ende.test("isWriteQuery - FOR with a mutation body is a write", () => {
   assertEquals(
     isWriteQuery(parse("FOR n IN {'a', 'b'} UNION (INSERT User { name := n })")),
     true
   );
 });
 
-Deno.test("isWriteQuery - mutation nested in a with block inside a FOR body is a write", () => {
+Ende.test("isWriteQuery - mutation nested in a with block inside a FOR body is a write", () => {
   assertEquals(
     isWriteQuery(
       parse("FOR n IN {'a'} UNION (WITH i := (INSERT User { name := n }) SELECT i)")
@@ -126,28 +126,28 @@ Deno.test("isWriteQuery - mutation nested in a with block inside a FOR body is a
   );
 });
 
-Deno.test("isWriteQuery - with-bound SELECT stays a read", () => {
+Ende.test("isWriteQuery - with-bound SELECT stays a read", () => {
   assertEquals(
     isWriteQuery(parse("WITH u := (SELECT User FILTER .name = 'bob') SELECT u")),
     false
   );
 });
 
-Deno.test("isWriteQuery - FOR with a SELECT body stays a read", () => {
+Ende.test("isWriteQuery - FOR with a SELECT body stays a read", () => {
   assertEquals(
     isWriteQuery(parse("FOR n IN {'a', 'b'} UNION (SELECT User FILTER .name = n)")),
     false
   );
 });
 
-Deno.test("isWriteQuery - EXPLAIN ANALYZE of a mutation executes it, so it is a write", () => {
+Ende.test("isWriteQuery - EXPLAIN ANALYZE of a mutation executes it, so it is a write", () => {
   assertEquals(
     isWriteQuery(parse("EXPLAIN ANALYZE UPDATE User SET { name := 'bob' }")),
     true
   );
 });
 
-Deno.test("isWriteQuery - plain EXPLAIN of a mutation only plans it, so it is a read", () => {
+Ende.test("isWriteQuery - plain EXPLAIN of a mutation only plans it, so it is a read", () => {
   assertEquals(
     isWriteQuery(parse("EXPLAIN UPDATE User SET { name := 'bob' }")),
     false
@@ -155,7 +155,7 @@ Deno.test("isWriteQuery - plain EXPLAIN of a mutation only plans it, so it is a 
   assertEquals(isWriteQuery(parse("EXPLAIN ANALYZE SELECT User { name }")), false);
 });
 
-Deno.test("isWriteQuery - unknown kind defaults to write (fail closed)", () => {
+Ende.test("isWriteQuery - unknown kind defaults to write (fail closed)", () => {
   // Forge an AST with an unrecognized kind to lock in fail-closed semantics.
   const fakeAst = { kind: "BogusQuery" } as unknown as Query;
   assertEquals(isWriteQuery(fakeAst), true);
@@ -163,7 +163,7 @@ Deno.test("isWriteQuery - unknown kind defaults to write (fail closed)", () => {
 
 // Persistent configuration: only an administrator may run it, wherever it sits in the query.
 
-Deno.test("containsPersistentConfigure - CONFIGURE DATABASE / INSTANCE / SYSTEM, SET or RESET", () => {
+Ende.test("containsPersistentConfigure - CONFIGURE DATABASE / INSTANCE / SYSTEM, SET or RESET", () => {
   for (
     const query of [
       "CONFIGURE DATABASE SET query_execution_timeout := 1",
@@ -176,7 +176,7 @@ Deno.test("containsPersistentConfigure - CONFIGURE DATABASE / INSTANCE / SYSTEM,
   }
 });
 
-Deno.test("containsPersistentConfigure - CONFIGURE SESSION and ordinary queries are not", () => {
+Ende.test("containsPersistentConfigure - CONFIGURE SESSION and ordinary queries are not", () => {
   for (
     const query of [
       "CONFIGURE SESSION SET query_execution_timeout := 1",
@@ -190,12 +190,12 @@ Deno.test("containsPersistentConfigure - CONFIGURE SESSION and ordinary queries 
   }
 });
 
-Deno.test("containsPersistentConfigure - a CONFIGURE under a WITH block is found", () => {
+Ende.test("containsPersistentConfigure - a CONFIGURE under a WITH block is found", () => {
   // `with x := 1 configure system set …` compiles to `ALTER SYSTEM SET …`.
   assertEquals(containsPersistentConfigure(parse("WITH x := 1 CONFIGURE SYSTEM SET work_mem := '1GB'")), true);
 });
 
-Deno.test("isWriteQuery - a persistent CONFIGURE under a WITH block is a write", () => {
+Ende.test("isWriteQuery - a persistent CONFIGURE under a WITH block is a write", () => {
   assertEquals(isWriteQuery(parse("WITH x := 1 CONFIGURE SYSTEM SET work_mem := '1GB'")), true);
   assertEquals(isWriteQuery(parse("WITH x := 1 CONFIGURE SESSION SET lock_timeout := '1s'")), false);
 });

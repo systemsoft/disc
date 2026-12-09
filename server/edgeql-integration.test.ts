@@ -5,12 +5,12 @@
  * Tests for EdgeQL Protocol Integration
  */
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
 import * as Context from "../compiler/context.ts";
 import { EdgeQLProtocolHandler } from "./edgeql-protocol.ts";
 import * as Types from "./types.ts";
 
-Deno.test("EdgeQL Protocol - Basic Query Validation", () => {
+Ende.test("EdgeQL Protocol - Basic Query Validation", () => {
   const handler = new EdgeQLProtocolHandler();
 
   // Valid EdgeQL query
@@ -33,7 +33,7 @@ Deno.test("EdgeQL Protocol - Basic Query Validation", () => {
   assertStringIncludes(invalidErrors[0].message, "Query is required");
 });
 
-Deno.test("EdgeQL Protocol - EdgeQL Syntax Validation", () => {
+Ende.test("EdgeQL Protocol - EdgeQL Syntax Validation", () => {
   const handler = new EdgeQLProtocolHandler();
 
   // Unbalanced braces
@@ -57,7 +57,7 @@ Deno.test("EdgeQL Protocol - EdgeQL Syntax Validation", () => {
   assertStringIncludes(startErrors[0].message, "valid EdgeQL statement");
 });
 
-Deno.test("EdgeQL Protocol - Simple Select Query Execution", async () => {
+Ende.test("EdgeQL Protocol - Simple Select Query Execution", async () => {
   const handler = new EdgeQLProtocolHandler();
 
   const request = {
@@ -87,7 +87,7 @@ Deno.test("EdgeQL Protocol - Simple Select Query Execution", async () => {
   assertEquals(typeof response.extensions?.queryHash, "string");
 });
 
-Deno.test("EdgeQL Protocol - Query with Variables", async () => {
+Ende.test("EdgeQL Protocol - Query with Variables", async () => {
   const handler = new EdgeQLProtocolHandler();
 
   const request = {
@@ -116,7 +116,7 @@ Deno.test("EdgeQL Protocol - Query with Variables", async () => {
   assertEquals(response.extensions?.durationMs !== undefined, true);
 });
 
-Deno.test("EdgeQL Protocol - Insert Query", async () => {
+Ende.test("EdgeQL Protocol - Insert Query", async () => {
   const handler = new EdgeQLProtocolHandler();
 
   const request = {
@@ -145,7 +145,7 @@ Deno.test("EdgeQL Protocol - Insert Query", async () => {
   assertEquals(typeof response.data.id, "string");
 });
 
-Deno.test("EdgeQL Protocol - Update Query", async () => {
+Ende.test("EdgeQL Protocol - Update Query", async () => {
   const handler = new EdgeQLProtocolHandler();
 
   const request = {
@@ -173,7 +173,7 @@ Deno.test("EdgeQL Protocol - Update Query", async () => {
   assertEquals(response.data !== undefined, true);
 });
 
-Deno.test("EdgeQL Protocol - Delete Query", async () => {
+Ende.test("EdgeQL Protocol - Delete Query", async () => {
   const handler = new EdgeQLProtocolHandler();
 
   const request = {
@@ -202,7 +202,7 @@ Deno.test("EdgeQL Protocol - Delete Query", async () => {
   assertEquals(response.data.deleted, true);
 });
 
-Deno.test("EdgeQL Protocol - Parse Error Handling", async () => {
+Ende.test("EdgeQL Protocol - Parse Error Handling", async () => {
   const handler = new EdgeQLProtocolHandler();
 
   // Use a query with balanced braces but invalid internal syntax
@@ -240,7 +240,7 @@ Deno.test("EdgeQL Protocol - Parse Error Handling", async () => {
   );
 });
 
-Deno.test("EdgeQL Protocol - Dry Run Mode", async () => {
+Ende.test("EdgeQL Protocol - Dry Run Mode", async () => {
   const handler = new EdgeQLProtocolHandler({ dryRun: true });
 
   const request = {
@@ -269,7 +269,7 @@ Deno.test("EdgeQL Protocol - Dry Run Mode", async () => {
   assertEquals(response.data.dryRun, true);
 });
 
-Deno.test("EdgeQL Protocol - Explain Mode", async () => {
+Ende.test("EdgeQL Protocol - Explain Mode", async () => {
   const handler = new EdgeQLProtocolHandler({ enableExplain: true });
 
   const request = {
@@ -298,7 +298,7 @@ Deno.test("EdgeQL Protocol - Explain Mode", async () => {
   assertEquals(response.extensions?.compilation_info !== undefined, true);
 });
 
-Deno.test("EdgeQL Protocol - Schema Management", () => {
+Ende.test("EdgeQL Protocol - Schema Management", () => {
   const handler = new EdgeQLProtocolHandler();
 
   // Should have default schema
@@ -321,7 +321,7 @@ Deno.test("EdgeQL Protocol - Schema Management", () => {
   assertEquals(updatedSchema.types.has("NewType"), true);
 });
 
-Deno.test("EdgeQL Protocol - Compiler Info", () => {
+Ende.test("EdgeQL Protocol - Compiler Info", () => {
   const handler = new EdgeQLProtocolHandler();
 
   const info = handler.getCompilerInfo();

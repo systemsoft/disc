@@ -1,14 +1,14 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-// deno-lint-ignore-file no-console
+// ende-lint-ignore-file no-console
 /**
  * CLI Shell Command Implementation - Interactive EdgeQL REPL
  */
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { TextLineStream } from "@std/streams";
+import { TextLineStream } from "@ende/streams";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -73,7 +73,7 @@ export class DiscShell {
     const ctx = resolveProjectContext();
     const database = options.database || ctx?.instanceName || "disc";
 
-    this.explicitDsn = options.backendDsn || Deno.env.get("DATABASE_URL") || undefined;
+    this.explicitDsn = options.backendDsn || Ende.env.get("DATABASE_URL") || undefined;
 
     try {
       try {
@@ -83,7 +83,7 @@ export class DiscShell {
           host,
           port,
           timingEnabled: false,
-          user: Deno.env.get("USER") || "disc"
+          user: Ende.env.get("USER") || "disc"
         };
 
         /*** Connect to database ***/
@@ -122,7 +122,7 @@ export class DiscShell {
 
       /*** Start interactive mode. Piped input (not a terminal) runs as a script that stops at the
            first failed statement. ***/
-      await this.startInteractiveMode(Deno.stdin.isTerminal());
+      await this.startInteractiveMode(Ende.stdin.isTerminal());
     } finally {
       await this.cleanup();
     }
@@ -180,7 +180,7 @@ export class DiscShell {
     /*** Print a newline BEFORE close so any log lines that follow (pool shutdown, connection
          closed) don’t collide with the last `disc>` prompt. Previously:
          "disc> {\"ts\":...Database closed\"}". ***/
-    await Deno.stdout.write(new TextEncoder().encode("\n"));
+    await Ende.stdout.write(new TextEncoder().encode("\n"));
 
     if (this.db)
       await this.db.close();
@@ -198,9 +198,9 @@ export class DiscShell {
       this.db = new DatabaseConnection({
         database,
         host,
-        password: Deno.env.get("DB_PASSWORD") || "",
+        password: Ende.env.get("DB_PASSWORD") || "",
         port,
-        user: Deno.env.get("DB_USER") || "disc"
+        user: Ende.env.get("DB_USER") || "disc"
       });
     }
 
@@ -236,7 +236,7 @@ export class DiscShell {
   /*** Run each statement in `filename`, stopping at the first failure. Returns false on failure. ***/
   private async executeFile(filename: string): Promise<boolean> {
     try {
-      const content = await Deno.readTextFile(filename);
+      const content = await Ende.readTextFile(filename);
       const queries = content.split(";").filter(q => q.trim());
       console.log(`Executing ${queries.length} queries from ${filename}…`);
 
@@ -356,13 +356,13 @@ export class DiscShell {
     console.log(`[READ] Loading schema from ${schemaFile}`);
 
     try {
-      const exists = await Deno.stat(schemaFile).then(() => true).catch(() => false);
+      const exists = await Ende.stat(schemaFile).then(() => true).catch(() => false);
       if (!exists) {
         console.log(`[WARN]  Schema file not found: ${schemaFile}`);
         return;
       }
 
-      const schemaContent = await Deno.readTextFile(schemaFile);
+      const schemaContent = await Ende.readTextFile(schemaFile);
       const manager = new SchemaManager({});
       const parseResult = manager.parseSDL(schemaContent);
 
@@ -395,7 +395,7 @@ export class DiscShell {
 
     /*** Handle empty input ***/
     if (!trimmed && !this.isMultiline) {
-      await Deno.stdout.write(new TextEncoder().encode("disc> "));
+      await Ende.stdout.write(new TextEncoder().encode("disc> "));
       return "continue";
     }
 
@@ -416,7 +416,7 @@ export class DiscShell {
       } else {
         /*** Continue multiline ***/
         this.isMultiline = true;
-        await Deno.stdout.write(new TextEncoder().encode("... "));
+        await Ende.stdout.write(new TextEncoder().encode("... "));
         return "continue";
       }
     } else {
@@ -426,7 +426,7 @@ export class DiscShell {
     }
 
     /*** Show prompt ***/
-    await Deno.stdout.write(new TextEncoder().encode("\ndisc> "));
+    await Ende.stdout.write(new TextEncoder().encode("\ndisc> "));
     return ok ? "continue" : "error";
   }
 
@@ -518,7 +518,7 @@ export class DiscShell {
       }
     }
 
-    await Deno.stdout.write(new TextEncoder().encode("\ndisc> "));
+    await Ende.stdout.write(new TextEncoder().encode("\ndisc> "));
     return ok ? "continue" : "error";
   }
 
@@ -578,7 +578,7 @@ export class DiscShell {
     console.log("");
 
     /*** Show initial prompt ***/
-    await Deno.stdout.write(new TextEncoder().encode("disc> "));
+    await Ende.stdout.write(new TextEncoder().encode("disc> "));
 
     /*** Start REPL loop - using modern Deno streams ***/
     const reader = Deno
@@ -594,7 +594,7 @@ export class DiscShell {
         result = await this.processInput(line as string);
       } catch (error) {
         console.error(`[FAIL] Error: ${(error as Error).message}`);
-        await Deno.stdout.write(new TextEncoder().encode("\ndisc> "));
+        await Ende.stdout.write(new TextEncoder().encode("\ndisc> "));
         result = "error";
       }
 

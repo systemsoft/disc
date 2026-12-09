@@ -11,7 +11,7 @@
  * Set DISC_PG_TEST_URL or DISC_PG_AUTO=1 to enable them.
  */
 
-import { assertEquals, assertExists } from "@std/assert";
+import { assertEquals, assertExists } from "@ende/assert";
 import { canRunPgTests, getTestDsn, makePool } from "../tests/pg-test-harness.ts";
 
 const RUN_PG = canRunPgTests();
@@ -24,7 +24,7 @@ const RUN_PG = canRunPgTests();
 // 1. String functions
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Stage 27: str_title — INITCAP('hello world') returns 'Hello World'",
   ignore: !RUN_PG,
   fn: async () => {
@@ -41,7 +41,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Stage 27: str_split — STRING_TO_ARRAY('a,b,c', ',') returns {a,b,c}",
   ignore: !RUN_PG,
   fn: async () => {
@@ -65,7 +65,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Stage 27: str_starts_with — STARTS_WITH('hello', 'he') returns true",
   ignore: !RUN_PG,
   fn: async () => {
@@ -84,7 +84,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Stage 27: str_ends_with — RIGHT/LENGTH check for 'hello' ending with 'lo'",
   ignore: !RUN_PG,
   fn: async () => {
@@ -114,7 +114,7 @@ Deno.test({
 // 2. Math functions
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Stage 27: math::sqrt — SQRT(16) returns 4",
   ignore: !RUN_PG,
   fn: async () => {
@@ -131,7 +131,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Stage 27: math::pow — POWER(2, 10) returns 1024",
   ignore: !RUN_PG,
   fn: async () => {
@@ -148,7 +148,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Stage 27: math::ln — LN(1) returns 0",
   ignore: !RUN_PG,
   fn: async () => {
@@ -165,7 +165,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Stage 27: math::pi — PI() returns approximately 3.14159",
   ignore: !RUN_PG,
   fn: async () => {
@@ -187,7 +187,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Stage 27: math::e — EXP(1) returns approximately 2.71828",
   ignore: !RUN_PG,
   fn: async () => {
@@ -214,7 +214,7 @@ Deno.test({
 // 3. Regex functions
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Stage 27: re_test — 'hello' ~ '^[a-z]+$' returns true",
   ignore: !RUN_PG,
   fn: async () => {
@@ -234,7 +234,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Stage 27: re_test — 'hello' ~ '^[0-9]+$' returns false",
   ignore: !RUN_PG,
   fn: async () => {
@@ -253,7 +253,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Stage 27: re_replace — REGEXP_REPLACE('a1b2', '[0-9]', 'X') returns 'aXb2'",
   ignore: !RUN_PG,
   fn: async () => {
@@ -278,7 +278,7 @@ Deno.test({
 // 4. Datetime functions
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Stage 27: datetime_of_transaction — TRANSACTION_TIMESTAMP() returns non-null",
   ignore: !RUN_PG,
   fn: async () => {
@@ -300,7 +300,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Stage 27: to_datetime — CAST('2024-01-01T00:00:00Z' AS timestamptz) returns a timestamp",
   ignore: !RUN_PG,
   fn: async () => {
@@ -327,7 +327,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Stage 27: to_duration — CAST('1 hour' AS interval) returns an interval",
   ignore: !RUN_PG,
   fn: async () => {
@@ -352,7 +352,7 @@ Deno.test({
 // 5. Calendar conversion functions
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Stage 27: cal::to_local_date — CAST('2024-06-15' AS date) returns '2024-06-15'",
   ignore: !RUN_PG,
   fn: async () => {
@@ -375,7 +375,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Stage 27: cal::to_local_time — CAST('14:30:00' AS time) returns '14:30:00'",
   ignore: !RUN_PG,
   fn: async () => {
@@ -403,7 +403,7 @@ Deno.test({
 // 6. JSON functions
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Stage 27: to_json — TO_JSONB('hello') returns jsonb string",
   ignore: !RUN_PG,
   fn: async () => {
@@ -426,7 +426,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Stage 27: json_typeof — JSONB_TYPEOF(TO_JSONB(42)) returns 'number'",
   ignore: !RUN_PG,
   fn: async () => {
@@ -449,7 +449,7 @@ Deno.test({
 // 7. Type converter functions
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Stage 27: to_int32 — CAST('42' AS integer) returns 42",
   ignore: !RUN_PG,
   fn: async () => {
@@ -466,7 +466,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Stage 27: to_float64 — CAST('3.14' AS double precision) returns ~3.14",
   ignore: !RUN_PG,
   fn: async () => {
@@ -490,7 +490,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Stage 27: to_bool — CAST('true' AS boolean) returns true",
   ignore: !RUN_PG,
   fn: async () => {
@@ -511,7 +511,7 @@ Deno.test({
 // 8. UUID functions
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Stage 27: uuid_generate_v4 — GEN_RANDOM_UUID() returns a valid UUID",
   ignore: !RUN_PG,
   fn: async () => {
@@ -543,7 +543,7 @@ Deno.test({
 // 9. Sequence functions
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Stage 27: sequence_next/reset — NEXTVAL and SETVAL on a test sequence",
   ignore: !RUN_PG,
   fn: async () => {

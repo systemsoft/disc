@@ -5,13 +5,13 @@
  * Tests for SDL Parser
  */
 
-import { assertEquals, assertThrows } from "@std/assert";
+import { assertEquals, assertThrows } from "@ende/assert";
 import { SyntaxError } from "../lib/errors.ts";
 import type * as SDLAST from "./ast.ts";
 import { SDLParser } from "./parser.ts";
 import { SchemaValidator } from "./validator.ts";
 
-Deno.test("SDL Parser - Basic Type Declaration", () => {
+Ende.test("SDL Parser - Basic Type Declaration", () => {
   const source = `
     type User {
       required name: str;
@@ -40,7 +40,7 @@ Deno.test("SDL Parser - Basic Type Declaration", () => {
   }
 });
 
-Deno.test("SDL Parser - Type with Constraints", () => {
+Ende.test("SDL Parser - Type with Constraints", () => {
   const source = `
     type User {
       required email: str {
@@ -64,7 +64,7 @@ Deno.test("SDL Parser - Type with Constraints", () => {
   }
 });
 
-Deno.test("SDL Parser - unsupported constraint reports source location", () => {
+Ende.test("SDL Parser - unsupported constraint reports source location", () => {
   const source = `
     type User {
       required name: str {
@@ -90,7 +90,7 @@ Deno.test("SDL Parser - unsupported constraint reports source location", () => {
   assertEquals(error!.context?.hint?.includes("max_len_value"), true);
 });
 
-Deno.test("SDL Parser - Links", () => {
+Ende.test("SDL Parser - Links", () => {
   const source = `
     type Post {
       required title: str;
@@ -118,7 +118,7 @@ Deno.test("SDL Parser - Links", () => {
   }
 });
 
-Deno.test("SDL Parser - Computed Properties", () => {
+Ende.test("SDL Parser - Computed Properties", () => {
   const source = `
     type Person {
       required first_name: str;
@@ -140,7 +140,7 @@ Deno.test("SDL Parser - Computed Properties", () => {
   }
 });
 
-Deno.test("SDL Parser - Module Declaration", () => {
+Ende.test("SDL Parser - Module Declaration", () => {
   const source = `
     module default {
       type User {
@@ -166,7 +166,7 @@ Deno.test("SDL Parser - Module Declaration", () => {
   }
 });
 
-Deno.test("SDL Parser - Module with trailing semicolon (README syntax)", () => {
+Ende.test("SDL Parser - Module with trailing semicolon (README syntax)", () => {
   // This is the exact form shown in README.md and CLAUDE.md
   const source = `module default {
   type User {
@@ -188,7 +188,7 @@ Deno.test("SDL Parser - Module with trailing semicolon (README syntax)", () => {
   }
 });
 
-Deno.test("SDL Parser - Top-level type with trailing semicolon", () => {
+Ende.test("SDL Parser - Top-level type with trailing semicolon", () => {
   // A standalone type followed by a trailing semi at file end
   const source = `type Person {
     required name: str;
@@ -201,7 +201,7 @@ Deno.test("SDL Parser - Top-level type with trailing semicolon", () => {
   assertEquals(ast.declarations[0].kind, "TypeDeclaration");
 });
 
-Deno.test("SDL Parser - rejects typo in property body (no silent skip) (P1-04)", () => {
+Ende.test("SDL Parser - rejects typo in property body (no silent skip) (P1-04)", () => {
   const source = `
     module default {
       type User {
@@ -224,7 +224,7 @@ Deno.test("SDL Parser - rejects typo in property body (no silent skip) (P1-04)",
   );
 });
 
-Deno.test("SDL Parser - rejects typo in access policy body (no silent skip) (P1-04)", () => {
+Ende.test("SDL Parser - rejects typo in access policy body (no silent skip) (P1-04)", () => {
   const source = `
     module default {
       type User {
@@ -249,7 +249,7 @@ Deno.test("SDL Parser - rejects typo in access policy body (no silent skip) (P1-
   );
 });
 
-Deno.test("SDL Parser - Multiple trailing semicolons at end of file", () => {
+Ende.test("SDL Parser - Multiple trailing semicolons at end of file", () => {
   const source = `module default {
     type A { required x: str; };
   };;;`;
@@ -259,12 +259,12 @@ Deno.test("SDL Parser - Multiple trailing semicolons at end of file", () => {
   assertEquals(ast.declarations.length, 1);
 });
 
-Deno.test("SDL Parser - Type Extension", () => {
+Ende.test("SDL Parser - Type Extension", () => {
   const source = `
     abstract type Person {
       required name: str;
     }
-    
+
     type User extending Person {
       required email: str;
     }
@@ -286,7 +286,7 @@ Deno.test("SDL Parser - Type Extension", () => {
   }
 });
 
-Deno.test("SDL Parser - Scalar Type", () => {
+Ende.test("SDL Parser - Scalar Type", () => {
   const source = `
     scalar type Email extending str {
       constraint regexp(r'^[^@]+@[^@]+\\.[^@]+$');
@@ -304,7 +304,7 @@ Deno.test("SDL Parser - Scalar Type", () => {
   }
 });
 
-Deno.test("SDL Parser - Alias", () => {
+Ende.test("SDL Parser - Alias", () => {
   const source = `
     alias CurrentUser := (
       select User filter .id = global current_user_id
@@ -321,7 +321,7 @@ Deno.test("SDL Parser - Alias", () => {
   }
 });
 
-Deno.test("SDL Parser - Default Values", () => {
+Ende.test("SDL Parser - Default Values", () => {
   const source = `
     type Post {
       required title: str;
@@ -345,7 +345,7 @@ Deno.test("SDL Parser - Default Values", () => {
   }
 });
 
-Deno.test("SDL Parser - Index Declaration", () => {
+Ende.test("SDL Parser - Index Declaration", () => {
   const source = `
     type User {
       required email: str;
@@ -365,12 +365,12 @@ Deno.test("SDL Parser - Index Declaration", () => {
   }
 });
 
-Deno.test("SDL Parser - Access Policy", () => {
+Ende.test("SDL Parser - Access Policy", () => {
   const source = `
     type Document {
       required title: str;
       required owner: User;
-      
+
       access policy owner_only {
         allow select, update, delete;
         using (global current_user ?= .owner);
@@ -393,7 +393,7 @@ Deno.test("SDL Parser - Access Policy", () => {
   }
 });
 
-Deno.test("SDL Parser - Access Policy with `with check` clause (P1-37)", () => {
+Ende.test("SDL Parser - Access Policy with `with check` clause (P1-37)", () => {
   const source = `
     type Document {
       required title: str;
@@ -428,7 +428,7 @@ Deno.test("SDL Parser - Access Policy with `with check` clause (P1-37)", () => {
   }
 });
 
-Deno.test("SDL Parser - Access Policy without `with check` leaves withCheck undefined", () => {
+Ende.test("SDL Parser - Access Policy without `with check` leaves withCheck undefined", () => {
   const source = `
     type Document {
       required title: str;
@@ -449,7 +449,7 @@ Deno.test("SDL Parser - Access Policy without `with check` leaves withCheck unde
   }
 });
 
-Deno.test("SDL Parser - Access Policy with errmessage (Gel #4095)", () => {
+Ende.test("SDL Parser - Access Policy with errmessage (Gel #4095)", () => {
   const source = `
     type Document {
       required title: str;
@@ -473,7 +473,7 @@ Deno.test("SDL Parser - Access Policy with errmessage (Gel #4095)", () => {
   }
 });
 
-Deno.test("SDL Parser - Access Policy with update read and update write", () => {
+Ende.test("SDL Parser - Access Policy with update read and update write", () => {
   const source = `
     type Document {
       required title: str;
@@ -496,7 +496,7 @@ Deno.test("SDL Parser - Access Policy with update read and update write", () => 
   }
 });
 
-Deno.test("SDL Parser - Access Policy without errmessage leaves it undefined", () => {
+Ende.test("SDL Parser - Access Policy without errmessage leaves it undefined", () => {
   const source = `
     type Document {
       required title: str;
@@ -517,7 +517,7 @@ Deno.test("SDL Parser - Access Policy without errmessage leaves it undefined", (
   }
 });
 
-Deno.test("SDL Parser - `with` without `check` raises a clear error", () => {
+Ende.test("SDL Parser - `with` without `check` raises a clear error", () => {
   const source = `
     type Document {
       access policy bad {
@@ -535,7 +535,7 @@ Deno.test("SDL Parser - `with` without `check` raises a clear error", () => {
   assertEquals(threw, true);
 });
 
-Deno.test("SDL Parser - Function Declaration", () => {
+Ende.test("SDL Parser - Function Declaration", () => {
   const source = `
     function get_user_by_email(email: str) -> User
       using (
@@ -555,7 +555,7 @@ Deno.test("SDL Parser - Function Declaration", () => {
   }
 });
 
-Deno.test("SDL Parser - Global Declaration", () => {
+Ende.test("SDL Parser - Global Declaration", () => {
   const source = `
     global current_user_id: uuid;
     global app_settings: json {
@@ -576,7 +576,7 @@ Deno.test("SDL Parser - Global Declaration", () => {
   }
 });
 
-Deno.test("SDL Parser - Backtick Identifiers", () => {
+Ende.test("SDL Parser - Backtick Identifiers", () => {
   const source = `
     type \`User-Profile\` {
       required \`first-name\`: str;
@@ -600,12 +600,12 @@ Deno.test("SDL Parser - Backtick Identifiers", () => {
   }
 });
 
-Deno.test("SDL Validator - Duplicate Type Error", () => {
+Ende.test("SDL Validator - Duplicate Type Error", () => {
   const source = `
     type User {
       required name: str;
     }
-    
+
     type User {
       required email: str;
     }
@@ -622,7 +622,7 @@ Deno.test("SDL Validator - Duplicate Type Error", () => {
   assertEquals(result.errors?.[0].message, "Type 'User' is already defined");
 });
 
-Deno.test("SDL Validator - Undefined Type Error", () => {
+Ende.test("SDL Validator - Undefined Type Error", () => {
   const source = `
     type Post {
       required title: str;
@@ -644,13 +644,13 @@ Deno.test("SDL Validator - Undefined Type Error", () => {
   );
 });
 
-Deno.test("SDL Validator - Valid Schema", () => {
+Ende.test("SDL Validator - Valid Schema", () => {
   const source = `
     type User {
       required name: str;
       email: str;
     }
-    
+
     type Post {
       required title: str;
       required author: User;
@@ -668,7 +668,7 @@ Deno.test("SDL Validator - Valid Schema", () => {
   assertEquals(result.errors, undefined);
 });
 
-Deno.test("SDL Parser - Syntax Error", () => {
+Ende.test("SDL Parser - Syntax Error", () => {
   const source = `
     type User {
       required name str;  // Missing colon
@@ -685,7 +685,7 @@ Deno.test("SDL Parser - Syntax Error", () => {
   );
 });
 
-Deno.test("SDL Parser - Complex Expression", () => {
+Ende.test("SDL Parser - Complex Expression", () => {
   const source = `
     type User {
       display_name := .first_name ++ ' ' ++ .last_name if .last_name != '' else .first_name;
@@ -709,7 +709,7 @@ Deno.test("SDL Parser - Complex Expression", () => {
 // the malformed declaration instead of bailing on the first one.
 // ---------------------------------------------------------------------------
 
-Deno.test("SDL Parser - parseWithRecovery: clean source has zero errors", () => {
+Ende.test("SDL Parser - parseWithRecovery: clean source has zero errors", () => {
   const source = `
     type A { required name: str; }
     type B { required label: str; }
@@ -720,7 +720,7 @@ Deno.test("SDL Parser - parseWithRecovery: clean source has zero errors", () => 
   assertEquals(document.declarations.length, 2);
 });
 
-Deno.test("SDL Parser - parseWithRecovery: collects multiple errors in one pass", () => {
+Ende.test("SDL Parser - parseWithRecovery: collects multiple errors in one pass", () => {
   // Three top-level declarations; the middle one has a garbage token in
   // its body. Recovery should yield the first and third declarations and
   // record one error for the bad one.
@@ -750,7 +750,7 @@ Deno.test("SDL Parser - parseWithRecovery: collects multiple errors in one pass"
   assertEquals(names.includes("Good2"), true);
 });
 
-Deno.test("SDL Parser - parseWithRecovery: recovers across multiple bad blocks", () => {
+Ende.test("SDL Parser - parseWithRecovery: recovers across multiple bad blocks", () => {
   // Two malformed declarations interleaved with two clean ones. Use only
   // lexable input — `???` would fail at lex time, before recovery can run.
   const source = `
@@ -778,7 +778,7 @@ Deno.test("SDL Parser - parseWithRecovery: recovers across multiple bad blocks",
   );
 });
 
-Deno.test("SDL Parser - parseWithRecovery: never throws on malformed input", () => {
+Ende.test("SDL Parser - parseWithRecovery: never throws on malformed input", () => {
   // The original `parse()` contract throws — verify recovery's contract
   // is always to return a result object, never bubble.
   const sources = [
@@ -798,7 +798,7 @@ Deno.test("SDL Parser - parseWithRecovery: never throws on malformed input", () 
   }
 });
 
-Deno.test("SDL Parser - parse() still throws on first error (backward compat)", () => {
+Ende.test("SDL Parser - parse() still throws on first error (backward compat)", () => {
   const source = `type Bad { @@@ }`;
   assertThrows(() => new SDLParser(source).parse(), SyntaxError);
 });
@@ -807,7 +807,7 @@ Deno.test("SDL Parser - parse() still throws on first error (backward compat)", 
 // cardinality but Gel SDL allows it as a no-op qualifier. Disc accepts it
 // for round-trip compatibility with schemas where users have spelled out
 // the explicit form.
-Deno.test("SDL Parser - accepts explicit `optional` keyword (gh/geldata#4406)", () => {
+Ende.test("SDL Parser - accepts explicit `optional` keyword (gh/geldata#4406)", () => {
   const source = `
     abstract type Node {
       optional updatedAt: datetime {
@@ -841,7 +841,7 @@ Deno.test("SDL Parser - accepts explicit `optional` keyword (gh/geldata#4406)", 
 
 // `optional multi tags: str` is a common explicit-style declaration. Both
 // keywords must coexist (#4406 spec).
-Deno.test("SDL Parser - accepts `optional multi` cardinality (gh/geldata#4406)", () => {
+Ende.test("SDL Parser - accepts `optional multi` cardinality (gh/geldata#4406)", () => {
   const source = `
     type User {
       optional multi tags: str;
@@ -878,7 +878,7 @@ Deno.test("SDL Parser - accepts `optional multi` cardinality (gh/geldata#4406)",
 // fail validation cleanly.
 // ---------------------------------------------------------------------------
 
-Deno.test("SDL Parser - Property accepts rest::hidden annotation", () => {
+Ende.test("SDL Parser - Property accepts rest::hidden annotation", () => {
   const source = `
     type User {
       required email: str {
@@ -902,7 +902,7 @@ Deno.test("SDL Parser - Property accepts rest::hidden annotation", () => {
   assertEquals(email.annotations?.[0].name.parts, ["rest", "hidden"]);
 });
 
-Deno.test("SDL Parser - Link accepts rest::expand annotation", () => {
+Ende.test("SDL Parser - Link accepts rest::expand annotation", () => {
   const source = `
     type User {
       multi link posts -> Post {
@@ -925,7 +925,7 @@ Deno.test("SDL Parser - Link accepts rest::expand annotation", () => {
   assertEquals(posts.annotations?.[0].name.parts, ["rest", "expand"]);
 });
 
-Deno.test("SDL Validator - rest::hidden is allowed without abstract declaration", () => {
+Ende.test("SDL Validator - rest::hidden is allowed without abstract declaration", () => {
   const source = `
     type User {
       required email: str {
@@ -941,7 +941,7 @@ Deno.test("SDL Validator - rest::hidden is allowed without abstract declaration"
   assertEquals(result.ok, true, JSON.stringify(result.errors ?? []));
 });
 
-Deno.test("SDL Validator - rest::expand is allowed without abstract declaration", () => {
+Ende.test("SDL Validator - rest::expand is allowed without abstract declaration", () => {
   const source = `
     type Post {
       required title: str;
@@ -959,7 +959,7 @@ Deno.test("SDL Validator - rest::expand is allowed without abstract declaration"
   assertEquals(result.ok, true, JSON.stringify(result.errors ?? []));
 });
 
-Deno.test("SDL Validator - rejects unknown rest::* annotation", () => {
+Ende.test("SDL Validator - rejects unknown rest::* annotation", () => {
   const source = `
     type User {
       required email: str {
@@ -987,7 +987,7 @@ Deno.test("SDL Validator - rejects unknown rest::* annotation", () => {
 // only handled identifiers and crashed on `enum<"X", "Y">`.
 // ---------------------------------------------------------------------------
 
-Deno.test("SDL Parser - enum scalar with quoted string values", () => {
+Ende.test("SDL Parser - enum scalar with quoted string values", () => {
   const source = `
     module api {
       scalar type Environment extending enum<"PRODUCTION", "SANDBOX">;
@@ -1014,7 +1014,7 @@ Deno.test("SDL Parser - enum scalar with quoted string values", () => {
   );
 });
 
-Deno.test("SDL Parser - enum scalar with bare identifier values still works", () => {
+Ende.test("SDL Parser - enum scalar with bare identifier values still works", () => {
   // Regression: the parameter-parsing change must not break the original
   // bare-identifier form, which the rest of the codebase already relies on
   // (see migration/scalar-cascade.test.ts).
@@ -1046,7 +1046,7 @@ Deno.test("SDL Parser - enum scalar with bare identifier values still works", ()
 // parser previously rejected these with "Expected ')' after expression".
 // ---------------------------------------------------------------------------
 
-Deno.test("SDL Parser - composite index parses tuple expression", () => {
+Ende.test("SDL Parser - composite index parses tuple expression", () => {
   const source = `
     type ApiKey {
       created: datetime;
@@ -1083,7 +1083,7 @@ Deno.test("SDL Parser - composite index parses tuple expression", () => {
   );
 });
 
-Deno.test("SDL Parser - path step accepts keyword name (e.g. .type)", () => {
+Ende.test("SDL Parser - path step accepts keyword name (e.g. .type)", () => {
   // Regression: `.type` in a path expression failed because `type` is a
   // keyword token. Properties named after keywords are escaped at declaration
   // with backticks, but path references in indexes don't require quoting.
@@ -1109,7 +1109,7 @@ Deno.test("SDL Parser - path step accepts keyword name (e.g. .type)", () => {
   assertEquals(idx.on.path, [".", "type"]);
 });
 
-Deno.test("SDL Parser - single-element parens stay a plain expression", () => {
+Ende.test("SDL Parser - single-element parens stay a plain expression", () => {
   // Regression: a parenthesized single expression must still unwrap to that
   // expression — only a comma should turn it into a TupleExpression.
   const source = `
@@ -1137,7 +1137,7 @@ Deno.test("SDL Parser - single-element parens stay a plain expression", () => {
 // was only handled as a comparison operator (between two expressions).
 // ---------------------------------------------------------------------------
 
-Deno.test("SDL Parser - computed property uses qualified type cast", () => {
+Ende.test("SDL Parser - computed property uses qualified type cast", () => {
   const source = `
     type RateLimitBucket {
       created: datetime;
@@ -1173,7 +1173,7 @@ Deno.test("SDL Parser - computed property uses qualified type cast", () => {
   assertEquals(right.expr.value, "1 hour");
 });
 
-Deno.test("SDL Parser - cast to parameterized type: <array<int64>>$param", () => {
+Ende.test("SDL Parser - cast to parameterized type: <array<int64>>$param", () => {
   const source = `
     type T {
       ids := <array<int64>>$ids;
@@ -1204,7 +1204,7 @@ Deno.test("SDL Parser - cast to parameterized type: <array<int64>>$param", () =>
 // parser only accepted forward links (`.name`).
 // ---------------------------------------------------------------------------
 
-Deno.test("SDL Parser - computed property uses backlink with type intersection", () => {
+Ende.test("SDL Parser - computed property uses backlink with type intersection", () => {
   const source = `
     type PaymentOption {
       requirements := .<options[is PaymentRequirements];
@@ -1238,7 +1238,7 @@ Deno.test("SDL Parser - computed property uses backlink with type intersection",
   );
 });
 
-Deno.test("SDL Parser - forward path with type intersection", () => {
+Ende.test("SDL Parser - forward path with type intersection", () => {
   const source = `
     type T {
       x := .friends[is User];
@@ -1262,7 +1262,7 @@ Deno.test("SDL Parser - forward path with type intersection", () => {
   assertEquals(prop.computed.path, [".", "friends", "[is User]"]);
 });
 
-Deno.test("SDL Parser - named tuple type (tuple<a: str, b: str>)", () => {
+Ende.test("SDL Parser - named tuple type (tuple<a: str, b: str>)", () => {
   const source = `
     type Channel {
       pfp -> tuple<path: str, shape: str, source: str>;
@@ -1287,7 +1287,7 @@ Deno.test("SDL Parser - named tuple type (tuple<a: str, b: str>)", () => {
 
 // `when` names a tuple field (bare or quoted) while an access policy in the
 // same type still reads `when (...)` as its condition.
-Deno.test("SDL Parser - `when` as a named-tuple field beside an access policy `when`", () => {
+Ende.test("SDL Parser - `when` as a named-tuple field beside an access policy `when`", () => {
   const source = `
     type Evt {
       stamp: tuple<n: int64, when: datetime>;
@@ -1312,7 +1312,7 @@ Deno.test("SDL Parser - `when` as a named-tuple field beside an access policy `w
   assertEquals(policy?.kind === "AccessPolicy" ? policy.when?.kind : undefined, "BinaryOp");
 });
 
-Deno.test("SDL Parser - array of named tuples (array<tuple<...>>)", () => {
+Ende.test("SDL Parser - array of named tuples (array<tuple<...>>)", () => {
   const source = `
     type Channel {
       links -> array<tuple<icon: str, title: str, url: str>>;
@@ -1334,7 +1334,7 @@ Deno.test("SDL Parser - array of named tuples (array<tuple<...>>)", () => {
   assertEquals(inner?.params?.map(p => p.fieldName), ["icon", "title", "url"]);
 });
 
-Deno.test("SDL Parser - named tuple expression in computed", () => {
+Ende.test("SDL Parser - named tuple expression in computed", () => {
   const source = `
     type Customer {
       multi subs -> Customer;
@@ -1367,7 +1367,7 @@ Deno.test("SDL Parser - named tuple expression in computed", () => {
 
 // A computed's expression is EdgeQL's: whatever the EdgeQL expression parser
 // accepts, kept as written (`computedSource`), which is what it compiles from.
-Deno.test("SDL Parser - a computed takes any EdgeQL expression, kept as written", () => {
+Ende.test("SDL Parser - a computed takes any EdgeQL expression, kept as written", () => {
   const expressions = [
     ".name union 'x'",
     "{'a', 'b'} except 'a'",
@@ -1402,7 +1402,7 @@ Deno.test("SDL Parser - a computed takes any EdgeQL expression, kept as written"
   assertEquals(sources, expressions);
 });
 
-Deno.test("SDL Parser - a computed's expression the EdgeQL parser rejects is an error at its line", () => {
+Ende.test("SDL Parser - a computed's expression the EdgeQL parser rejects is an error at its line", () => {
   const error = assertThrows(() => new SDLParser(`type T {\n  required name: str;\n  c := .name union;\n}`).parse(), SyntaxError);
   assertEquals(error.context?.location?.line, 3);
 });
@@ -1410,7 +1410,7 @@ Deno.test("SDL Parser - a computed's expression the EdgeQL parser rejects is an 
 // Defaults, constraint expressions and arguments, index expressions, access
 // policies' conditions, globals' defaults and aliases are EdgeQL too: each
 // kept as written (`…Source`).
-Deno.test("SDL Parser - defaults, constraints, indexes, policies, globals and aliases take EdgeQL expressions, kept as written", () => {
+Ende.test("SDL Parser - defaults, constraints, indexes, policies, globals and aliases take EdgeQL expressions, kept as written", () => {
   const [account, tags, big, alias, union] = new SDLParser(`
     type Account {
       required name: str {
@@ -1463,7 +1463,7 @@ Deno.test("SDL Parser - defaults, constraints, indexes, policies, globals and al
 
 // What the SDL expression grammar reads (all an older Disc accepted) keeps the
 // form it gave it, which databases migrated by it hold as their schema.
-Deno.test("SDL Parser - an expression the SDL grammar reads keeps its SDL form, beside its source", () => {
+Ende.test("SDL Parser - an expression the SDL grammar reads keeps its SDL form, beside its source", () => {
   const [account] = new SDLParser(`
     type Account {
       required name: str {
@@ -1487,7 +1487,7 @@ Deno.test("SDL Parser - an expression the SDL grammar reads keeps its SDL form, 
   assertEquals(policy.condition?.kind, "BinaryOp");
 });
 
-Deno.test("SDL Parser - a default, a constraint's or an index's expression the EdgeQL parser rejects is an error at its line", () => {
+Ende.test("SDL Parser - a default, a constraint's or an index's expression the EdgeQL parser rejects is an error at its line", () => {
   for (
     const member of [
       "n: int64 { default := 1 +; };",
@@ -1502,7 +1502,7 @@ Deno.test("SDL Parser - a default, a constraint's or an index's expression the E
   }
 });
 
-Deno.test("SDL Parser - a function's parameter and return type keep `optional` and `set of`", () => {
+Ende.test("SDL Parser - a function's parameter and return type keep `optional` and `set of`", () => {
   const [a, b, c] = new SDLParser(`
     function a(s: str) -> set of str using (str_split(s, ',')[0]);
     function b(s: optional str) -> optional str using (s);
@@ -1517,7 +1517,7 @@ Deno.test("SDL Parser - a function's parameter and return type keep `optional` a
   assertEquals(c.returnType.name.parts, ["array"]);
 });
 
-Deno.test("SDL Parser - a function keeps its body's source and its parameters' `named only`", () => {
+Ende.test("SDL Parser - a function keeps its body's source and its parameters' `named only`", () => {
   const [f] = new SDLParser(`
     function joined(a: str, named only sep: str = ',') -> str using (a ++ sep);
   `)
@@ -1529,7 +1529,7 @@ Deno.test("SDL Parser - a function keeps its body's source and its parameters' `
   assertEquals(f.parameters[1].name.value, "sep");
 });
 
-Deno.test("SDL Parser - a function's block body takes volatility, annotations and `using`", () => {
+Ende.test("SDL Parser - a function's block body takes volatility, annotations and `using`", () => {
   const [f] = new SDLParser(`
     function vol(x: int64) -> int64 {
       volatility := 'Immutable';
@@ -1544,12 +1544,12 @@ Deno.test("SDL Parser - a function's block body takes volatility, annotations an
   assertEquals(f.annotations?.map(annotation => annotation.name.parts.join("::")), ["title"]);
 });
 
-Deno.test("SDL Parser - a function's volatility must be one Gel knows", () => {
+Ende.test("SDL Parser - a function's volatility must be one Gel knows", () => {
   const error = assertThrows(() => new SDLParser(`function f() -> int64 { volatility := 'Bogus'; using (1); };`).parse(), SyntaxError);
   assertEquals(error.message.includes("'Bogus'"), true);
 });
 
-Deno.test("SDL Parser - property keyword accepts arrow form", () => {
+Ende.test("SDL Parser - property keyword accepts arrow form", () => {
   const source = `
     type Login {
       required property token -> str;
@@ -1571,7 +1571,7 @@ Deno.test("SDL Parser - property keyword accepts arrow form", () => {
   }
 });
 
-Deno.test("SDL Parser - keyword enum member in default (E.LINK)", () => {
+Ende.test("SDL Parser - keyword enum member in default (E.LINK)", () => {
   const source = `
     scalar type Method extending enum<"LINK", "TOKEN">;
     type Customer {
@@ -1585,7 +1585,7 @@ Deno.test("SDL Parser - keyword enum member in default (E.LINK)", () => {
   assertEquals(ast.declarations.length, 2);
 });
 
-Deno.test("SDL Parser - reserved keyword `type` as bare member name", () => {
+Ende.test("SDL Parser - reserved keyword `type` as bare member name", () => {
   const source = `
     scalar type AccountType extending enum<"CREATOR", "SUPPORTER">;
     type Customer {
@@ -1611,7 +1611,7 @@ Deno.test("SDL Parser - reserved keyword `type` as bare member name", () => {
   assertEquals(member.name.value, "type");
 });
 
-Deno.test("SDL Validator - enum scalar base type is valid", () => {
+Ende.test("SDL Validator - enum scalar base type is valid", () => {
   const source = `
     scalar type AccountType extending enum<"CREATOR", "SUPPORTER">;
   `;
@@ -1621,7 +1621,7 @@ Deno.test("SDL Validator - enum scalar base type is valid", () => {
   assertEquals(result.errors, undefined);
 });
 
-Deno.test("SDL Validator - computed property skips type-existence check", () => {
+Ende.test("SDL Validator - computed property skips type-existence check", () => {
   // Computed members carry the synthetic `auto` placeholder type; the
   // validator must not flag `auto` as undefined.
   const source = `
@@ -1637,7 +1637,7 @@ Deno.test("SDL Validator - computed property skips type-existence check", () => 
   assertEquals(result.errors, undefined);
 });
 
-Deno.test("SDL Validator - unknown non-computed type still errors", () => {
+Ende.test("SDL Validator - unknown non-computed type still errors", () => {
   // Guard: the computed/enum relaxations must not mask genuine bad types.
   const source = `
     type Customer {
@@ -1660,27 +1660,27 @@ function onlyMember(source: string): SDLAST.TypeMember {
   return (typeDecl as SDLAST.TypeDeclaration).members[0];
 }
 
-Deno.test("SDL Parser - on target delete allow parses", () => {
+Ende.test("SDL Parser - on target delete allow parses", () => {
   const link = onlyMember(`type Bug { link program -> Program { on target delete allow; }; }`);
 
   assertEquals(link.kind, "LinkDeclaration");
   assertEquals((link as SDLAST.LinkDeclaration).onTargetDelete, "allow");
 });
 
-Deno.test("SDL Parser - on source delete allow parses", () => {
+Ende.test("SDL Parser - on source delete allow parses", () => {
   const link = onlyMember(`type Bug { link program -> Program { on source delete allow; }; }`);
 
   assertEquals((link as SDLAST.LinkDeclaration).onSourceDelete, "allow");
 });
 
-Deno.test("SDL Parser - allow and deny are usable as names", () => {
+Ende.test("SDL Parser - allow and deny are usable as names", () => {
   const typeDecl = new SDLParser(`type Deny { property allow: bool; deny: str; }`).parse().declarations[0] as SDLAST.TypeDeclaration;
 
   assertEquals(typeDecl.name.value, "Deny");
   assertEquals(typeDecl.members.map(m => (m as SDLAST.PropertyDeclaration).name.value), ["allow", "deny"]);
 });
 
-Deno.test("SDL Parser - access policy allow and deny actions still parse", () => {
+Ende.test("SDL Parser - access policy allow and deny actions still parse", () => {
   const policy = onlyMember(`
     type Document {
       access policy mixed {
@@ -1695,7 +1695,7 @@ Deno.test("SDL Parser - access policy allow and deny actions still parse", () =>
   assertEquals(policy.actions.map(a => [a.allow, a.operations]), [[true, ["select", "update"]], [false, ["delete"]]]);
 });
 
-Deno.test("SDL Parser - colon-form link with a block takes delete policies, constraints and annotations", () => {
+Ende.test("SDL Parser - colon-form link with a block takes delete policies, constraints and annotations", () => {
   const member = onlyMember(`
     type Bug {
       required program: Program {
@@ -1714,7 +1714,7 @@ Deno.test("SDL Parser - colon-form link with a block takes delete policies, cons
   assertEquals(member.annotations?.length, 1);
 });
 
-Deno.test("SDL Parser - colon-form link with an allow policy and link properties", () => {
+Ende.test("SDL Parser - colon-form link with an allow policy and link properties", () => {
   const member = onlyMember(`
     type Team {
       multi members: User {
@@ -1728,7 +1728,7 @@ Deno.test("SDL Parser - colon-form link with an allow policy and link properties
   assertEquals(member.properties?.map(p => p.name.value), ["role"]);
 });
 
-Deno.test("SDL Parser - invalid delete policy in a colon-form block reports its location", () => {
+Ende.test("SDL Parser - invalid delete policy in a colon-form block reports its location", () => {
   const error = assertThrows(
     () => new SDLParser(`type Bug {\n  program: Program {\n    on target delete bogus;\n  };\n}`).parse(),
     SyntaxError
@@ -1738,7 +1738,7 @@ Deno.test("SDL Parser - invalid delete policy in a colon-form block reports its 
   assertEquals(error.context?.location?.line, 3);
 });
 
-Deno.test("SDL Validator - a delete policy on a scalar property is rejected", () => {
+Ende.test("SDL Validator - a delete policy on a scalar property is rejected", () => {
   const source = `
     type Bug {
       title: str { on target delete allow; };
@@ -1751,7 +1751,7 @@ Deno.test("SDL Validator - a delete policy on a scalar property is rejected", ()
   assertEquals(result.errors?.some(e => e.message.includes("only links can have a delete policy")), true, JSON.stringify(result.errors));
 });
 
-Deno.test("SDL Validator - a colon-form multi link may be exclusive (it is not a multi scalar)", () => {
+Ende.test("SDL Validator - a colon-form multi link may be exclusive (it is not a multi scalar)", () => {
   const source = `
     type Program { required name: str; }
     type Bug {
@@ -1764,19 +1764,19 @@ Deno.test("SDL Validator - a colon-form multi link may be exclusive (it is not a
   assertEquals(result.errors, undefined);
 });
 
-Deno.test("SDL Parser - on source delete delete target if orphan parses", () => {
+Ende.test("SDL Parser - on source delete delete target if orphan parses", () => {
   const link = onlyMember(`type Bug { link program -> Program { on source delete delete target if orphan; }; }`);
 
   assertEquals((link as SDLAST.LinkDeclaration).onSourceDelete, "delete target if orphan");
 });
 
-Deno.test("SDL Parser - colon-form link takes delete target if orphan", () => {
+Ende.test("SDL Parser - colon-form link takes delete target if orphan", () => {
   const member = onlyMember(`type Bug { multi tags: Tag { on source delete delete target if orphan; }; }`) as SDLAST.PropertyDeclaration;
 
   assertEquals(member.onSourceDelete, "delete target if orphan");
 });
 
-Deno.test("SDL Parser - 'if' not followed by 'orphan' reports its location", () => {
+Ende.test("SDL Parser - 'if' not followed by 'orphan' reports its location", () => {
   const error = assertThrows(
     () => new SDLParser(`type Bug {\n  program: Program {\n    on source delete delete target if bogus;\n  };\n}`).parse(),
     SyntaxError
@@ -1786,7 +1786,7 @@ Deno.test("SDL Parser - 'if' not followed by 'orphan' reports its location", () 
   assertEquals(error.context?.location?.line, 3);
 });
 
-Deno.test("SDL Validator - delete target if orphan on a scalar property is rejected", () => {
+Ende.test("SDL Validator - delete target if orphan on a scalar property is rejected", () => {
   const result = new SchemaValidator().validate(
     new SDLParser(`type Bug { title: str { on source delete delete target if orphan; }; }`).parse()
   );
@@ -1800,21 +1800,21 @@ function rangeErrors(type: string): string[] {
   return (result.errors ?? []).map(e => e.message);
 }
 
-Deno.test("SDL Validator - every Gel range element type is accepted, as range and multirange", () => {
+Ende.test("SDL Validator - every Gel range element type is accepted, as range and multirange", () => {
   for (const element of ["int32", "int64", "float32", "float64", "decimal", "datetime", "cal::local_datetime", "cal::local_date"]) {
     assertEquals(rangeErrors(`range<${element}>`), [], element);
     assertEquals(rangeErrors(`multirange<${element}>`), [], element);
   }
 });
 
-Deno.test("SDL Validator - range<int16> is rejected: neither Gel nor PostgreSQL has an int16 range", () => {
+Ende.test("SDL Validator - range<int16> is rejected: neither Gel nor PostgreSQL has an int16 range", () => {
   assertEquals(rangeErrors("range<int16>"), [
     "Type 'int16' is not a valid inner type for 'range'; expected one of: int32, int64, float32, float64, decimal, datetime, cal::local_datetime, cal::local_date"
   ]);
   assertEquals(rangeErrors("multirange<std::int16>").length, 1);
 });
 
-Deno.test("SDL Validator - other scalars without a range type are rejected", () => {
+Ende.test("SDL Validator - other scalars without a range type are rejected", () => {
   for (const element of ["str", "bool", "duration", "cal::local_time", "bigint", "uuid"]) {
     assertEquals(rangeErrors(`range<${element}>`).length, 1, element);
   }
@@ -1829,7 +1829,7 @@ function policiesOf(source: string): SDLAST.AccessPolicy[] {
   return decl.members.filter((m): m is SDLAST.AccessPolicy => m.kind === "AccessPolicy");
 }
 
-Deno.test("SDL Parser - Access policy in Gel's form, with when, using and a body", () => {
+Ende.test("SDL Parser - Access policy in Gel's form, with when, using and a body", () => {
   const [locked, open, bare] = policiesOf(`
     type Doc {
       locked: bool;
@@ -1855,7 +1855,7 @@ Deno.test("SDL Parser - Access policy in Gel's form, with when, using and a body
   assertEquals(bare.condition?.kind, "Literal");
 });
 
-Deno.test("SDL Parser - Access policy body accepts a when clause", () => {
+Ende.test("SDL Parser - Access policy body accepts a when clause", () => {
   const [policy] = policiesOf(`
     type Doc {
       access policy admins {
@@ -1867,7 +1867,7 @@ Deno.test("SDL Parser - Access policy body accepts a when clause", () => {
   assertEquals(policy.when?.kind, "BinaryOp");
 });
 
-Deno.test("SDL Parser - Access policy expressions: exists, in, not in, like, ??", () => {
+Ende.test("SDL Parser - Access policy expressions: exists, in, not in, like, ??", () => {
   const [policy] = policiesOf(`
     type Doc {
       access policy p {
@@ -1879,7 +1879,7 @@ Deno.test("SDL Parser - Access policy expressions: exists, in, not in, like, ??"
   assertEquals(policy.condition?.kind, "BinaryOp");
 });
 
-Deno.test("SDL Parser - Global declarations accept Gel's `required global` order", () => {
+Ende.test("SDL Parser - Global declarations accept Gel's `required global` order", () => {
   const ast = new SDLParser(`
     required global level: int64 {
       default := 1;

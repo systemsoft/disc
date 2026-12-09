@@ -12,8 +12,8 @@
  * The PG test requires PostgreSQL: set DISC_PG_TEST_URL or DISC_PG_AUTO=1.
  */
 
-import { assertEquals, assertRejects, assertStringIncludes } from "@std/assert";
-import { fromFileUrl } from "@std/path";
+import { assertEquals, assertRejects, assertStringIncludes } from "@ende/assert";
+import { fromFileUrl } from "@ende/path";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { canRunPgTests, getTestDsn, makePool, resetTestDatabase } from "../tests/pg-test-harness.ts";
 import { cleanupTempDir, ConsoleCapture, createTempDir } from "../tests/test-utils.ts";
@@ -24,7 +24,7 @@ const MAIN = fromFileUrl(new URL("./main.ts", import.meta.url));
 
 /*** Run `disc <args>` from `cwd` (an empty temp dir, so no disc.toml is found above it). ***/
 async function runDisc(cwd: string, args: string[]): Promise<{ code: number; stderr: string; }> {
-  const { code, stderr } = await new Deno.Command(Deno.execPath(), {
+  const { code, stderr } = await new Ende.Command(Ende.execPath(), {
     args: ["run", "--allow-all", "--no-check", "--config", CONFIG, MAIN, ...args],
     cwd,
     stderr: "piped",
@@ -35,7 +35,7 @@ async function runDisc(cwd: string, args: string[]): Promise<{ code: number; std
   return { code, stderr: new TextDecoder().decode(stderr) };
 }
 
-Deno.test("disc migrate exits non-zero when the schema file is missing", async () => {
+Ende.test("disc migrate exits non-zero when the schema file is missing", async () => {
   const tempDir = await createTempDir();
 
   try {
@@ -53,7 +53,7 @@ Deno.test("disc migrate exits non-zero when the schema file is missing", async (
   }
 });
 
-Deno.test("disc schema export rejects when no schema files are found", async () => {
+Ende.test("disc schema export rejects when no schema files are found", async () => {
   const capture = new ConsoleCapture();
   const tempDir = await createTempDir();
 
@@ -71,7 +71,7 @@ Deno.test("disc schema export rejects when no schema files are found", async () 
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG: disc migrate exits non-zero when the migration fails",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -101,7 +101,7 @@ Deno.test({
       /*** Dropping a property is refused without --unsafe, so this migrate fails. ***/
       const schema = `${tempDir}/schema.disc`;
 
-      await Deno.writeTextFile(
+      await Ende.writeTextFile(
         schema,
         `
         module default {

@@ -15,7 +15,7 @@
  * the same logic. (gh/geldata#4278)
  */
 
-import { assertEquals, assertExists } from "@std/assert";
+import { assertEquals, assertExists } from "@ende/assert";
 import { HttpServer } from "./http.ts";
 import { DiscServer } from "./server.ts";
 import type {
@@ -79,11 +79,11 @@ async function withEnv(
 ): Promise<void> {
   const restore: Array<[string, string | undefined]> = [];
   for (const [k, v] of Object.entries(vars)) {
-    restore.push([k, Deno.env.get(k)]);
+    restore.push([k, Ende.env.get(k)]);
     if (v === undefined) {
-      Deno.env.delete(k);
+      Ende.env.delete(k);
     } else {
-      Deno.env.set(k, v);
+      Ende.env.set(k, v);
     }
   }
   try {
@@ -91,9 +91,9 @@ async function withEnv(
   } finally {
     for (const [k, prev] of restore) {
       if (prev === undefined) {
-        Deno.env.delete(k);
+        Ende.env.delete(k);
       } else {
-        Deno.env.set(k, prev);
+        Ende.env.set(k, prev);
       }
     }
   }
@@ -101,12 +101,12 @@ async function withEnv(
 
 // ── Safe-to-reload fields ─────────────────────────────────────────────
 
-Deno.test("reloadConfig - applies new requestTimeout from env", async () => {
+Ende.test("reloadConfig - applies new requestTimeout from env", async () => {
   await withEnv({ DISC_REQUEST_TIMEOUT: "30000" }, async () => {
     const server = new DiscServer({ requestTimeout: 30000 });
     const { cleanup, http } = attachHttpServer(server);
     try {
-      Deno.env.set("DISC_REQUEST_TIMEOUT", "9999");
+      Ende.env.set("DISC_REQUEST_TIMEOUT", "9999");
       await server.reloadConfig();
 
       assertEquals(server.get_config().requestTimeout, 9999);
@@ -123,12 +123,12 @@ Deno.test("reloadConfig - applies new requestTimeout from env", async () => {
   });
 });
 
-Deno.test("reloadConfig - applies new enableCors toggle", async () => {
+Ende.test("reloadConfig - applies new enableCors toggle", async () => {
   await withEnv({ DISC_ENABLE_CORS: "true" }, async () => {
     const server = new DiscServer({ enableCors: true });
     const { cleanup, http } = attachHttpServer(server);
     try {
-      Deno.env.set("DISC_ENABLE_CORS", "false");
+      Ende.env.set("DISC_ENABLE_CORS", "false");
       await server.reloadConfig();
 
       assertEquals(server.get_config().enableCors, false);
@@ -144,12 +144,12 @@ Deno.test("reloadConfig - applies new enableCors toggle", async () => {
   });
 });
 
-Deno.test("reloadConfig - updates corsOrigins allowlist", async () => {
+Ende.test("reloadConfig - updates corsOrigins allowlist", async () => {
   await withEnv({ DISC_CORS_ORIGINS: undefined }, async () => {
     const server = new DiscServer({ corsOrigins: ["https://old.example"] });
     const { cleanup, http } = attachHttpServer(server);
     try {
-      Deno.env.set(
+      Ende.env.set(
         "DISC_CORS_ORIGINS",
         "https://new.example, https://other.example"
       );
@@ -169,12 +169,12 @@ Deno.test("reloadConfig - updates corsOrigins allowlist", async () => {
   });
 });
 
-Deno.test("reloadConfig - updates slowQueryThresholdMs", async () => {
+Ende.test("reloadConfig - updates slowQueryThresholdMs", async () => {
   await withEnv({ DISC_SLOW_QUERY_MS: "1000" }, async () => {
     const server = new DiscServer({ slowQueryThresholdMs: 1000 });
     const { cleanup, http } = attachHttpServer(server);
     try {
-      Deno.env.set("DISC_SLOW_QUERY_MS", "2500");
+      Ende.env.set("DISC_SLOW_QUERY_MS", "2500");
       await server.reloadConfig();
 
       assertEquals(server.get_config().slowQueryThresholdMs, 2500);
@@ -192,12 +192,12 @@ Deno.test("reloadConfig - updates slowQueryThresholdMs", async () => {
 
 // ── Unsafe-to-reload fields ───────────────────────────────────────────
 
-Deno.test("reloadConfig - host change is ignored (unsafe)", async () => {
+Ende.test("reloadConfig - host change is ignored (unsafe)", async () => {
   await withEnv({ DISC_HOST: "localhost" }, async () => {
     const server = new DiscServer({ host: "localhost" });
     const { cleanup } = attachHttpServer(server);
     try {
-      Deno.env.set("DISC_HOST", "0.0.0.0");
+      Ende.env.set("DISC_HOST", "0.0.0.0");
       await server.reloadConfig();
 
       // host is unsafe — must not change.
@@ -208,12 +208,12 @@ Deno.test("reloadConfig - host change is ignored (unsafe)", async () => {
   });
 });
 
-Deno.test("reloadConfig - port change is ignored (unsafe)", async () => {
+Ende.test("reloadConfig - port change is ignored (unsafe)", async () => {
   await withEnv({ DISC_PORT: "5656" }, async () => {
     const server = new DiscServer({ port: 5656 });
     const { cleanup } = attachHttpServer(server);
     try {
-      Deno.env.set("DISC_PORT", "9999");
+      Ende.env.set("DISC_PORT", "9999");
       await server.reloadConfig();
 
       assertEquals(server.get_config().port, 5656);
@@ -223,12 +223,12 @@ Deno.test("reloadConfig - port change is ignored (unsafe)", async () => {
   });
 });
 
-Deno.test("reloadConfig - enableWebsockets change is ignored (unsafe)", async () => {
+Ende.test("reloadConfig - enableWebsockets change is ignored (unsafe)", async () => {
   await withEnv({ DISC_ENABLE_WEBSOCKETS: "true" }, async () => {
     const server = new DiscServer({ enableWebsockets: true });
     const { cleanup } = attachHttpServer(server);
     try {
-      Deno.env.set("DISC_ENABLE_WEBSOCKETS", "false");
+      Ende.env.set("DISC_ENABLE_WEBSOCKETS", "false");
       await server.reloadConfig();
 
       assertEquals(server.get_config().enableWebsockets, true);
@@ -238,12 +238,12 @@ Deno.test("reloadConfig - enableWebsockets change is ignored (unsafe)", async ()
   });
 });
 
-Deno.test("reloadConfig - enableMetrics change is ignored (unsafe)", async () => {
+Ende.test("reloadConfig - enableMetrics change is ignored (unsafe)", async () => {
   await withEnv({ DISC_ENABLE_METRICS: "false" }, async () => {
     const server = new DiscServer({ enableMetrics: false });
     const { cleanup } = attachHttpServer(server);
     try {
-      Deno.env.set("DISC_ENABLE_METRICS", "true");
+      Ende.env.set("DISC_ENABLE_METRICS", "true");
       await server.reloadConfig();
 
       assertEquals(server.get_config().enableMetrics, false);
@@ -253,12 +253,12 @@ Deno.test("reloadConfig - enableMetrics change is ignored (unsafe)", async () =>
   });
 });
 
-Deno.test("reloadConfig - maxConnections change is ignored (unsafe)", async () => {
+Ende.test("reloadConfig - maxConnections change is ignored (unsafe)", async () => {
   await withEnv({ DISC_MAX_CONNECTIONS: "100" }, async () => {
     const server = new DiscServer({ maxConnections: 100 });
     const { cleanup } = attachHttpServer(server);
     try {
-      Deno.env.set("DISC_MAX_CONNECTIONS", "500");
+      Ende.env.set("DISC_MAX_CONNECTIONS", "500");
       await server.reloadConfig();
 
       assertEquals(server.get_config().maxConnections, 100);
@@ -270,7 +270,7 @@ Deno.test("reloadConfig - maxConnections change is ignored (unsafe)", async () =
 
 // ── Resilience ────────────────────────────────────────────────────────
 
-Deno.test("reloadConfig - tolerates reloadTls failure when TLS not configured", async () => {
+Ende.test("reloadConfig - tolerates reloadTls failure when TLS not configured", async () => {
   // No TLS configured — reloadTls() won't run, reloadConfig() returns
   // cleanly. This is the common path.
   await withEnv({}, async () => {
@@ -286,7 +286,7 @@ Deno.test("reloadConfig - tolerates reloadTls failure when TLS not configured", 
   });
 });
 
-Deno.test("reloadConfig - works with no httpServer attached (pre-start)", async () => {
+Ende.test("reloadConfig - works with no httpServer attached (pre-start)", async () => {
   await withEnv({ DISC_REQUEST_TIMEOUT: "5000" }, async () => {
     const server = new DiscServer({ requestTimeout: 30000 });
     // Deliberately do NOT attach an HttpServer — simulates a reload
@@ -300,7 +300,7 @@ Deno.test("reloadConfig - works with no httpServer attached (pre-start)", async 
   });
 });
 
-Deno.test("reloadConfig - no-op when nothing changed", async () => {
+Ende.test("reloadConfig - no-op when nothing changed", async () => {
   await withEnv(
     {
       DISC_ENABLE_CORS: "true",

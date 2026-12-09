@@ -8,7 +8,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -33,7 +33,7 @@ const branding: BrandingCtx = {
 
 /*** RUNTIME ------------------------------------------ ***/
 
-Deno.test("renderVerificationEmail: branded subject + appName in body", () => {
+Ende.test("renderVerificationEmail: branded subject + appName in body", () => {
   const r = renderVerificationEmail({
     baseUrl: "https://app.acme.com",
     branding,
@@ -46,7 +46,7 @@ Deno.test("renderVerificationEmail: branded subject + appName in body", () => {
   assertStringIncludes(r.html, "Acme account");
 });
 
-Deno.test("renderVerificationEmail: logoUrl appears in HTML when set", () => {
+Ende.test("renderVerificationEmail: logoUrl appears in HTML when set", () => {
   const r = renderVerificationEmail({
     baseUrl: "https://app.acme.com",
     branding,
@@ -57,7 +57,7 @@ Deno.test("renderVerificationEmail: logoUrl appears in HTML when set", () => {
   assertStringIncludes(r.html, "https://cdn.acme.com/logo.png");
 });
 
-Deno.test("renderVerificationEmail: brandColor appears in button CSS", () => {
+Ende.test("renderVerificationEmail: brandColor appears in button CSS", () => {
   const r = renderVerificationEmail({
     baseUrl: "https://app.acme.com",
     branding,
@@ -68,7 +68,7 @@ Deno.test("renderVerificationEmail: brandColor appears in button CSS", () => {
   assertStringIncludes(r.html, "background: #0af");
 });
 
-Deno.test("renderPasswordResetEmail: branded subject", () => {
+Ende.test("renderPasswordResetEmail: branded subject", () => {
   const r = renderPasswordResetEmail({
     baseUrl: "https://app.acme.com",
     branding,
@@ -79,7 +79,7 @@ Deno.test("renderPasswordResetEmail: branded subject", () => {
   assertEquals(r.subject, "Reset your Acme password");
 });
 
-Deno.test("renderMagicCodeEmail: branded subject + brandColor on code box", () => {
+Ende.test("renderMagicCodeEmail: branded subject + brandColor on code box", () => {
   const r = renderMagicCodeEmail({
     branding,
     code: "482917",
@@ -92,7 +92,7 @@ Deno.test("renderMagicCodeEmail: branded subject + brandColor on code box", () =
   assertStringIncludes(r.html, "bgcolor=\"#0af\"");
 });
 
-Deno.test("renderMagicLinkEmail: branded subject", () => {
+Ende.test("renderMagicLinkEmail: branded subject", () => {
   const r = renderMagicLinkEmail({
     baseUrl: "https://app.acme.com",
     branding,
@@ -103,7 +103,7 @@ Deno.test("renderMagicLinkEmail: branded subject", () => {
   assertEquals(r.subject, "Sign in to Acme");
 });
 
-Deno.test("renderMagicLinkEmail: prefers ctx.link when supplied (template path)", () => {
+Ende.test("renderMagicLinkEmail: prefers ctx.link when supplied (template path)", () => {
   const r = renderMagicLinkEmail({
     baseUrl: "https://app.acme.com",
     branding,
@@ -117,7 +117,7 @@ Deno.test("renderMagicLinkEmail: prefers ctx.link when supplied (template path)"
   /*** Falls back to baseUrl when no link supplied — verified by other tests. ***/
 });
 
-Deno.test("EmailEventListener: branding flows into rendered emails", async () => {
+Ende.test("EmailEventListener: branding flows into rendered emails", async () => {
   const { mailer, sends } = makeStubMailer();
 
   const listener = new EmailEventListener({
@@ -140,7 +140,7 @@ Deno.test("EmailEventListener: branding flows into rendered emails", async () =>
   assertStringIncludes(sends[0].html ?? "", "background: #0af");
 });
 
-Deno.test("EmailEventListener: magicLinkUrlTemplate replaces default URL shape", async () => {
+Ende.test("EmailEventListener: magicLinkUrlTemplate replaces default URL shape", async () => {
   const { mailer, sends } = makeStubMailer();
 
   const listener = new EmailEventListener({
@@ -164,7 +164,7 @@ Deno.test("EmailEventListener: magicLinkUrlTemplate replaces default URL shape",
   assert(!sends[0].text.includes("/auth/magic?token="));
 });
 
-Deno.test("EmailEventListener: no branding falls back to historical wording", async () => {
+Ende.test("EmailEventListener: no branding falls back to historical wording", async () => {
   const { mailer, sends } = makeStubMailer();
 
   const listener = new EmailEventListener({

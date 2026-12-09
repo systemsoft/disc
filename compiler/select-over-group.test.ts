@@ -12,7 +12,7 @@
  * See server/select-over-group-pg.test.ts for the same queries against PostgreSQL.
  */
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { SQLCodeGenerator } from "./codegen.ts";
@@ -61,7 +61,7 @@ async function sqlOf(edgeql: string): Promise<string> {
   return sql;
 }
 
-Deno.test("select over group - the shape is each group's object, its computables aggregating the group's rows", async () => {
+Ende.test("select over group - the shape is each group's object, its computables aggregating the group's rows", async () => {
   assertEquals(
     await sqlOf("select (group User by .role) { key: {role}, n := count(.elements), total := sum(.elements.score) }"),
     "SELECT jsonb_build_object('key', jsonb_build_object('role', user_1.role), 'n', COUNT(*), 'total', SUM(user_1.score)) " +
@@ -69,13 +69,13 @@ Deno.test("select over group - the shape is each group's object, its computables
   );
 });
 
-Deno.test("select over group - filter, order by and limit apply to the groups and read the shape's computables", async () => {
+Ende.test("select over group - filter, order by and limit apply to the groups and read the shape's computables", async () => {
   const sql = await sqlOf("select (group User by .role) { key: {role}, n := count(.elements) } filter .n > 1 order by .key.role limit 1");
 
   assertStringIncludes(sql, "GROUP BY user_1.role HAVING COUNT(*) > 1 ORDER BY user_1.role ASC NULLS FIRST LIMIT 1");
 });
 
-Deno.test("select over group - elements take the select's sub-shape; grouping reads as the group's, a bare key as Gel's empty object", async () => {
+Ende.test("select over group - elements take the select's sub-shape; grouping reads as the group's, a bare key as Gel's empty object", async () => {
   const sql = await sqlOf("select (group User { name } by .role) { key, grouping, elements: { score } }");
 
   assertStringIncludes(sql, "'key', jsonb_build_object()");
@@ -83,21 +83,21 @@ Deno.test("select over group - elements take the select's sub-shape; grouping re
   assertStringIncludes(sql, "'elements', jsonb_agg(jsonb_build_object('score', user_1.score))");
 });
 
-Deno.test("select over group - a group has no other field, with Gel's error", async () => {
+Ende.test("select over group - a group has no other field, with Gel's error", async () => {
   for (const [query, field] of [["{ role }", "role"], ["{ key: {name} }", "name"], ["{ n := count(.members) }", "members"]]) {
     const { error } = await compiled(`select (group User by .role) ${query}`);
     assertEquals(error, `object type 'std::FreeObject' has no link or property '${field}'`);
   }
 });
 
-Deno.test("select over group - a computable of the elements' values is each group's set of them", async () => {
+Ende.test("select over group - a computable of the elements' values is each group's set of them", async () => {
   const sql = await sqlOf("select (group User by .role) { key: {role}, names := .elements.name, n := count(.elements) }");
 
   assertStringIncludes(sql, "'names', COALESCE(jsonb_agg(user_1.name) FILTER (WHERE user_1.name IS NOT NULL), '[]'::jsonb)");
   assertStringIncludes(sql, "'n', COUNT(*)");
 });
 
-Deno.test("select over group - the elements' sub-shape takes a filter, an order by and a limit", async () => {
+Ende.test("select over group - the elements' sub-shape takes a filter, an order by and a limit", async () => {
   const sql = await sqlOf("select (group User by .role) { elements: { name } filter .score > 3 order by .name desc limit 1 }");
 
   assertStringIncludes(
@@ -107,7 +107,7 @@ Deno.test("select over group - the elements' sub-shape takes a filter, an order 
   assertStringIncludes(sql, "jsonb_path_query_array(");
 });
 
-Deno.test("select over group - `.elements { … }` and a select of the elements are the group's objects in that shape", async () => {
+Ende.test("select over group - `.elements { … }` and a select of the elements are the group's objects in that shape", async () => {
   assertStringIncludes(
     await sqlOf("select (group User by .role) { e := .elements { name } }"),
     "'e', jsonb_agg(jsonb_build_object('name', user_1.name))"
@@ -118,7 +118,7 @@ Deno.test("select over group - `.elements { … }` and a select of the elements 
   );
 });
 
-Deno.test("group - the grouped objects may be a select, a with binding or a path", async () => {
+Ende.test("group - the grouped objects may be a select, a with binding or a path", async () => {
   const selected = await sqlOf("group (select User filter .active) { name } by .role");
   assertStringIncludes(selected, "WITH ");
   assertStringIncludes(selected, "WHERE user_1.active");
@@ -129,7 +129,7 @@ Deno.test("group - the grouped objects may be a select, a with binding or a path
   assertStringIncludes(await sqlOf("select (group (select User filter .active) by .role) { key: {role}, n := count(.elements) }"), "'n', COUNT(*)");
 });
 
-Deno.test("group - grouping sets, cube and rollup group by several sets of keys, `grouping` naming each set's", async () => {
+Ende.test("group - grouping sets, cube and rollup group by several sets of keys, `grouping` naming each set's", async () => {
   const cube = await sqlOf("group User by cube(.role, .active)");
   assertStringIncludes(cube, "GROUP BY CUBE(user_1.role, user_1.active)");
   assertStringIncludes(cube, "GROUPING(user_1.role)");
@@ -143,14 +143,14 @@ Deno.test("group - grouping sets, cube and rollup group by several sets of keys,
   assertStringIncludes(await sqlOf("group User by (.role, .active)"), "GROUP BY user_1.role, user_1.active");
 });
 
-Deno.test("select over group - the outer filter and order by aggregate the elements, as in `count(.elements) > 1`", async () => {
+Ende.test("select over group - the outer filter and order by aggregate the elements, as in `count(.elements) > 1`", async () => {
   assertStringIncludes(
     await sqlOf("select (group User by .role) { key: {role}, n := count(.elements) } filter count(.elements) > 1 order by max(.elements.score)"),
     "GROUP BY user_1.role HAVING COUNT(*) > 1 ORDER BY MAX(user_1.score) ASC NULLS FIRST"
   );
 });
 
-Deno.test("select over group - a filter of the elements' values keeps a group any of them passes", async () => {
+Ende.test("select over group - a filter of the elements' values keeps a group any of them passes", async () => {
   assertStringIncludes(await sqlOf("select (group User by .role) { key: {role} } filter .elements.score > 4"), "HAVING BOOL_OR(user_1.score > 4)");
   assertStringIncludes(
     await sqlOf("select (group User by .role) { key: {role} } filter 'bob' in .elements.name or .key.role = 'admin'"),
@@ -158,7 +158,7 @@ Deno.test("select over group - a filter of the elements' values keeps a group an
   );
 });
 
-Deno.test("select over group - `in` and `exists` of the elements' values are one value for the group", async () => {
+Ende.test("select over group - `in` and `exists` of the elements' values are one value for the group", async () => {
   assertStringIncludes(await sqlOf("select (group User by .role) { key: {role} } filter 'ann' in .elements.name"), "HAVING BOOL_OR(user_1.name = 'ann')");
   assertStringIncludes(
     await sqlOf("select (group User by .role) { key: {role} } filter 'ann' not in .elements.name"),
@@ -169,7 +169,7 @@ Deno.test("select over group - `in` and `exists` of the elements' values are one
   assertStringIncludes(shaped, "'ann', BOOL_OR(user_1.name = 'ann')");
 });
 
-Deno.test("select over group - an order by of the elements' values is a set, with Gel's error", async () => {
+Ende.test("select over group - an order by of the elements' values is a set, with Gel's error", async () => {
   const { error } = await compiled("select (group User by .role) { key: {role} } order by .elements.name");
   assertEquals(error, "possibly more than one element returned by an expression where only singletons are allowed");
 });

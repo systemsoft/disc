@@ -12,7 +12,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import type { ConnectionPool } from "../lib/connection-pool.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { canRunPgTests, getTestDsn, makePool } from "../tests/pg-test-harness.ts";
@@ -84,7 +84,7 @@ async function values(pool: ConnectionPool, schema: Schema, edgeql: string, para
   });
 }
 
-Deno.test({
+Ende.test({
   name: "PG division: int / int is a float64 division",
   ignore: !RUN_PG,
   fn: () =>
@@ -98,7 +98,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG division: float operands divide as floats, decimal and bigint as decimals",
   ignore: !RUN_PG,
   fn: () =>
@@ -113,7 +113,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG division: int properties divide as floats in a shape, a filter and order by",
   ignore: !RUN_PG,
   fn: () =>
@@ -132,7 +132,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG floor division rounds toward negative infinity",
   ignore: !RUN_PG,
   fn: () =>
@@ -152,7 +152,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG modulo takes the sign of the divisor",
   ignore: !RUN_PG,
   fn: () =>

@@ -14,7 +14,7 @@
  * drop them as scalars and properties change.
  */
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 import { normalizeModules, type Module } from "../schema/converter.ts";
 import { DDLGenerator } from "./ddl.ts";
 import { SchemaDiffer } from "./differ.ts";
@@ -47,7 +47,7 @@ const LIGHTNING = String.raw`scalar type LightningAddress extending str {
   constraint regexp(r'^([a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}|lnurl1[a-z0-9]+)$');
 };`;
 
-Deno.test("scalar constraint: a property of a constrained scalar gets its CHECK, with Gel's message and details", () => {
+Ende.test("scalar constraint: a property of a constrained scalar gets its CHECK, with Gel's message and details", () => {
   const [check] = declared(`module default { scalar type Pos extending int64 { constraint min_value(0); }; type T { p: Pos; }; };`);
 
   assertEquals(check.table, "t");
@@ -58,7 +58,7 @@ Deno.test("scalar constraint: a property of a constrained scalar gets its CHECK,
   assertEquals(check.subject, "property 'default::T.p' (scalar type 'default::Pos')");
 });
 
-Deno.test("scalar constraint: raw-string regexps reach the CHECK exactly, backslashes and all", () => {
+Ende.test("scalar constraint: raw-string regexps reach the CHECK exactly, backslashes and all", () => {
   const found = declared(`module default { ${EVM} ${LIGHTNING} type Wallet { evm: EVMAddress; ln: LightningAddress; }; };`);
   const byColumn = new Map(found.map(check => [check.message, check]));
 
@@ -70,7 +70,7 @@ Deno.test("scalar constraint: raw-string regexps reach the CHECK exactly, backsl
   assertEquals(byColumn.get("invalid LightningAddress")!.detail, "violated constraint 'std::regexp' on scalar type 'default::LightningAddress'");
 });
 
-Deno.test("scalar constraint: every kind compiles, with Gel's default messages", () => {
+Ende.test("scalar constraint: every kind compiles, with Gel's default messages", () => {
   const found = declared(`module default {
     scalar type Max10 extending int64 { constraint max_value(10); };
     scalar type MinEx extending int64 { constraint min_ex_value(0); };
@@ -98,7 +98,7 @@ Deno.test("scalar constraint: every kind compiles, with Gel's default messages",
   );
 });
 
-Deno.test("scalar constraint: errmessage fills in {__subject__} and the parameter", () => {
+Ende.test("scalar constraint: errmessage fills in {__subject__} and the parameter", () => {
   const found = declared(`module default {
     scalar type Pos extending int64 { constraint min_value(0) { errmessage := 'custom {__subject__} min={min}'; }; };
     scalar type Hex extending str { constraint regexp(r'^0x[0-9a-f]+$') { errmessage := '{__subject__} pattern={pattern}'; }; };
@@ -109,7 +109,7 @@ Deno.test("scalar constraint: errmessage fills in {__subject__} and the paramete
   assertEquals(found.map(check => check.message).sort(), ["Hex pattern='^0x[0-9a-f]+$'", "custom Pos min=0", "vals=['a', 'b'] array={array}"]);
 });
 
-Deno.test("scalar constraint: a scalar extending a constrained scalar has both, each reported as its declaring scalar's", () => {
+Ende.test("scalar constraint: a scalar extending a constrained scalar has both, each reported as its declaring scalar's", () => {
   const found = declared(`module default {
     scalar type Short extending str { constraint max_len_value(5); };
     scalar type Code extending Short { constraint regexp(r'^[A-Z]+$'); };
@@ -123,7 +123,7 @@ Deno.test("scalar constraint: a scalar extending a constrained scalar has both, 
   assertEquals(found.find(check => check.detail.includes("Short"))!.expression, "LENGTH(CAST(c AS text)) <= 5");
 });
 
-Deno.test("scalar constraint: multi properties, arrays and link properties are checked element by element / in the junction", () => {
+Ende.test("scalar constraint: multi properties, arrays and link properties are checked element by element / in the junction", () => {
   const found = declared(`module default {
     scalar type Pos extending int64 { constraint min_value(0); };
     scalar type AB extending str { constraint one_of('a', 'b'); };
@@ -153,7 +153,7 @@ Deno.test("scalar constraint: multi properties, arrays and link properties are c
   assertEquals(found.find(check => check.table === "t_tags")!.subject, "link property 'default::T.tags@weight' (scalar type 'default::Pos')");
 });
 
-Deno.test("scalar constraint: subtypes' tables get it, abstract tables and enums don't", () => {
+Ende.test("scalar constraint: subtypes' tables get it, abstract tables and enums don't", () => {
   const found = declared(`module default {
     scalar type Pos extending int64 { constraint min_value(0); };
     scalar type Mood extending enum<Happy, Sad>;
@@ -164,7 +164,7 @@ Deno.test("scalar constraint: subtypes' tables get it, abstract tables and enums
   assertEquals(found.map(check => check.table), ["child"]);
 });
 
-Deno.test("scalar constraint: a scalar expression on a multi or array property checks each element", () => {
+Ende.test("scalar constraint: a scalar expression on a multi or array property checks each element", () => {
   const found = declared(
     `module default { scalar type NotBad extending str { constraint expression on (__subject__ != 'bad'); }; type T { multi words: NotBad; list: array<NotBad>; }; };`
   );
@@ -182,7 +182,7 @@ Deno.test("scalar constraint: a scalar expression on a multi or array property c
 
 const BASE = (scalar: string, props: string): string => `module default { scalar type Pos extending int64 ${scalar}; type T { a: int64; ${props} }; };`;
 
-Deno.test("scalar constraint: adding one to a scalar adds a CHECK to each of its columns; removing drops them", () => {
+Ende.test("scalar constraint: adding one to a scalar adds a CHECK to each of its columns; removing drops them", () => {
   const plain = BASE("", "p: Pos; q: Pos;");
   const constrained = BASE("{ constraint min_value(0); }", "p: Pos; q: Pos;");
 
@@ -194,7 +194,7 @@ Deno.test("scalar constraint: adding one to a scalar adds a CHECK to each of its
   assertEquals(diff(constrained, constrained), []);
 });
 
-Deno.test("scalar constraint: changing it replaces each CHECK; adding or removing a property of the scalar adds or drops one", () => {
+Ende.test("scalar constraint: changing it replaces each CHECK; adding or removing a property of the scalar adds or drops one", () => {
   const zero = BASE("{ constraint min_value(0); }", "p: Pos;");
   const one = BASE("{ constraint min_value(1); }", "p: Pos;");
 
@@ -211,7 +211,7 @@ Deno.test("scalar constraint: changing it replaces each CHECK; adding or removin
   assertEquals(checks(retyped).map(op => op.kind), ["AddCheck"], "a property changed to the scalar gets its CHECK");
 });
 
-Deno.test("scalar constraint: rolling back a removed property restores its column before its CHECK", () => {
+Ende.test("scalar constraint: rolling back a removed property restores its column before its CHECK", () => {
   const withP = BASE("{ constraint min_value(0); }", "p: Pos;");
   const withoutP = BASE("{ constraint min_value(0); }", "");
   const statements = new DDLGenerator().generateRollbackDDL(diff(withP, withoutP), diff(withoutP, withP));

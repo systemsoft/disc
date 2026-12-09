@@ -18,8 +18,8 @@
  * DISC_PG_TEST_URL set).
  */
 
-import { assertEquals, assertGreater } from "@std/assert";
-import { Client } from "https://deno.land/x/postgres@v0.19.3/mod.ts";
+import { assertEquals, assertGreater } from "@ende/assert";
+import { Client } from "@db/postgres";
 import { ConnectionPool } from "../../lib/connection-pool.ts";
 import { canRunPgTests, getTestDsn, parseDsn } from "../../tests/pg-test-harness.ts";
 import {
@@ -56,7 +56,7 @@ async function cleanup(dsn: string): Promise<void> {
   }
 }
 
-Deno.test({
+Ende.test({
   name: "Bundle L — bootstrap creates change-log table + function + triggers; mutations append rows",
   ignore: !RUN_PG,
   sanitizeOps: false,
@@ -142,7 +142,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Bundle L — change-log table is excluded from triggers (no infinite loop)",
   ignore: !RUN_PG,
   sanitizeOps: false,
@@ -176,7 +176,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "Bundle L — pruneChangeLog drops rows older than the lookback",
   ignore: !RUN_PG,
   sanitizeOps: false,

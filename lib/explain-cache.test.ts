@@ -5,17 +5,17 @@
  * Tests for ExplainCache — TTL-based EXPLAIN plan cache
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { ExplainCache } from "./explain-cache.ts";
 
 // ── Cache miss / hit ─────────────────────────────────────────────────
 
-Deno.test("ExplainCache - cache miss returns undefined", () => {
+Ende.test("ExplainCache - cache miss returns undefined", () => {
   const cache = new ExplainCache();
   assertEquals(cache.get("nonexistent"), undefined);
 });
 
-Deno.test("ExplainCache - cache hit returns stored plan after set", () => {
+Ende.test("ExplainCache - cache hit returns stored plan after set", () => {
   const cache = new ExplainCache();
   const plan = {
     Plan: { "Node Type": "Seq Scan", "Relation Name": "users" }
@@ -27,7 +27,7 @@ Deno.test("ExplainCache - cache hit returns stored plan after set", () => {
 
 // ── TTL expiration ───────────────────────────────────────────────────
 
-Deno.test("ExplainCache - TTL expiration: get returns undefined after TTL elapses", () => {
+Ende.test("ExplainCache - TTL expiration: get returns undefined after TTL elapses", () => {
   let now = 1_000;
   const cache = new ExplainCache({
     ttl_ms: 500,
@@ -41,7 +41,7 @@ Deno.test("ExplainCache - TTL expiration: get returns undefined after TTL elapse
   assertEquals(cache.get("hash1"), undefined);
 });
 
-Deno.test("ExplainCache - TTL not yet elapsed: get returns cached plan", () => {
+Ende.test("ExplainCache - TTL not yet elapsed: get returns cached plan", () => {
   let now = 1_000;
   const cache = new ExplainCache({
     ttl_ms: 500,
@@ -57,7 +57,7 @@ Deno.test("ExplainCache - TTL not yet elapsed: get returns cached plan", () => {
 
 // ── Capacity eviction ────────────────────────────────────────────────
 
-Deno.test("ExplainCache - capacity eviction: oldest entry is evicted when max_size reached", () => {
+Ende.test("ExplainCache - capacity eviction: oldest entry is evicted when max_size reached", () => {
   let now = 1_000;
   const cache = new ExplainCache({
     max_size: 3,
@@ -83,7 +83,7 @@ Deno.test("ExplainCache - capacity eviction: oldest entry is evicted when max_si
 
 // ── Stats tracking ───────────────────────────────────────────────────
 
-Deno.test("ExplainCache - stats: hits, misses, and evictions increment correctly", () => {
+Ende.test("ExplainCache - stats: hits, misses, and evictions increment correctly", () => {
   let now = 1_000;
   const cache = new ExplainCache({
     max_size: 2,
@@ -110,7 +110,7 @@ Deno.test("ExplainCache - stats: hits, misses, and evictions increment correctly
 
 // ── Clear ────────────────────────────────────────────────────────────
 
-Deno.test("ExplainCache - clear empties cache", () => {
+Ende.test("ExplainCache - clear empties cache", () => {
   const cache = new ExplainCache();
   cache.set("a", "plan-a");
   cache.set("b", "plan-b");
@@ -123,7 +123,7 @@ Deno.test("ExplainCache - clear empties cache", () => {
 
 // ── Expired entries evicted on set ───────────────────────────────────
 
-Deno.test("ExplainCache - expired entries are evicted during set, freeing capacity", () => {
+Ende.test("ExplainCache - expired entries are evicted during set, freeing capacity", () => {
   let now = 1_000;
   const cache = new ExplainCache({
     max_size: 2,
@@ -148,7 +148,7 @@ Deno.test("ExplainCache - expired entries are evicted during set, freeing capaci
 
 // ── Size reflects current entries ────────────────────────────────────
 
-Deno.test("ExplainCache - stats size reflects current number of live entries", () => {
+Ende.test("ExplainCache - stats size reflects current number of live entries", () => {
   let now = 1_000;
   const cache = new ExplainCache({
     ttl_ms: 500,

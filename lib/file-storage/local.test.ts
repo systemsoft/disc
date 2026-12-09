@@ -9,22 +9,22 @@
 import {
   assertEquals,
   assertRejects
-} from "@std/assert";
-import { join } from "https://deno.land/std@0.224.0/path/mod.ts";
+} from "@ende/assert";
+import { join } from "@ende/path";
 import { LocalFileStorage } from "./local.ts";
 
 async function withTempDir(
   fn: (root: string) => Promise<void>
 ): Promise<void> {
-  const root = await Deno.makeTempDir({ prefix: "disc-files-test-" });
+  const root = await Ende.makeTempDir({ prefix: "disc-files-test-" });
   try {
     await fn(root);
   } finally {
-    await Deno.remove(root, { recursive: true });
+    await Ende.remove(root, { recursive: true });
   }
 }
 
-Deno.test("LocalFileStorage — put + get round-trip", async () => {
+Ende.test("LocalFileStorage — put + get round-trip", async () => {
   await withTempDir(async root => {
     const fs = new LocalFileStorage(root);
     const body = new Uint8Array([1, 2, 3, 4, 5]);
@@ -37,26 +37,26 @@ Deno.test("LocalFileStorage — put + get round-trip", async () => {
   });
 });
 
-Deno.test("LocalFileStorage — uses 2-level fanout for keys ≥4 chars", async () => {
+Ende.test("LocalFileStorage — uses 2-level fanout for keys ≥4 chars", async () => {
   await withTempDir(async root => {
     const fs = new LocalFileStorage(root);
     await fs.put("abcdef", new Uint8Array([0]));
     // ab/cd/abcdef — verifies the sharding without exposing it as API
-    const stat = await Deno.stat(join(root, "ab", "cd", "abcdef"));
+    const stat = await Ende.stat(join(root, "ab", "cd", "abcdef"));
     assertEquals(stat.isFile, true);
   });
 });
 
-Deno.test("LocalFileStorage — short keys (<4 chars) skip fanout", async () => {
+Ende.test("LocalFileStorage — short keys (<4 chars) skip fanout", async () => {
   await withTempDir(async root => {
     const fs = new LocalFileStorage(root);
     await fs.put("xy", new Uint8Array([7]));
-    const stat = await Deno.stat(join(root, "xy"));
+    const stat = await Ende.stat(join(root, "xy"));
     assertEquals(stat.isFile, true);
   });
 });
 
-Deno.test("LocalFileStorage — head returns size on hit, null on miss", async () => {
+Ende.test("LocalFileStorage — head returns size on hit, null on miss", async () => {
   await withTempDir(async root => {
     const fs = new LocalFileStorage(root);
     await fs.put("aaaa1", new Uint8Array(42));
@@ -66,7 +66,7 @@ Deno.test("LocalFileStorage — head returns size on hit, null on miss", async (
   });
 });
 
-Deno.test("LocalFileStorage — delete is idempotent on missing keys", async () => {
+Ende.test("LocalFileStorage — delete is idempotent on missing keys", async () => {
   await withTempDir(async root => {
     const fs = new LocalFileStorage(root);
     // Should not throw
@@ -74,7 +74,7 @@ Deno.test("LocalFileStorage — delete is idempotent on missing keys", async () 
   });
 });
 
-Deno.test("LocalFileStorage — atomic write hides partial state", async () => {
+Ende.test("LocalFileStorage — atomic write hides partial state", async () => {
   await withTempDir(async root => {
     const fs = new LocalFileStorage(root);
     await fs.put("test1", new Uint8Array([1]));
@@ -85,7 +85,7 @@ Deno.test("LocalFileStorage — atomic write hides partial state", async () => {
   });
 });
 
-Deno.test("LocalFileStorage — rejects path-traversal keys", async () => {
+Ende.test("LocalFileStorage — rejects path-traversal keys", async () => {
   await withTempDir(async root => {
     const fs = new LocalFileStorage(root);
     await assertRejects(() => fs.put("../escape", new Uint8Array([0])), Error);
@@ -94,7 +94,7 @@ Deno.test("LocalFileStorage — rejects path-traversal keys", async () => {
   });
 });
 
-Deno.test("LocalFileStorage — concurrent writes to different keys don't collide", async () => {
+Ende.test("LocalFileStorage — concurrent writes to different keys don't collide", async () => {
   await withTempDir(async root => {
     const fs = new LocalFileStorage(root);
     const N = 20;

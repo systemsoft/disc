@@ -1,8 +1,8 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-// deno-lint-ignore-file
-import { assertEquals, assertExists } from "@std/assert";
+// ende-lint-ignore-file
+import { assertEquals, assertExists } from "@ende/assert";
 
 import type {
   AuthTokens,
@@ -21,14 +21,14 @@ import type {
   TransactionState
 } from "./types.ts";
 
-Deno.test("types - DiscClientConfig defaults", () => {
+Ende.test("types - DiscClientConfig defaults", () => {
   const config: DiscClientConfig = {};
   assertEquals(config.baseUrl, undefined);
   assertEquals(config.timeout, undefined);
   assertEquals(config.retries, undefined);
 });
 
-Deno.test("types - DiscClientConfig full", () => {
+Ende.test("types - DiscClientConfig full", () => {
   const config: DiscClientConfig = {
     baseUrl: "http://localhost:5656",
     timeout: 5000,
@@ -40,7 +40,7 @@ Deno.test("types - DiscClientConfig full", () => {
   assertEquals(config.retries, 3);
 });
 
-Deno.test("types - QueryRequest", () => {
+Ende.test("types - QueryRequest", () => {
   const req: QueryRequest = {
     query: "select User { name }",
     variables: { id: "123" }
@@ -49,7 +49,7 @@ Deno.test("types - QueryRequest", () => {
   assertEquals(req.variables?.id, "123");
 });
 
-Deno.test("types - QueryResponse with data", () => {
+Ende.test("types - QueryResponse with data", () => {
   const res: QueryResponse<{ name: string; }[]> = {
     data: [{ name: "Ada" }],
     extensions: { parseMs: 1, compileMs: 2, executeMs: 3, cacheHit: false }
@@ -58,7 +58,7 @@ Deno.test("types - QueryResponse with data", () => {
   assertEquals(res.errors, undefined);
 });
 
-Deno.test("types - QueryResponse with errors", () => {
+Ende.test("types - QueryResponse with errors", () => {
   const res: QueryResponse = {
     errors: [{ message: "Syntax error", locations: [{ line: 1, column: 5 }] }]
   };
@@ -66,7 +66,7 @@ Deno.test("types - QueryResponse with errors", () => {
   assertEquals(res.data, undefined);
 });
 
-Deno.test("types - QueryError structure", () => {
+Ende.test("types - QueryError structure", () => {
   const err: QueryError = {
     message: "Unknown type",
     path: ["users", 0, "name"],
@@ -76,7 +76,7 @@ Deno.test("types - QueryError structure", () => {
   assertExists(err.extensions);
 });
 
-Deno.test("types - QueryExtensions", () => {
+Ende.test("types - QueryExtensions", () => {
   const ext: QueryExtensions = {
     parseMs: 1.2,
     compileMs: 3.4,
@@ -88,7 +88,7 @@ Deno.test("types - QueryExtensions", () => {
   assertEquals(ext.custom, "value");
 });
 
-Deno.test("types - HealthStatus variants", () => {
+Ende.test("types - HealthStatus variants", () => {
   const healthy: HealthStatus = { status: "healthy" };
   const degraded: HealthStatus = {
     status: "degraded",
@@ -103,12 +103,12 @@ Deno.test("types - HealthStatus variants", () => {
   assertEquals(unhealthy.database?.connected, false);
 });
 
-Deno.test("types - AuthTokens", () => {
+Ende.test("types - AuthTokens", () => {
   const tokens: AuthTokens = { token: "jwt.token.here", refreshToken: "rt" };
   assertEquals(tokens.token, "jwt.token.here");
 });
 
-Deno.test("types - AuthUser", () => {
+Ende.test("types - AuthUser", () => {
   const user: AuthUser = {
     id: "u1",
     email: "a@b.com",
@@ -121,7 +121,7 @@ Deno.test("types - AuthUser", () => {
   assertEquals(user.username, undefined);
 });
 
-Deno.test("types - LoginCredentials variants", () => {
+Ende.test("types - LoginCredentials variants", () => {
   const byEmail: LoginCredentials = { email: "a@b.com", password: "pass" };
   const byUsername: LoginCredentials = {
     username: "ada",
@@ -131,7 +131,7 @@ Deno.test("types - LoginCredentials variants", () => {
   assertExists(byUsername.username);
 });
 
-Deno.test("types - RegisterData", () => {
+Ende.test("types - RegisterData", () => {
   const data: RegisterData = {
     email: "a@b.com",
     password: "secure123",
@@ -141,7 +141,7 @@ Deno.test("types - RegisterData", () => {
   assertEquals(data.metadata?.role, "admin");
 });
 
-Deno.test("types - IsolationLevel values", () => {
+Ende.test("types - IsolationLevel values", () => {
   const levels: IsolationLevel[] = [
     "read_committed",
     "repeatable_read",
@@ -150,12 +150,12 @@ Deno.test("types - IsolationLevel values", () => {
   assertEquals(levels.length, 3);
 });
 
-Deno.test("types - TransactionState values", () => {
+Ende.test("types - TransactionState values", () => {
   const states: TransactionState[] = ["active", "committed", "rolled_back"];
   assertEquals(states.length, 3);
 });
 
-Deno.test("types - SubscriptionClientConfig", () => {
+Ende.test("types - SubscriptionClientConfig", () => {
   const config: SubscriptionClientConfig = {
     autoReconnect: true,
     maxReconnectAttempts: 10,
@@ -164,7 +164,7 @@ Deno.test("types - SubscriptionClientConfig", () => {
   assertEquals(config.maxReconnectAttempts, 10);
 });
 
-Deno.test("types - SubscriptionMessage variants", () => {
+Ende.test("types - SubscriptionMessage variants", () => {
   const data: SubscriptionMessage<string> = {
     id: "s1",
     type: "data",

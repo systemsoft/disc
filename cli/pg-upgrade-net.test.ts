@@ -13,8 +13,8 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assertEquals, assertRejects, assertStringIncludes } from "@std/assert";
-import { join } from "@std/path";
+import { assertEquals, assertRejects, assertStringIncludes } from "@ende/assert";
+import { join } from "@ende/path";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -45,30 +45,30 @@ async function contents(instance: PostgresInstance): Promise<{ notes: string[]; 
 
 /*** RUNTIME ------------------------------------------ ***/
 
-Deno.test({
+Ende.test({
   name: "NET: disc pg upgrade moves a bundled 16.4 instance to 18.4, and a failed attempt rolls back",
-  ignore: Deno.env.get("DISC_NET_TESTS") !== "1",
+  ignore: Ende.env.get("DISC_NET_TESTS") !== "1",
   sanitizeOps: false,
   sanitizeResources: false,
   fn: async () => {
     /*** Under /tmp to keep the Unix socket path short. ***/
-    const root = await Deno.makeTempDir({ dir: "/tmp", prefix: "disc-up-" });
+    const root = await Ende.makeTempDir({ dir: "/tmp", prefix: "disc-up-" });
     const discHome = join(root, "home");
     const instancesDir = join(discHome, "instances");
     const projectDir = join(root, "project");
     const saved = Object.fromEntries(
-      ["DISC_HOME", "DISC_OFFLINE", "DISC_PG_BINARY_DIR"].map(key => [key, Deno.env.get(key)])
+      ["DISC_HOME", "DISC_OFFLINE", "DISC_PG_BINARY_DIR"].map(key => [key, Ende.env.get(key)])
     );
-    const cwd = Deno.cwd();
+    const cwd = Ende.cwd();
     const capture = new ConsoleCapture();
     const expected = { notes: ["alpha", "beta"], things: "25" };
 
     try {
-      Deno.env.set("DISC_HOME", discHome);
-      Deno.env.set("DISC_PG_BINARY_DIR", join(discHome, "postgres"));
-      Deno.env.delete("DISC_OFFLINE");
-      await Deno.mkdir(projectDir, { recursive: true });
-      await Deno.writeTextFile(join(projectDir, "disc.toml"), `name = "${PROJECT}"\n`);
+      Ende.env.set("DISC_HOME", discHome);
+      Ende.env.set("DISC_PG_BINARY_DIR", join(discHome, "postgres"));
+      Ende.env.delete("DISC_OFFLINE");
+      await Ende.mkdir(projectDir, { recursive: true });
+      await Ende.writeTextFile(join(projectDir, "disc.toml"), `name = "${PROJECT}"\n`);
 
       /*** A real bundled 16.4 instance with data in two databases. ***/
       const manager = new PostgresManager(instancesDir);
@@ -101,12 +101,12 @@ Deno.test({
 
       const rolledBack = await rediscover(instancesDir);
       assertEquals(rolledBack.getVersion(), "16.4");
-      assertEquals((await Deno.readTextFile(join(rolledBack.getDataDir(), "PG_VERSION"))).trim(), "16");
+      assertEquals((await Ende.readTextFile(join(rolledBack.getDataDir(), "PG_VERSION"))).trim(), "16");
       assertEquals((await rolledBack.status()).running, true);
       assertEquals(await contents(rolledBack), expected);
 
       /*** 2. The real command, as `disc pg upgrade --target-version 18.4` runs it from the project. ***/
-      Deno.chdir(projectDir);
+      Ende.chdir(projectDir);
       capture.start();
       await new PgUpgradeCommand().execute({ targetVersion: "18.4" });
       capture.stop();
@@ -114,7 +114,7 @@ Deno.test({
 
       const upgraded = await rediscover(instancesDir);
       assertEquals(upgraded.getVersion(), "18.4");
-      assertEquals((await Deno.readTextFile(join(upgraded.getDataDir(), "PG_VERSION"))).trim(), "18");
+      assertEquals((await Ende.readTextFile(join(upgraded.getDataDir(), "PG_VERSION"))).trim(), "18");
       assertEquals((await upgraded.status()).running, true);
       assertStringIncludes((await upgraded.query<{ v: string; }>("SELECT version() AS v"))[0].v, "PostgreSQL 18.4");
       assertEquals(await contents(upgraded), expected);
@@ -124,25 +124,25 @@ Deno.test({
       assertEquals(info?.version, "18.4");
 
       /*** Only the backup tarball is left beside the new data dir. ***/
-      const leftovers = [...Deno.readDirSync(join(instancesDir, PROJECT))]
+      const leftovers = [...Ende.readDirSync(join(instancesDir, PROJECT))]
         .map(entry => entry.name)
         .filter(name => name.startsWith("data-") || name.startsWith("upgrade-") || name.startsWith("backup-"));
       assertEquals(leftovers.length, 1);
       assertStringIncludes(leftovers[0], "backup-16.4-");
     } finally {
       capture.stop();
-      Deno.chdir(cwd);
+      Ende.chdir(cwd);
 
       await (await rediscover(instancesDir).catch(() => undefined))?.stop().catch(() => {});
 
       for (const [key, value] of Object.entries(saved)) {
         if (value === undefined)
-          Deno.env.delete(key);
+          Ende.env.delete(key);
         else
-          Deno.env.set(key, value);
+          Ende.env.set(key, value);
       }
 
-      await Deno.remove(root, { recursive: true }).catch(() => {});
+      await Ende.remove(root, { recursive: true }).catch(() => {});
     }
   }
 });

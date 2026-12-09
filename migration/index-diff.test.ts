@@ -9,7 +9,7 @@
  * definition is a drop + create. Unchanged indexes produce no operations.
  */
 
-import { assertEquals, assertStringIncludes, assertThrows } from "@std/assert";
+import { assertEquals, assertStringIncludes, assertThrows } from "@ende/assert";
 import { Module } from "../schema/converter.ts";
 import { DDLGenerator } from "./ddl.ts";
 import { SchemaDiffer } from "./differ.ts";
@@ -24,7 +24,7 @@ function userSchema(members: unknown[]): Module[] {
         {
           kind: "TypeDeclaration",
           name: { kind: "Identifier", value: "User" },
-          // deno-lint-ignore no-explicit-any
+          // ende-lint-ignore no-explicit-any
           members: members as any
         }
       ]
@@ -70,7 +70,7 @@ function compositeIndex(): unknown {
   };
 }
 
-Deno.test("adding an index to an existing type emits CreateIndex", () => {
+Ende.test("adding an index to an existing type emits CreateIndex", () => {
   const differ = new SchemaDiffer();
   const oldSchema = userSchema([emailProp, nameProp]);
   const newSchema = userSchema([emailProp, nameProp, emailIndex()]);
@@ -94,7 +94,7 @@ Deno.test("adding an index to an existing type emits CreateIndex", () => {
   assertStringIncludes(ddl, `CREATE INDEX idx_user_email ON "user" (email);`);
 });
 
-Deno.test("removing an index from an existing type emits DropIndex", () => {
+Ende.test("removing an index from an existing type emits DropIndex", () => {
   const differ = new SchemaDiffer();
   const oldSchema = userSchema([emailProp, nameProp, emailIndex()]);
   const newSchema = userSchema([emailProp, nameProp]);
@@ -111,7 +111,7 @@ Deno.test("removing an index from an existing type emits DropIndex", () => {
   assertStringIncludes(ddl, `DROP INDEX IF EXISTS idx_user_email;`);
 });
 
-Deno.test("changing an index definition emits drop + create", () => {
+Ende.test("changing an index definition emits drop + create", () => {
   const differ = new SchemaDiffer();
   // Same (unnamed) index slot, but the column set changes from (.email)
   // to the composite (.email, .name). Because the unnamed index name is
@@ -142,7 +142,7 @@ Deno.test("changing an index definition emits drop + create", () => {
   );
 });
 
-Deno.test("unchanged index emits no index operations (idempotent diff)", () => {
+Ende.test("unchanged index emits no index operations (idempotent diff)", () => {
   const differ = new SchemaDiffer();
   const oldSchema = userSchema([emailProp, nameProp, emailIndex()]);
   const newSchema = userSchema([emailProp, nameProp, emailIndex()]);
@@ -155,7 +155,7 @@ Deno.test("unchanged index emits no index operations (idempotent diff)", () => {
   assertEquals(indexOps.length, 0);
 });
 
-Deno.test("named index is keyed and dropped by its declared name", () => {
+Ende.test("named index is keyed and dropped by its declared name", () => {
   const differ = new SchemaDiffer();
   const named = {
     kind: "Index",
@@ -234,7 +234,7 @@ function createdIndexes(ops: Types.MigrationOperation[]): Types.IndexDefinition[
   return createIndexOps(ops).map(({ columns, name, table, unique }) => ({ columns, name, table, unique }));
 }
 
-Deno.test("type-level exclusive on a new type emits a unique index on the FK column", () => {
+Ende.test("type-level exclusive on a new type emits a unique index on the FK column", () => {
   const ops = new SchemaDiffer().diff([], schemaOf(program, gitObject(exclusiveOn("program", "object_id"))));
 
   assertEquals(createIndexOps(ops), [{
@@ -255,7 +255,7 @@ Deno.test("type-level exclusive on a new type emits a unique index on the FK col
   assertEquals(tableAt >= 0 && indexAt > tableAt, true);
 });
 
-Deno.test("type-level exclusive added to an existing type emits a unique index", () => {
+Ende.test("type-level exclusive added to an existing type emits a unique index", () => {
   const ops = new SchemaDiffer().diff(
     schemaOf(program, gitObject()),
     schemaOf(program, gitObject(exclusiveOn("program", "object_id")))
@@ -266,14 +266,14 @@ Deno.test("type-level exclusive added to an existing type emits a unique index",
   assertEquals(createIndexOps(ops)[0].columns, ["program_id", "object_id"]);
 });
 
-Deno.test("column order follows declaration order", () => {
+Ende.test("column order follows declaration order", () => {
   const ops = new SchemaDiffer().diff([], schemaOf(program, gitObject(exclusiveOn("object_id", "program"))));
 
   assertEquals(createIndexOps(ops)[0].columns, ["object_id", "program_id"]);
   assertEquals(createIndexOps(ops)[0].name, "uk_git_object_object_id_program_id");
 });
 
-Deno.test("removing a type-level exclusive drops its unique index", () => {
+Ende.test("removing a type-level exclusive drops its unique index", () => {
   const ops = new SchemaDiffer().diff(
     schemaOf(program, gitObject(exclusiveOn("program", "object_id"))),
     schemaOf(program, gitObject())
@@ -282,13 +282,13 @@ Deno.test("removing a type-level exclusive drops its unique index", () => {
   assertEquals(ops, [{ indexName: "uk_git_object_program_id_object_id", kind: "DropIndex" } as Types.DropIndexOperation]);
 });
 
-Deno.test("an unchanged type-level exclusive emits nothing", () => {
+Ende.test("an unchanged type-level exclusive emits nothing", () => {
   const schema = (): Module[] => schemaOf(program, gitObject(exclusiveOn("program", "object_id")));
 
   assertEquals(new SchemaDiffer().diff(schema(), schema()), []);
 });
 
-Deno.test("a composite index with a link emits the FK column, on new and existing types", () => {
+Ende.test("a composite index with a link emits the FK column, on new and existing types", () => {
   const withIndex = (): Module[] => schemaOf(program, gitObject(indexOn("program", "object_id")));
   const expected = [{ columns: ["program_id", "object_id"], name: "idx_git_object_program_id_object_id", table: "git_object", unique: false }];
 
@@ -302,14 +302,14 @@ Deno.test("a composite index with a link emits the FK column, on new and existin
   assertEquals(createdIndexes(new SchemaDiffer().diff(schemaOf(program, gitObject()), withIndex())), expected);
 });
 
-Deno.test("a plain index on a new type is emitted", () => {
+Ende.test("a plain index on a new type is emitted", () => {
   const ops = new SchemaDiffer().diff([], schemaOf(program, gitObject(indexOn("object_id"))));
 
   assertEquals(createdIndexes(ops), [{ columns: ["object_id"], name: "idx_git_object_object_id", table: "git_object", unique: false }]);
   assertEquals(createIndexOps(ops)[0].declaration, "index on (.object_id)");
 });
 
-Deno.test("index on a single link alone emits nothing: the auto FK index covers it", () => {
+Ende.test("index on a single link alone emits nothing: the auto FK index covers it", () => {
   const withIndex = (): Module[] => schemaOf(program, gitObject(indexOn("program")));
 
   const created = new SchemaDiffer().diff([], withIndex());
@@ -321,13 +321,13 @@ Deno.test("index on a single link alone emits nothing: the auto FK index covers 
   assertEquals(new SchemaDiffer().diff(schemaOf(program, gitObject()), withIndex()), []);
 });
 
-Deno.test("a unique index on a single link is still emitted", () => {
+Ende.test("a unique index on a single link is still emitted", () => {
   const ops = new SchemaDiffer().diff([], schemaOf(program, gitObject(exclusiveOn("program"))));
 
   assertEquals(createdIndexes(ops), [{ columns: ["program_id"], name: "uk_git_object_program_id", table: "git_object", unique: true }]);
 });
 
-Deno.test("single-column type-level exclusive adds nothing when the property is already exclusive", () => {
+Ende.test("single-column type-level exclusive adds nothing when the property is already exclusive", () => {
   const exclusiveProp = prop("object_id", { constraints: [{ kind: "Constraint", name: { kind: "Identifier", value: "exclusive" } }] });
   const schema = schemaOf(typeDecl("GitObject", [exclusiveProp, exclusiveOn("object_id")]));
 
@@ -338,13 +338,13 @@ Deno.test("single-column type-level exclusive adds nothing when the property is 
   assertEquals(uniques, ["CREATE UNIQUE INDEX uk_git_object_object_id ON git_object (object_id);"]);
 });
 
-Deno.test("single-column type-level exclusive on a plain property emits a unique index", () => {
+Ende.test("single-column type-level exclusive on a plain property emits a unique index", () => {
   const ops = new SchemaDiffer().diff([], schemaOf(typeDecl("GitObject", [prop("object_id"), exclusiveOn("object_id")])));
 
   assertEquals(createdIndexes(ops), [{ columns: ["object_id"], name: "uk_git_object_object_id", table: "git_object", unique: true }]);
 });
 
-Deno.test("a link inherited from a parent resolves to its FK column", () => {
+Ende.test("a link inherited from a parent resolves to its FK column", () => {
   const base = typeDecl("Owned", [link("program", "Program")], { abstract: true });
   const child = typeDecl("GitRef", [prop("name"), exclusiveOn("program", "name")], {
     extending: [{ kind: "TypeRef", name: { kind: "QualifiedName", parts: ["Owned"] } }]
@@ -354,7 +354,7 @@ Deno.test("a link inherited from a parent resolves to its FK column", () => {
   assertEquals(createIndexOps(ops).map(i => i.columns), [["program_id", "name"]]);
 });
 
-Deno.test("index names over 63 bytes are truncated with a hash; names that fit are untouched", () => {
+Ende.test("index names over 63 bytes are truncated with a hash; names that fit are untouched", () => {
   const longA = "a_really_long_property_name_for_testing_limits";
   const longB = "another_really_long_property_name_for_testing";
   const longC = "another_really_long_property_name_for_tessing";
@@ -379,20 +379,20 @@ Deno.test("index names over 63 bytes are truncated with a hash; names that fit a
   assertEquals(idxShort, "idx_git_object_short");
 });
 
-Deno.test("type-level exclusive over a multi link is a validation error", () => {
+Ende.test("type-level exclusive over a multi link is a validation error", () => {
   const schema = schemaOf(program, typeDecl("Repo", [prop("name"), link("programs", "Program", { multi: true }), exclusiveOn("programs", "name")]));
 
   assertThrows(() => new SchemaDiffer().diff([], schema), Error, "multi link 'programs'");
 });
 
-Deno.test("index over a computed member is a validation error", () => {
+Ende.test("index over a computed member is a validation error", () => {
   const computed = prop("slug", { computed: { kind: "PathExpression", path: [".", "name"] }, required: false });
   const schema = schemaOf(typeDecl("Repo", [prop("name"), computed, indexOn("slug", "name")]));
 
   assertThrows(() => new SchemaDiffer().diff([], schema), Error, "computed 'slug'");
 });
 
-Deno.test("type-level exclusive or index on a type that has subtypes is a validation error", () => {
+Ende.test("type-level exclusive or index on a type that has subtypes is a validation error", () => {
   const extending = [{ kind: "TypeRef", name: { kind: "QualifiedName", parts: ["Content"] } }];
   const post = typeDecl("Post", [prop("body")], { extending });
 
@@ -402,7 +402,7 @@ Deno.test("type-level exclusive or index on a type that has subtypes is a valida
   }
 });
 
-Deno.test("an invalid index in the stored baseline does not block the migration that removes it", () => {
+Ende.test("an invalid index in the stored baseline does not block the migration that removes it", () => {
   const extending = [{ kind: "TypeRef", name: { kind: "QualifiedName", parts: ["Content"] } }];
   const post = typeDecl("Post", [prop("body")], { extending });
   const oldSchema = schemaOf(typeDecl("Content", [prop("title"), indexOn("title")]), post);

@@ -19,7 +19,7 @@
  * server/numbering-upsert-pg.test.ts for the same queries against PostgreSQL.
  */
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { SQLCodeGenerator } from "./codegen.ts";
@@ -80,7 +80,7 @@ async function sqlOf(edgeql: string): Promise<string> {
   return new SQLCodeGenerator().generate(result.value).replace(/\s+/g, " ");
 }
 
-Deno.test("with-bound paths - n.last in an insert's values is (select n.last)", async () => {
+Ende.test("with-bound paths - n.last in an insert's values is (select n.last)", async () => {
   const bare = await sqlOf(`with n := (${UPSERT}) insert collab::Bug { ${BUG_VALUES}, number := n.last }`);
   const selected = await sqlOf(`with n := (${UPSERT}) insert collab::Bug { ${BUG_VALUES}, number := (select n.last) }`);
 
@@ -88,7 +88,7 @@ Deno.test("with-bound paths - n.last in an insert's values is (select n.last)", 
   assert(/\( SELECT (n_\d+)\.last FROM n AS \1 \)/.test(bare), bare);
 });
 
-Deno.test("with-bound paths - n.last of a with-bound select of at most one is (select n.last) too; of several, refused", async () => {
+Ende.test("with-bound paths - n.last of a with-bound select of at most one is (select n.last) too; of several, refused", async () => {
   const sql = await sqlOf(`with n := (select collab::Numbering filter .last = 1 limit 1) insert collab::Bug { ${BUG_VALUES}, number := n.last }`);
   assert(/, \( SELECT (n_\d+)\.last FROM n AS \1 \)\) RETURNING \*$/.test(sql), sql);
 
@@ -100,7 +100,7 @@ Deno.test("with-bound paths - n.last of a with-bound select of at most one is (s
   assertEquals(several.error.message, "possibly more than one element returned by an expression for a property 'number' declared as 'single'");
 });
 
-Deno.test("with-bound paths - n.program as a link value is the linked object's id; n.program.name its property", async () => {
+Ende.test("with-bound paths - n.program as a link value is the linked object's id; n.program.name its property", async () => {
   const sql = await sqlOf(
     `with n := (${UPSERT}) insert collab::Bug { program := n.program, author := <default::User><uuid>$u, number := n.last, title := n.program.name }`
   );
@@ -109,14 +109,14 @@ Deno.test("with-bound paths - n.program as a link value is the linked object's i
   assert(/, \( SELECT (program_\d+)\.name FROM program AS \1 WHERE/.test(sql), sql);
 });
 
-Deno.test("with-bound paths - n.last in an update's values and filter", async () => {
+Ende.test("with-bound paths - n.last in an update's values and filter", async () => {
   const sql = await sqlOf(`with n := (${UPSERT}) update collab::Bug filter .number = n.last set { number := n.last + 1 }`);
 
   assert(/SET number = \( SELECT (n_\d+)\.last FROM n AS \1 \) \+ 1/.test(sql), sql);
   assert(/WHERE bug\.number = \( SELECT (n_\d+)\.last FROM n AS \1 \)/.test(sql), sql);
 });
 
-Deno.test("with-bound paths - a path from an inserted object is one value in a shape; from a select, an array", async () => {
+Ende.test("with-bound paths - a path from an inserted object is one value in a shape; from a select, an array", async () => {
   const inserted = await sqlOf(`with n := (${UPSERT}) select collab::Bug { number, x := n.last, y := n.id }`);
   assert(!inserted.includes("jsonb_agg"), inserted);
   assert(/'x', \( SELECT (n_\d+)\.last FROM n AS \1 \)/.test(inserted), inserted);
@@ -126,7 +126,7 @@ Deno.test("with-bound paths - a path from an inserted object is one value in a s
   assertStringIncludes(selected, "jsonb_agg");
 });
 
-Deno.test("with-bound paths - select (with … insert …) { shape } is with … select (insert …) { shape }", async () => {
+Ende.test("with-bound paths - select (with … insert …) { shape } is with … select (insert …) { shape }", async () => {
   const insert = `insert collab::Bug { ${BUG_VALUES}, number := n.last }`;
   const inner = await sqlOf(`select (with n := (${UPSERT}) ${insert}) { number }`);
   const outer = await sqlOf(`with n := (${UPSERT}) select (${insert}) { number }`);
@@ -137,7 +137,7 @@ Deno.test("with-bound paths - select (with … insert …) { shape } is with …
   assert(/SELECT jsonb_build_object\('number', (m_\d+)\.number\) FROM m AS \1$/.test(inner), inner);
 });
 
-Deno.test("with-bound paths - select (with … update|delete …) { shape }, and bindings of several with blocks", async () => {
+Ende.test("with-bound paths - select (with … update|delete …) { shape }, and bindings of several with blocks", async () => {
   const update = await sqlOf("select (with a := 1, b := a + 1 update collab::Numbering set { last := .last + b }) { last }");
   assertEquals(update, await sqlOf("with a := 1, b := a + 1 select (update collab::Numbering set { last := .last + b }) { last }"));
 
@@ -149,7 +149,7 @@ Deno.test("with-bound paths - select (with … update|delete …) { shape }, and
   assert(/\), (m_\d+) AS \( INSERT INTO bug .* FROM \1 AS \1_\d+$/.test(nested), nested);
 });
 
-Deno.test("with-bound paths - a shape on (with … select …) is with … select (select …) { shape }", async () => {
+Ende.test("with-bound paths - a shape on (with … select …) is with … select (select …) { shape }", async () => {
   const inner = await sqlOf("select (with x := 1 select collab::Bug filter .number = x) { number }");
 
   assertEquals(inner, await sqlOf("with x := 1 select (select collab::Bug filter .number = x) { number }"));

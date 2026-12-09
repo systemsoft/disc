@@ -15,7 +15,7 @@
  * Real-PG coverage lives in `migration/rollback-restore-pg.test.ts`.
  */
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
 import { Module, normalizeModules, SDLConverter } from "../schema/converter.ts";
 import { SDLParser } from "../schema/parser.ts";
 import { MigrationEngine } from "./engine.ts";
@@ -128,7 +128,7 @@ const V2_WITH_VIDEO = `module default {
   };
 };`;
 
-Deno.test("Rollback of a dropped type recreates it, its enum, junction, index, exclusive constraint and delete-target trigger", () => {
+Ende.test("Rollback of a dropped type recreates it, its enum, junction, index, exclusive constraint and delete-target trigger", () => {
   const statements = rollback(V1, V2);
 
   assertNoManualStep(statements);
@@ -150,7 +150,7 @@ Deno.test("Rollback of a dropped type recreates it, its enum, junction, index, e
     assert(statements.some(s => s.includes(expected)), `the rollback recreates ${expected}:\n${statements.join("\n")}`);
 });
 
-Deno.test("Rollback of dropped properties and links on a surviving type re-adds them as forward ADD would", () => {
+Ende.test("Rollback of dropped properties and links on a surviving type re-adds them as forward ADD would", () => {
   const statements = rollback(V1, V2);
 
   for (
@@ -169,14 +169,14 @@ Deno.test("Rollback of dropped properties and links on a surviving type re-adds 
   assert(videoAt >= 0 && pinnedAt > videoAt, "a link to a recreated type is re-added after its table");
 });
 
-Deno.test("Rollback of a drop names what comes back empty", () => {
+Ende.test("Rollback of a drop names what comes back empty", () => {
   const warnings = rollback(V1, V2).filter(s => s.startsWith("-- RESTORED EMPTY:"));
 
   for (const name of ["table 'rb_video'", "column 'rb_channel.nickname'", "link 'rb_channel.pinned'", "link 'rb_channel.likes'"])
     assert(warnings.some(w => w.includes(name)), `a warning names ${name}:\n${warnings.join("\n")}`);
 });
 
-Deno.test("Rollback of a dropped index recreates it under its name", () => {
+Ende.test("Rollback of a dropped index recreates it under its name", () => {
   const statements = rollback(
     `module default { type RbItem { required name: str; index on (.name); }; };`,
     `module default { type RbItem { required name: str; }; };`
@@ -186,7 +186,7 @@ Deno.test("Rollback of a dropped index recreates it under its name", () => {
   assert(statements.includes("CREATE INDEX idx_rb_item_name ON rb_item (name);"), statements.join("\n"));
 });
 
-Deno.test("Rollback of a redefined index drops the new definition before recreating the old one", () => {
+Ende.test("Rollback of a redefined index drops the new definition before recreating the old one", () => {
   const statements = rollback(
     `module default { type RbItem { required name: str; index on (.name); }; };`,
     `module default { type RbItem { required name: str; constraint exclusive on (.name); }; };`
@@ -198,7 +198,7 @@ Deno.test("Rollback of a redefined index drops the new definition before recreat
   assert(dropAt >= 0 && createAt > dropAt, statements.join("\n"));
 });
 
-Deno.test("Rollback of a dropped exclusive constraint recreates its unique index", () => {
+Ende.test("Rollback of a dropped exclusive constraint recreates its unique index", () => {
   const statements = rollback(
     `module default { type RbItem { name: str { constraint exclusive; }; }; };`,
     `module default { type RbItem { name: str; }; };`
@@ -208,7 +208,7 @@ Deno.test("Rollback of a dropped exclusive constraint recreates its unique index
   assert(statements.includes("CREATE UNIQUE INDEX uk_rb_item_name ON rb_item (name);"), statements.join("\n"));
 });
 
-Deno.test("Rollback of an added exclusive constraint drops its unique index", () => {
+Ende.test("Rollback of an added exclusive constraint drops its unique index", () => {
   const statements = rollback(
     `module default { type RbItem { name: str; }; };`,
     `module default { type RbItem { name: str { constraint exclusive; }; }; };`
@@ -217,7 +217,7 @@ Deno.test("Rollback of an added exclusive constraint drops its unique index", ()
   assert(statements.includes("DROP INDEX IF EXISTS uk_rb_item_name;"), statements.join("\n"));
 });
 
-Deno.test("Rollback of a dropped trigger recreates it", () => {
+Ende.test("Rollback of a dropped trigger recreates it", () => {
   const statements = rollback(
     `module default { type RbItem { name: str; trigger touch after insert for each do (__new__.name); }; };`,
     `module default { type RbItem { name: str; }; };`
@@ -227,7 +227,7 @@ Deno.test("Rollback of a dropped trigger recreates it", () => {
   assert(statements.some(s => s.startsWith("CREATE TRIGGER rb_item__touch AFTER INSERT ON rb_item")), statements.join("\n"));
 });
 
-Deno.test("Rollback of a dropped rewrite recreates it", () => {
+Ende.test("Rollback of a dropped rewrite recreates it", () => {
   const statements = rollback(
     `module default { type RbItem { stamp: datetime { rewrite insert using (datetime_of_statement()); }; }; };`,
     `module default { type RbItem { stamp: datetime; }; };`
@@ -237,7 +237,7 @@ Deno.test("Rollback of a dropped rewrite recreates it", () => {
   assert(statements.some(s => s.startsWith("CREATE TRIGGER rb_item__stamp__rewrite BEFORE INSERT ON rb_item")), statements.join("\n"));
 });
 
-Deno.test("Rollback of a dropped property with a rewrite recreates the rewrite", () => {
+Ende.test("Rollback of a dropped property with a rewrite recreates the rewrite", () => {
   const from = `module default { type RbItem { name: str; stamp: datetime { rewrite insert using (datetime_of_statement()); }; }; };`;
   const statements = rollback(from, `module default { type RbItem { name: str; }; };`);
 
@@ -246,7 +246,7 @@ Deno.test("Rollback of a dropped property with a rewrite recreates the rewrite",
   assert(statements.some(s => s.startsWith("CREATE TRIGGER rb_item__stamp__rewrite BEFORE INSERT ON rb_item")), statements.join("\n"));
 });
 
-Deno.test("Rollback of an added property with a rewrite drops the rewrite", () => {
+Ende.test("Rollback of an added property with a rewrite drops the rewrite", () => {
   const statements = rollback(
     `module default { type RbItem { name: str; }; };`,
     `module default { type RbItem { name: str; stamp: datetime { rewrite update using (datetime_of_statement()); }; }; };`
@@ -256,7 +256,7 @@ Deno.test("Rollback of an added property with a rewrite drops the rewrite", () =
   assert(statements.includes("DROP FUNCTION IF EXISTS rb_item__stamp__update_rewrite_fn();"), statements.join("\n"));
 });
 
-Deno.test("Rollback of a dropped enum recreates it with its values", () => {
+Ende.test("Rollback of a dropped enum recreates it with its values", () => {
   const statements = rollback(
     `module default { scalar type RbMood extending enum<Calm, Loud>; type RbItem { mood: RbMood; }; };`,
     `module default { type RbItem { mood: str; }; };`
@@ -268,7 +268,7 @@ Deno.test("Rollback of a dropped enum recreates it with its values", () => {
   assert(enumAt >= 0 && retypeAt > enumAt, `the enum is back before the column returns to it:\n${statements.join("\n")}`);
 });
 
-Deno.test("Rollback of a dropped link property re-adds its junction column", () => {
+Ende.test("Rollback of a dropped link property re-adds its junction column", () => {
   const statements = rollback(
     `module default { type RbTag { label: str; }; type RbItem { multi tags: RbTag { weight: int64; }; }; };`,
     `module default { type RbTag { label: str; }; type RbItem { multi tags: RbTag; }; };`
@@ -279,7 +279,7 @@ Deno.test("Rollback of a dropped link property re-adds its junction column", () 
   assert(statements.some(s => s.startsWith("-- RESTORED EMPTY:") && s.includes("rb_item_tags.weight")), statements.join("\n"));
 });
 
-Deno.test("Rollback of a link made required or exclusive reverts it", () => {
+Ende.test("Rollback of a link made required or exclusive reverts it", () => {
   const statements = rollback(
     `module default { type RbTag { label: str; }; type RbItem { link tag: RbTag; }; };`,
     `module default { type RbTag { label: str; }; type RbItem { required link tag: RbTag { constraint exclusive; }; }; };`
@@ -290,7 +290,7 @@ Deno.test("Rollback of a link made required or exclusive reverts it", () => {
   assert(statements.includes("DROP INDEX IF EXISTS uk_rb_item_tag_id;"), statements.join("\n"));
 });
 
-Deno.test("Rollback of a change to a multi property reverts it", () => {
+Ende.test("Rollback of a change to a multi property reverts it", () => {
   const statements = rollback(
     `module default { type RbItem { multi tags: str; }; };`,
     `module default { type RbItem { multi tags: str { constraint max_len_value(5); }; }; };`
@@ -299,7 +299,7 @@ Deno.test("Rollback of a change to a multi property reverts it", () => {
   assertNoManualStep(statements);
 });
 
-Deno.test("Rollback of a single → multi property change still needs a manual step", () => {
+Ende.test("Rollback of a single → multi property change still needs a manual step", () => {
   const statements = rollback(
     `module default { type RbItem { tags: str; }; };`,
     `module default { type RbItem { multi tags: str; }; };`
@@ -308,7 +308,7 @@ Deno.test("Rollback of a single → multi property change still needs a manual s
   assert(statements.some(s => s.includes("MANUAL ROLLBACK REQUIRED")), statements.join("\n"));
 });
 
-Deno.test("Rollback of a dropped type without the schema it was planned from keeps the manual step", () => {
+Ende.test("Rollback of a dropped type without the schema it was planned from keeps the manual step", () => {
   const e = engine();
   const migration: Types.Migration = {
     createdAt: new Date(),

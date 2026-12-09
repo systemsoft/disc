@@ -6,7 +6,7 @@
  * Phase 20.2: Collection expression compilation
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { SQLCodeGenerator } from "./codegen.ts";
 import { EdgeQLCompiler } from "./compiler.ts";
@@ -32,7 +32,7 @@ function compileEdgeQL(source: string): string {
 // Array Expression Tests
 // =========================================================================
 
-Deno.test("Collection Compilation - Array of integers", () => {
+Ende.test("Collection Compilation - Array of integers", () => {
   const source = `SELECT [1, 2, 3]`;
   const sql = compileEdgeQL(source);
 
@@ -54,7 +54,7 @@ Deno.test("Collection Compilation - Array of integers", () => {
   );
 });
 
-Deno.test("Collection Compilation - Array of strings", () => {
+Ende.test("Collection Compilation - Array of strings", () => {
   const source = `SELECT ["a", "b", "c"]`;
   const sql = compileEdgeQL(source);
 
@@ -80,7 +80,7 @@ Deno.test("Collection Compilation - Array of strings", () => {
   );
 });
 
-Deno.test("Collection Compilation - Single element array", () => {
+Ende.test("Collection Compilation - Single element array", () => {
   const source = `SELECT [1]`;
   const sql = compileEdgeQL(source);
 
@@ -91,7 +91,7 @@ Deno.test("Collection Compilation - Single element array", () => {
   );
 });
 
-Deno.test("Collection Compilation - Array with mixed expressions", () => {
+Ende.test("Collection Compilation - Array with mixed expressions", () => {
   const source = `SELECT [1, 2 + 3, 4]`;
   const sql = compileEdgeQL(source);
 
@@ -111,7 +111,7 @@ Deno.test("Collection Compilation - Array with mixed expressions", () => {
 // Tuple Expression Tests
 // =========================================================================
 
-Deno.test("Collection Compilation - Tuple of integers", () => {
+Ende.test("Collection Compilation - Tuple of integers", () => {
   const source = `SELECT (1, 2, 3)`;
   const sql = compileEdgeQL(source);
 
@@ -127,7 +127,7 @@ Deno.test("Collection Compilation - Tuple of integers", () => {
   );
 });
 
-Deno.test("Collection Compilation - Tuple with mixed types", () => {
+Ende.test("Collection Compilation - Tuple with mixed types", () => {
   const source = `SELECT (1, "hello", true)`;
   const sql = compileEdgeQL(source);
 
@@ -153,7 +153,7 @@ Deno.test("Collection Compilation - Tuple with mixed types", () => {
   );
 });
 
-Deno.test("Collection Compilation - Two-element tuple", () => {
+Ende.test("Collection Compilation - Two-element tuple", () => {
   const source = `SELECT (42, "test")`;
   const sql = compileEdgeQL(source);
 
@@ -178,7 +178,7 @@ Deno.test("Collection Compilation - Two-element tuple", () => {
 // Named Tuple Expression Tests
 // =========================================================================
 
-Deno.test("Collection Compilation - Named tuple", () => {
+Ende.test("Collection Compilation - Named tuple", () => {
   const source = `SELECT (name := "John", age := 30)`;
   const sql = compileEdgeQL(source);
 
@@ -209,7 +209,7 @@ Deno.test("Collection Compilation - Named tuple", () => {
   );
 });
 
-Deno.test("Collection Compilation - Named tuple with boolean", () => {
+Ende.test("Collection Compilation - Named tuple with boolean", () => {
   const source = `SELECT (active := true, count := 5)`;
   const sql = compileEdgeQL(source);
 
@@ -240,7 +240,7 @@ Deno.test("Collection Compilation - Named tuple with boolean", () => {
   );
 });
 
-Deno.test("Collection Compilation - Named tuple single field", () => {
+Ende.test("Collection Compilation - Named tuple single field", () => {
   const source = `SELECT (label := "hello")`;
   const sql = compileEdgeQL(source);
 
@@ -265,7 +265,7 @@ Deno.test("Collection Compilation - Named tuple single field", () => {
 // Codegen Unit Tests
 // =========================================================================
 
-Deno.test("SQL Code Generator - ARRAY function call uses bracket syntax", () => {
+Ende.test("SQL Code Generator - ARRAY function call uses bracket syntax", () => {
   const gen = new SQLCodeGenerator();
   const sql = gen.generate({
     kind: "SelectStatement",
@@ -298,7 +298,7 @@ Deno.test("SQL Code Generator - ARRAY function call uses bracket syntax", () => 
   );
 });
 
-Deno.test("SQL Code Generator - jsonb_build_array function call uses parentheses", () => {
+Ende.test("SQL Code Generator - jsonb_build_array function call uses parentheses", () => {
   const gen = new SQLCodeGenerator();
   const sql = gen.generate({
     kind: "SelectStatement",
@@ -325,7 +325,7 @@ Deno.test("SQL Code Generator - jsonb_build_array function call uses parentheses
   );
 });
 
-Deno.test("SQL Code Generator - Non-ARRAY function still uses parentheses", () => {
+Ende.test("SQL Code Generator - Non-ARRAY function still uses parentheses", () => {
   const gen = new SQLCodeGenerator();
   const sql = gen.generate({
     kind: "SelectStatement",

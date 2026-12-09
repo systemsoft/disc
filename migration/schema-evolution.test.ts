@@ -12,8 +12,8 @@
  * Set DISC_PG_TEST_URL or DISC_PG_AUTO=1 to enable them.
  */
 
-import { assertEquals, assertExists } from "@std/assert";
-import { Client } from "https://deno.land/x/postgres@v0.19.3/mod.ts";
+import { assertEquals, assertExists } from "@ende/assert";
+import { Client } from "@db/postgres";
 import {
   canRunPgTests,
   execSQL,
@@ -83,7 +83,7 @@ async function dropTables(dsn: string, ...tableNames: string[]): Promise<void> {
 // Test 1: Add rewrite rule to existing type
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "Stage 40 Evolution: add rewrite rule to existing type creates trigger, data intact",
   ignore: !RUN_PG,
   fn: async () => {
@@ -194,7 +194,7 @@ Deno.test({
 // Test 2: Add property to existing type — existing data preserved
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "Stage 40 Evolution: add property to existing type preserves data",
   ignore: !RUN_PG,
   fn: async () => {
@@ -292,7 +292,7 @@ Deno.test({
 // Test 3: Remove rewrite rule — trigger should be dropped
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "Stage 40 Evolution: remove rewrite rule drops trigger from PG",
   ignore: !RUN_PG,
   fn: async () => {
@@ -363,7 +363,7 @@ Deno.test({
 // Test 4: Add annotation to existing type — verify in schema introspection
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "Stage 40 Evolution: add annotation to existing type appears in schema introspection",
   ignore: !RUN_PG,
   fn: async () => {
@@ -446,7 +446,7 @@ Deno.test({
 // Test 5: Multiple inheritance evolution — add new parent
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "Stage 40 Evolution: type extending abstract types gets inherited properties",
   ignore: !RUN_PG,
   fn: async () => {

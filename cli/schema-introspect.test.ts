@@ -7,7 +7,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assertRejects, assertStringIncludes } from "@std/assert";
+import { assertRejects, assertStringIncludes } from "@ende/assert";
 
 /*** IMPORT ------------------------------------------- ***/
 
@@ -44,7 +44,7 @@ const TEARDOWN_SQL = dedent`
 
 /*** RUNTIME ------------------------------------------ ***/
 
-Deno.test({
+Ende.test({
   fn: async () => {
     const dsn = await getTestDsn();
     await setupFixture(dsn);
@@ -62,7 +62,7 @@ Deno.test({
         cap.restore();
       }
 
-      const text = await Deno.readTextFile(outPath);
+      const text = await Ende.readTextFile(outPath);
       assertStringIncludes(text, "module default {");
       /*** schema_intr_users → SchemaIntrUser (snake_case → PascalCase + singular) ***/
       assertStringIncludes(text, "type SchemaIntrUser");
@@ -80,20 +80,20 @@ Deno.test({
   name: "schema introspect - writes SDL describing the live PG schema"
 });
 
-Deno.test("schema introspect - missing DSN fails with clear message", async () => {
+Ende.test("schema introspect - missing DSN fails with clear message", async () => {
   const cap = new ConsoleCapture();
   cap.capture();
   /*** Make sure DATABASE_URL isn’t set in this scope. ***/
-  const saved = Deno.env.get("DATABASE_URL");
+  const saved = Ende.env.get("DATABASE_URL");
 
   if (saved !== undefined)
-    Deno.env.delete("DATABASE_URL");
+    Ende.env.delete("DATABASE_URL");
 
   try {
     await assertRejects(() => commands.schemaIntrospect({}), Error, "--database-url");
   } finally {
     if (saved !== undefined)
-      Deno.env.set("DATABASE_URL", saved);
+      Ende.env.set("DATABASE_URL", saved);
 
     cap.restore();
   }

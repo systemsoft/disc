@@ -17,7 +17,7 @@
  * See server/custom-scalar-pg.test.ts for what PostgreSQL answers.
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { inferOutputShape } from "../protocol/binary-server.ts";
@@ -84,7 +84,7 @@ function property(typeName: string, name: string) {
   return schema().types.get(typeName)!.properties.get(name)!;
 }
 
-Deno.test("custom scalar properties - the schema gives a user scalar property its base type", () => {
+Ende.test("custom scalar properties - the schema gives a user scalar property its base type", () => {
   const types = (typeName: string, name: string) => {
     const { baseType, edgeqlType, type } = property(typeName, name);
     return { baseType, edgeqlType, type };
@@ -103,7 +103,7 @@ Deno.test("custom scalar properties - the schema gives a user scalar property it
   assertEquals([weight.baseType, weight.type], ["bigint", "numeric"]);
 });
 
-Deno.test("custom scalar properties - a write to a scalar extending bigint is checked as a bigint", () => {
+Ende.test("custom scalar properties - a write to a scalar extending bigint is checked as a bigint", () => {
   assertStringIncludes(compile("insert Reading { count := 1.5 }"), "disc_finite_numeric(CAST(1.5 AS numeric), 'std::bigint')");
   assertStringIncludes(compile("insert Reading { tally := 'NaN' }"), "'std::bigint')");
   assertStringIncludes(compile("update Reading set { count := $c }"), "disc_finite_numeric(CAST($1 AS numeric), 'std::bigint')");
@@ -118,12 +118,12 @@ Deno.test("custom scalar properties - a write to a scalar extending bigint is ch
   assertEquals(compile("insert Reading { count := <int64>$n }").includes("disc_finite_numeric"), false);
 });
 
-Deno.test("custom scalar properties - an uncast parameter assigned to one binds as its column type", () => {
+Ende.test("custom scalar properties - an uncast parameter assigned to one binds as its column type", () => {
   assertEquals(buildParameterTypeMap(compileStatement("insert Reading { count := $c }")).get(1), "numeric");
   assertEquals(buildParameterTypeMap(compileStatement("insert ledger::Account { balance := $b }")).get(1), "numeric");
 });
 
-Deno.test("custom scalar properties - arithmetic follows the base type's rules", () => {
+Ende.test("custom scalar properties - arithmetic follows the base type's rules", () => {
   // bigint / int64 is a decimal division; int64 / int64 a float64 one.
   assertEquals(compile("select Reading { x := .count / 2 }").includes("double precision"), false);
   assertEquals(compile("select Reading { x := .tally / 2 }").includes("double precision"), false);
@@ -135,12 +135,12 @@ Deno.test("custom scalar properties - arithmetic follows the base type's rules",
   assertStringIncludes(compile("select Reading { x := .ticket // 2 }"), "AS bigint)");
 });
 
-Deno.test("custom scalar properties - len() is chosen by the base type", () => {
+Ende.test("custom scalar properties - len() is chosen by the base type", () => {
   assertStringIncludes(compile("select Reading { x := len(.blob) }"), "OCTET_LENGTH(");
   assertStringIncludes(compile("select Reading { x := len(.label) }"), "LENGTH(");
 });
 
-Deno.test("custom scalar properties - the binary protocol describes one as its base type", () => {
+Ende.test("custom scalar properties - the binary protocol describes one as its base type", () => {
   const shape = inferOutputShape(new EdgeQLParser("select ledger::Account { balance }").parse(), schema());
   assertEquals(shape.fields.find(field => field.name === "balance")?.edgeqlType, "decimal");
   const reading = inferOutputShape(new EdgeQLParser("select Reading { count, ticket }").parse(), schema());

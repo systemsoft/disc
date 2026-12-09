@@ -13,13 +13,13 @@
  * change the surface — only an actual type error trips them.
  */
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 
 async function denoCheck(file: string): Promise<{
   ok: boolean;
   output: string;
 }> {
-  const cmd = new Deno.Command(Deno.execPath(), {
+  const cmd = new Ende.Command(Ende.execPath(), {
     args: ["check", file],
     stdout: "piped",
     stderr: "piped",
@@ -31,17 +31,17 @@ async function denoCheck(file: string): Promise<{
   return { ok: result.success, output };
 }
 
-Deno.test("Bundle JJ: migration/engine.ts type-checks (logger.warn signature)", async () => {
+Ende.test("Bundle JJ: migration/engine.ts type-checks (logger.warn signature)", async () => {
   const { ok, output } = await denoCheck("migration/engine.ts");
   assert(ok, `migration/engine.ts should pass deno check; output:\n${output}`);
 });
 
-Deno.test("Bundle JJ: smtp/client.ts type-checks (Uint8Array<ArrayBuffer> assignment)", async () => {
+Ende.test("Bundle JJ: smtp/client.ts type-checks (Uint8Array<ArrayBuffer> assignment)", async () => {
   const { ok, output } = await denoCheck("smtp/client.ts");
   assert(ok, `smtp/client.ts should pass deno check; output:\n${output}`);
 });
 
-Deno.test("Bundle JJ: server/rest/openapi.ts type-checks (LinkDef.computed access)", async () => {
+Ende.test("Bundle JJ: server/rest/openapi.ts type-checks (LinkDef.computed access)", async () => {
   const { ok, output } = await denoCheck("server/rest/openapi.ts");
   assert(
     ok,
@@ -49,17 +49,17 @@ Deno.test("Bundle JJ: server/rest/openapi.ts type-checks (LinkDef.computed acces
   );
 });
 
-Deno.test("Bundle JJ: cli/admin.ts type-checks (RegisterData.username, not name)", async () => {
+Ende.test("Bundle JJ: cli/admin.ts type-checks (RegisterData.username, not name)", async () => {
   // This one surfaced after the upstream fixes unblocked compilation.
   // Pin keeps it green so a future RegisterData change doesn't drift.
   const { ok, output } = await denoCheck("cli/admin.ts");
   assert(ok, `cli/admin.ts should pass deno check; output:\n${output}`);
 });
 
-Deno.test("Bundle JJ: PostgresLogger forwards a structured `extra` arg", async () => {
+Ende.test("Bundle JJ: PostgresLogger forwards a structured `extra` arg", async () => {
   // Pin the wrapper signature: a future PostgresLogger refactor that
   // drops the `extra` arg would silently swallow context fields again.
-  const src = await Deno.readTextFile(
+  const src = await Ende.readTextFile(
     new URL("../postgres/logger.ts", import.meta.url)
   );
   for (const level of ["debug", "info", "warn", "error"]) {
@@ -73,10 +73,10 @@ Deno.test("Bundle JJ: PostgresLogger forwards a structured `extra` arg", async (
   }
 });
 
-Deno.test("Bundle JJ: LinkDef carries a `computed` flag", async () => {
+Ende.test("Bundle JJ: LinkDef carries a `computed` flag", async () => {
   // Pin the field on the compiler-context type so a future
   // re-narrowing doesn't reintroduce the openapi.ts crash.
-  const src = await Deno.readTextFile(
+  const src = await Ende.readTextFile(
     new URL("../compiler/context.ts", import.meta.url)
   );
   // Locate the LinkDef interface and confirm `computed` lives inside.
@@ -92,7 +92,7 @@ Deno.test("Bundle JJ: LinkDef carries a `computed` flag", async () => {
 // scoped (test files only). If a *production* file starts surfacing
 // the same error class the pin will fail and a follow-up bundle is
 // warranted.
-Deno.test("Bundle JJ: production-source files (mod/cli/server entry points) type-check", async () => {
+Ende.test("Bundle JJ: production-source files (mod/cli/server entry points) type-check", async () => {
   for (const f of ["mod.ts", "cli/main.ts", "server/server.ts"]) {
     const { ok, output } = await denoCheck(f);
     assertEquals(

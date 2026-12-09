@@ -588,23 +588,23 @@ export class ConnectionPool {
  * Create a connection pool from environment variables
  */
 export function createPoolFromEnv(): ConnectionPool {
-  const connectionString = Deno.env.get("DATABASE_URL");
+  const connectionString = Ende.env.get("DATABASE_URL");
   const config: PoolConfig = connectionString ? { connectionString } : {
-    host: Deno.env.get("DB_HOST") || "localhost",
-    port: parseInt(Deno.env.get("DB_PORT") || "5432"),
-    database: Deno.env.get("DB_NAME") || "disc",
-    user: Deno.env.get("DB_USER") || "disc",
-    password: Deno.env.get("DB_PASSWORD") || ""
+    host: Ende.env.get("DB_HOST") || "localhost",
+    port: parseInt(Ende.env.get("DB_PORT") || "5432"),
+    database: Ende.env.get("DB_NAME") || "disc",
+    user: Ende.env.get("DB_USER") || "disc",
+    password: Ende.env.get("DB_PASSWORD") || ""
   };
 
   // Add pool-specific configuration from environment
-  config.minConnections = parseInt(Deno.env.get("DB_POOL_MIN") || "2");
-  config.maxConnections = parseInt(Deno.env.get("DB_POOL_MAX") || "10");
+  config.minConnections = parseInt(Ende.env.get("DB_POOL_MIN") || "2");
+  config.maxConnections = parseInt(Ende.env.get("DB_POOL_MAX") || "10");
   config.idleTimeout = parseInt(
-    Deno.env.get("DB_POOL_IDLE_TIMEOUT") || "600000"
+    Ende.env.get("DB_POOL_IDLE_TIMEOUT") || "600000"
   );
   config.connectionTimeout = parseInt(
-    Deno.env.get("DB_POOL_CONNECTION_TIMEOUT") || "30000"
+    Ende.env.get("DB_POOL_CONNECTION_TIMEOUT") || "30000"
   );
 
   return new ConnectionPool(config);

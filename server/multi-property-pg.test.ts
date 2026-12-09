@@ -14,7 +14,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { canRunPgTests, getTestDsn, makePool } from "../tests/pg-test-harness.ts";
 import { EdgeQLProtocolHandler } from "./edgeql-protocol.ts";
@@ -67,7 +67,7 @@ async function dropAll(pool: { query: (sql: string) => Promise<unknown>; }): Pro
   await pool.query("DROP TABLE IF EXISTS disc_migration_checkpoints CASCADE");
 }
 
-Deno.test({
+Ende.test({
   name: "PG multi scalar property: array storage, per-element constraints, insert/select/filter/update",
   ignore: !RUN_PG,
   fn: async () => {
@@ -203,7 +203,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG multi scalar property: single → multi migration keeps each value as a one-element set",
   ignore: !RUN_PG,
   fn: async () => {

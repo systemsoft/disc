@@ -16,7 +16,7 @@ import {
   assert,
   assertEquals,
   assertRejects
-} from "@std/assert";
+} from "@ende/assert";
 import type { FunctionDef } from "../compiler/context.ts";
 import { BaseExtension } from "../extensions/base-extension.ts";
 import { ExtensionRegistry } from "../extensions/registry.ts";
@@ -215,7 +215,7 @@ function createHealthHttpServer(
 // Test 1: Server starts with no extensions (backward compatibility)
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "Extension Integration - server starts with no extensions",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -255,7 +255,7 @@ Deno.test({
 // Test 2: Extension initialize() is called when registry runs initializeAll
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "Extension Integration - initialize() called via registry",
   fn: async () => {
     const ext = new TrackingExtension();
@@ -288,7 +288,7 @@ Deno.test({
 // Test 3: Extension shutdown() called when registry runs shutdownAll
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "Extension Integration - shutdown() called via registry",
   fn: async () => {
     const ext = new TrackingExtension("shutdown-tracker");
@@ -321,7 +321,7 @@ Deno.test({
 // Test 4: Extension routes accessible at /ext/<name>/<path>
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "Extension Integration - routes accessible at /ext/<name>/<path>",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -364,7 +364,7 @@ Deno.test({
 // Test 5: Unknown extension returns 404
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "Extension Integration - unknown extension returns 404",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -396,7 +396,7 @@ Deno.test({
 // Test 6: Extension health included in /health response
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "Extension Integration - extension health included in /health response",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -435,7 +435,7 @@ Deno.test({
 // Test 7: Extension init failure propagates as error
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "Extension Integration - init failure propagates as error",
   fn: async () => {
     const ext = new FailingExtension();
@@ -467,7 +467,7 @@ Deno.test({
 // Test 8: Extension functions appear in getAllFunctions after registry init
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "Extension Integration - extension functions available after registry init",
   fn: async () => {
     const ext = new FunctionExtension();
@@ -498,7 +498,7 @@ Deno.test({
 // Test 9: Multiple extensions all initialize and shut down correctly
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "Extension Integration - multiple extensions all initialize and shut down",
   fn: async () => {
     const ext1 = new TrackingExtension("ext-alpha");
@@ -545,7 +545,7 @@ Deno.test({
 // Test 10: Extension routes appear in root endpoint listing
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "Extension Integration - extension routes listed in root endpoint",
   sanitizeResources: false,
   sanitizeOps: false,

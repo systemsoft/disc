@@ -31,7 +31,7 @@ for (const [name, query] of Object.entries(queries)) {
   const parser = new EdgeQLParser(query);
   const ast = parser.parse();
 
-  Deno.bench(`compile: ${name}`, () => {
+  Ende.bench(`compile: ${name}`, () => {
     const compiler = new EdgeQLCompiler(schema);
     compiler.compile(ast);
   });

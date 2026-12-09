@@ -11,7 +11,7 @@
  * `EdgeQLProtocolHandler.createCompiler` registers them.
  */
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
 import type { AccessContext } from "../access/types.ts";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
@@ -155,26 +155,26 @@ function assertUnfiltered(compiled: Compiled): void {
 // Bare mutations (regression: exactly one predicate, deny and bypass unchanged)
 // ---------------------------------------------------------------------------
 
-Deno.test("nested mutation access - bare update carries the owner predicate once", async () => {
+Ende.test("nested mutation access - bare update carries the owner predicate once", async () => {
   assertOwnerScoped(await asUser("update Doc filter .title = 'x' set { title := 'y' }"), "UPDATE doc");
 });
 
-Deno.test("nested mutation access - bare update without a filter carries the owner predicate", async () => {
+Ende.test("nested mutation access - bare update without a filter carries the owner predicate", async () => {
   assertOwnerScoped(await asUser("update Doc set { title := 'y' }"), "UPDATE doc");
 });
 
-Deno.test("nested mutation access - bare delete carries the owner predicate once", async () => {
+Ende.test("nested mutation access - bare delete carries the owner predicate once", async () => {
   assertOwnerScoped(await asUser("delete Doc filter .title = 'x'"), "DELETE FROM doc");
 });
 
-Deno.test("nested mutation access - bare insert/update/delete on a using(false) type are denied", async () => {
+Ende.test("nested mutation access - bare insert/update/delete on a using(false) type are denied", async () => {
   assertDenied(await asUser("insert Locked { name := 'x' }"), "INSERT");
   assertDenied(await asUser("update Locked set { name := 'x' }"), "UPDATE");
   assertDenied(await asUser("delete Locked"), "DELETE");
 });
 
 // Gel: "any object that cannot be selected, cannot be modified either".
-Deno.test("nested mutation access - update and delete on a type whose objects cannot be selected touch no rows", async () => {
+Ende.test("nested mutation access - update and delete on a type whose objects cannot be selected touch no rows", async () => {
   for (const edgeql of ["update Outbox set { body := 'x' }", "delete Outbox", "with o := (update Outbox set { body := 'x' }) select o"]) {
     const compiled = await asUser(edgeql);
     assert(compiled.sql, `expected SQL, got error: ${compiled.error}`);
@@ -182,7 +182,7 @@ Deno.test("nested mutation access - update and delete on a type whose objects ca
   }
 });
 
-Deno.test("nested mutation access - bare mutations are unfiltered for a bypass caller", async () => {
+Ende.test("nested mutation access - bare mutations are unfiltered for a bypass caller", async () => {
   assertUnfiltered(await asBypass("update Doc filter .title = 'x' set { title := 'y' }"));
   assertUnfiltered(await asBypass("delete Doc filter .title = 'x'"));
   assertUnfiltered(await asBypass("insert Locked { name := 'x' }"));
@@ -190,13 +190,13 @@ Deno.test("nested mutation access - bare mutations are unfiltered for a bypass c
   assertUnfiltered(await asBypass("delete Locked"));
 });
 
-Deno.test("nested mutation access - module-qualified type name gets the same policy", async () => {
+Ende.test("nested mutation access - module-qualified type name gets the same policy", async () => {
   assertOwnerScoped(await asUser("update default::Doc filter .title = 'x' set { title := 'y' }"), "UPDATE doc");
   assertOwnerScoped(await asUser("delete default::Doc filter .title = 'x'"), "DELETE FROM doc");
   assertDenied(await asUser("insert default::Locked { name := 'x' }"), "INSERT");
 });
 
-Deno.test("nested mutation access - an allowed insert stays allow/deny only, with no policy WHERE (Gel #5504)", async () => {
+Ende.test("nested mutation access - an allowed insert stays allow/deny only, with no policy WHERE (Gel #5504)", async () => {
   const compiled = await asUser("insert Doc { owner_id := 'o', title := 't' } unless conflict on .title");
   assert(compiled.sql, `expected SQL, got error: ${compiled.error}`);
   assertStringIncludes(compiled.sql, "ON CONFLICT (title) DO NOTHING");
@@ -209,14 +209,14 @@ Deno.test("nested mutation access - an allowed insert stays allow/deny only, wit
 // its WHERE, so a conflicting row they exclude is left as it is.
 // ---------------------------------------------------------------------------
 
-Deno.test("nested mutation access - upsert leaves a conflicting row as it is when no policy allows update", async () => {
+Ende.test("nested mutation access - upsert leaves a conflicting row as it is when no policy allows update", async () => {
   const compiled = await asUser("insert Journal { title := 't' } unless conflict on .title else (update Journal set { title := 'u' })");
   assert(compiled.sql, `expected SQL, got error: ${compiled.error}`);
   const action = compiled.sql.slice(compiled.sql.indexOf("DO UPDATE"));
   assertStringIncludes(withoutWriteChecks(action), "WHERE FALSE", `the else branch must update no row: ${compiled.sql}`);
 });
 
-Deno.test("nested mutation access - upsert on a type with a row-level update policy updates only rows the policies allow", async () => {
+Ende.test("nested mutation access - upsert on a type with a row-level update policy updates only rows the policies allow", async () => {
   const compiled = await asUser(
     "insert Doc { owner_id := 'me', title := 't' } unless conflict on .title else (update Doc set { owner_id := 'me' })"
   );
@@ -226,13 +226,13 @@ Deno.test("nested mutation access - upsert on a type with a row-level update pol
   assertEquals(countOf(compiled.sql, OWNER_PREDICATE), 1, `an upsert must not overwrite rows the policies hide: ${compiled.sql}`);
 });
 
-Deno.test("nested mutation access - upsert compiles unchanged where update is allowed unconditionally", async () => {
+Ende.test("nested mutation access - upsert compiles unchanged where update is allowed unconditionally", async () => {
   const compiled = await asUser("insert Tag { name := 't' } unless conflict on .name else (update Tag set { name := 'u' })");
   assert(compiled.sql, `expected SQL, got error: ${compiled.error}`);
   assertStringIncludes(compiled.sql, "ON CONFLICT (name) DO UPDATE SET name = 'u'");
 });
 
-Deno.test("nested mutation access - upsert is unfiltered for a bypass caller", async () => {
+Ende.test("nested mutation access - upsert is unfiltered for a bypass caller", async () => {
   const doc = await asBypass("insert Doc { owner_id := 'me', title := 't' } unless conflict on .title else (update Doc set { owner_id := 'me' })");
   assert(doc.sql, `bypass must compile, got error: ${doc.error}`);
   assertStringIncludes(doc.sql, "ON CONFLICT (title) DO UPDATE SET");
@@ -246,21 +246,21 @@ Deno.test("nested mutation access - upsert is unfiltered for a bypass caller", a
 // with-form
 // ---------------------------------------------------------------------------
 
-Deno.test("nested mutation access - with-form update carries the owner predicate inside the CTE", async () => {
+Ende.test("nested mutation access - with-form update carries the owner predicate inside the CTE", async () => {
   assertOwnerScoped(await asUser("with u := (update Doc filter .title = 'x' set { title := 'y' }) select u"), "UPDATE doc");
 });
 
-Deno.test("nested mutation access - with-form delete carries the owner predicate inside the CTE", async () => {
+Ende.test("nested mutation access - with-form delete carries the owner predicate inside the CTE", async () => {
   assertOwnerScoped(await asUser("with d := (delete Doc filter .title = 'x') select d"), "DELETE FROM doc");
 });
 
-Deno.test("nested mutation access - with-form insert/update/delete on a using(false) type are denied", async () => {
+Ende.test("nested mutation access - with-form insert/update/delete on a using(false) type are denied", async () => {
   assertDenied(await asUser("with m := (insert Locked { name := 'x' }) select m"), "INSERT");
   assertDenied(await asUser("with m := (update Locked set { name := 'x' }) select m"), "UPDATE");
   assertDenied(await asUser("with m := (delete Locked) select m"), "DELETE");
 });
 
-Deno.test("nested mutation access - with-form is unfiltered for a bypass caller", async () => {
+Ende.test("nested mutation access - with-form is unfiltered for a bypass caller", async () => {
   assertUnfiltered(await asBypass("with u := (update Doc filter .title = 'x' set { title := 'y' }) select u"));
   assertUnfiltered(await asBypass("with d := (delete Doc filter .title = 'x') select d"));
   assertUnfiltered(await asBypass("with m := (insert Locked { name := 'x' }) select m"));
@@ -271,25 +271,25 @@ Deno.test("nested mutation access - with-form is unfiltered for a bypass caller"
 // for … union (…)
 // ---------------------------------------------------------------------------
 
-Deno.test("nested mutation access - for-insert on a using(false) type is denied", async () => {
+Ende.test("nested mutation access - for-insert on a using(false) type is denied", async () => {
   assertDenied(await asUser("for n in {'a', 'b'} union (insert Locked { name := n })"), "INSERT");
   assertDenied(await asUser("for n in {'a'} union (insert Locked { name := n })"), "INSERT");
 });
 
-Deno.test("nested mutation access - for-insert is allowed where the insert policy allows it", async () => {
+Ende.test("nested mutation access - for-insert is allowed where the insert policy allows it", async () => {
   const compiled = await asUser("for t in {'a', 'b'} union (insert Doc { owner_id := 'o', title := t })");
   assert(compiled.sql, `expected SQL, got error: ${compiled.error}`);
   assertStringIncludes(compiled.sql, "INSERT INTO doc");
 });
 
-Deno.test("nested mutation access - for-update carries the owner predicate in every branch", async () => {
+Ende.test("nested mutation access - for-update carries the owner predicate in every branch", async () => {
   const compiled = await asUser("for t in {'a', 'b'} union (update Doc filter .title = t set { title := 'z' })");
   assert(compiled.sql, `expected SQL, got error: ${compiled.error}`);
   assertEquals(countOf(compiled.sql, "UPDATE doc"), 2);
   assertEquals(countOf(compiled.sql, OWNER_PREDICATE), 2, `every branch needs the predicate: ${compiled.sql}`);
 });
 
-Deno.test("nested mutation access - for-insert is unfiltered for a bypass caller", async () => {
+Ende.test("nested mutation access - for-insert is unfiltered for a bypass caller", async () => {
   const compiled = await asBypass("for n in {'a', 'b'} union (insert Locked { name := n })");
   assert(compiled.sql, `bypass must compile, got error: ${compiled.error}`);
   assertStringIncludes(compiled.sql, "INSERT INTO locked");
@@ -299,14 +299,14 @@ Deno.test("nested mutation access - for-insert is unfiltered for a bypass caller
 // Multi-link writes (CTEStatement)
 // ---------------------------------------------------------------------------
 
-Deno.test("nested mutation access - multi-link update with scalar sets scopes the UPDATE inside the CTE", async () => {
+Ende.test("nested mutation access - multi-link update with scalar sets scopes the UPDATE inside the CTE", async () => {
   assertOwnerScoped(
     await asUser("update Doc filter .title = 'x' set { title := 'q', tags := (select Tag filter .name = 't') }"),
     "UPDATE doc"
   );
 });
 
-Deno.test("nested mutation access - multi-link-only update scopes the source row SELECT", async () => {
+Ende.test("nested mutation access - multi-link-only update scopes the source row SELECT", async () => {
   const compiled = await asUser("update Doc filter .title = 'x' set { tags += (select Tag filter .name = 't') }");
   assert(compiled.sql, `expected SQL, got error: ${compiled.error}`);
   const sourceCte = compiled.sql.slice(compiled.sql.indexOf("upd AS ("), compiled.sql.indexOf("link_0 AS ("));
@@ -315,13 +315,13 @@ Deno.test("nested mutation access - multi-link-only update scopes the source row
   assertEquals(countOf(compiled.sql, OWNER_PREDICATE), 1);
 });
 
-Deno.test("nested mutation access - multi-link update and insert on a using(false) type are denied", async () => {
+Ende.test("nested mutation access - multi-link update and insert on a using(false) type are denied", async () => {
   assertDenied(await asUser("update Locked set { tags += (select Tag) }"), "UPDATE");
   assertDenied(await asUser("update Locked set { name := 'x', tags := (select Tag) }"), "UPDATE");
   assertDenied(await asUser("insert Locked { name := 'x', tags := (select Tag) }"), "INSERT");
 });
 
-Deno.test("nested mutation access - multi-link update is unfiltered for a bypass caller", async () => {
+Ende.test("nested mutation access - multi-link update is unfiltered for a bypass caller", async () => {
   assertUnfiltered(await asBypass("update Doc filter .title = 'x' set { tags += (select Tag filter .name = 't') }"));
   assertUnfiltered(await asBypass("update Locked set { name := 'x', tags := (select Tag) }"));
   assertUnfiltered(await asBypass("insert Locked { name := 'x', tags := (select Tag) }"));
@@ -331,7 +331,7 @@ Deno.test("nested mutation access - multi-link update is unfiltered for a bypass
 // explain
 // ---------------------------------------------------------------------------
 
-Deno.test("nested mutation access - explain analyze of a mutation carries the policy", async () => {
+Ende.test("nested mutation access - explain analyze of a mutation carries the policy", async () => {
   assertOwnerScoped(await asUser("explain analyze update Doc set { title := 'y' }"), "UPDATE doc");
   assertDenied(await asUser("explain analyze delete Locked"), "DELETE");
 });
@@ -340,7 +340,7 @@ Deno.test("nested mutation access - explain analyze of a mutation carries the po
 // Top-level select is untouched
 // ---------------------------------------------------------------------------
 
-Deno.test("nested mutation access - top-level select policy behavior is unchanged", async () => {
+Ende.test("nested mutation access - top-level select policy behavior is unchanged", async () => {
   const owned = await asUser("select Doc { title }");
   assert(owned.sql);
   assertEquals(countOf(owned.sql, OWNER_PREDICATE), 1);
@@ -356,7 +356,7 @@ Deno.test("nested mutation access - top-level select policy behavior is unchange
 
 // S13: policies are registered under TypeDef.name, so the lookup must not use
 // the spelling from the query.
-Deno.test("nested mutation access - module-qualified select gets the same policy as the bare name", async () => {
+Ende.test("nested mutation access - module-qualified select gets the same policy as the bare name", async () => {
   const owned = await asUser("select default::Doc { title }");
   assert(owned.sql, `expected SQL, got error: ${owned.error}`);
   assertEquals(countOf(owned.sql, OWNER_PREDICATE), 1, `select default::Doc must be owner-scoped: ${owned.sql}`);

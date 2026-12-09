@@ -9,7 +9,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assertEquals, assertExists } from "@std/assert";
+import { assertEquals, assertExists } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -28,7 +28,7 @@ interface CapturedRequest {
 
 /*** --- WebhookSender unit tests --- ***/
 
-Deno.test("WebhookSender - dispatches to matching subscription only", async () => {
+Ende.test("WebhookSender - dispatches to matching subscription only", async () => {
   const { calls, fetchImpl } = makeCapture();
 
   const subs: WebhookConfig[] = [
@@ -55,7 +55,7 @@ Deno.test("WebhookSender - dispatches to matching subscription only", async () =
   assertEquals(body.identityId, "u1");
 });
 
-Deno.test("WebhookSender - dispatches to multiple subscriptions of same event", async () => {
+Ende.test("WebhookSender - dispatches to multiple subscriptions of same event", async () => {
   const { calls, fetchImpl } = makeCapture();
 
   const subs: WebhookConfig[] = [
@@ -77,7 +77,7 @@ Deno.test("WebhookSender - dispatches to multiple subscriptions of same event", 
   assertEquals(urls, ["http://a/", "http://b/"]);
 });
 
-Deno.test("WebhookSender - skips dispatch when no subscriptions match", async () => {
+Ende.test("WebhookSender - skips dispatch when no subscriptions match", async () => {
   const { calls, fetchImpl } = makeCapture();
 
   const subs: WebhookConfig[] = [{ events: ["IdentityAuthenticated"], url: "http://x/" }];
@@ -93,7 +93,7 @@ Deno.test("WebhookSender - skips dispatch when no subscriptions match", async ()
   assertEquals(calls.length, 0);
 });
 
-Deno.test("WebhookSender - signs body with HMAC-SHA256 hex when secret is set", async () => {
+Ende.test("WebhookSender - signs body with HMAC-SHA256 hex when secret is set", async () => {
   const { calls, fetchImpl } = makeCapture();
 
   const subs: WebhookConfig[] = [
@@ -138,7 +138,7 @@ Deno.test("WebhookSender - signs body with HMAC-SHA256 hex when secret is set", 
   assertEquals(sig, expected);
 });
 
-Deno.test("WebhookSender - omits signature header when no secret configured", async () => {
+Ende.test("WebhookSender - omits signature header when no secret configured", async () => {
   const { calls, fetchImpl } = makeCapture();
   const subs: WebhookConfig[] = [{ events: ["IdentityCreated"], url: "http://x/" }];
   const sender = new WebhookSender(subs, { fetchImpl, synchronous: true });
@@ -153,7 +153,7 @@ Deno.test("WebhookSender - omits signature header when no secret configured", as
   assertEquals(calls[0].headers["x-disc-auth-signature-sha256"], undefined);
 });
 
-Deno.test("WebhookSender - swallows fetch failures so caller is unaffected", async () => {
+Ende.test("WebhookSender - swallows fetch failures so caller is unaffected", async () => {
   const failing: typeof fetch = (() => Promise.reject(new Error("network down"))) as typeof fetch;
   const sender = new WebhookSender([{ events: ["IdentityCreated"], url: "http://x/" }], { fetchImpl: failing, synchronous: true });
 
@@ -166,7 +166,7 @@ Deno.test("WebhookSender - swallows fetch failures so caller is unaffected", asy
   });
 });
 
-Deno.test("WebhookSender - addListener invokes listener on dispatch (synchronous)", async () => {
+Ende.test("WebhookSender - addListener invokes listener on dispatch (synchronous)", async () => {
   const { fetchImpl } = makeCapture();
   const sender = new WebhookSender([], { fetchImpl, synchronous: true });
   const seen: string[] = [];
@@ -186,7 +186,7 @@ Deno.test("WebhookSender - addListener invokes listener on dispatch (synchronous
   assertEquals(seen, ["IdentityCreated"]);
 });
 
-Deno.test("WebhookSender - addListener receives every event regardless of WebhookConfig filters", async () => {
+Ende.test("WebhookSender - addListener receives every event regardless of WebhookConfig filters", async () => {
   const { fetchImpl } = makeCapture();
 
   const sender = new WebhookSender(
@@ -218,7 +218,7 @@ Deno.test("WebhookSender - addListener receives every event regardless of Webhoo
   assertEquals(seen.sort(), ["IdentityAuthenticated", "IdentityCreated"]);
 });
 
-Deno.test("WebhookSender - listener errors don’t break HTTP webhook dispatch", async () => {
+Ende.test("WebhookSender - listener errors don’t break HTTP webhook dispatch", async () => {
   const { calls, fetchImpl } = makeCapture();
 
   const sender = new WebhookSender(
@@ -244,7 +244,7 @@ Deno.test("WebhookSender - listener errors don’t break HTTP webhook dispatch",
 
 /*** --- AuthProvider integration tests --- ***/
 
-Deno.test("AuthProvider - register fires IdentityCreated webhook", async () => {
+Ende.test("AuthProvider - register fires IdentityCreated webhook", async () => {
   const { calls, fetchImpl } = makeCapture();
   const { db, provider } = await makeProvider([{ events: ["IdentityCreated"], url: "http://x/" }], fetchImpl);
 
@@ -262,7 +262,7 @@ Deno.test("AuthProvider - register fires IdentityCreated webhook", async () => {
   }
 });
 
-Deno.test("AuthProvider - register with email verification also fires EmailVerificationRequested", async () => {
+Ende.test("AuthProvider - register with email verification also fires EmailVerificationRequested", async () => {
   const { calls, fetchImpl } = makeCapture();
   const db = new TestDatabase();
   await db.connect();
@@ -299,7 +299,7 @@ Deno.test("AuthProvider - register with email verification also fires EmailVerif
   }
 });
 
-Deno.test("AuthProvider - login fires IdentityAuthenticated webhook", async () => {
+Ende.test("AuthProvider - login fires IdentityAuthenticated webhook", async () => {
   const { calls, fetchImpl } = makeCapture();
   const { db, provider } = await makeProvider([{ events: ["IdentityCreated", "IdentityAuthenticated"], url: "http://x/" }], fetchImpl);
 
@@ -315,7 +315,7 @@ Deno.test("AuthProvider - login fires IdentityAuthenticated webhook", async () =
   }
 });
 
-Deno.test("AuthProvider - failed login does not fire any webhook", async () => {
+Ende.test("AuthProvider - failed login does not fire any webhook", async () => {
   const { calls, fetchImpl } = makeCapture();
   const { db, provider } = await makeProvider([{ events: ["IdentityCreated", "IdentityAuthenticated"], url: "http://x/" }], fetchImpl);
 
@@ -335,7 +335,7 @@ Deno.test("AuthProvider - failed login does not fire any webhook", async () => {
   }
 });
 
-Deno.test("AuthProvider - resetPasswordRequest fires PasswordResetRequested webhook with token", async () => {
+Ende.test("AuthProvider - resetPasswordRequest fires PasswordResetRequested webhook with token", async () => {
   const { calls, fetchImpl } = makeCapture();
   const { db, provider } = await makeProvider([{ events: ["IdentityCreated", "PasswordResetRequested"], url: "http://x/" }], fetchImpl);
 
@@ -355,7 +355,7 @@ Deno.test("AuthProvider - resetPasswordRequest fires PasswordResetRequested webh
   }
 });
 
-Deno.test("AuthProvider - resetPasswordRequest for unknown email fires no webhook", async () => {
+Ende.test("AuthProvider - resetPasswordRequest for unknown email fires no webhook", async () => {
   const { calls, fetchImpl } = makeCapture();
   const { db, provider } = await makeProvider([{ events: ["PasswordResetRequested"], url: "http://x/" }], fetchImpl);
 
@@ -367,7 +367,7 @@ Deno.test("AuthProvider - resetPasswordRequest for unknown email fires no webhoo
   }
 });
 
-Deno.test("AuthProvider - requestMagicCode fires MagicCodeRequested webhook with code", async () => {
+Ende.test("AuthProvider - requestMagicCode fires MagicCodeRequested webhook with code", async () => {
   const { calls, fetchImpl } = makeCapture();
   const { db, provider } = await makeProvider([{ events: ["IdentityCreated", "MagicCodeRequested"], url: "http://x/" }], fetchImpl);
 
@@ -390,7 +390,7 @@ Deno.test("AuthProvider - requestMagicCode fires MagicCodeRequested webhook with
   }
 });
 
-Deno.test("AuthProvider - requestMagicCode for unknown email fires no webhook", async () => {
+Ende.test("AuthProvider - requestMagicCode for unknown email fires no webhook", async () => {
   const { calls, fetchImpl } = makeCapture();
   const { db, provider } = await makeProvider([{ events: ["MagicCodeRequested"], url: "http://x/" }], fetchImpl);
 
@@ -402,7 +402,7 @@ Deno.test("AuthProvider - requestMagicCode for unknown email fires no webhook", 
   }
 });
 
-Deno.test("AuthProvider - no webhooks configured = no dispatch attempts", async () => {
+Ende.test("AuthProvider - no webhooks configured = no dispatch attempts", async () => {
   const { calls, fetchImpl } = makeCapture();
   const { db, provider } = await makeProvider([], fetchImpl);
 

@@ -16,7 +16,7 @@
  * Set DISC_PG_TEST_URL or DISC_PG_AUTO=1 to enable them.
  */
 
-import { assertEquals, assertExists } from "@std/assert";
+import { assertEquals, assertExists } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { canRunPgTests, getTestDsn, makePool } from "../tests/pg-test-harness.ts";
@@ -111,7 +111,7 @@ function makeTestGlobals(): Map<string, GlobalDef> {
 // Tests
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Globals: global in SELECT filter returns matching row",
   ignore: !RUN_PG,
   fn: async () => {
@@ -162,7 +162,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Globals: unset global returns NULL via current_setting",
   ignore: !RUN_PG,
   fn: async () => {
@@ -193,7 +193,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Globals: SET GLOBAL + query uses the set value",
   ignore: !RUN_PG,
   fn: async () => {
@@ -245,7 +245,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Globals: required global unset returns NULL from PG",
   ignore: !RUN_PG,
   fn: async () => {
@@ -289,7 +289,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Globals: global in access-policy-style WHERE clause filters rows",
   ignore: !RUN_PG,
   fn: async () => {

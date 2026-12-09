@@ -9,7 +9,7 @@
  * link, whether the link arrives as a one-element array or as an object.
  */
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { emitTypeScript, schemaToIR } from "./mod.ts";
 
@@ -52,7 +52,7 @@ async function withGeneratedClient(
     throw new Error(parsed.error.message);
   }
 
-  const outputDir = await Deno.makeTempDir({ prefix: "disc-emit-bytes-" });
+  const outputDir = await Ende.makeTempDir({ prefix: "disc-emit-bytes-" });
   const requests: Array<{ query: string; variables?: Record<string, unknown>; }> = [];
   const originalFetch = globalThis.fetch;
   globalThis.fetch = (_input: string | URL | Request, init?: RequestInit): Promise<Response> => {
@@ -72,7 +72,7 @@ async function withGeneratedClient(
       target: "client"
     });
     for (const file of files) {
-      await Deno.writeTextFile(file.path, file.content);
+      await Ende.writeTextFile(file.path, file.content);
     }
     const generated = await import(new URL(`file://${outputDir}/client.ts`).href) as {
       DiscClient: new(config: { baseUrl: string; }) => { blob: BlobBuilder; };
@@ -80,11 +80,11 @@ async function withGeneratedClient(
     await fn(new generated.DiscClient({ baseUrl: "http://disc.invalid" }).blob, requests);
   } finally {
     globalThis.fetch = originalFetch;
-    await Deno.remove(outputDir, { recursive: true });
+    await Ende.remove(outputDir, { recursive: true });
   }
 }
 
-Deno.test("generated builder - insert sends a Uint8Array as base64 and returns one", async () => {
+Ende.test("generated builder - insert sends a Uint8Array as base64 and returns one", async () => {
   await withGeneratedClient([{ chunks: ["AQ=="], content: "H4sA/w==", name: "a" }], async (blob, requests) => {
     const row = await blob.insert({ chunks: [new Uint8Array([1])], content: new Uint8Array([0x1f, 0x8b, 0x00, 0xff]), name: "a" });
 
@@ -95,7 +95,7 @@ Deno.test("generated builder - insert sends a Uint8Array as base64 and returns o
   });
 });
 
-Deno.test("generated builder - filter, select and selectById return Uint8Array", async () => {
+Ende.test("generated builder - filter, select and selectById return Uint8Array", async () => {
   await withGeneratedClient([{ content: "AQID", name: "AQID" }], async blob => {
     for (const rows of [await blob.filter({ name: "AQID" }), await blob.select()]) {
       assertEquals(rows, [{ content: new Uint8Array([1, 2, 3]), name: "AQID" }]);
@@ -104,13 +104,13 @@ Deno.test("generated builder - filter, select and selectById return Uint8Array",
   });
 });
 
-Deno.test("generated builder - update returns Uint8Array; null stays null", async () => {
+Ende.test("generated builder - update returns Uint8Array; null stays null", async () => {
   await withGeneratedClient([{ content: null, name: "a" }], async blob => {
     assertEquals(await blob.update("00000000-0000-0000-0000-000000000001", { content: null }), { content: null, name: "a" });
   });
 });
 
-Deno.test("generated builder - bytes inside a link are revived, as a one-element array or an object", async () => {
+Ende.test("generated builder - bytes inside a link are revived, as a one-element array or an object", async () => {
   await withGeneratedClient([{ parent: [{ content: "AQ==" }] }, { parent: { content: "Ag==" } }], async blob => {
     const rows = await blob.select("{ parent: { content } }");
     const wrapped = rows[0].parent as BlobRow[];

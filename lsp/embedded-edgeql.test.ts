@@ -7,7 +7,7 @@
  * cross-file SDL resolution from open `.disc` documents (LSP Phase 7).
  */
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 import {
   analyzeEmbeddedDocument,
   extractEmbeddedQueries,
@@ -21,7 +21,7 @@ import {
 
 // --- isEmbeddedEqlHost ---
 
-Deno.test("isEmbeddedEqlHost recognises TS/JS extensions", () => {
+Ende.test("isEmbeddedEqlHost recognises TS/JS extensions", () => {
   for (
     const uri of [
       "file:///tmp/x.ts",
@@ -38,7 +38,7 @@ Deno.test("isEmbeddedEqlHost recognises TS/JS extensions", () => {
   }
 });
 
-Deno.test("isEmbeddedEqlHost rejects SDL and unrelated extensions", () => {
+Ende.test("isEmbeddedEqlHost rejects SDL and unrelated extensions", () => {
   assertEquals(isEmbeddedEqlHost("file:///tmp/x.disc"), false);
   assertEquals(isEmbeddedEqlHost("file:///tmp/x.sql"), false);
   assertEquals(isEmbeddedEqlHost("file:///tmp/x.md"), false);
@@ -47,12 +47,12 @@ Deno.test("isEmbeddedEqlHost rejects SDL and unrelated extensions", () => {
 
 // --- extractEmbeddedQueries ---
 
-Deno.test("extractEmbeddedQueries returns no queries for plain text", () => {
+Ende.test("extractEmbeddedQueries returns no queries for plain text", () => {
   assertEquals(extractEmbeddedQueries(""), []);
   assertEquals(extractEmbeddedQueries("const x = 1;"), []);
 });
 
-Deno.test("extractEmbeddedQueries finds a single eql tag", () => {
+Ende.test("extractEmbeddedQueries finds a single eql tag", () => {
   const text = "const q = eql`select User`;";
   const queries = extractEmbeddedQueries(text);
   assertEquals(queries.length, 1);
@@ -61,7 +61,7 @@ Deno.test("extractEmbeddedQueries finds a single eql tag", () => {
   assertEquals(queries[0].start, { line: 0, character: 14 });
 });
 
-Deno.test("extractEmbeddedQueries finds multiple eql tags on different lines", () => {
+Ende.test("extractEmbeddedQueries finds multiple eql tags on different lines", () => {
   const text = [
     "const a = eql`select User`;",
     "const b = eql`select Post`;"
@@ -76,19 +76,19 @@ Deno.test("extractEmbeddedQueries finds multiple eql tags on different lines", (
   assertEquals(queries[1].start.character, 14);
 });
 
-Deno.test("extractEmbeddedQueries skips templates with substitutions", () => {
+Ende.test("extractEmbeddedQueries skips templates with substitutions", () => {
   // `${x}` makes the literal runtime-dynamic; v1 refuses to attempt analysis.
   const text = "const q = eql`select User filter .id = ${id}`;";
   assertEquals(extractEmbeddedQueries(text), []);
 });
 
-Deno.test("extractEmbeddedQueries respects identifier boundaries", () => {
+Ende.test("extractEmbeddedQueries respects identifier boundaries", () => {
   // `myEql\`...\`` should NOT match — only bare `eql\`...\``.
   const text = "const q = myEql`select User`;";
   assertEquals(extractEmbeddedQueries(text), []);
 });
 
-Deno.test("extractEmbeddedQueries handles multi-line embedded content", () => {
+Ende.test("extractEmbeddedQueries handles multi-line embedded content", () => {
   const text = "const q = eql`select User {\n  id\n}`;";
   const queries = extractEmbeddedQueries(text);
   assertEquals(queries.length, 1);
@@ -98,22 +98,22 @@ Deno.test("extractEmbeddedQueries handles multi-line embedded content", () => {
 
 // --- analyzeEmbeddedDocument ---
 
-Deno.test("analyzeEmbeddedDocument returns no diagnostics for clean EdgeQL", () => {
+Ende.test("analyzeEmbeddedDocument returns no diagnostics for clean EdgeQL", () => {
   const text = "const q = eql`select User { id, email }`;";
   assertEquals(analyzeEmbeddedDocument(text), []);
 });
 
-Deno.test("analyzeEmbeddedDocument returns no diagnostics for empty host text", () => {
+Ende.test("analyzeEmbeddedDocument returns no diagnostics for empty host text", () => {
   assertEquals(analyzeEmbeddedDocument(""), []);
 });
 
-Deno.test("analyzeEmbeddedDocument skips empty embedded strings", () => {
+Ende.test("analyzeEmbeddedDocument skips empty embedded strings", () => {
   // `eql\`\`` and `eql\` \`` are no-ops, not parse errors.
   const text = "const a = eql``;\nconst b = eql`   `;";
   assertEquals(analyzeEmbeddedDocument(text), []);
 });
 
-Deno.test("analyzeEmbeddedDocument flags broken EdgeQL with a host-coordinate diagnostic", () => {
+Ende.test("analyzeEmbeddedDocument flags broken EdgeQL with a host-coordinate diagnostic", () => {
   // Garbage that can't possibly parse — the parser should surface at
   // least one diagnostic.
   const text = "const q = eql`@@@ not valid edgeql`;";
@@ -134,7 +134,7 @@ Deno.test("analyzeEmbeddedDocument flags broken EdgeQL with a host-coordinate di
   }
 });
 
-Deno.test("analyzeEmbeddedDocument maps multi-line errors to the correct host line", () => {
+Ende.test("analyzeEmbeddedDocument maps multi-line errors to the correct host line", () => {
   // Broken EdgeQL on the second line of the embedded string. The
   // diagnostic should land at host line 1 (line 0 is the host's
   // `const q = eql\`select User`), with column 0 origin (subsequent
@@ -155,7 +155,7 @@ Deno.test("analyzeEmbeddedDocument maps multi-line errors to the correct host li
   );
 });
 
-Deno.test("analyzeEmbeddedDocument doesn't flag SDL-only files (caller routes by URI)", () => {
+Ende.test("analyzeEmbeddedDocument doesn't flag SDL-only files (caller routes by URI)", () => {
   // SDL syntax is not valid TS but `analyzeEmbeddedDocument` should
   // simply find no `eql\`...\`` literals and return empty. URI-based
   // routing in the server prevents this function from running on .disc
@@ -168,7 +168,7 @@ Deno.test("analyzeEmbeddedDocument doesn't flag SDL-only files (caller routes by
 // Phase 6 — findEnclosingEmbeddedQuery
 // =====================================================================
 
-Deno.test("findEnclosingEmbeddedQuery returns null when cursor is outside any eql tag", () => {
+Ende.test("findEnclosingEmbeddedQuery returns null when cursor is outside any eql tag", () => {
   const text = "const q = eql`select User`;";
   // Cursor on the `c` of `const`.
   assertEquals(
@@ -182,7 +182,7 @@ Deno.test("findEnclosingEmbeddedQuery returns null when cursor is outside any eq
   );
 });
 
-Deno.test("findEnclosingEmbeddedQuery resolves a position inside the embedded string", () => {
+Ende.test("findEnclosingEmbeddedQuery resolves a position inside the embedded string", () => {
   const text = "const q = eql`select User`;";
   // Content starts at column 14 (`const q = ` is 10 chars + `eql\`` is 4).
   // Position the cursor on the `s` of `select` (column 14).
@@ -195,7 +195,7 @@ Deno.test("findEnclosingEmbeddedQuery resolves a position inside the embedded st
   assertEquals(enclosing.posInQuery, { line: 0, character: 0 });
 });
 
-Deno.test("findEnclosingEmbeddedQuery accepts the closing-backtick position (LSP between-chars)", () => {
+Ende.test("findEnclosingEmbeddedQuery accepts the closing-backtick position (LSP between-chars)", () => {
   const text = "const q = eql`select User`;";
   // Embedded content is 11 chars; cursor at column 14 + 11 = 25 sits
   // at the closing backtick boundary.
@@ -210,7 +210,7 @@ Deno.test("findEnclosingEmbeddedQuery accepts the closing-backtick position (LSP
   assertEquals(enclosing.posInQuery, { line: 0, character: 11 });
 });
 
-Deno.test("findEnclosingEmbeddedQuery picks the right query in a multi-query file", () => {
+Ende.test("findEnclosingEmbeddedQuery picks the right query in a multi-query file", () => {
   const text = [
     "const a = eql`select User`;",
     "const b = eql`select Post`;"
@@ -225,7 +225,7 @@ Deno.test("findEnclosingEmbeddedQuery picks the right query in a multi-query fil
   assertEquals(enclosing.query.content, "select Post");
 });
 
-Deno.test("findEnclosingEmbeddedQuery maps multi-line embedded content to per-query coordinates", () => {
+Ende.test("findEnclosingEmbeddedQuery maps multi-line embedded content to per-query coordinates", () => {
   // Host line 0: `const q = eql\`select User {`  (content starts col 14)
   // Host line 1: `  id`                          (embedded line 1, col 0)
   // Host line 2: `}\``;                          (embedded line 2)
@@ -242,12 +242,12 @@ Deno.test("findEnclosingEmbeddedQuery maps multi-line embedded content to per-qu
 // Phase 6 — provideEmbeddedHover
 // =====================================================================
 
-Deno.test("provideEmbeddedHover returns null when cursor is outside any eql tag", () => {
+Ende.test("provideEmbeddedHover returns null when cursor is outside any eql tag", () => {
   const text = "const select = 1;"; // `select` is a JS identifier here.
   assertEquals(provideEmbeddedHover(text, { line: 0, character: 8 }), null);
 });
 
-Deno.test("provideEmbeddedHover surfaces an EdgeQL keyword when cursor is on one", () => {
+Ende.test("provideEmbeddedHover surfaces an EdgeQL keyword when cursor is on one", () => {
   const text = "const q = eql`select User`;";
   // Cursor on `select` (column 14..19).
   const hover = provideEmbeddedHover(text, { line: 0, character: 16 });
@@ -257,7 +257,7 @@ Deno.test("provideEmbeddedHover surfaces an EdgeQL keyword when cursor is on one
   assert(md.includes("EdgeQL keyword"));
 });
 
-Deno.test("provideEmbeddedHover surfaces a built-in scalar when cursor is on one", () => {
+Ende.test("provideEmbeddedHover surfaces a built-in scalar when cursor is on one", () => {
   // Note: the Phase 5 extractor disqualifies `$` so `eql\`<str>$x\``
   // would be skipped (it can't distinguish EdgeQL parameters from JS
   // template substitutions). We use a literal cast target instead.
@@ -271,13 +271,13 @@ Deno.test("provideEmbeddedHover surfaces a built-in scalar when cursor is on one
   assert(md.includes("scalar"));
 });
 
-Deno.test("provideEmbeddedHover returns null on whitespace inside a query", () => {
+Ende.test("provideEmbeddedHover returns null on whitespace inside a query", () => {
   const text = "const q = eql`  select User`;";
   // Cursor on the leading space of the embedded string.
   assertEquals(provideEmbeddedHover(text, { line: 0, character: 14 }), null);
 });
 
-Deno.test("provideEmbeddedHover returns null for unknown identifiers (e.g. user-defined names)", () => {
+Ende.test("provideEmbeddedHover returns null for unknown identifiers (e.g. user-defined names)", () => {
   const text = "const q = eql`select MyType`;";
   // Cursor on `MyType` (not an EdgeQL keyword and not a built-in scalar).
   assertEquals(provideEmbeddedHover(text, { line: 0, character: 24 }), null);
@@ -287,12 +287,12 @@ Deno.test("provideEmbeddedHover returns null for unknown identifiers (e.g. user-
 // Phase 6 — provideEmbeddedCompletion
 // =====================================================================
 
-Deno.test("provideEmbeddedCompletion returns an empty list outside any eql tag", () => {
+Ende.test("provideEmbeddedCompletion returns an empty list outside any eql tag", () => {
   const text = "const q = 1; // no embedded EdgeQL here";
   assertEquals(provideEmbeddedCompletion(text, { line: 0, character: 5 }), []);
 });
 
-Deno.test("provideEmbeddedCompletion returns EdgeQL keywords + scalars inside an eql tag", () => {
+Ende.test("provideEmbeddedCompletion returns EdgeQL keywords + scalars inside an eql tag", () => {
   const text = "const q = eql`select User`;";
   const items = provideEmbeddedCompletion(text, { line: 0, character: 16 });
   assert(items.length > 0, "expected non-empty completion list");
@@ -310,7 +310,7 @@ Deno.test("provideEmbeddedCompletion returns EdgeQL keywords + scalars inside an
   assert(!labels.has("policy"));
 });
 
-Deno.test("provideEmbeddedCompletion sorts items alphabetically", () => {
+Ende.test("provideEmbeddedCompletion sorts items alphabetically", () => {
   const text = "const q = eql`select User`;";
   const items = provideEmbeddedCompletion(text, { line: 0, character: 16 });
   const labels = items.map(i => i.label);
@@ -343,7 +343,7 @@ function ctxFromSdl(sdl: string): EmbeddedSdlContext {
   };
 }
 
-Deno.test("provideEmbeddedHover surfaces a user-defined type from an open .disc document", () => {
+Ende.test("provideEmbeddedHover surfaces a user-defined type from an open .disc document", () => {
   const text = "const q = eql`select User`;";
   // Cursor on `User` (column 21..24).
   const hover = provideEmbeddedHover(
@@ -358,7 +358,7 @@ Deno.test("provideEmbeddedHover surfaces a user-defined type from an open .disc 
   assert(md.includes("email"), "expected property summary to include email");
 });
 
-Deno.test("provideEmbeddedHover keeps EdgeQL keywords ahead of user types on the same word", () => {
+Ende.test("provideEmbeddedHover keeps EdgeQL keywords ahead of user types on the same word", () => {
   // `User` is a user type, but `select` is an EdgeQL keyword. Hovering
   // `select` shouldn't get redirected to a user-type lookup just
   // because the SDL ctx is supplied.
@@ -373,7 +373,7 @@ Deno.test("provideEmbeddedHover keeps EdgeQL keywords ahead of user types on the
   assert(md.includes("EdgeQL keyword"), `expected keyword hover; got: ${md}`);
 });
 
-Deno.test("provideEmbeddedHover returns null for unknown identifiers when ctx provides no match", () => {
+Ende.test("provideEmbeddedHover returns null for unknown identifiers when ctx provides no match", () => {
   const text = "const q = eql`select MyType`;";
   // `MyType` is neither a keyword/scalar nor declared in SAMPLE_SDL.
   const hover = provideEmbeddedHover(
@@ -384,7 +384,7 @@ Deno.test("provideEmbeddedHover returns null for unknown identifiers when ctx pr
   assertEquals(hover, null);
 });
 
-Deno.test("provideEmbeddedCompletion appends user-defined type names from open .disc docs", () => {
+Ende.test("provideEmbeddedCompletion appends user-defined type names from open .disc docs", () => {
   const text = "const q = eql`select `;";
   const items = provideEmbeddedCompletion(
     text,
@@ -399,7 +399,7 @@ Deno.test("provideEmbeddedCompletion appends user-defined type names from open .
   assert(labels.has("str"));
 });
 
-Deno.test("provideEmbeddedCompletion: built-in scalar wins on label collision with a user type", () => {
+Ende.test("provideEmbeddedCompletion: built-in scalar wins on label collision with a user type", () => {
   // Construct a degenerate SDL with a `str` "type" — completion's
   // built-in `str` (scalar) entry should remain because keywords +
   // scalars are populated first and the Map upsert preserves earlier
@@ -419,7 +419,7 @@ Deno.test("provideEmbeddedCompletion: built-in scalar wins on label collision wi
   );
 });
 
-Deno.test("provideEmbeddedDefinition jumps to the type's declaration in the .disc document", () => {
+Ende.test("provideEmbeddedDefinition jumps to the type's declaration in the .disc document", () => {
   const text = "const q = eql`select User`;";
   const loc = provideEmbeddedDefinition(
     text,
@@ -434,7 +434,7 @@ Deno.test("provideEmbeddedDefinition jumps to the type's declaration in the .dis
   assertEquals(loc.range.start.character, 7);
 });
 
-Deno.test("provideEmbeddedDefinition returns null for EdgeQL keywords and built-in scalars", () => {
+Ende.test("provideEmbeddedDefinition returns null for EdgeQL keywords and built-in scalars", () => {
   const text = "const q = eql`select User`;";
   // `select` is a keyword — no source location.
   assertEquals(
@@ -457,7 +457,7 @@ Deno.test("provideEmbeddedDefinition returns null for EdgeQL keywords and built-
   );
 });
 
-Deno.test("provideEmbeddedDefinition returns null when ctx is omitted (Phase 6 callers)", () => {
+Ende.test("provideEmbeddedDefinition returns null when ctx is omitted (Phase 6 callers)", () => {
   const text = "const q = eql`select User`;";
   assertEquals(
     provideEmbeddedDefinition(text, { line: 0, character: 22 }),
@@ -465,7 +465,7 @@ Deno.test("provideEmbeddedDefinition returns null when ctx is omitted (Phase 6 c
   );
 });
 
-Deno.test("Phase 7 providers ignore non-.disc context entries silently", () => {
+Ende.test("Phase 7 providers ignore non-.disc context entries silently", () => {
   // The server filters by URI suffix when collecting context, but the
   // providers themselves don't reject non-SDL text — they just won't
   // find any types in it. Confirm with a degenerate ctx.

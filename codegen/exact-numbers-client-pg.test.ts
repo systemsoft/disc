@@ -29,7 +29,7 @@
  * or `cargo`; without them the test is skipped.
  */
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 import type { Schema } from "../compiler/context.ts";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
@@ -307,7 +307,7 @@ fn main() {
 
 async function toolAvailable(tool: string, args: string[]): Promise<boolean> {
   try {
-    return (await new Deno.Command(tool, { args, stderr: "null", stdout: "null" }).output()).success;
+    return (await new Ende.Command(tool, { args, stderr: "null", stdout: "null" }).output()).success;
   } catch {
     return false;
   }
@@ -316,13 +316,13 @@ async function toolAvailable(tool: string, args: string[]): Promise<boolean> {
 async function writeFiles(dir: string, files: GeneratedFile[]): Promise<void> {
   for (const file of files) {
     const full = `${dir}/${file.path}`;
-    await Deno.mkdir(full.slice(0, full.lastIndexOf("/")), { recursive: true });
-    await Deno.writeTextFile(full, file.content);
+    await Ende.mkdir(full.slice(0, full.lastIndexOf("/")), { recursive: true });
+    await Ende.writeTextFile(full, file.content);
   }
 }
 
 async function run(tool: string, args: string[], cwd: string): Promise<string> {
-  const out = await new Deno.Command(tool, { args, cwd, stderr: "piped", stdout: "piped" }).output();
+  const out = await new Ende.Command(tool, { args, cwd, stderr: "piped", stdout: "piped" }).output();
   const decoder = new TextDecoder();
   assert(out.success, `${tool} ${args.join(" ")} failed:\n${decoder.decode(out.stderr)}`);
   return decoder.decode(out.stdout).trim();
@@ -346,10 +346,10 @@ async function withServer(body: (port: number) => Promise<void>): Promise<void> 
     config: { databaseUrl: dsn, enableCors: false, enableWebsockets: false, host: "127.0.0.1", maxConnections: 4, port: 0, requestTimeout: 30000 },
     protocolHandler: new EdgeQLProtocolHandler({ connectionPool: pool, schema })
   });
-  const listener = Deno.serve(
+  const listener = Ende.serve(
     { hostname: "127.0.0.1", onListen() {}, port: 0 },
-    (request: Request, info: Deno.ServeHandlerInfo) =>
-      // deno-lint-ignore no-explicit-any
+    (request: Request, info: Ende.ServeHandlerInfo) =>
+      // ende-lint-ignore no-explicit-any
       (server as any).handleRequest(request, info)
   );
 
@@ -362,41 +362,41 @@ async function withServer(body: (port: number) => Promise<void>): Promise<void> 
   }
 }
 
-Deno.test({
+Ende.test({
   name: "PG exact numbers: the generated Go client round-trips bigint, decimal, int64 and non-finite floats",
   ignore: !canRunPgTests() || !(await toolAvailable("go", ["version"])),
   sanitizeOps: false,
   sanitizeResources: false,
   fn: async () => {
     await withServer(async port => {
-      const dir = await Deno.makeTempDir({ prefix: "disc_go_exact_" });
+      const dir = await Ende.makeTempDir({ prefix: "disc_go_exact_" });
       try {
         await writeFiles(dir, emitGo(schemaToIR(clientSchema()), CONFIG));
-        await Deno.mkdir(`${dir}/cmd/roundtrip`, { recursive: true });
-        await Deno.writeTextFile(`${dir}/cmd/roundtrip/main.go`, GO_MAIN);
+        await Ende.mkdir(`${dir}/cmd/roundtrip`, { recursive: true });
+        await Ende.writeTextFile(`${dir}/cmd/roundtrip/main.go`, GO_MAIN);
         assertEquals(await run("go", ["run", "./cmd/roundtrip", `http://127.0.0.1:${port}`], dir), EXPECTED);
       } finally {
-        await Deno.remove(dir, { recursive: true });
+        await Ende.remove(dir, { recursive: true });
       }
     });
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG exact numbers: the generated Rust client round-trips bigint, decimal, int64 and non-finite floats",
   ignore: !canRunPgTests() || !(await toolAvailable("cargo", ["--version"])),
   sanitizeOps: false,
   sanitizeResources: false,
   fn: async () => {
     await withServer(async port => {
-      const dir = await Deno.makeTempDir({ prefix: "disc_rust_exact_" });
+      const dir = await Ende.makeTempDir({ prefix: "disc_rust_exact_" });
       try {
         await writeFiles(dir, emitRust(schemaToIR(clientSchema()), CONFIG));
-        await Deno.mkdir(`${dir}/examples`, { recursive: true });
-        await Deno.writeTextFile(`${dir}/examples/roundtrip.rs`, RUST_EXAMPLE);
+        await Ende.mkdir(`${dir}/examples`, { recursive: true });
+        await Ende.writeTextFile(`${dir}/examples/roundtrip.rs`, RUST_EXAMPLE);
         assertEquals(await run("cargo", ["run", "--offline", "--quiet", "--example", "roundtrip", "--", String(port)], dir), EXPECTED);
       } finally {
-        await Deno.remove(dir, { recursive: true });
+        await Ende.remove(dir, { recursive: true });
       }
     });
   }

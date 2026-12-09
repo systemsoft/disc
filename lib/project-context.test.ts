@@ -1,8 +1,8 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-import { assertEquals, assertNotEquals } from "@std/assert";
-import { join } from "@std/path";
+import { assertEquals, assertNotEquals } from "@ende/assert";
+import { join } from "@ende/path";
 import {
   isPgRunning,
   resolveDsn,
@@ -16,34 +16,34 @@ import {
 
 /**
  * Create a temporary directory for a single test and return its path.
- * Caller is responsible for removing it via `Deno.remove(dir, { recursive: true })`.
+ * Caller is responsible for removing it via `Ende.remove(dir, { recursive: true })`.
  */
 async function makeTempDir(): Promise<string> {
-  return await Deno.makeTempDir({ prefix: "disc-project-context-test-" });
+  return await Ende.makeTempDir({ prefix: "disc-project-context-test-" });
 }
 
 /**
  * Write `disc.toml` into `dir` with the given content string.
  */
 async function writeToml(dir: string, content: string): Promise<void> {
-  await Deno.writeTextFile(join(dir, "disc.toml"), content);
+  await Ende.writeTextFile(join(dir, "disc.toml"), content);
 }
 
 // ---------------------------------------------------------------------------
 // resolveProjectContext
 // ---------------------------------------------------------------------------
 
-Deno.test("resolveProjectContext - returns null when no disc.toml", async () => {
+Ende.test("resolveProjectContext - returns null when no disc.toml", async () => {
   const dir = await makeTempDir();
   try {
     const result = resolveProjectContext(dir);
     assertEquals(result, null);
   } finally {
-    await Deno.remove(dir, { recursive: true });
+    await Ende.remove(dir, { recursive: true });
   }
 });
 
-Deno.test("resolveProjectContext - finds disc.toml in cwd", async () => {
+Ende.test("resolveProjectContext - finds disc.toml in cwd", async () => {
   const dir = await makeTempDir();
   try {
     await writeToml(dir, `name = "my-project"\n`);
@@ -53,15 +53,15 @@ Deno.test("resolveProjectContext - finds disc.toml in cwd", async () => {
     assertEquals(result!.projectName, "my-project");
     assertEquals(result!.projectRoot, dir);
   } finally {
-    await Deno.remove(dir, { recursive: true });
+    await Ende.remove(dir, { recursive: true });
   }
 });
 
-Deno.test("resolveProjectContext - walks up directories", async () => {
+Ende.test("resolveProjectContext - walks up directories", async () => {
   const parentDir = await makeTempDir();
   const childDir = join(parentDir, "sub", "nested");
   try {
-    await Deno.mkdir(childDir, { recursive: true });
+    await Ende.mkdir(childDir, { recursive: true });
     await writeToml(parentDir, `name = "ancestor-project"\n`);
 
     // Resolve from grandchild directory — should find the parent's disc.toml
@@ -70,11 +70,11 @@ Deno.test("resolveProjectContext - walks up directories", async () => {
     assertEquals(result!.projectName, "ancestor-project");
     assertEquals(result!.projectRoot, parentDir);
   } finally {
-    await Deno.remove(parentDir, { recursive: true });
+    await Ende.remove(parentDir, { recursive: true });
   }
 });
 
-Deno.test("resolveProjectContext - parses all TOML fields", async () => {
+Ende.test("resolveProjectContext - parses all TOML fields", async () => {
   const dir = await makeTempDir();
   try {
     await writeToml(
@@ -108,11 +108,11 @@ host = "0.0.0.0"
     assertEquals(result!.serverOverrides?.host, "0.0.0.0");
     assertEquals(result!.projectRoot, dir);
   } finally {
-    await Deno.remove(dir, { recursive: true });
+    await Ende.remove(dir, { recursive: true });
   }
 });
 
-Deno.test("resolveProjectContext - defaults when sections missing", async () => {
+Ende.test("resolveProjectContext - defaults when sections missing", async () => {
   const dir = await makeTempDir();
   try {
     await writeToml(dir, `name = "minimal-project"\n`);
@@ -133,7 +133,7 @@ Deno.test("resolveProjectContext - defaults when sections missing", async () => 
     // serverOverrides absent when no `[server]` knobs present
     assertEquals(result!.serverOverrides, undefined);
   } finally {
-    await Deno.remove(dir, { recursive: true });
+    await Ende.remove(dir, { recursive: true });
   }
 });
 
@@ -141,7 +141,7 @@ Deno.test("resolveProjectContext - defaults when sections missing", async () => 
 // resolveProjectContext - serverOverrides (#1325)
 // ---------------------------------------------------------------------------
 
-Deno.test("resolveProjectContext - parses [server] booleans into overrides", async () => {
+Ende.test("resolveProjectContext - parses [server] booleans into overrides", async () => {
   const dir = await makeTempDir();
   try {
     await writeToml(
@@ -170,11 +170,11 @@ cors_allow_credentials = true
     assertEquals(overrides!.trustProxy, true);
     assertEquals(overrides!.corsAllowCredentials, true);
   } finally {
-    await Deno.remove(dir, { recursive: true });
+    await Ende.remove(dir, { recursive: true });
   }
 });
 
-Deno.test("resolveProjectContext - parses [server] integers into overrides", async () => {
+Ende.test("resolveProjectContext - parses [server] integers into overrides", async () => {
   const dir = await makeTempDir();
   try {
     await writeToml(
@@ -195,11 +195,11 @@ rate_limit_rpm = 600
     assertEquals(overrides!.requestTimeout, 30000);
     assertEquals(overrides!.rateLimitRpm, 600);
   } finally {
-    await Deno.remove(dir, { recursive: true });
+    await Ende.remove(dir, { recursive: true });
   }
 });
 
-Deno.test("resolveProjectContext - [server] port/host reach overrides; absent leaves them out", async () => {
+Ende.test("resolveProjectContext - [server] port/host reach overrides; absent leaves them out", async () => {
   const withPort = await makeTempDir();
   try {
     await writeToml(withPort, `name = "ported"\n[server]\nport = 9000\nhost = "0.0.0.0"\n`);
@@ -207,7 +207,7 @@ Deno.test("resolveProjectContext - [server] port/host reach overrides; absent le
     assertEquals(result!.serverOverrides?.port, 9000);
     assertEquals(result!.serverOverrides?.host, "0.0.0.0");
   } finally {
-    await Deno.remove(withPort, { recursive: true });
+    await Ende.remove(withPort, { recursive: true });
   }
 
   /*** When [server] omits port/host, they must NOT appear in overrides — that
@@ -220,11 +220,11 @@ Deno.test("resolveProjectContext - [server] port/host reach overrides; absent le
     assertEquals(result!.serverOverrides?.port, undefined);
     assertEquals(result!.serverOverrides?.host, undefined);
   } finally {
-    await Deno.remove(noPort, { recursive: true });
+    await Ende.remove(noPort, { recursive: true });
   }
 });
 
-Deno.test("resolveProjectContext - parses cors_origins inline array", async () => {
+Ende.test("resolveProjectContext - parses cors_origins inline array", async () => {
   const dir = await makeTempDir();
   try {
     await writeToml(
@@ -242,11 +242,11 @@ cors_origins = ["https://app.example.com", "https://*.example.com"]
       ["https://app.example.com", "https://*.example.com"]
     );
   } finally {
-    await Deno.remove(dir, { recursive: true });
+    await Ende.remove(dir, { recursive: true });
   }
 });
 
-Deno.test("resolveProjectContext - parses empty cors_origins array", async () => {
+Ende.test("resolveProjectContext - parses empty cors_origins array", async () => {
   const dir = await makeTempDir();
   try {
     await writeToml(
@@ -263,11 +263,11 @@ cors_origins = []
     // permissive default, which is meaningful (vs. omitting the key).
     assertEquals(result!.serverOverrides?.corsOrigins, []);
   } finally {
-    await Deno.remove(dir, { recursive: true });
+    await Ende.remove(dir, { recursive: true });
   }
 });
 
-Deno.test("resolveProjectContext - drops malformed boolean and integer values", async () => {
+Ende.test("resolveProjectContext - drops malformed boolean and integer values", async () => {
   const dir = await makeTempDir();
   try {
     await writeToml(
@@ -286,11 +286,11 @@ rate_limit_rpm = -5
     // override fields, so the whole struct collapses to undefined.
     assertEquals(result!.serverOverrides, undefined);
   } finally {
-    await Deno.remove(dir, { recursive: true });
+    await Ende.remove(dir, { recursive: true });
   }
 });
 
-Deno.test("resolveProjectContext - boolean parser is case-insensitive", async () => {
+Ende.test("resolveProjectContext - boolean parser is case-insensitive", async () => {
   const dir = await makeTempDir();
   try {
     await writeToml(
@@ -307,7 +307,7 @@ read_only = False
     assertEquals(result!.serverOverrides?.requireAuth, true);
     assertEquals(result!.serverOverrides?.readOnly, false);
   } finally {
-    await Deno.remove(dir, { recursive: true });
+    await Ende.remove(dir, { recursive: true });
   }
 });
 
@@ -315,7 +315,7 @@ read_only = False
 // resolveDsn
 // ---------------------------------------------------------------------------
 
-Deno.test("resolveDsn - returns backendDsn when set", () => {
+Ende.test("resolveDsn - returns backendDsn when set", () => {
   const ctx: ProjectContext = {
     backendDsn: "postgresql://user:pass@host:5432/mydb",
     dataDir: "/home/user/.disc/instances/my-project/data",
@@ -332,7 +332,7 @@ Deno.test("resolveDsn - returns backendDsn when set", () => {
   assertEquals(dsn, "postgresql://user:pass@host:5432/mydb");
 });
 
-Deno.test("resolveDsn - builds socket DSN for managed instance", () => {
+Ende.test("resolveDsn - builds socket DSN for managed instance", () => {
   const ctx: ProjectContext = {
     dataDir: "/home/user/.disc/instances/my-project/data",
     instanceName: "my-project",
@@ -355,7 +355,7 @@ Deno.test("resolveDsn - builds socket DSN for managed instance", () => {
 // isPgRunning
 // ---------------------------------------------------------------------------
 
-Deno.test("isPgRunning - returns false when no postmaster.pid", async () => {
+Ende.test("isPgRunning - returns false when no postmaster.pid", async () => {
   const dir = await makeTempDir();
   try {
     const ctx: ProjectContext = {
@@ -372,20 +372,20 @@ Deno.test("isPgRunning - returns false when no postmaster.pid", async () => {
     const running = await isPgRunning(ctx);
     assertEquals(running, false);
   } finally {
-    await Deno.remove(dir, { recursive: true });
+    await Ende.remove(dir, { recursive: true });
   }
 });
 
 /**
  * Build a synthetic postmaster.pid in `dataDir` pointing at `pid`, with the
  * port + socket dir fields populated so isPgRunning's socket check can run.
- * Uses Deno.pid (the test runner) as a known-alive PID by default.
+ * Uses Ende.pid (the test runner) as a known-alive PID by default.
  */
 async function writePostmasterPid(
   dataDir: string,
   options: { pid?: number; port?: number; socketDir: string; }
 ): Promise<void> {
-  const pid = options.pid ?? Deno.pid;
+  const pid = options.pid ?? Ende.pid;
   const port = options.port ?? 5432;
   // PG 16 postmaster.pid layout: PID, data dir, start epoch, port, socket dir,
   // listen address, shmem, status. Disc only reads lines 1, 4, 5.
@@ -400,15 +400,15 @@ async function writePostmasterPid(
     "ready"
   ]
     .join("\n") + "\n";
-  await Deno.writeTextFile(join(dataDir, "postmaster.pid"), contents);
+  await Ende.writeTextFile(join(dataDir, "postmaster.pid"), contents);
 }
 
-Deno.test(
+Ende.test(
   "isPgRunning - returns false when process is alive but socket file is missing",
   async () => {
     const dir = await makeTempDir();
     const socketDir = join(dir, "socket");
-    await Deno.mkdir(socketDir);
+    await Ende.mkdir(socketDir);
     try {
       await writePostmasterPid(dir, { socketDir });
 
@@ -428,26 +428,26 @@ Deno.test(
 
       // pid file must NOT be removed here — the live process still owns it,
       // and only the instance-level recovery path may kill the orphan.
-      const pidStat = await Deno.stat(join(dir, "postmaster.pid"));
+      const pidStat = await Ende.stat(join(dir, "postmaster.pid"));
       assertEquals(pidStat.isFile, true);
     } finally {
-      await Deno.remove(dir, { recursive: true });
+      await Ende.remove(dir, { recursive: true });
     }
   }
 );
 
-Deno.test(
+Ende.test(
   "isPgRunning - returns true when process is alive and socket file exists",
   async () => {
     const dir = await makeTempDir();
     const socketDir = join(dir, "socket");
-    await Deno.mkdir(socketDir);
+    await Ende.mkdir(socketDir);
     try {
       await writePostmasterPid(dir, { socketDir });
       // Create a placeholder file at the socket path so lstat succeeds. We
       // don't need a real Unix socket — isPgRunning only checks for entry
       // existence.
-      await Deno.writeTextFile(join(socketDir, ".s.PGSQL.5432"), "");
+      await Ende.writeTextFile(join(socketDir, ".s.PGSQL.5432"), "");
 
       const ctx: ProjectContext = {
         dataDir: dir,
@@ -463,7 +463,7 @@ Deno.test(
       const running = await isPgRunning(ctx);
       assertEquals(running, true);
     } finally {
-      await Deno.remove(dir, { recursive: true });
+      await Ende.remove(dir, { recursive: true });
     }
   }
 );

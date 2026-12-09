@@ -5,10 +5,10 @@
  * Tests for the token bucket rate limiter.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { RateLimiter } from "./rate-limiter.ts";
 
-Deno.test("allows requests under limit", () => {
+Ende.test("allows requests under limit", () => {
   const now = 0;
   const limiter = new RateLimiter({
     requestsPerMinute: 60,
@@ -24,7 +24,7 @@ Deno.test("allows requests under limit", () => {
   limiter.dispose();
 });
 
-Deno.test("rejects requests over limit", () => {
+Ende.test("rejects requests over limit", () => {
   const now = 0;
   const limiter = new RateLimiter({
     requestsPerMinute: 60,
@@ -43,7 +43,7 @@ Deno.test("rejects requests over limit", () => {
   limiter.dispose();
 });
 
-Deno.test("token refill over time", () => {
+Ende.test("token refill over time", () => {
   let now = 0;
   const limiter = new RateLimiter({
     // 60 rpm = 1 token/second = 1 token per 1000ms
@@ -66,7 +66,7 @@ Deno.test("token refill over time", () => {
   limiter.dispose();
 });
 
-Deno.test("burst handling - start with full burst then exhaust it", () => {
+Ende.test("burst handling - start with full burst then exhaust it", () => {
   const now = 0;
   const limiter = new RateLimiter({
     requestsPerMinute: 6,
@@ -86,7 +86,7 @@ Deno.test("burst handling - start with full burst then exhaust it", () => {
   limiter.dispose();
 });
 
-Deno.test("independent IP buckets", () => {
+Ende.test("independent IP buckets", () => {
   const now = 0;
   const limiter = new RateLimiter({
     requestsPerMinute: 60,
@@ -107,7 +107,7 @@ Deno.test("independent IP buckets", () => {
   limiter.dispose();
 });
 
-Deno.test("stats tracking - rejectedCount and activeClients", () => {
+Ende.test("stats tracking - rejectedCount and activeClients", () => {
   const now = 0;
   const limiter = new RateLimiter({
     requestsPerMinute: 60,
@@ -127,7 +127,7 @@ Deno.test("stats tracking - rejectedCount and activeClients", () => {
   limiter.dispose();
 });
 
-Deno.test("cleanup removes stale entries after idle TTL", () => {
+Ende.test("cleanup removes stale entries after idle TTL", () => {
   let now = 0;
   const limiter = new RateLimiter({
     requestsPerMinute: 60,
@@ -150,7 +150,7 @@ Deno.test("cleanup removes stale entries after idle TTL", () => {
   limiter.dispose();
 });
 
-Deno.test("dispose stops cleanup interval", () => {
+Ende.test("dispose stops cleanup interval", () => {
   const now = 0;
   const limiter = new RateLimiter({
     requestsPerMinute: 60,

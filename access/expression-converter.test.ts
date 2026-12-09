@@ -9,7 +9,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assertEquals, assertThrows } from "@std/assert";
+import { assertEquals, assertThrows } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -20,7 +20,7 @@ import { convertExpression } from "./expression-converter.ts";
 /*** RUNTIME ------------------------------------------ ***/
 
 /*** 1. Literal — string ***/
-Deno.test("expression-converter: string literal", () => {
+Ende.test("expression-converter: string literal", () => {
   const expr: Expression = { kind: "Literal", type: "string", value: "hello" };
   const result = convertExpression(expr);
 
@@ -30,7 +30,7 @@ Deno.test("expression-converter: string literal", () => {
 });
 
 /*** 2. Literal — integer maps to number ***/
-Deno.test("expression-converter: integer literal maps to number", () => {
+Ende.test("expression-converter: integer literal maps to number", () => {
   const expr: Expression = { kind: "Literal", type: "integer", value: 42 };
   const result = convertExpression(expr);
 
@@ -40,7 +40,7 @@ Deno.test("expression-converter: integer literal maps to number", () => {
 });
 
 /*** 3. Literal — float maps to number ***/
-Deno.test("expression-converter: float literal maps to number", () => {
+Ende.test("expression-converter: float literal maps to number", () => {
   const expr: Expression = { kind: "Literal", type: "float", value: 3.14 };
   const result = convertExpression(expr);
 
@@ -50,7 +50,7 @@ Deno.test("expression-converter: float literal maps to number", () => {
 });
 
 /*** 4. Literal — boolean ***/
-Deno.test("expression-converter: boolean literal", () => {
+Ende.test("expression-converter: boolean literal", () => {
   const expr: Expression = { kind: "Literal", type: "boolean", value: true };
   const result = convertExpression(expr);
 
@@ -60,7 +60,7 @@ Deno.test("expression-converter: boolean literal", () => {
 });
 
 /*** 5. PathExpression — global ***/
-Deno.test("expression-converter: global path becomes AccessGlobal", () => {
+Ende.test("expression-converter: global path becomes AccessGlobal", () => {
   const expr: Expression = {
     kind: "PathExpression",
     path: ["global", "current_user"]
@@ -73,7 +73,7 @@ Deno.test("expression-converter: global path becomes AccessGlobal", () => {
 });
 
 /*** 6. PathExpression — dot-prefixed ***/
-Deno.test("expression-converter: dot-prefixed path strips leading dot", () => {
+Ende.test("expression-converter: dot-prefixed path strips leading dot", () => {
   const expr: Expression = {
     kind: "PathExpression",
     path: [".", "author", "id"]
@@ -86,7 +86,7 @@ Deno.test("expression-converter: dot-prefixed path strips leading dot", () => {
 });
 
 /*** 7. PathExpression — plain path ***/
-Deno.test("expression-converter: plain path passes through", () => {
+Ende.test("expression-converter: plain path passes through", () => {
   const expr: Expression = { kind: "PathExpression", path: ["name"] };
   const result = convertExpression(expr);
 
@@ -95,7 +95,7 @@ Deno.test("expression-converter: plain path passes through", () => {
 });
 
 /*** 8. BinaryOp — comparison (=) ***/
-Deno.test("expression-converter: binary comparison (=)", () => {
+Ende.test("expression-converter: binary comparison (=)", () => {
   const expr: Expression = {
     kind: "BinaryOp",
     left: { kind: "PathExpression", path: [".", "id"] },
@@ -112,7 +112,7 @@ Deno.test("expression-converter: binary comparison (=)", () => {
 });
 
 /*** 9. BinaryOp — logical (and) ***/
-Deno.test("expression-converter: binary logical (and)", () => {
+Ende.test("expression-converter: binary logical (and)", () => {
   const expr: Expression = {
     kind: "BinaryOp",
     left: { kind: "Literal", type: "boolean", value: true },
@@ -128,7 +128,7 @@ Deno.test("expression-converter: binary logical (and)", () => {
 });
 
 /*** 10. UnaryOp — not ***/
-Deno.test("expression-converter: unary not", () => {
+Ende.test("expression-converter: unary not", () => {
   const expr: Expression = {
     kind: "UnaryOp",
     op: "not",
@@ -143,7 +143,7 @@ Deno.test("expression-converter: unary not", () => {
 });
 
 /*** 11. FunctionCall ***/
-Deno.test("expression-converter: function call", () => {
+Ende.test("expression-converter: function call", () => {
   const expr: Expression = {
     args: [{ kind: "PathExpression", path: [".", "name"] }],
     kind: "FunctionCall",
@@ -159,7 +159,7 @@ Deno.test("expression-converter: function call", () => {
 });
 
 /*** 12. TypeCast — strips cast, recurses ***/
-Deno.test("expression-converter: type cast strips cast and recurses", () => {
+Ende.test("expression-converter: type cast strips cast and recurses", () => {
   const expr: Expression = {
     expr: { kind: "Literal", type: "string", value: "42" },
     kind: "TypeCast",
@@ -178,13 +178,13 @@ Deno.test("expression-converter: type cast strips cast and recurses", () => {
 });
 
 /*** 13. Parameter — throws ValidationError ***/
-Deno.test("expression-converter: parameter throws ValidationError", () => {
+Ende.test("expression-converter: parameter throws ValidationError", () => {
   const expr: Expression = { kind: "Parameter", name: "foo" };
   assertThrows(() => convertExpression(expr), ValidationError, "not valid in access policies");
 });
 
 /*** 14. Optional comparison operators (?=, ?!=) ***/
-Deno.test("expression-converter: optional comparison ?= maps to =", () => {
+Ende.test("expression-converter: optional comparison ?= maps to =", () => {
   const expr: Expression = {
     kind: "BinaryOp",
     left: { kind: "PathExpression", path: [".", "status"] },

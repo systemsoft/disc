@@ -14,7 +14,7 @@
  * 4. a transaction opened by one user can't be driven by another
  */
 
-import { assertEquals, assertExists } from "@std/assert";
+import { assertEquals, assertExists } from "@ende/assert";
 import { HttpServer } from "./http.ts";
 import type {
   ProtocolHandler,
@@ -100,14 +100,14 @@ function withTestServer(
   const server = new HttpServer({
     config: createTestConfig(options.configOverrides),
     protocolHandler: handler,
-    // deno-lint-ignore no-explicit-any
+    // ende-lint-ignore no-explicit-any
     authMiddleware: options.authMiddleware as any
   });
 
-  const testServer = Deno.serve(
+  const testServer = Ende.serve(
     { hostname: "127.0.0.1", port: 0, onListen() {} },
-    (request: Request, info: Deno.ServeHandlerInfo) =>
-      // deno-lint-ignore no-explicit-any
+    (request: Request, info: Ende.ServeHandlerInfo) =>
+      // ende-lint-ignore no-explicit-any
       (server as any).handleRequest(request, info)
   );
 
@@ -154,7 +154,7 @@ function finish(
 
 // --- Begin ---
 
-Deno.test("POST /transaction/begin returns a transaction id", async () => {
+Ende.test("POST /transaction/begin returns a transaction id", async () => {
   const { handler } = createRecordingHandler();
   const { cleanup, port, server } = withTestServer(handler);
 
@@ -166,7 +166,7 @@ Deno.test("POST /transaction/begin returns a transaction id", async () => {
     assertExists(body.transactionId);
     assertEquals(body.transactionId.startsWith("txn_"), true);
 
-    // deno-lint-ignore no-explicit-any
+    // ende-lint-ignore no-explicit-any
     const manager = (server as any).transaction_manager;
     assertExists(manager.getTransaction(body.transactionId));
   } finally {
@@ -174,7 +174,7 @@ Deno.test("POST /transaction/begin returns a transaction id", async () => {
   }
 });
 
-Deno.test("POST /transaction/begin honors isolation level and readOnly", async () => {
+Ende.test("POST /transaction/begin honors isolation level and readOnly", async () => {
   const { handler } = createRecordingHandler();
   const { cleanup, port, server } = withTestServer(handler);
 
@@ -185,7 +185,7 @@ Deno.test("POST /transaction/begin honors isolation level and readOnly", async (
     });
     const { transactionId } = await response.json() as { transactionId: string; };
 
-    // deno-lint-ignore no-explicit-any
+    // ende-lint-ignore no-explicit-any
     const transaction = (server as any).transaction_manager.getTransaction(
       transactionId
     );
@@ -196,7 +196,7 @@ Deno.test("POST /transaction/begin honors isolation level and readOnly", async (
   }
 });
 
-Deno.test("POST /transaction/begin defaults to read_committed", async () => {
+Ende.test("POST /transaction/begin defaults to read_committed", async () => {
   const { handler } = createRecordingHandler();
   const { cleanup, port, server } = withTestServer(handler);
 
@@ -204,7 +204,7 @@ Deno.test("POST /transaction/begin defaults to read_committed", async () => {
     const response = await begin(port);
     const { transactionId } = await response.json() as { transactionId: string; };
 
-    // deno-lint-ignore no-explicit-any
+    // ende-lint-ignore no-explicit-any
     const transaction = (server as any).transaction_manager.getTransaction(
       transactionId
     );
@@ -215,7 +215,7 @@ Deno.test("POST /transaction/begin defaults to read_committed", async () => {
   }
 });
 
-Deno.test("POST /transaction/begin rejects an unknown isolation level", async () => {
+Ende.test("POST /transaction/begin rejects an unknown isolation level", async () => {
   const { handler } = createRecordingHandler();
   const { cleanup, port } = withTestServer(handler);
 
@@ -228,7 +228,7 @@ Deno.test("POST /transaction/begin rejects an unknown isolation level", async ()
   }
 });
 
-Deno.test("GET /transaction/begin is rejected", async () => {
+Ende.test("GET /transaction/begin is rejected", async () => {
   const { handler } = createRecordingHandler();
   const { cleanup, port } = withTestServer(handler);
 
@@ -246,7 +246,7 @@ Deno.test("GET /transaction/begin is rejected", async () => {
 
 // --- Commit and rollback ---
 
-Deno.test("POST /transaction/commit consumes the transaction", async () => {
+Ende.test("POST /transaction/commit consumes the transaction", async () => {
   const { handler } = createRecordingHandler();
   const { cleanup, port, server } = withTestServer(handler);
 
@@ -259,7 +259,7 @@ Deno.test("POST /transaction/commit consumes the transaction", async () => {
     assertEquals(response.status, 200);
     assertEquals((await response.json() as { ok: boolean; }).ok, true);
 
-    // deno-lint-ignore no-explicit-any
+    // ende-lint-ignore no-explicit-any
     const manager = (server as any).transaction_manager;
     assertEquals(manager.getTransaction(transactionId), null);
   } finally {
@@ -267,7 +267,7 @@ Deno.test("POST /transaction/commit consumes the transaction", async () => {
   }
 });
 
-Deno.test("POST /transaction/rollback consumes the transaction", async () => {
+Ende.test("POST /transaction/rollback consumes the transaction", async () => {
   const { handler } = createRecordingHandler();
   const { cleanup, port, server } = withTestServer(handler);
 
@@ -280,7 +280,7 @@ Deno.test("POST /transaction/rollback consumes the transaction", async () => {
     assertEquals(response.status, 200);
     await response.body?.cancel();
 
-    // deno-lint-ignore no-explicit-any
+    // ende-lint-ignore no-explicit-any
     const manager = (server as any).transaction_manager;
     assertEquals(manager.getTransaction(transactionId), null);
   } finally {
@@ -288,7 +288,7 @@ Deno.test("POST /transaction/rollback consumes the transaction", async () => {
   }
 });
 
-Deno.test("commit with an unknown transaction id is a 404", async () => {
+Ende.test("commit with an unknown transaction id is a 404", async () => {
   const { handler } = createRecordingHandler();
   const { cleanup, port } = withTestServer(handler);
 
@@ -301,7 +301,7 @@ Deno.test("commit with an unknown transaction id is a 404", async () => {
   }
 });
 
-Deno.test("commit without a transaction id is a 400", async () => {
+Ende.test("commit without a transaction id is a 400", async () => {
   const { handler } = createRecordingHandler();
   const { cleanup, port } = withTestServer(handler);
 
@@ -314,7 +314,7 @@ Deno.test("commit without a transaction id is a 400", async () => {
   }
 });
 
-Deno.test("an unknown /transaction/* action is a 404", async () => {
+Ende.test("an unknown /transaction/* action is a 404", async () => {
   const { handler } = createRecordingHandler();
   const { cleanup, port } = withTestServer(handler);
 
@@ -332,7 +332,7 @@ Deno.test("an unknown /transaction/* action is a 404", async () => {
 
 // --- Ownership ---
 
-Deno.test("a transaction is pinned to the user that opened it", async () => {
+Ende.test("a transaction is pinned to the user that opened it", async () => {
   const { handler } = createRecordingHandler();
   const { cleanup, port, server } = withTestServer(handler, {
     authMiddleware: createFakeAuthMiddleware({
@@ -345,7 +345,7 @@ Deno.test("a transaction is pinned to the user that opened it", async () => {
     const { transactionId } = await (await begin(port, undefined, "ada-token"))
       .json() as { transactionId: string; };
 
-    // deno-lint-ignore no-explicit-any
+    // ende-lint-ignore no-explicit-any
     const transaction = (server as any).transaction_manager.getTransaction(
       transactionId
     );
@@ -365,7 +365,7 @@ Deno.test("a transaction is pinned to the user that opened it", async () => {
   }
 });
 
-Deno.test("with auth disabled the token alone authorizes the transaction", async () => {
+Ende.test("with auth disabled the token alone authorizes the transaction", async () => {
   const { handler } = createRecordingHandler();
   const { cleanup, port, server } = withTestServer(handler);
 
@@ -374,7 +374,7 @@ Deno.test("with auth disabled the token alone authorizes the transaction", async
       transactionId: string;
     };
 
-    // deno-lint-ignore no-explicit-any
+    // ende-lint-ignore no-explicit-any
     const transaction = (server as any).transaction_manager.getTransaction(
       transactionId
     );
@@ -390,7 +390,7 @@ Deno.test("with auth disabled the token alone authorizes the transaction", async
 
 // --- Queries inside a transaction ---
 
-Deno.test("X-Transaction-ID threads the transaction onto the query context", async () => {
+Ende.test("X-Transaction-ID threads the transaction onto the query context", async () => {
   const { contexts, handler } = createRecordingHandler();
   const { cleanup, port } = withTestServer(handler);
 
@@ -414,7 +414,7 @@ Deno.test("X-Transaction-ID threads the transaction onto the query context", asy
   }
 });
 
-Deno.test("a query with no X-Transaction-ID carries no transaction", async () => {
+Ende.test("a query with no X-Transaction-ID carries no transaction", async () => {
   const { contexts, handler } = createRecordingHandler();
   const { cleanup, port } = withTestServer(handler);
 
@@ -431,7 +431,7 @@ Deno.test("a query with no X-Transaction-ID carries no transaction", async () =>
   }
 });
 
-Deno.test("a query against an unknown transaction is a 404", async () => {
+Ende.test("a query against an unknown transaction is a 404", async () => {
   const { contexts, handler } = createRecordingHandler();
   const { cleanup, port } = withTestServer(handler);
 
@@ -451,7 +451,7 @@ Deno.test("a query against an unknown transaction is a 404", async () => {
   }
 });
 
-Deno.test("a query against someone else's transaction is a 403", async () => {
+Ende.test("a query against someone else's transaction is a 403", async () => {
   const { contexts, handler } = createRecordingHandler();
   const { cleanup, port } = withTestServer(handler, {
     authMiddleware: createFakeAuthMiddleware({
@@ -545,10 +545,10 @@ function withPooledServer(
     protocolHandler: handler,
     transactionPool: pool
   });
-  const testServer = Deno.serve(
+  const testServer = Ende.serve(
     { hostname: "127.0.0.1", port: 0, onListen() {} },
-    (request: Request, info: Deno.ServeHandlerInfo) =>
-      // deno-lint-ignore no-explicit-any
+    (request: Request, info: Ende.ServeHandlerInfo) =>
+      // ende-lint-ignore no-explicit-any
       (server as any).handleRequest(request, info)
   );
   return { cleanup: () => testServer.shutdown(), port: testServer.addr.port, server };
@@ -562,7 +562,7 @@ function queryIn(port: number, transactionId: string): Promise<Response> {
   });
 }
 
-Deno.test("S4/S5: a COMMIT PostgreSQL rejects is a 500 with the SQLSTATE, and a second commit is a 404", async () => {
+Ende.test("S4/S5: a COMMIT PostgreSQL rejects is a 500 with the SQLSTATE, and a second commit is a 404", async () => {
   const scripted = scriptedPool(sql => {
     if (sql === "COMMIT") {
       throw postgresError({ code: "40001", message: "could not serialize access due to read/write dependencies among transactions" });
@@ -582,7 +582,7 @@ Deno.test("S4/S5: a COMMIT PostgreSQL rejects is a 500 with the SQLSTATE, and a 
     assertEquals(body.errors[0].message.includes("could not serialize"), true);
 
     // The server has forgotten the transaction: never `{ok: true}` on a retry.
-    // deno-lint-ignore no-explicit-any
+    // ende-lint-ignore no-explicit-any
     assertEquals((server as any).transaction_manager.getTransaction(transactionId), null);
     const retried = await finish(port, "commit", transactionId);
     assertEquals(retried.status, 404);
@@ -595,7 +595,7 @@ Deno.test("S4/S5: a COMMIT PostgreSQL rejects is a 500 with the SQLSTATE, and a 
   }
 });
 
-Deno.test("S5: a deferred constraint failing at COMMIT reports constraint, table and detail", async () => {
+Ende.test("S5: a deferred constraint failing at COMMIT reports constraint, table and detail", async () => {
   const scripted = scriptedPool(sql => {
     if (sql === "COMMIT") {
       throw postgresError({
@@ -624,7 +624,7 @@ Deno.test("S5: a deferred constraint failing at COMMIT reports constraint, table
   }
 });
 
-Deno.test("S11: a failed statement aborts the transaction — commit rolls back, answers 409 TRANSACTION_ABORTED, and the id is gone", async () => {
+Ende.test("S11: a failed statement aborts the transaction — commit rolls back, answers 409 TRANSACTION_ABORTED, and the id is gone", async () => {
   const scripted = scriptedPool(() => {});
   const handler = createFailingHandler({ code: "EXECUTION_ERROR", sqlState: "23505" });
   const { cleanup, port, server } = withPooledServer(handler, scripted.pool);
@@ -636,7 +636,7 @@ Deno.test("S11: a failed statement aborts the transaction — commit rolls back,
     assertEquals(statement.status, 400);
     await statement.body?.cancel();
 
-    // deno-lint-ignore no-explicit-any
+    // ende-lint-ignore no-explicit-any
     assertEquals((server as any).transaction_manager.getTransaction(transactionId).aborted, true);
 
     const commit = await finish(port, "commit", transactionId);
@@ -654,7 +654,7 @@ Deno.test("S11: a failed statement aborts the transaction — commit rolls back,
   }
 });
 
-Deno.test("an access policy violation is a 403 and, having run on PostgreSQL, aborts the transaction", async () => {
+Ende.test("an access policy violation is a 403 and, having run on PostgreSQL, aborts the transaction", async () => {
   const scripted = scriptedPool(() => {});
   const handler = createFailingHandler({ code: "ACCESS_POLICY_ERROR", sqlState: "42501" });
   const { cleanup, port, server } = withPooledServer(handler, scripted.pool);
@@ -666,7 +666,7 @@ Deno.test("an access policy violation is a 403 and, having run on PostgreSQL, ab
     assertEquals(statement.status, 403);
     await statement.body?.cancel();
 
-    // deno-lint-ignore no-explicit-any
+    // ende-lint-ignore no-explicit-any
     assertEquals((server as any).transaction_manager.getTransaction(transactionId).aborted, true);
     await (await finish(port, "rollback", transactionId)).body?.cancel();
   } finally {
@@ -674,7 +674,7 @@ Deno.test("an access policy violation is a 403 and, having run on PostgreSQL, ab
   }
 });
 
-Deno.test("S11: a statement the server never executed (compile error) does not abort the transaction", async () => {
+Ende.test("S11: a statement the server never executed (compile error) does not abort the transaction", async () => {
   const scripted = scriptedPool(() => {});
   const handler = createFailingHandler({ code: "COMPILATION_ERROR", phase: "compilation" });
   const { cleanup, port, server } = withPooledServer(handler, scripted.pool);
@@ -686,7 +686,7 @@ Deno.test("S11: a statement the server never executed (compile error) does not a
     assertEquals(statement.status, 400);
     await statement.body?.cancel();
 
-    // deno-lint-ignore no-explicit-any
+    // ende-lint-ignore no-explicit-any
     assertEquals((server as any).transaction_manager.getTransaction(transactionId).aborted, undefined);
 
     const commit = await finish(port, "commit", transactionId);
@@ -698,7 +698,7 @@ Deno.test("S11: a statement the server never executed (compile error) does not a
   }
 });
 
-Deno.test("S11: a statement whose outcome is unknown (handler threw) aborts the transaction", async () => {
+Ende.test("S11: a statement whose outcome is unknown (handler threw) aborts the transaction", async () => {
   const scripted = scriptedPool(() => {});
   const handler: ProtocolHandler = {
     handleRequest(): Promise<QueryResponse> {
@@ -717,7 +717,7 @@ Deno.test("S11: a statement whose outcome is unknown (handler threw) aborts the 
     assertEquals(statement.status, 500);
     await statement.body?.cancel();
 
-    // deno-lint-ignore no-explicit-any
+    // ende-lint-ignore no-explicit-any
     assertEquals((server as any).transaction_manager.getTransaction(transactionId).aborted, true);
 
     const commit = await finish(port, "commit", transactionId);
@@ -728,7 +728,7 @@ Deno.test("S11: a statement whose outcome is unknown (handler threw) aborts the 
   }
 });
 
-Deno.test("S11: rollback of an aborted transaction is a plain 200", async () => {
+Ende.test("S11: rollback of an aborted transaction is a plain 200", async () => {
   const scripted = scriptedPool(() => {});
   const handler = createFailingHandler({ code: "EXECUTION_ERROR" });
   const { cleanup, port, server } = withPooledServer(handler, scripted.pool);
@@ -740,7 +740,7 @@ Deno.test("S11: rollback of an aborted transaction is a plain 200", async () => 
     const rollback = await finish(port, "rollback", transactionId);
     assertEquals(rollback.status, 200);
     await rollback.body?.cancel();
-    // deno-lint-ignore no-explicit-any
+    // ende-lint-ignore no-explicit-any
     assertEquals((server as any).transaction_manager.getTransaction(transactionId), null);
     assertEquals(scripted.statements, ["BEGIN ISOLATION LEVEL READ COMMITTED", "ROLLBACK"]);
   } finally {

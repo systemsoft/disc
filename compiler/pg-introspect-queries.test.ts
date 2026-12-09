@@ -10,7 +10,7 @@
  * available (DISC_PG_AUTO=1 or DISC_PG_TEST_URL set).
  */
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 import { DatabaseConnection } from "../lib/database.ts";
 import { canRunPgTests, getTestDsn } from "../tests/pg-test-harness.ts";
 import { introspectDatabase } from "./pg-introspect-queries.ts";
@@ -86,7 +86,7 @@ async function withSampleSchema<T>(
   }
 }
 
-Deno.test({
+Ende.test({
   name: "introspectDatabase - finds the sample tables",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -103,7 +103,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "introspectDatabase - column metadata: types, nullability, defaults",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -134,7 +134,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "introspectDatabase - primary keys are reported",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -150,7 +150,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "introspectDatabase - unique constraints are reported",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -167,7 +167,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "introspectDatabase - plain unique indexes count as unique; partial and expression ones do not",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -183,7 +183,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "introspectDatabase - foreign keys are reported",
   ignore: !canRunPgTests(),
   fn: async () => {

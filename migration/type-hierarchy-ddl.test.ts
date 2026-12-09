@@ -8,7 +8,7 @@
  * columns for types participating in an inheritance hierarchy.
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 import { DDLGenerator } from "./ddl.ts";
 import * as Types from "./types.ts";
 
@@ -16,7 +16,7 @@ import * as Types from "./types.ts";
 // Test 1: Parent type with subtypes gets __type__ column
 // ============================================================
 
-Deno.test("DDL Type Hierarchy - parent type with subtypes gets __type__ column in DDL", () => {
+Ende.test("DDL Type Hierarchy - parent type with subtypes gets __type__ column in DDL", () => {
   const generator = new DDLGenerator();
   const operation: Types.CreateTypeOperation = {
     kind: "CreateType",
@@ -54,7 +54,7 @@ Deno.test("DDL Type Hierarchy - parent type with subtypes gets __type__ column i
 // Test 2: Child type gets __type__ column with its own name as default
 // ============================================================
 
-Deno.test("DDL Type Hierarchy - child type gets __type__ column with own name as default", () => {
+Ende.test("DDL Type Hierarchy - child type gets __type__ column with own name as default", () => {
   const generator = new DDLGenerator();
   const operation: Types.CreateTypeOperation = {
     kind: "CreateType",
@@ -89,7 +89,7 @@ Deno.test("DDL Type Hierarchy - child type gets __type__ column with own name as
 // Test 3: Multi-level hierarchy — all levels get __type__ column
 // ============================================================
 
-Deno.test("DDL Type Hierarchy - multi-level hierarchy: all levels get __type__ column", () => {
+Ende.test("DDL Type Hierarchy - multi-level hierarchy: all levels get __type__ column", () => {
   const generator = new DDLGenerator();
 
   // Shape (root, abstract, has subtypes)
@@ -191,7 +191,7 @@ Deno.test("DDL Type Hierarchy - multi-level hierarchy: all levels get __type__ c
 // Test 4: Types without hierarchy don't get __type__ column
 // ============================================================
 
-Deno.test("DDL Type Hierarchy - types without hierarchy do NOT get __type__ column", () => {
+Ende.test("DDL Type Hierarchy - types without hierarchy do NOT get __type__ column", () => {
   const generator = new DDLGenerator();
   const operation: Types.CreateTypeOperation = {
     kind: "CreateType",
@@ -229,7 +229,7 @@ Deno.test("DDL Type Hierarchy - types without hierarchy do NOT get __type__ colu
 // Test 5: Abstract types still generate DDL with __type__
 // ============================================================
 
-Deno.test("DDL Type Hierarchy - abstract types with subtypes generate DDL with __type__", () => {
+Ende.test("DDL Type Hierarchy - abstract types with subtypes generate DDL with __type__", () => {
   const generator = new DDLGenerator();
   const operation: Types.CreateTypeOperation = {
     kind: "CreateType",

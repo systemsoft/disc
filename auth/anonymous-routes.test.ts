@@ -8,7 +8,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -19,7 +19,7 @@ import { TestDatabase } from "./test-database.ts";
 
 /*** RUNTIME ------------------------------------------ ***/
 
-Deno.test("POST /auth/anonymous - mints a guest identity", async () => {
+Ende.test("POST /auth/anonymous - mints a guest identity", async () => {
   const { db, routes } = await makeRoutes();
 
   try {
@@ -39,7 +39,7 @@ Deno.test("POST /auth/anonymous - mints a guest identity", async () => {
   }
 });
 
-Deno.test("POST /auth/upgrade - rejects unauthenticated request", async () => {
+Ende.test("POST /auth/upgrade - rejects unauthenticated request", async () => {
   const { db, routes } = await makeRoutes();
 
   try {
@@ -62,7 +62,7 @@ Deno.test("POST /auth/upgrade - rejects unauthenticated request", async () => {
   }
 });
 
-Deno.test("POST /auth/upgrade - missing fields returns 400", async () => {
+Ende.test("POST /auth/upgrade - missing fields returns 400", async () => {
   const { db, provider, routes } = await makeRoutes();
 
   try {
@@ -88,7 +88,7 @@ Deno.test("POST /auth/upgrade - missing fields returns 400", async () => {
   }
 });
 
-Deno.test("POST /auth/upgrade - upgrades a guest into a full user", async () => {
+Ende.test("POST /auth/upgrade - upgrades a guest into a full user", async () => {
   const { db, provider, routes } = await makeRoutes();
 
   try {

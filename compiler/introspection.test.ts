@@ -12,7 +12,7 @@
  *   - Compiler: DescribeType and DescribeSchema compile to SELECT jsonb
  */
 
-import { assertEquals, assertThrows } from "@std/assert";
+import { assertEquals, assertThrows } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { SQLCodeGenerator } from "./codegen.ts";
 import { EdgeQLCompiler } from "./compiler.ts";
@@ -44,7 +44,7 @@ function compileEdgeQL(edgeql: string, s: Schema = schema): string {
 // describeType unit tests
 // =========================================================================
 
-Deno.test("describeType - basic object type returns correct name and module", () => {
+Ende.test("describeType - basic object type returns correct name and module", () => {
   const desc = describeType(schema, "User");
   assertEquals(desc.name, "User");
   assertEquals(desc.module, "default");
@@ -52,7 +52,7 @@ Deno.test("describeType - basic object type returns correct name and module", ()
   assertEquals(desc.parentTypes, []);
 });
 
-Deno.test("describeType - properties are listed with correct metadata", () => {
+Ende.test("describeType - properties are listed with correct metadata", () => {
   const desc = describeType(schema, "User");
 
   const emailProp = desc.properties.find(p => p.name === "email");
@@ -68,14 +68,14 @@ Deno.test("describeType - properties are listed with correct metadata", () => {
   assertEquals(createdAtProp!.hasDefault, true);
 });
 
-Deno.test("describeType - computed property is flagged", () => {
+Ende.test("describeType - computed property is flagged", () => {
   const desc = describeType(schema, "User");
   const postCountProp = desc.properties.find(p => p.name === "postCount");
   assertEquals(postCountProp !== undefined, true);
   assertEquals(postCountProp!.computed, true);
 });
 
-Deno.test("describeType - links are listed with correct metadata", () => {
+Ende.test("describeType - links are listed with correct metadata", () => {
   const desc = describeType(schema, "User");
 
   const postsLink = desc.links.find(l => l.name === "posts");
@@ -85,7 +85,7 @@ Deno.test("describeType - links are listed with correct metadata", () => {
   assertEquals(postsLink!.required, false);
 });
 
-Deno.test("describeType - single link shows correct cardinality", () => {
+Ende.test("describeType - single link shows correct cardinality", () => {
   const desc = describeType(schema, "Post");
 
   const authorLink = desc.links.find(l => l.name === "author");
@@ -95,7 +95,7 @@ Deno.test("describeType - single link shows correct cardinality", () => {
   assertEquals(authorLink!.required, true);
 });
 
-Deno.test("describeType - constraints include args", () => {
+Ende.test("describeType - constraints include args", () => {
   const desc = describeType(schema, "User");
   const nameProp = desc.properties.find(p => p.name === "name");
   assertEquals(nameProp !== undefined, true);
@@ -104,7 +104,7 @@ Deno.test("describeType - constraints include args", () => {
   assertEquals(maxLenConstraint!.includes("255"), true);
 });
 
-Deno.test("describeType - unknown type throws CompilationError", () => {
+Ende.test("describeType - unknown type throws CompilationError", () => {
   assertThrows(
     () => describeType(schema, "NonExistentType"),
     Error,
@@ -112,7 +112,7 @@ Deno.test("describeType - unknown type throws CompilationError", () => {
   );
 });
 
-Deno.test("describeType - abstract type is flagged", () => {
+Ende.test("describeType - abstract type is flagged", () => {
   // Build a schema with an abstract type
   const abstractType: TypeDef = {
     name: "Shape",
@@ -140,7 +140,7 @@ Deno.test("describeType - abstract type is flagged", () => {
   assertEquals(desc.abstract, true);
 });
 
-Deno.test("describeType - type with parent reports parentTypes", () => {
+Ende.test("describeType - type with parent reports parentTypes", () => {
   const parentType: TypeDef = {
     name: "Shape",
     kind: "object",
@@ -182,7 +182,7 @@ Deno.test("describeType - type with parent reports parentTypes", () => {
 // describeSchema unit tests
 // =========================================================================
 
-Deno.test("describeSchema - all types are listed", () => {
+Ende.test("describeSchema - all types are listed", () => {
   const desc = describeSchema(schema);
   const typeNames = desc.types.map(t => t.name);
 
@@ -191,12 +191,12 @@ Deno.test("describeSchema - all types are listed", () => {
   assertEquals(typeNames.includes("Status"), true);
 });
 
-Deno.test("describeSchema - modules are extracted", () => {
+Ende.test("describeSchema - modules are extracted", () => {
   const desc = describeSchema(schema);
   assertEquals(desc.modules.includes("default"), true);
 });
 
-Deno.test("describeSchema - functions are included", () => {
+Ende.test("describeSchema - functions are included", () => {
   const desc = describeSchema(schema);
   assertEquals(desc.functions.length > 0, true);
 
@@ -205,7 +205,7 @@ Deno.test("describeSchema - functions are included", () => {
   assertEquals(funcNames.includes("count"), true);
 });
 
-Deno.test("describeSchema - functions have params and returnType", () => {
+Ende.test("describeSchema - functions have params and returnType", () => {
   const desc = describeSchema(schema);
   const countFn = desc.functions.find(f => f.name === "count");
   assertEquals(countFn !== undefined, true);
@@ -216,7 +216,7 @@ Deno.test("describeSchema - functions have params and returnType", () => {
 // Parser tests
 // =========================================================================
 
-Deno.test("Parser - DESCRIBE TYPE parses correctly", () => {
+Ende.test("Parser - DESCRIBE TYPE parses correctly", () => {
   const parser = new EdgeQLParser("DESCRIBE TYPE User");
   const ast = parser.parse();
   assertEquals(ast.kind, "DescribeType");
@@ -225,7 +225,7 @@ Deno.test("Parser - DESCRIBE TYPE parses correctly", () => {
   }
 });
 
-Deno.test("Parser - DESCRIBE TYPE with qualified name parses correctly", () => {
+Ende.test("Parser - DESCRIBE TYPE with qualified name parses correctly", () => {
   const parser = new EdgeQLParser("DESCRIBE TYPE default::User");
   const ast = parser.parse();
   assertEquals(ast.kind, "DescribeType");
@@ -234,13 +234,13 @@ Deno.test("Parser - DESCRIBE TYPE with qualified name parses correctly", () => {
   }
 });
 
-Deno.test("Parser - DESCRIBE SCHEMA parses correctly", () => {
+Ende.test("Parser - DESCRIBE SCHEMA parses correctly", () => {
   const parser = new EdgeQLParser("DESCRIBE SCHEMA");
   const ast = parser.parse();
   assertEquals(ast.kind, "DescribeSchema");
 });
 
-Deno.test("Parser - DESCRIBE TYPE with semicolon parses correctly", () => {
+Ende.test("Parser - DESCRIBE TYPE with semicolon parses correctly", () => {
   const parser = new EdgeQLParser("DESCRIBE TYPE Post;");
   const ast = parser.parse();
   assertEquals(ast.kind, "DescribeType");
@@ -249,7 +249,7 @@ Deno.test("Parser - DESCRIBE TYPE with semicolon parses correctly", () => {
   }
 });
 
-Deno.test("Parser - invalid DESCRIBE target throws error", () => {
+Ende.test("Parser - invalid DESCRIBE target throws error", () => {
   const parser = new EdgeQLParser("DESCRIBE FUNCTION foo");
   try {
     parser.parse();
@@ -267,14 +267,14 @@ Deno.test("Parser - invalid DESCRIBE target throws error", () => {
 // Compiler tests
 // =========================================================================
 
-Deno.test("Compiler - DescribeType compiles to SELECT jsonb", () => {
+Ende.test("Compiler - DescribeType compiles to SELECT jsonb", () => {
   const sql = compileEdgeQL("DESCRIBE TYPE User");
   assertEquals(sql.includes("SELECT"), true);
   assertEquals(sql.includes("::jsonb"), true);
   assertEquals(sql.includes("\"User\"") || sql.includes("User"), true);
 });
 
-Deno.test("Compiler - DescribeType result contains expected fields", () => {
+Ende.test("Compiler - DescribeType result contains expected fields", () => {
   const sql = compileEdgeQL("DESCRIBE TYPE User");
 
   // Extract the JSON from the SQL
@@ -293,13 +293,13 @@ Deno.test("Compiler - DescribeType result contains expected fields", () => {
   assertEquals(propNames.includes("name"), true);
 });
 
-Deno.test("Compiler - DescribeSchema compiles to SELECT jsonb", () => {
+Ende.test("Compiler - DescribeSchema compiles to SELECT jsonb", () => {
   const sql = compileEdgeQL("DESCRIBE SCHEMA");
   assertEquals(sql.includes("SELECT"), true);
   assertEquals(sql.includes("::jsonb"), true);
 });
 
-Deno.test("Compiler - DescribeSchema result contains types and functions", () => {
+Ende.test("Compiler - DescribeSchema result contains types and functions", () => {
   const sql = compileEdgeQL("DESCRIBE SCHEMA");
 
   const match = sql.match(/'(.+)'::jsonb/s);
@@ -312,7 +312,7 @@ Deno.test("Compiler - DescribeSchema result contains types and functions", () =>
   assertEquals(json.types.length >= 3, true); // User, Post, Status
 });
 
-Deno.test("Compiler - DescribeType for unknown type returns error", () => {
+Ende.test("Compiler - DescribeType for unknown type returns error", () => {
   const parser = new EdgeQLParser("DESCRIBE TYPE Ghost");
   const ast = parser.parse();
   const compiler = new EdgeQLCompiler(schema, { enableAccessControl: false });
@@ -324,7 +324,7 @@ Deno.test("Compiler - DescribeType for unknown type returns error", () => {
   }
 });
 
-Deno.test("Compiler - DescribeType includes properties and links in JSON", () => {
+Ende.test("Compiler - DescribeType includes properties and links in JSON", () => {
   const sql = compileEdgeQL("DESCRIBE TYPE Post");
 
   const match = sql.match(/'(.+)'::jsonb/s);

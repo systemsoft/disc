@@ -13,7 +13,7 @@
  * The PG tests require PostgreSQL: set DISC_PG_TEST_URL or DISC_PG_AUTO=1.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import type { ConnectionPool } from "../lib/connection-pool.ts";
 import { canRunPgTests, getTestDsn, makePool, resetTestDatabase } from "../tests/pg-test-harness.ts";
 import { DDLGenerator } from "./ddl.ts";
@@ -51,7 +51,7 @@ function alterOperation(change: Types.PropertyChange): Types.AlterTypeOperation[
   return [{ kind: "AlterType", operations: [alterProperty], typeName: "Job" }];
 }
 
-Deno.test("CREATE TABLE names a camelCase property's CHECK after its column", () => {
+Ende.test("CREATE TABLE names a camelCase property's CHECK after its column", () => {
   const operation: Types.CreateTypeOperation = {
     kind: "CreateType",
     links: [],
@@ -63,13 +63,13 @@ Deno.test("CREATE TABLE names a camelCase property's CHECK after its column", ()
   assertEquals(ddl.includes(CHECK_NAME), true, ddl);
 });
 
-Deno.test("adding a CHECK to a camelCase property uses the CREATE TABLE name", () => {
+Ende.test("adding a CHECK to a camelCase property uses the CREATE TABLE name", () => {
   const ddl = new DDLGenerator().generateDDL(alterOperation({ kind: "AddConstraint", newValue: "min_value(0)" }));
 
   assertEquals(ddl, [`ALTER TABLE job ADD CONSTRAINT ${CHECK_NAME} CHECK (max_retries >= 0);`]);
 });
 
-Deno.test("dropping a camelCase property's CHECK removes the current and legacy names", () => {
+Ende.test("dropping a camelCase property's CHECK removes the current and legacy names", () => {
   const ddl = new DDLGenerator().generateDDL(alterOperation({ kind: "DropConstraint", oldValue: "min_value(0)" }));
 
   assertEquals(ddl, [
@@ -78,19 +78,19 @@ Deno.test("dropping a camelCase property's CHECK removes the current and legacy 
   ]);
 });
 
-Deno.test("rolling back an added CHECK drops it by the column-based name", () => {
+Ende.test("rolling back an added CHECK drops it by the column-based name", () => {
   const ddl = new DDLGenerator().generateRollbackDDL(alterOperation({ kind: "AddConstraint", newValue: "min_value(0)" }));
 
   assertEquals(ddl, [`ALTER TABLE job DROP CONSTRAINT IF EXISTS ${CHECK_NAME};`]);
 });
 
-Deno.test("rolling back a dropped CHECK re-adds it against the column", () => {
+Ende.test("rolling back a dropped CHECK re-adds it against the column", () => {
   const ddl = new DDLGenerator().generateRollbackDDL(alterOperation({ kind: "DropConstraint", oldValue: "min_value(0)" }));
 
   assertEquals(ddl, [`ALTER TABLE job ADD CONSTRAINT ${CHECK_NAME} CHECK (max_retries >= 0);`]);
 });
 
-Deno.test("rolling back a camelCase property change alters the snake_case column", () => {
+Ende.test("rolling back a camelCase property change alters the snake_case column", () => {
   const ddl = new DDLGenerator().generateRollbackDDL(alterOperation({ kind: "ChangeRequired", newValue: true, oldValue: false }));
 
   assertEquals(ddl, ["ALTER TABLE job ALTER COLUMN max_retries DROP NOT NULL;"]);
@@ -120,7 +120,7 @@ async function applySdl(pool: ConnectionPool, sdl: string): Promise<void> {
   }
 }
 
-Deno.test({
+Ende.test({
   name: "PG: migrating a camelCase property's CHECK away lets violating values in",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -143,7 +143,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG: re-adding a camelCase property's CHECK uses the CREATE TABLE name",
   ignore: !canRunPgTests(),
   fn: async () => {

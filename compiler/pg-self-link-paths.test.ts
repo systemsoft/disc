@@ -18,7 +18,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import type { ConnectionPool } from "../lib/connection-pool.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { canRunPgTests, getTestDsn, makePool } from "../tests/pg-test-harness.ts";
@@ -95,7 +95,7 @@ async function remainingNames(pool: ConnectionPool): Promise<string[]> {
   return result.rows.map(row => row.name as string);
 }
 
-Deno.test({
+Ende.test({
   name: "PG self link: update filter through a single link reads the outer row's link",
   ignore: !RUN_PG,
   fn: () =>
@@ -105,7 +105,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG self link: update set expression through a single link",
   ignore: !RUN_PG,
   fn: () =>
@@ -115,7 +115,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG self link: update through a two-hop single-link chain",
   ignore: !RUN_PG,
   fn: () =>
@@ -125,7 +125,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG self link: delete filter through a single link",
   ignore: !RUN_PG,
   fn: async () => {
@@ -136,7 +136,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG self link: update filter through a multi link",
   ignore: !RUN_PG,
   fn: () =>
@@ -146,7 +146,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG self link: count over a backlink in an update set",
   ignore: !RUN_PG,
   fn: () =>
@@ -156,7 +156,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG self link: a backlink comparison is not the same-named forward link",
   ignore: !RUN_PG,
   fn: () =>
@@ -174,7 +174,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG self link: upsert else-update reads the conflicting row's link",
   ignore: !RUN_PG,
   fn: () =>
@@ -189,7 +189,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG self link: select filter and computed through a single link",
   ignore: !RUN_PG,
   fn: () =>
@@ -203,7 +203,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG self link: nested sub-shapes correlate each level to its parent",
   ignore: !RUN_PG,
   fn: () =>
@@ -231,7 +231,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG self link: update returning a sub-shape through the self link",
   ignore: !RUN_PG,
   fn: () =>

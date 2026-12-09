@@ -17,8 +17,8 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assertEquals } from "@std/assert";
-import { join } from "@std/path";
+import { assertEquals } from "@ende/assert";
+import { join } from "@ende/path";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -48,32 +48,32 @@ async function titles(dsn: string): Promise<string[]> {
 
 /*** RUNTIME ------------------------------------------ ***/
 
-Deno.test({
+Ende.test({
   name: "NET: disc db dump + restore work on a bundled instance by downloading client tools",
-  ignore: Deno.env.get("DISC_NET_TESTS") !== "1",
+  ignore: Ende.env.get("DISC_NET_TESTS") !== "1",
   sanitizeOps: false,
   sanitizeResources: false,
   fn: async () => {
     /*** Under /tmp to keep the Unix socket path short. ***/
-    const root = await Deno.makeTempDir({ dir: "/tmp", prefix: "disc-net-" });
+    const root = await Ende.makeTempDir({ dir: "/tmp", prefix: "disc-net-" });
     const discHome = join(root, "home");
     const projectDir = join(root, "project");
-    const previousHome = Deno.env.get("DISC_HOME");
-    const cwd = Deno.cwd();
+    const previousHome = Ende.env.get("DISC_HOME");
+    const cwd = Ende.cwd();
     const capture = new ConsoleCapture();
     let manager: PostgresManager | undefined;
 
     try {
-      Deno.env.set("DISC_HOME", discHome);
-      await Deno.mkdir(projectDir, { recursive: true });
-      await Deno.writeTextFile(join(projectDir, "disc.toml"), `name = "${PROJECT}"\n`);
+      Ende.env.set("DISC_HOME", discHome);
+      await Ende.mkdir(projectDir, { recursive: true });
+      await Ende.writeTextFile(join(projectDir, "disc.toml"), `name = "${PROJECT}"\n`);
 
       /*** A real bundled instance, as `disc init` creates it. ***/
       manager = new PostgresManager(join(discHome, "instances"));
       await manager.createInstance(PROJECT);
       await manager.startInstance(PROJECT, false);
 
-      Deno.chdir(projectDir);
+      Ende.chdir(projectDir);
       const ctx = resolveProjectContext()!;
       const dsn = resolveDsn(ctx);
       const seed = new DatabaseConnection(dsn);
@@ -100,27 +100,27 @@ Deno.test({
       capture.stop();
 
       /*** Client tools landed in the per-DISC_HOME cache (server major from PG_VERSION). ***/
-      const serverMajor = (await Deno.readTextFile(join(ctx.dataDir, "PG_VERSION"))).trim();
+      const serverMajor = (await Ende.readTextFile(join(ctx.dataDir, "PG_VERSION"))).trim();
       const release = clientToolsManifest(serverMajor, detectPgPlatform())!.release;
       const pgDump = pgToolPath(join(discHome, "postgres-client", release, "bin"), "pg_dump");
-      assertEquals((await Deno.stat(pgDump)).isFile, true);
+      assertEquals((await Ende.stat(pgDump)).isFile, true);
 
       const socketDsn = (db: string): string => `postgresql://disc@/${db}?host=${ctx.socketDir}`;
       assertEquals(await titles(socketDsn("disc_plaincopy")), ["alpha", "beta"]);
       assertEquals(await titles(socketDsn("disc_customcopy")), ["alpha", "beta"]);
     } finally {
       capture.stop();
-      Deno.chdir(cwd);
+      Ende.chdir(cwd);
 
       if (manager)
         await manager.stopInstance(PROJECT).catch(() => {});
 
       if (previousHome === undefined)
-        Deno.env.delete("DISC_HOME");
+        Ende.env.delete("DISC_HOME");
       else
-        Deno.env.set("DISC_HOME", previousHome);
+        Ende.env.set("DISC_HOME", previousHome);
 
-      await Deno.remove(root, { recursive: true }).catch(() => {});
+      await Ende.remove(root, { recursive: true }).catch(() => {});
     }
   }
 });

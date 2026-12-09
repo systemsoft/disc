@@ -10,7 +10,7 @@
  * each provider. These tests pin the mapping rules — provider-shaped
  * inputs in, normalized output out.
  */
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { fetchUserInfo } from "./token-exchange.ts";
 import type { OAuthProviderConfig } from "./types.ts";
 
@@ -47,7 +47,7 @@ function withMockFetch(payload: unknown, fn: () => Promise<void>) {
   });
 }
 
-Deno.test("fetchUserInfo normalizes Google's OIDC userinfo payload", async () => {
+Ende.test("fetchUserInfo normalizes Google's OIDC userinfo payload", async () => {
   await withMockFetch(
     {
       sub: "google-uid-1",
@@ -73,7 +73,7 @@ Deno.test("fetchUserInfo normalizes Google's OIDC userinfo payload", async () =>
   );
 });
 
-Deno.test("fetchUserInfo normalizes GitHub /user payload (id + login + avatar_url)", async () => {
+Ende.test("fetchUserInfo normalizes GitHub /user payload (id + login + avatar_url)", async () => {
   await withMockFetch(
     {
       id: 12345,
@@ -97,7 +97,7 @@ Deno.test("fetchUserInfo normalizes GitHub /user payload (id + login + avatar_ur
   );
 });
 
-Deno.test("fetchUserInfo accepts string-typed email_verified (Apple/SAML bridges)", async () => {
+Ende.test("fetchUserInfo accepts string-typed email_verified (Apple/SAML bridges)", async () => {
   await withMockFetch(
     {
       sub: "x",
@@ -111,7 +111,7 @@ Deno.test("fetchUserInfo accepts string-typed email_verified (Apple/SAML bridges
   );
 });
 
-Deno.test("fetchUserInfo coerces email_verified='false' string to false", async () => {
+Ende.test("fetchUserInfo coerces email_verified='false' string to false", async () => {
   await withMockFetch(
     {
       sub: "x",
@@ -124,7 +124,7 @@ Deno.test("fetchUserInfo coerces email_verified='false' string to false", async 
   );
 });
 
-Deno.test("fetchUserInfo drops non-boolean-ish email_verified rather than coercing", async () => {
+Ende.test("fetchUserInfo drops non-boolean-ish email_verified rather than coercing", async () => {
   await withMockFetch(
     {
       sub: "x",
@@ -139,7 +139,7 @@ Deno.test("fetchUserInfo drops non-boolean-ish email_verified rather than coerci
   );
 });
 
-Deno.test("fetchUserInfo preserves the full upstream payload on .raw", async () => {
+Ende.test("fetchUserInfo preserves the full upstream payload on .raw", async () => {
   // Use a quoted key so the literal flows through as `custom_provider_field`
   // without tripping deno-lint's camelCase rule on object keys.
   const payload = {
@@ -155,7 +155,7 @@ Deno.test("fetchUserInfo preserves the full upstream payload on .raw", async () 
   });
 });
 
-Deno.test("fetchUserInfo: missing fields default to undefined (not empty string)", async () => {
+Ende.test("fetchUserInfo: missing fields default to undefined (not empty string)", async () => {
   await withMockFetch({ sub: "x" }, async () => {
     const u = await fetchUserInfo(makeProvider(), "tok");
     assertEquals(u.id, "x");

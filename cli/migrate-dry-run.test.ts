@@ -12,7 +12,7 @@
  * The PG test requires PostgreSQL: set DISC_PG_TEST_URL or DISC_PG_AUTO=1.
  */
 
-import { assertEquals, assertRejects, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertRejects, assertStringIncludes } from "@ende/assert";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { canRunPgTests, getTestDsn, makePool, resetTestDatabase } from "../tests/pg-test-harness.ts";
 import { cleanupTempDir, ConsoleCapture, createTempDir } from "../tests/test-utils.ts";
@@ -35,7 +35,7 @@ const PROPOSED = `
   };
 `;
 
-Deno.test({
+Ende.test({
   name: "PG: disc migrate --dry-run previews only the change from the applied schema",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -44,7 +44,7 @@ Deno.test({
     await pool.initialize();
 
     const capture = new ConsoleCapture();
-    const cwd = Deno.cwd();
+    const cwd = Ende.cwd();
     /*** Run from an empty directory: no disc.toml above it, so the CLI can only reach `--backend-dsn`. ***/
     const tempDir = await createTempDir();
 
@@ -58,9 +58,9 @@ Deno.test({
       assertEquals(applied.ok, true, applied.ok ? "" : applied.error.message);
 
       const schema = `${tempDir}/schema.disc`;
-      await Deno.writeTextFile(schema, PROPOSED);
+      await Ende.writeTextFile(schema, PROPOSED);
 
-      Deno.chdir(tempDir);
+      Ende.chdir(tempDir);
       capture.start();
       await new CLICommands().migrate({ _: ["migrate"], "backend-dsn": dsn, "dry-run": true, schema });
       capture.stop();
@@ -78,7 +78,7 @@ Deno.test({
       assertEquals(history.rows[0].n, 1, "a dry run records no migration");
     } finally {
       capture.stop();
-      Deno.chdir(cwd);
+      Ende.chdir(cwd);
       await cleanupTempDir(tempDir);
       await resetTestDatabase(pool);
       await pool.close();
@@ -86,7 +86,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG: disc migrate --dry-run previews the repair of a delete rule the database lacks",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -95,7 +95,7 @@ Deno.test({
     await pool.initialize();
 
     const capture = new ConsoleCapture();
-    const cwd = Deno.cwd();
+    const cwd = Ende.cwd();
     const tempDir = await createTempDir();
     const sdl = `module default {
       type Program { required name: str; };
@@ -117,9 +117,9 @@ Deno.test({
       );
 
       const schema = `${tempDir}/schema.disc`;
-      await Deno.writeTextFile(schema, sdl);
+      await Ende.writeTextFile(schema, sdl);
 
-      Deno.chdir(tempDir);
+      Ende.chdir(tempDir);
       capture.start();
       await new CLICommands().migrate({ _: ["migrate"], "backend-dsn": dsn, "dry-run": true, schema });
       capture.stop();
@@ -131,7 +131,7 @@ Deno.test({
       assertEquals(action.rows[0].confdeltype, "r", "a dry run repairs nothing");
     } finally {
       capture.stop();
-      Deno.chdir(cwd);
+      Ende.chdir(cwd);
       await cleanupTempDir(tempDir);
       await resetTestDatabase(pool);
       await pool.close();
@@ -139,21 +139,21 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "disc migrate --dry-run fails clearly when the database is unreachable",
   /*** The pool's connect retries leave timers behind on failure. ***/
   sanitizeOps: false,
   sanitizeResources: false,
   fn: async () => {
     const capture = new ConsoleCapture();
-    const cwd = Deno.cwd();
+    const cwd = Ende.cwd();
     const tempDir = await createTempDir();
 
     try {
       const schema = `${tempDir}/schema.disc`;
-      await Deno.writeTextFile(schema, PROPOSED);
+      await Ende.writeTextFile(schema, PROPOSED);
 
-      Deno.chdir(tempDir);
+      Ende.chdir(tempDir);
       capture.start();
       const error = await assertRejects(() =>
         new CLICommands().migrate({ _: ["migrate"], "backend-dsn": "postgresql://localhost:1/nowhere", "dry-run": true, schema })
@@ -163,7 +163,7 @@ Deno.test({
       assertStringIncludes((error as Error).message, "--dry-run needs the database");
     } finally {
       capture.stop();
-      Deno.chdir(cwd);
+      Ende.chdir(cwd);
       await cleanupTempDir(tempDir);
     }
   }

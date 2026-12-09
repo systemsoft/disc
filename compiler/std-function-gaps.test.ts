@@ -19,7 +19,7 @@
  * `migration/sequence-scalar-pg.test.ts`.
  */
 
-import { assertEquals, assertStringIncludes, assertThrows } from "@std/assert";
+import { assertEquals, assertStringIncludes, assertThrows } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { SQLCodeGenerator } from "./codegen.ts";
@@ -67,14 +67,14 @@ function compile(edgeql: string): string {
 
 // ── len() ────────────────────────────────────────────────────────────────
 
-Deno.test("len: an array argument is CARDINALITY", () => {
+Ende.test("len: an array argument is CARDINALITY", () => {
   assertEquals(compile("select len(<array<str>>$x)"), "SELECT CARDINALITY(CAST($1 AS text[]))");
   assertEquals(compile("select len([1, 2])"), "SELECT CARDINALITY(ARRAY[1, 2])");
   assertEquals(compile("select len(str_split('a,b', ','))"), "SELECT CARDINALITY(STRING_TO_ARRAY('a,b', ','))");
   assertStringIncludes(compile("with a := <array<int64>>$x select len(a)"), "CARDINALITY(CAST($1 AS bigint[]))");
 });
 
-Deno.test("len: array and bytes properties use their own length functions", () => {
+Ende.test("len: array and bytes properties use their own length functions", () => {
   const sql = compile("select Doc { t := len(.tags), d := len(.durs), b := len(.data), s := len(.title) }");
 
   assertStringIncludes(sql, "'t', CARDINALITY(doc_1.tags)");
@@ -83,7 +83,7 @@ Deno.test("len: array and bytes properties use their own length functions", () =
   assertStringIncludes(sql, "'s', LENGTH(doc_1.title)");
 });
 
-Deno.test("len: a bytes cast is OCTET_LENGTH, a str or unknown argument LENGTH", () => {
+Ende.test("len: a bytes cast is OCTET_LENGTH, a str or unknown argument LENGTH", () => {
   assertEquals(compile("select len(<bytes>$b)"), "SELECT OCTET_LENGTH(CAST($1 AS bytea))");
   assertEquals(compile("select len('abc')"), "SELECT LENGTH('abc')");
   assertEquals(compile("select len(<str>$s)"), "SELECT LENGTH(CAST($1 AS text))");
@@ -91,7 +91,7 @@ Deno.test("len: a bytes cast is OCTET_LENGTH, a str or unknown argument LENGTH",
 
 // ── Set-returning function arguments ────────────────────────────────────
 
-Deno.test("set-returning argument: count and sum aggregate the unpacked rows", () => {
+Ende.test("set-returning argument: count and sum aggregate the unpacked rows", () => {
   assertEquals(
     compile("select count(array_unpack(<array<int64>>$x))"),
     "SELECT ( SELECT COUNT(*) FROM ( SELECT UNNEST(CAST($1 AS bigint[])) ) AS __set )"
@@ -102,7 +102,7 @@ Deno.test("set-returning argument: count and sum aggregate the unpacked rows", (
   );
 });
 
-Deno.test("set-returning argument: min, max, avg, array_agg and json_array_unpack never nest the SRF in the aggregate", () => {
+Ende.test("set-returning argument: min, max, avg, array_agg and json_array_unpack never nest the SRF in the aggregate", () => {
   for (
     const query of [
       "select min(array_unpack(<array<int64>>$x))",
@@ -119,13 +119,13 @@ Deno.test("set-returning argument: min, max, avg, array_agg and json_array_unpac
   }
 });
 
-Deno.test("set-returning argument: exists tests the rows", () => {
+Ende.test("set-returning argument: exists tests the rows", () => {
   assertEquals(compile("select exists array_unpack(<array<int64>>$x)"), "SELECT EXISTS ( SELECT UNNEST(CAST($1 AS bigint[])) )");
   assertEquals(compile("select std::exists(array_unpack(<array<int64>>$x))"), "SELECT EXISTS ( SELECT UNNEST(CAST($1 AS bigint[])) )");
   assertStringIncludes(compile("select Doc filter not exists array_unpack(<array<int64>>$x)"), "WHERE NOT EXISTS ( SELECT UNNEST(");
 });
 
-Deno.test("set-returning argument: a with binding of an unpacked array or a set literal aggregates its rows", () => {
+Ende.test("set-returning argument: a with binding of an unpacked array or a set literal aggregates its rows", () => {
   assertStringIncludes(
     compile("with a := array_unpack(<array<int64>>$x) select count(a)"),
     "SELECT COUNT(*) FROM ( SELECT UNNEST(CAST($1 AS bigint[])) ) AS __set"
@@ -134,14 +134,14 @@ Deno.test("set-returning argument: a with binding of an unpacked array or a set 
   assertStringIncludes(compile("with a := array_unpack(<array<int64>>$x) select exists a"), "EXISTS ( SELECT UNNEST(");
 });
 
-Deno.test("set-returning argument: filter and order by over a with-bound unpacked array read the row's value", () => {
+Ende.test("set-returning argument: filter and order by over a with-bound unpacked array read the row's value", () => {
   const sql = compile("with a := array_unpack(<array<int64>>$x) select a filter a > 1 order by a desc");
 
   assertStringIncludes(sql, "WITH a (value) AS ( SELECT UNNEST(CAST($1 AS bigint[])) )");
   assertStringIncludes(sql, "WHERE a_1.value > 1 ORDER BY a_1.value DESC");
 });
 
-Deno.test("set-returning argument: enumerate numbers the unpacked rows, not the one row around them", () => {
+Ende.test("set-returning argument: enumerate numbers the unpacked rows, not the one row around them", () => {
   const sql = compile("select enumerate(array_unpack(<array<str>>$x))");
 
   assertEquals(
@@ -154,7 +154,7 @@ Deno.test("set-returning argument: enumerate numbers the unpacked rows, not the 
 
 // ── Sequence functions ──────────────────────────────────────────────────
 
-Deno.test("sequence_next(introspect T) is NEXTVAL on the scalar's sequence", () => {
+Ende.test("sequence_next(introspect T) is NEXTVAL on the scalar's sequence", () => {
   assertEquals(compile("select sequence_next(introspect TicketNo)"), "SELECT NEXTVAL('disc_seq_ticketno')");
   assertEquals(compile("select sequence_next(introspect default::TicketNo)"), "SELECT NEXTVAL('disc_seq_ticketno')");
   assertEquals(compile("select sequence_next(introspect billing::Invoice)"), "SELECT NEXTVAL('disc_seq_billing__invoice')");
@@ -162,12 +162,12 @@ Deno.test("sequence_next(introspect T) is NEXTVAL on the scalar's sequence", () 
   assertEquals(compile("with module billing select sequence_next(introspect Invoice)"), "SELECT NEXTVAL('disc_seq_billing__invoice')");
 });
 
-Deno.test("sequence functions: a scalar extending a sequence scalar uses its own sequence", () => {
+Ende.test("sequence functions: a scalar extending a sequence scalar uses its own sequence", () => {
   assertEquals(compile("select sequence_next(introspect SubTicketNo)"), "SELECT NEXTVAL('disc_seq_subticketno')");
   assertEquals(compile("select sequence_reset(introspect billing::SubInvoice, 5)"), "SELECT SETVAL('disc_seq_billing__subinvoice', 5)");
 });
 
-Deno.test("sequence_reset(introspect T, v) sets the value; without v it restarts the sequence", () => {
+Ende.test("sequence_reset(introspect T, v) sets the value; without v it restarts the sequence", () => {
   assertEquals(compile("select sequence_reset(introspect TicketNo, 10)"), "SELECT SETVAL('disc_seq_ticketno', 10)");
   assertEquals(
     compile("select sequence_reset(introspect TicketNo)"),
@@ -175,7 +175,7 @@ Deno.test("sequence_reset(introspect T, v) sets the value; without v it restarts
   );
 });
 
-Deno.test("sequence functions: a type that is not a sequence scalar is a compile error", () => {
+Ende.test("sequence functions: a type that is not a sequence scalar is a compile error", () => {
   assertThrows(() => compile("select sequence_next(introspect Count)"), Error, "'Count' is not a sequence scalar type");
   assertThrows(() => compile("select sequence_next(introspect Doc)"), Error, "'Doc' is not a sequence scalar type");
   assertThrows(() => compile("select sequence_reset(introspect Nope, 1)"), Error, "'Nope' is not a sequence scalar type");

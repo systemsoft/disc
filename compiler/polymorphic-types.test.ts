@@ -12,7 +12,7 @@
  * - Functions with polymorphic parameter types compile successfully
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { SDLParser } from "../schema/parser.ts";
 import { SchemaValidator } from "../schema/validator.ts";
@@ -49,7 +49,7 @@ function validateSDL(source: string): { ok: boolean; errors?: unknown[]; } {
 // Test 1: isPolymorphicType("anytype") returns true
 // ===========================================================================
 
-Deno.test("polymorphic types - isPolymorphicType('anytype') returns true", () => {
+Ende.test("polymorphic types - isPolymorphicType('anytype') returns true", () => {
   assertEquals(isPolymorphicType("anytype"), true);
 });
 
@@ -57,7 +57,7 @@ Deno.test("polymorphic types - isPolymorphicType('anytype') returns true", () =>
 // Test 2: isPolymorphicType("anyscalar") returns true
 // ===========================================================================
 
-Deno.test("polymorphic types - isPolymorphicType('anyscalar') returns true", () => {
+Ende.test("polymorphic types - isPolymorphicType('anyscalar') returns true", () => {
   assertEquals(isPolymorphicType("anyscalar"), true);
 });
 
@@ -65,7 +65,7 @@ Deno.test("polymorphic types - isPolymorphicType('anyscalar') returns true", () 
 // Test 3: isPolymorphicType("str") returns false
 // ===========================================================================
 
-Deno.test("polymorphic types - isPolymorphicType('str') returns false", () => {
+Ende.test("polymorphic types - isPolymorphicType('str') returns false", () => {
   assertEquals(isPolymorphicType("str"), false);
 });
 
@@ -73,7 +73,7 @@ Deno.test("polymorphic types - isPolymorphicType('str') returns false", () => {
 // Test 4: isPolymorphicType("int64") returns false
 // ===========================================================================
 
-Deno.test("polymorphic types - isPolymorphicType('int64') returns false", () => {
+Ende.test("polymorphic types - isPolymorphicType('int64') returns false", () => {
   assertEquals(isPolymorphicType("int64"), false);
 });
 
@@ -81,7 +81,7 @@ Deno.test("polymorphic types - isPolymorphicType('int64') returns false", () => 
 // Test 5: POLYMORPHIC_TYPES contains all 9 types
 // ===========================================================================
 
-Deno.test("polymorphic types - POLYMORPHIC_TYPES contains all 9 abstract types", () => {
+Ende.test("polymorphic types - POLYMORPHIC_TYPES contains all 9 abstract types", () => {
   const expected = [
     "anytype",
     "anyscalar",
@@ -109,7 +109,7 @@ Deno.test("polymorphic types - POLYMORPHIC_TYPES contains all 9 abstract types",
 // Test 6: Validator accepts anytype as a valid type ref
 // ===========================================================================
 
-Deno.test("polymorphic types - validator accepts anytype in function parameter", () => {
+Ende.test("polymorphic types - validator accepts anytype in function parameter", () => {
   const result = validateSDL(`
     module default {
       function identity(val: anytype) -> anytype
@@ -128,7 +128,7 @@ Deno.test("polymorphic types - validator accepts anytype in function parameter",
 // Test 7: Validator accepts anyscalar as a valid type ref
 // ===========================================================================
 
-Deno.test("polymorphic types - validator accepts anyscalar in function parameter", () => {
+Ende.test("polymorphic types - validator accepts anyscalar in function parameter", () => {
   const result = validateSDL(`
     module default {
       function to_string(val: anyscalar) -> str
@@ -147,7 +147,7 @@ Deno.test("polymorphic types - validator accepts anyscalar in function parameter
 // Test 8: Validator still rejects truly unknown types like foobar
 // ===========================================================================
 
-Deno.test("polymorphic types - validator rejects unknown type 'foobar'", () => {
+Ende.test("polymorphic types - validator rejects unknown type 'foobar'", () => {
   const result = validateSDL(`
     module default {
       function bad_func(val: foobar) -> str
@@ -176,7 +176,7 @@ Deno.test("polymorphic types - validator rejects unknown type 'foobar'", () => {
 // Test 9: Function with anytype parameter compiles successfully with str arg
 // ===========================================================================
 
-Deno.test("polymorphic types - len() with str argument compiles to LENGTH()", () => {
+Ende.test("polymorphic types - len() with str argument compiles to LENGTH()", () => {
   // len() accepts anytype-like input (defined as 'str' in builtin-functions
   // but the compiler does not reject other types at compile time).
   // This test verifies that functions defined with polymorphic arg types
@@ -192,7 +192,7 @@ Deno.test("polymorphic types - len() with str argument compiles to LENGTH()", ()
 // Test 10: Function with anyreal parameter compiles successfully
 // ===========================================================================
 
-Deno.test("polymorphic types - avg() with anyreal parameter compiles to AVG()", () => {
+Ende.test("polymorphic types - avg() with anyreal parameter compiles to AVG()", () => {
   // avg() is defined with arg type 'anyreal' (a polymorphic type).
   // Use a simple single-step path that the compiler supports.
   const sql = compileEdgeQL("SELECT avg(User)");
@@ -204,7 +204,7 @@ Deno.test("polymorphic types - avg() with anyreal parameter compiles to AVG()", 
 // Test 11: All polymorphic types recognized by isPolymorphicType
 // ===========================================================================
 
-Deno.test("polymorphic types - all polymorphic types return true from isPolymorphicType", () => {
+Ende.test("polymorphic types - all polymorphic types return true from isPolymorphicType", () => {
   const allTypes = [
     "anytype",
     "anyscalar",
@@ -230,7 +230,7 @@ Deno.test("polymorphic types - all polymorphic types return true from isPolymorp
 // Test 12: Non-polymorphic types are not recognized
 // ===========================================================================
 
-Deno.test("polymorphic types - concrete types return false from isPolymorphicType", () => {
+Ende.test("polymorphic types - concrete types return false from isPolymorphicType", () => {
   const concreteTypes = [
     "str",
     "int64",

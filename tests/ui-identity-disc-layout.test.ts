@@ -14,7 +14,7 @@ import {
   assertAlmostEquals,
   assertEquals,
   assertThrows
-} from "@std/assert";
+} from "@ende/assert";
 import { layoutDisc } from "../ui/src/lib/identity-disc-layout.ts";
 
 const CX = 300;
@@ -25,7 +25,7 @@ function near(a: number, b: number, msg?: string): void {
   assertAlmostEquals(a, b, 1e-6, msg);
 }
 
-Deno.test("zero counts → empty orbits, only center", () => {
+Ende.test("zero counts → empty orbits, only center", () => {
   const layout = layoutDisc({
     cx: CX,
     cy: CY,
@@ -38,7 +38,7 @@ Deno.test("zero counts → empty orbits, only center", () => {
   assertEquals(layout.incoming, []);
 });
 
-Deno.test("single outgoing sits straight right (3 o'clock)", () => {
+Ende.test("single outgoing sits straight right (3 o'clock)", () => {
   const layout = layoutDisc({
     cx: CX,
     cy: CY,
@@ -52,7 +52,7 @@ Deno.test("single outgoing sits straight right (3 o'clock)", () => {
   near(layout.outgoing[0].y, CY);
 });
 
-Deno.test("single incoming sits straight left (9 o'clock)", () => {
+Ende.test("single incoming sits straight left (9 o'clock)", () => {
   const layout = layoutDisc({
     cx: CX,
     cy: CY,
@@ -66,7 +66,7 @@ Deno.test("single incoming sits straight left (9 o'clock)", () => {
   near(layout.incoming[0].y, CY);
 });
 
-Deno.test("two outgoing fill the arc endpoints (30° and 150°)", () => {
+Ende.test("two outgoing fill the arc endpoints (30° and 150°)", () => {
   const layout = layoutDisc({
     cx: CX,
     cy: CY,
@@ -81,7 +81,7 @@ Deno.test("two outgoing fill the arc endpoints (30° and 150°)", () => {
   }
 });
 
-Deno.test("two incoming fill the arc endpoints (210° and 330°)", () => {
+Ende.test("two incoming fill the arc endpoints (210° and 330°)", () => {
   const layout = layoutDisc({
     cx: CX,
     cy: CY,
@@ -95,7 +95,7 @@ Deno.test("two incoming fill the arc endpoints (210° and 330°)", () => {
   }
 });
 
-Deno.test("four outgoing distribute evenly across the 120° arc", () => {
+Ende.test("four outgoing distribute evenly across the 120° arc", () => {
   const layout = layoutDisc({
     cx: CX,
     cy: CY,
@@ -106,7 +106,7 @@ Deno.test("four outgoing distribute evenly across the 120° arc", () => {
   assertEquals(layout.outgoing.map(p => p.angle), [30, 70, 110, 150]);
 });
 
-Deno.test("orbital points lie on the radius circle", () => {
+Ende.test("orbital points lie on the radius circle", () => {
   const layout = layoutDisc({
     cx: CX,
     cy: CY,
@@ -121,7 +121,7 @@ Deno.test("orbital points lie on the radius circle", () => {
   }
 });
 
-Deno.test("outgoing and incoming halves don't overlap", () => {
+Ende.test("outgoing and incoming halves don't overlap", () => {
   // With 6 of each, the spread is dense — verify nothing crosses to the wrong side.
   const layout = layoutDisc({
     cx: CX,
@@ -138,7 +138,7 @@ Deno.test("outgoing and incoming halves don't overlap", () => {
   }
 });
 
-Deno.test("rejects negative radius / counts", () => {
+Ende.test("rejects negative radius / counts", () => {
   assertThrows(() => layoutDisc({ cx: 0, cy: 0, radius: -1, outgoingCount: 0, incomingCount: 0 }));
   assertThrows(() =>
     layoutDisc({

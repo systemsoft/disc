@@ -9,7 +9,7 @@
  * during query compilation and execution.
  */
 
-import { assertEquals, assertExists } from "@std/assert";
+import { assertEquals, assertExists } from "@ende/assert";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { EdgeQLProtocolHandler } from "./edgeql-protocol.ts";
 import type { AuthContext, QueryContext, QueryRequest } from "./types.ts";
@@ -92,7 +92,7 @@ async function schemaFromSDL(sdlSource: string) {
 // 1. SDL with policy → query → response generated
 // ---------------------------------------------------------------------------
 
-Deno.test("E2E Access - SDL with allow policy produces valid response", async () => {
+Ende.test("E2E Access - SDL with allow policy produces valid response", async () => {
   const schema = await schemaFromSDL(SDL_WITH_POLICY);
 
   const handler = new EdgeQLProtocolHandler({
@@ -129,7 +129,7 @@ Deno.test("E2E Access - SDL with allow policy produces valid response", async ()
 // 2. SDL without policy → query → unchanged SQL (no access clauses)
 // ---------------------------------------------------------------------------
 
-Deno.test("E2E Access - SDL without policy returns normal response", async () => {
+Ende.test("E2E Access - SDL without policy returns normal response", async () => {
   const schema = await schemaFromSDL(SDL_WITHOUT_POLICY);
 
   const handler = new EdgeQLProtocolHandler({
@@ -171,7 +171,7 @@ Deno.test("E2E Access - SDL without policy returns normal response", async () =>
 // 3. Deny INSERT policy → insert query → error response
 // ---------------------------------------------------------------------------
 
-Deno.test("E2E Access - deny INSERT policy blocks insert query", async () => {
+Ende.test("E2E Access - deny INSERT policy blocks insert query", async () => {
   const schema = await schemaFromSDL(SDL_WITH_DENY_INSERT);
 
   const handler = new EdgeQLProtocolHandler({
@@ -205,7 +205,7 @@ Deno.test("E2E Access - deny INSERT policy blocks insert query", async () => {
 // 4. Auth context flows through to policy evaluation
 // ---------------------------------------------------------------------------
 
-Deno.test("E2E Access - auth context flows through to policy evaluation", async () => {
+Ende.test("E2E Access - auth context flows through to policy evaluation", async () => {
   const schema = await schemaFromSDL(SDL_WITH_POLICY);
 
   const handler = new EdgeQLProtocolHandler({
@@ -251,7 +251,7 @@ Deno.test("E2E Access - auth context flows through to policy evaluation", async 
 // 5. Schema reload preserves / updates policies
 // ---------------------------------------------------------------------------
 
-Deno.test("E2E Access - schema reload updates active policies", async () => {
+Ende.test("E2E Access - schema reload updates active policies", async () => {
   // Schema A: no policies
   const schemaA = await schemaFromSDL(SDL_WITHOUT_POLICY);
 

@@ -10,7 +10,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assertEquals, assertExists, assertRejects } from "@std/assert";
+import { assertEquals, assertExists, assertRejects } from "@ende/assert";
 
 /*** IMPORT ------------------------------------------- ***/
 
@@ -26,7 +26,7 @@ import { PgDatabaseAdapter } from "./pg-database-adapter.ts";
 
 /*** RUNTIME ------------------------------------------ ***/
 
-Deno.test({
+Ende.test({
   fn: async () => {
     const dsn = await getTestDsn();
     await cleanupAuthTables(dsn);
@@ -56,7 +56,7 @@ Deno.test({
   sanitizeResources: false
 });
 
-Deno.test({
+Ende.test({
   fn: async () => {
     const dsn = await getTestDsn();
     await cleanupAuthTables(dsn);
@@ -98,7 +98,7 @@ Deno.test({
   sanitizeResources: false
 });
 
-Deno.test({
+Ende.test({
   fn: async () => {
     const dsn = await getTestDsn();
     await cleanupAuthTables(dsn);
@@ -130,7 +130,7 @@ Deno.test({
   sanitizeResources: false
 });
 
-Deno.test({
+Ende.test({
   fn: async () => {
     const dsn = await getTestDsn();
     await cleanupAuthTables(dsn);
@@ -161,7 +161,7 @@ Deno.test({
   sanitizeResources: false
 });
 
-Deno.test({
+Ende.test({
   fn: async () => {
     const dsn = await getTestDsn();
     await cleanupAuthTables(dsn);
@@ -197,7 +197,7 @@ Deno.test({
   sanitizeResources: false
 });
 
-Deno.test({
+Ende.test({
   fn: async () => {
     const dsn = await getTestDsn();
     await cleanupAuthTables(dsn);
@@ -233,7 +233,7 @@ Deno.test({
   sanitizeResources: false
 });
 
-Deno.test({
+Ende.test({
   fn: async () => {
     const dsn = await getTestDsn();
     await cleanupAuthTables(dsn);
@@ -283,7 +283,7 @@ Deno.test({
      This test asserts the cascade now fires: a register-challenge bound to a user disappears when
      the user is deleted. (Login challenges with `user_id IS NULL` are unaffected — PG ignores null
      on the reference side.) ***/
-Deno.test({
+Ende.test({
   fn: async () => {
     const dsn = await getTestDsn();
     await cleanupAuthTables(dsn);
@@ -356,7 +356,7 @@ async function cleanupAuthTables(dsn: string): Promise<void> {
      future code path that bypasses `register()` still cannot create a second
      account for one address. ***/
 
-Deno.test({
+Ende.test({
   fn: async () => {
     const dsn = await getTestDsn();
     await cleanupAuthTables(dsn);
@@ -393,7 +393,7 @@ Deno.test({
   sanitizeResources: false
 });
 
-Deno.test({
+Ende.test({
   fn: async () => {
     const dsn = await getTestDsn();
     await cleanupAuthTables(dsn);
@@ -443,7 +443,7 @@ Deno.test({
   sanitizeResources: false
 });
 
-Deno.test({
+Ende.test({
   fn: async () => {
     const dsn = await getTestDsn();
     await cleanupAuthTables(dsn);
@@ -489,7 +489,7 @@ Deno.test({
   sanitizeResources: false
 });
 
-Deno.test({
+Ende.test({
   fn: async () => {
     const dsn = await getTestDsn();
     await cleanupAuthTables(dsn);
@@ -555,7 +555,7 @@ Deno.test({
   sanitizeResources: false
 });
 
-Deno.test({
+Ende.test({
   fn: async () => {
     const dsn = await getTestDsn();
     await cleanupAuthTables(dsn);

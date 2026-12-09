@@ -6,14 +6,14 @@
  *
  * These cover the pure side of the schema-watch endpoint: turning two
  * SDL sources into a structured diff that the admin UI can render. The
- * watch loop itself (Deno.watchFs + SSE) is exercised in
+ * watch loop itself (Ende.watchFs + SSE) is exercised in
  * `schema-watch.test.ts`.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { computeSchemaDiff } from "./schema-diff.ts";
 
-Deno.test("computeSchemaDiff — empty diff when sources match exactly", () => {
+Ende.test("computeSchemaDiff — empty diff when sources match exactly", () => {
   const sdl = `module default {
     type User {
       required name: str;
@@ -29,7 +29,7 @@ Deno.test("computeSchemaDiff — empty diff when sources match exactly", () => {
   assertEquals(diff.modified, []);
 });
 
-Deno.test("computeSchemaDiff — flags an added type", () => {
+Ende.test("computeSchemaDiff — flags an added type", () => {
   const applied = `module default {
     type User {
       required name: str;
@@ -52,7 +52,7 @@ Deno.test("computeSchemaDiff — flags an added type", () => {
   assertEquals(diff.modified, []);
 });
 
-Deno.test("computeSchemaDiff — flags a removed type", () => {
+Ende.test("computeSchemaDiff — flags a removed type", () => {
   const applied = `module default {
     type User {
       required name: str;
@@ -74,7 +74,7 @@ Deno.test("computeSchemaDiff — flags a removed type", () => {
   assertEquals(diff.modified, []);
 });
 
-Deno.test("computeSchemaDiff — flags a modified type with property add/remove/change", () => {
+Ende.test("computeSchemaDiff — flags a modified type with property add/remove/change", () => {
   const applied = `module default {
     type User {
       required name: str;
@@ -107,7 +107,7 @@ Deno.test("computeSchemaDiff — flags a modified type with property add/remove/
   assertEquals(emailChange.after.required, true);
 });
 
-Deno.test("computeSchemaDiff — surfaces SDL parse errors instead of throwing", () => {
+Ende.test("computeSchemaDiff — surfaces SDL parse errors instead of throwing", () => {
   const applied = `module default {
     type User {
       required name: str;
@@ -128,7 +128,7 @@ Deno.test("computeSchemaDiff — surfaces SDL parse errors instead of throwing",
   assertEquals(diff.errors[0].source, "onDisk");
 });
 
-Deno.test("computeSchemaDiff — explicit `link` keyword change shows in modified.changedLinks", () => {
+Ende.test("computeSchemaDiff — explicit `link` keyword change shows in modified.changedLinks", () => {
   const applied = `module default {
     type User {
       required name: str;

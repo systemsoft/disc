@@ -12,7 +12,7 @@
  * Set DISC_PG_TEST_URL or DISC_PG_AUTO=1 to enable them.
  */
 
-import { assertEquals, assertRejects, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertRejects, assertStringIncludes } from "@ende/assert";
 import { compileEdgeQL } from "../compiler/test-helpers.ts";
 import {
   canRunPgTests,
@@ -35,7 +35,7 @@ const RUN_PG = canRunPgTests();
 // Test 1: max_ex_value (strict less-than) enforced by PG
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Stage 25: max_ex_value strict less-than enforced by PostgreSQL",
   ignore: !RUN_PG,
   fn: async () => {
@@ -140,7 +140,7 @@ Deno.test({
 // Test 2: min_ex_value (strict greater-than) enforced by PG
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Stage 25: min_ex_value strict greater-than enforced by PostgreSQL",
   ignore: !RUN_PG,
   fn: async () => {
@@ -245,7 +245,7 @@ Deno.test({
 // Test 3: one_of constraint enforced by PG
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Stage 25: one_of constraint enforced by PostgreSQL",
   ignore: !RUN_PG,
   fn: async () => {
@@ -331,7 +331,7 @@ Deno.test({
 // Test 4: expression on constraint enforced by PG
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Stage 25: expression on constraint enforced by PostgreSQL",
   ignore: !RUN_PG,
   fn: async () => {
@@ -424,7 +424,7 @@ Deno.test({
 // Test 5: Combined constraints (min_ex_value + max_ex_value) enforced by PG
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Stage 25: Combined min_ex_value + max_ex_value enforced by PostgreSQL",
   ignore: !RUN_PG,
   fn: async () => {
@@ -544,7 +544,7 @@ Deno.test({
 // Test 6: Delegated constraint inheritance enforced by PG
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Stage 25: Delegated constraint inheritance enforced by PostgreSQL",
   ignore: !RUN_PG,
   fn: async () => {
@@ -645,7 +645,7 @@ Deno.test({
 
 const GIT_FORGE_FIXTURE = new URL("../tests/fixtures/git-forge.disc", import.meta.url);
 
-Deno.test({
+Ende.test({
   name: "PG: type-level exclusive on ((.program, .object_id)) is enforced per program",
   ignore: !RUN_PG,
   fn: async () => {
@@ -657,7 +657,7 @@ Deno.test({
       const manager = new SchemaManager({ pool });
       await manager.initialize();
 
-      const result = await manager.applySchema(await Deno.readTextFile(GIT_FORGE_FIXTURE));
+      const result = await manager.applySchema(await Ende.readTextFile(GIT_FORGE_FIXTURE));
       assertEquals(result.ok, true, `applySchema should succeed: ${result.ok ? "" : result.error.message}`);
 
       const programs = await pool.query(`INSERT INTO program (name) VALUES ('a'), ('b') RETURNING id`);
@@ -687,7 +687,7 @@ Deno.test({
 // Test 8: the consumer's batch read (Q6) is served by that unique index
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG: EXPLAIN of the batch read by (program, object_id) uses the composite unique index",
   ignore: !RUN_PG,
   fn: async () => {
@@ -699,7 +699,7 @@ Deno.test({
       const manager = new SchemaManager({ pool });
       await manager.initialize();
 
-      const result = await manager.applySchema(await Deno.readTextFile(GIT_FORGE_FIXTURE));
+      const result = await manager.applySchema(await Ende.readTextFile(GIT_FORGE_FIXTURE));
       assertEquals(result.ok, true, `applySchema should succeed: ${result.ok ? "" : result.error.message}`);
 
       /*** Enough rows under one program that the planner's choice is about the index, not about a

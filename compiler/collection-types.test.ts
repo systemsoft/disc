@@ -27,7 +27,7 @@
  *   tuple<*>         -> JSONB (PostgreSQL has no native tuple type)
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 import { edgeqlTypeToPgType } from "./compiler-base.ts";
 import { DDLGenerator } from "../migration/ddl.ts";
 import { SchemaDiffer } from "../migration/differ.ts";
@@ -60,7 +60,7 @@ function createSchemaFromSDL(sdl: string) {
 // 1. Parser: collection types parse correctly
 // ============================================================
 
-Deno.test("Parser - array<str> parses with one type param", () => {
+Ende.test("Parser - array<str> parses with one type param", () => {
   const doc = parseSDL(`
     type Config {
       required tags: array<str>;
@@ -76,7 +76,7 @@ Deno.test("Parser - array<str> parses with one type param", () => {
   assertEquals(prop.type.params![0].name.parts, ["str"]);
 });
 
-Deno.test("Parser - tuple<int64, str> parses with two type params", () => {
+Ende.test("Parser - tuple<int64, str> parses with two type params", () => {
   const doc = parseSDL(`
     type Point {
       required coord: tuple<int64, str>;
@@ -93,7 +93,7 @@ Deno.test("Parser - tuple<int64, str> parses with two type params", () => {
   assertEquals(prop.type.params![1].name.parts, ["str"]);
 });
 
-Deno.test("Parser - tuple<float64, float64, bool> parses with three type params", () => {
+Ende.test("Parser - tuple<float64, float64, bool> parses with three type params", () => {
   const doc = parseSDL(`
     type GeoPoint {
       required position: tuple<float64, float64, bool>;
@@ -115,7 +115,7 @@ Deno.test("Parser - tuple<float64, float64, bool> parses with three type params"
 // 2. Validator: collection type parameter count checks
 // ============================================================
 
-Deno.test("Validator - array with exactly 1 param is valid", () => {
+Ende.test("Validator - array with exactly 1 param is valid", () => {
   const doc = parseSDL(`
     type Config {
       required tags: array<str>;
@@ -127,7 +127,7 @@ Deno.test("Validator - array with exactly 1 param is valid", () => {
   assertEquals(result.ok, true);
 });
 
-Deno.test("Validator - tuple with 1 param is valid", () => {
+Ende.test("Validator - tuple with 1 param is valid", () => {
   const doc = parseSDL(`
     type Config {
       required value: tuple<int64>;
@@ -139,7 +139,7 @@ Deno.test("Validator - tuple with 1 param is valid", () => {
   assertEquals(result.ok, true);
 });
 
-Deno.test("Validator - tuple with multiple params is valid", () => {
+Ende.test("Validator - tuple with multiple params is valid", () => {
   const doc = parseSDL(`
     type Config {
       required coord: tuple<float64, float64>;
@@ -151,7 +151,7 @@ Deno.test("Validator - tuple with multiple params is valid", () => {
   assertEquals(result.ok, true);
 });
 
-Deno.test("Validator - array with 0 params is rejected", () => {
+Ende.test("Validator - array with 0 params is rejected", () => {
   // Construct AST manually since parser won't produce array without params
   const doc: AST.SDLDocument = {
     kind: "SDLDocument",
@@ -178,7 +178,7 @@ Deno.test("Validator - array with 0 params is rejected", () => {
   assertStringIncludes(result.errors![0].message, "exactly one type parameter");
 });
 
-Deno.test("Validator - array with 2 params is rejected", () => {
+Ende.test("Validator - array with 2 params is rejected", () => {
   const doc: AST.SDLDocument = {
     kind: "SDLDocument",
     declarations: [
@@ -212,7 +212,7 @@ Deno.test("Validator - array with 2 params is rejected", () => {
   assertStringIncludes(result.errors![0].message, "exactly one type parameter");
 });
 
-Deno.test("Validator - tuple with 0 params is rejected", () => {
+Ende.test("Validator - tuple with 0 params is rejected", () => {
   const doc: AST.SDLDocument = {
     kind: "SDLDocument",
     declarations: [
@@ -245,7 +245,7 @@ Deno.test("Validator - tuple with 0 params is rejected", () => {
 // 3. DDL: mapEdgeQLTypeToPostgreSQL returns correct PG types
 // ============================================================
 
-Deno.test("DDL - array<str> maps to TEXT[]", () => {
+Ende.test("DDL - array<str> maps to TEXT[]", () => {
   const ddl = new DDLGenerator();
   const ops: MigrationTypes.CreateTypeOperation[] = [
     {
@@ -270,7 +270,7 @@ Deno.test("DDL - array<str> maps to TEXT[]", () => {
   assertStringIncludes(createStmt!, "TEXT[]");
 });
 
-Deno.test("DDL - array<int64> maps to BIGINT[]", () => {
+Ende.test("DDL - array<int64> maps to BIGINT[]", () => {
   const ddl = new DDLGenerator();
   const ops: MigrationTypes.CreateTypeOperation[] = [
     {
@@ -295,7 +295,7 @@ Deno.test("DDL - array<int64> maps to BIGINT[]", () => {
   assertStringIncludes(createStmt!, "BIGINT[]");
 });
 
-Deno.test("DDL - tuple<str, int64> maps to JSONB", () => {
+Ende.test("DDL - tuple<str, int64> maps to JSONB", () => {
   const ddl = new DDLGenerator();
   const ops: MigrationTypes.CreateTypeOperation[] = [
     {
@@ -324,7 +324,7 @@ Deno.test("DDL - tuple<str, int64> maps to JSONB", () => {
 // 4. Schema-manager: sdlTypeToSqlType returns correct types
 // ============================================================
 
-Deno.test("SchemaManager - array<str> property gets text[] SQL type", () => {
+Ende.test("SchemaManager - array<str> property gets text[] SQL type", () => {
   const schema = createSchemaFromSDL(`
     type Config {
       required tags: array<str>;
@@ -339,7 +339,7 @@ Deno.test("SchemaManager - array<str> property gets text[] SQL type", () => {
   assertEquals(tagsProp!.edgeqlType, "array<str>");
 });
 
-Deno.test("SchemaManager - array<int32> property gets integer[] SQL type", () => {
+Ende.test("SchemaManager - array<int32> property gets integer[] SQL type", () => {
   const schema = createSchemaFromSDL(`
     type Config {
       required counts: array<int32>;
@@ -352,7 +352,7 @@ Deno.test("SchemaManager - array<int32> property gets integer[] SQL type", () =>
   assertEquals(countsProp!.edgeqlType, "array<int32>");
 });
 
-Deno.test("SchemaManager - tuple<float64, float64> property gets jsonb SQL type", () => {
+Ende.test("SchemaManager - tuple<float64, float64> property gets jsonb SQL type", () => {
   const schema = createSchemaFromSDL(`
     type GeoPoint {
       required coord: tuple<float64, float64>;
@@ -370,7 +370,7 @@ Deno.test("SchemaManager - tuple<float64, float64> property gets jsonb SQL type"
 // Arrow-form (`name -> Type`) collection properties parse as LinkDeclarations
 // and must preserve their type parameters through reclassification, exactly
 // like the colon form. Regression for bare `<tuple>`/`<array>` casts in codegen.
-Deno.test("SchemaManager - arrow-form array<str> property preserves element type", () => {
+Ende.test("SchemaManager - arrow-form array<str> property preserves element type", () => {
   const schema = createSchemaFromSDL(`
     type Config {
       captions -> array<str>;
@@ -381,7 +381,7 @@ Deno.test("SchemaManager - arrow-form array<str> property preserves element type
   assertEquals(prop!.edgeqlType, "array<str>");
 });
 
-Deno.test("SchemaManager - arrow-form named tuple property preserves field types", () => {
+Ende.test("SchemaManager - arrow-form named tuple property preserves field types", () => {
   const schema = createSchemaFromSDL(`
     type Profile {
       client -> tuple<name: str, url: str>;
@@ -392,7 +392,7 @@ Deno.test("SchemaManager - arrow-form named tuple property preserves field types
   assertEquals(prop!.edgeqlType, "tuple<name: str, url: str>");
 });
 
-Deno.test("SchemaManager - arrow-form array-of-tuple property preserves full type", () => {
+Ende.test("SchemaManager - arrow-form array-of-tuple property preserves full type", () => {
   const schema = createSchemaFromSDL(`
     type Page {
       links -> array<tuple<title: str, url: str>>;
@@ -407,7 +407,7 @@ Deno.test("SchemaManager - arrow-form array-of-tuple property preserves full typ
 // 5. Differ: typeToString handles collection types
 // ============================================================
 
-Deno.test("Differ - typeToString serializes array<str> correctly", () => {
+Ende.test("Differ - typeToString serializes array<str> correctly", () => {
   const differ = new SchemaDiffer();
   const oldModules: AST.SDLDocument = parseSDL("");
   const newModules: AST.SDLDocument = parseSDL(`
@@ -430,7 +430,7 @@ Deno.test("Differ - typeToString serializes array<str> correctly", () => {
   assertEquals(tagsProp!.type, "array<str>");
 });
 
-Deno.test("Differ - typeToString serializes tuple<int64, str> correctly", () => {
+Ende.test("Differ - typeToString serializes tuple<int64, str> correctly", () => {
   const doc = parseSDL(`
     type Config {
       required pair: tuple<int64, str>;
@@ -452,7 +452,7 @@ Deno.test("Differ - typeToString serializes tuple<int64, str> correctly", () => 
   assertEquals(pairProp!.type, "tuple<int64, str>");
 });
 
-Deno.test("Differ - typeToString serializes tuple<float64, float64, bool> correctly", () => {
+Ende.test("Differ - typeToString serializes tuple<float64, float64, bool> correctly", () => {
   const doc = parseSDL(`
     type GeoPoint {
       required position: tuple<float64, float64, bool>;
@@ -478,17 +478,17 @@ Deno.test("Differ - typeToString serializes tuple<float64, float64, bool> correc
 // 6. Converter: sdlTypeToSqlType handles collection types
 // ============================================================
 
-Deno.test("Converter - sdlTypeToSqlType maps array<str> to TEXT[]", () => {
+Ende.test("Converter - sdlTypeToSqlType maps array<str> to TEXT[]", () => {
   const converter = new SDLConverter();
   assertEquals(converter.sdlTypeToSqlType("array<str>"), "TEXT[]");
 });
 
-Deno.test("Converter - sdlTypeToSqlType maps array<int64> to BIGINT[]", () => {
+Ende.test("Converter - sdlTypeToSqlType maps array<int64> to BIGINT[]", () => {
   const converter = new SDLConverter();
   assertEquals(converter.sdlTypeToSqlType("array<int64>"), "BIGINT[]");
 });
 
-Deno.test("Converter - sdlTypeToSqlType maps tuple<str, int64> to JSONB", () => {
+Ende.test("Converter - sdlTypeToSqlType maps tuple<str, int64> to JSONB", () => {
   const converter = new SDLConverter();
   assertEquals(converter.sdlTypeToSqlType("tuple<str, int64>"), "JSONB");
 });
@@ -497,16 +497,16 @@ Deno.test("Converter - sdlTypeToSqlType maps tuple<str, int64> to JSONB", () => 
 // 7. edgeqlTypeToPgType: cast target types (param binding)
 // ============================================================
 
-Deno.test("edgeqlTypeToPgType - array<str> maps to text[]", () => {
+Ende.test("edgeqlTypeToPgType - array<str> maps to text[]", () => {
   assertEquals(edgeqlTypeToPgType("array<str>"), "text[]");
 });
 
-Deno.test("edgeqlTypeToPgType - tuple maps to jsonb", () => {
+Ende.test("edgeqlTypeToPgType - tuple maps to jsonb", () => {
   assertEquals(edgeqlTypeToPgType("tuple<name: str, url: str>"), "jsonb");
   assertEquals(edgeqlTypeToPgType("tuple<str, str>"), "jsonb");
 });
 
-Deno.test("edgeqlTypeToPgType - array of tuple maps to jsonb (not a PG array)", () => {
+Ende.test("edgeqlTypeToPgType - array of tuple maps to jsonb (not a PG array)", () => {
   assertEquals(edgeqlTypeToPgType("array<tuple<title: str, url: str>>"), "jsonb");
   assertEquals(edgeqlTypeToPgType("array<tuple<str, str>>"), "jsonb");
 });

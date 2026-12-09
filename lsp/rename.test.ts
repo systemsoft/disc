@@ -5,7 +5,7 @@
  * Rename provider tests (#7411 + #655 — Phase 4)
  */
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 import type { Position } from "./protocol.ts";
 import { prepareRename, provideRename } from "./rename.ts";
 
@@ -34,7 +34,7 @@ function findPos(haystack: string, needle: string, occurrence = 0): Position {
 // prepareRename
 // =========================================================================
 
-Deno.test("prepareRename - returns range for a renameable type identifier", () => {
+Ende.test("prepareRename - returns range for a renameable type identifier", () => {
   const text = `module default {
   type User {
     required name: str;
@@ -46,7 +46,7 @@ Deno.test("prepareRename - returns range for a renameable type identifier", () =
   assertEquals(range!.start.line, 1);
 });
 
-Deno.test("prepareRename - returns null for a non-renameable token", () => {
+Ende.test("prepareRename - returns null for a non-renameable token", () => {
   const text = `module default {
   type User { required name: str; };
 }`;
@@ -55,7 +55,7 @@ Deno.test("prepareRename - returns null for a non-renameable token", () => {
   assertEquals(range, null);
 });
 
-Deno.test("prepareRename - returns null for whitespace cursor", () => {
+Ende.test("prepareRename - returns null for whitespace cursor", () => {
   const text = `module default {
 
 }`;
@@ -67,7 +67,7 @@ Deno.test("prepareRename - returns null for whitespace cursor", () => {
 // provideRename
 // =========================================================================
 
-Deno.test("provideRename - returns edits for declaration + all references", () => {
+Ende.test("provideRename - returns edits for declaration + all references", () => {
   const text = `module default {
   type User {
     required name: str;
@@ -93,7 +93,7 @@ Deno.test("provideRename - returns edits for declaration + all references", () =
   }
 });
 
-Deno.test("provideRename - returns null when cursor isn't on a renameable token", () => {
+Ende.test("provideRename - returns null when cursor isn't on a renameable token", () => {
   const text = `module default {
   type User { required name: str; };
 }`;
@@ -106,7 +106,7 @@ Deno.test("provideRename - returns null when cursor isn't on a renameable token"
   assertEquals(result, null);
 });
 
-Deno.test("provideRename - rejects new name that isn't a valid identifier", () => {
+Ende.test("provideRename - rejects new name that isn't a valid identifier", () => {
   const text = `module default {
   type User { required name: str; };
 }`;
@@ -119,7 +119,7 @@ Deno.test("provideRename - rejects new name that isn't a valid identifier", () =
   assertEquals(result, null);
 });
 
-Deno.test("provideRename - rejects rename to an existing type name (collision)", () => {
+Ende.test("provideRename - rejects rename to an existing type name (collision)", () => {
   const text = `module default {
   type User { required name: str; };
   type Member { required handle: str; };
@@ -142,7 +142,7 @@ Deno.test("provideRename - rejects rename to an existing type name (collision)",
 // in a broken state until the operator hand-edits the siblings.
 // =====================================================================
 
-Deno.test("provideRename - cross-file: edits land in every file that uses the type", () => {
+Ende.test("provideRename - cross-file: edits land in every file that uses the type", () => {
   const aText = `module default {
   type User {
     required name: str;
@@ -179,7 +179,7 @@ Deno.test("provideRename - cross-file: edits land in every file that uses the ty
   }
 });
 
-Deno.test("provideRename - cross-file: collision with a type in a sibling file", () => {
+Ende.test("provideRename - cross-file: collision with a type in a sibling file", () => {
   const aText = `module default {
   type User { required name: str; };
 }`;
@@ -205,7 +205,7 @@ Deno.test("provideRename - cross-file: collision with a type in a sibling file",
   assertEquals(result, null);
 });
 
-Deno.test("provideRename - cross-file: cursor on a use site in one file edits the declaration in another", () => {
+Ende.test("provideRename - cross-file: cursor on a use site in one file edits the declaration in another", () => {
   const aText = `module default {
   type User { required name: str; };
 }`;

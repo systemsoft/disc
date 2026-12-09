@@ -11,7 +11,7 @@
  * Requires PostgreSQL: set DISC_PG_TEST_URL or DISC_PG_AUTO=1.
  */
 
-import { assertEquals, assertRejects } from "@std/assert";
+import { assertEquals, assertRejects } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { canRunPgTests, getTestDsn, makePool, resetTestDatabase } from "../tests/pg-test-harness.ts";
 import { SchemaManager } from "./schema-manager.ts";
@@ -61,7 +61,7 @@ async function run(fn: (pool: ConnectionPool) => Promise<void>): Promise<void> {
   }
 }
 
-Deno.test({
+Ende.test({
   name: "PG on source delete delete target: a single link with the default RESTRICT target policy deletes its target",
   ignore: !canRunPgTests(),
   fn: () =>
@@ -78,7 +78,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG on source delete delete target: a multi link deletes every target, with a cascading or restricting junction",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -100,7 +100,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG on source delete delete target: unlinking a multi link's target, or deleting the target, keeps the other side",
   ignore: !canRunPgTests(),
   fn: () =>
@@ -120,7 +120,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG on source delete delete target: removing the link removes its trigger, so later deletes still work",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -148,7 +148,7 @@ Deno.test({
 const IF_ORPHAN = "link program: Program { on source delete delete target if orphan; };";
 const MULTI_IF_ORPHAN = "multi link programs: Program { on source delete delete target if orphan; };";
 
-Deno.test({
+Ende.test({
   name: "PG delete target if orphan: a single link's shared target survives its first source and goes with the last",
   ignore: !canRunPgTests(),
   fn: () =>
@@ -172,7 +172,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG delete target if orphan: sources sharing a target deleted in one statement take it with them",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -197,7 +197,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG delete target if orphan: a multi link's shared target survives its first source and goes with the last",
   ignore: !canRunPgTests(),
   fn: () =>
@@ -223,7 +223,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG delete target if orphan: a link by another name doesn't keep the target (Gel semantics)",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -255,7 +255,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG delete target if orphan: switching to and from delete target via migrate changes what a delete takes",
   ignore: !canRunPgTests(),
   fn: () =>
@@ -315,7 +315,7 @@ async function migrationCount(pool: ConnectionPool): Promise<number> {
   return (await pool.query(`SELECT count(*)::int AS n FROM disc_migrations`)).rows[0].n as number;
 }
 
-Deno.test({
+Ende.test({
   name: "PG delete target if orphan: a target another subtype links through the inherited link survives, and goes with the last source",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -358,7 +358,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG delete target if orphan: adding or dropping a subtype that inherits the link updates the other subtypes' check",
   ignore: !canRunPgTests(),
   fn: async () => {

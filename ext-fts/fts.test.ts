@@ -11,7 +11,7 @@
  * - Configuration validation
  */
 
-import { assertEquals, assertThrows } from "@std/assert";
+import { assertEquals, assertThrows } from "@ende/assert";
 import type { ExtensionContext } from "../extensions/types.ts";
 import { FtsExtension } from "./extension.ts";
 import {
@@ -64,24 +64,24 @@ function makeConfig(overrides?: Partial<FtsIndexConfig>): FtsIndexConfig {
 
 // ── 1. Extension creates successfully ──────────────────────────────────
 
-Deno.test("FtsExtension - creates successfully with default config", () => {
+Ende.test("FtsExtension - creates successfully with default config", () => {
   const ext = new FtsExtension();
   assertEquals(ext.state, "uninitialized");
 });
 
 // ── 2. Extension has correct name/version ──────────────────────────────
 
-Deno.test("FtsExtension - metadata has correct name", () => {
+Ende.test("FtsExtension - metadata has correct name", () => {
   const ext = new FtsExtension();
   assertEquals(ext.metadata.name, "fts");
 });
 
-Deno.test("FtsExtension - metadata has correct version", () => {
+Ende.test("FtsExtension - metadata has correct version", () => {
   const ext = new FtsExtension();
   assertEquals(ext.metadata.version, "1.0.0");
 });
 
-Deno.test("FtsExtension - metadata has correct description", () => {
+Ende.test("FtsExtension - metadata has correct description", () => {
   const ext = new FtsExtension();
   assertEquals(
     ext.metadata.description,
@@ -91,7 +91,7 @@ Deno.test("FtsExtension - metadata has correct description", () => {
 
 // ── 3. generateFtsColumn with single column ────────────────────────────
 
-Deno.test("generateFtsColumn - single column without weight", () => {
+Ende.test("generateFtsColumn - single column without weight", () => {
   const sql = generateFtsColumn(makeConfig({ columns: ["title"] }));
   assertEquals(
     sql,
@@ -101,7 +101,7 @@ Deno.test("generateFtsColumn - single column without weight", () => {
 
 // ── 4. generateFtsColumn with multiple columns ─────────────────────────
 
-Deno.test("generateFtsColumn - multiple columns without weights", () => {
+Ende.test("generateFtsColumn - multiple columns without weights", () => {
   const sql = generateFtsColumn(makeConfig());
   assertEquals(
     sql,
@@ -111,7 +111,7 @@ Deno.test("generateFtsColumn - multiple columns without weights", () => {
 
 // ── 5. generateFtsColumn with custom weights ───────────────────────────
 
-Deno.test("generateFtsColumn - columns with custom weights (A, B, C, D)", () => {
+Ende.test("generateFtsColumn - columns with custom weights (A, B, C, D)", () => {
   const sql = generateFtsColumn(
     makeConfig({
       columns: ["title", "body", "summary", "tags"],
@@ -126,7 +126,7 @@ Deno.test("generateFtsColumn - columns with custom weights (A, B, C, D)", () => 
 
 // ── 6. generateFtsColumn with custom language ──────────────────────────
 
-Deno.test("generateFtsColumn - custom language", () => {
+Ende.test("generateFtsColumn - custom language", () => {
   const sql = generateFtsColumn(
     makeConfig({ columns: ["title"], language: "spanish" })
   );
@@ -138,7 +138,7 @@ Deno.test("generateFtsColumn - custom language", () => {
 
 // ── 7. generateFtsIndex generates GIN index DDL ────────────────────────
 
-Deno.test("generateFtsIndex - generates GIN index DDL with default name", () => {
+Ende.test("generateFtsIndex - generates GIN index DDL with default name", () => {
   const sql = generateFtsIndex(makeConfig());
   assertEquals(
     sql,
@@ -148,7 +148,7 @@ Deno.test("generateFtsIndex - generates GIN index DDL with default name", () => 
 
 // ── 8. generateDropFtsIndex generates DROP statements ──────────────────
 
-Deno.test("generateDropFtsIndex - generates DROP statements", () => {
+Ende.test("generateDropFtsIndex - generates DROP statements", () => {
   const sql = generateDropFtsIndex(makeConfig());
   assertEquals(
     sql,
@@ -158,7 +158,7 @@ Deno.test("generateDropFtsIndex - generates DROP statements", () => {
 
 // ── 9. fts::search compilation via compiler hook ───────────────────────
 
-Deno.test("FtsExtension - compiler hook transforms fts::search correctly", () => {
+Ende.test("FtsExtension - compiler hook transforms fts::search correctly", () => {
   const ext = new FtsExtension();
   const hook = ext.getCompilerHooks()[0];
   const result = hook.transformFunctionCall?.(
@@ -173,7 +173,7 @@ Deno.test("FtsExtension - compiler hook transforms fts::search correctly", () =>
 
 // ── 10. fts::rank compilation via compiler hook ────────────────────────
 
-Deno.test("FtsExtension - compiler hook transforms fts::rank correctly", () => {
+Ende.test("FtsExtension - compiler hook transforms fts::rank correctly", () => {
   const ext = new FtsExtension();
   const hook = ext.getCompilerHooks()[0];
   const result = hook.transformFunctionCall?.(
@@ -188,7 +188,7 @@ Deno.test("FtsExtension - compiler hook transforms fts::rank correctly", () => {
 
 // ── 11. FtsIndexConfig validation ──────────────────────────────────────
 
-Deno.test("validateFtsConfig - throws on empty tableName", () => {
+Ende.test("validateFtsConfig - throws on empty tableName", () => {
   assertThrows(
     () => validateFtsConfig({ ...makeConfig(), tableName: "" }),
     Error,
@@ -196,7 +196,7 @@ Deno.test("validateFtsConfig - throws on empty tableName", () => {
   );
 });
 
-Deno.test("validateFtsConfig - throws on empty columns array", () => {
+Ende.test("validateFtsConfig - throws on empty columns array", () => {
   assertThrows(
     () => validateFtsConfig({ ...makeConfig(), columns: [] }),
     Error,
@@ -204,7 +204,7 @@ Deno.test("validateFtsConfig - throws on empty columns array", () => {
   );
 });
 
-Deno.test("validateFtsConfig - throws on invalid weight value", () => {
+Ende.test("validateFtsConfig - throws on invalid weight value", () => {
   assertThrows(
     () =>
       validateFtsConfig({
@@ -216,20 +216,20 @@ Deno.test("validateFtsConfig - throws on invalid weight value", () => {
   );
 });
 
-Deno.test("validateFtsConfig - passes for valid config", () => {
+Ende.test("validateFtsConfig - passes for valid config", () => {
   // Should not throw
   validateFtsConfig(makeConfig({ weights: { title: "A", body: "B" } }));
 });
 
 // ── 12. Default language is "english" ──────────────────────────────────
 
-Deno.test("DEFAULT_LANGUAGE is english", () => {
+Ende.test("DEFAULT_LANGUAGE is english", () => {
   assertEquals(DEFAULT_LANGUAGE, "english");
 });
 
 // ── 13. Custom index name in generated DDL ─────────────────────────────
 
-Deno.test("generateFtsIndex - custom index name", () => {
+Ende.test("generateFtsIndex - custom index name", () => {
   const sql = generateFtsIndex(
     makeConfig({ indexName: "my_custom_fts_idx" })
   );
@@ -239,7 +239,7 @@ Deno.test("generateFtsIndex - custom index name", () => {
   );
 });
 
-Deno.test("generateDropFtsIndex - custom index name in DROP", () => {
+Ende.test("generateDropFtsIndex - custom index name in DROP", () => {
   const sql = generateDropFtsIndex(
     makeConfig({ indexName: "my_custom_fts_idx" })
   );
@@ -251,14 +251,14 @@ Deno.test("generateDropFtsIndex - custom index name in DROP", () => {
 
 // ── 14. Extension compiler hooks registered correctly ──────────────────
 
-Deno.test("FtsExtension - getCompilerHooks returns exactly one hook", () => {
+Ende.test("FtsExtension - getCompilerHooks returns exactly one hook", () => {
   const ext = new FtsExtension();
   const hooks = ext.getCompilerHooks();
   assertEquals(hooks.length, 1);
   assertEquals(hooks[0].name, "fts-functions");
 });
 
-Deno.test("FtsExtension - compiler hook returns undefined for unknown function", () => {
+Ende.test("FtsExtension - compiler hook returns undefined for unknown function", () => {
   const ext = new FtsExtension();
   const hook = ext.getCompilerHooks()[0];
   const result = hook.transformFunctionCall?.("unknown_fn", ["x"]);
@@ -267,21 +267,21 @@ Deno.test("FtsExtension - compiler hook returns undefined for unknown function",
 
 // ── 15. Extension routes registered ────────────────────────────────────
 
-Deno.test("FtsExtension - getRoutes returns empty array", () => {
+Ende.test("FtsExtension - getRoutes returns empty array", () => {
   const ext = new FtsExtension();
   assertEquals(ext.getRoutes().length, 0);
 });
 
 // ── Additional lifecycle tests ─────────────────────────────────────────
 
-Deno.test("FtsExtension - healthCheck reports unhealthy before initialize", async () => {
+Ende.test("FtsExtension - healthCheck reports unhealthy before initialize", async () => {
   const ext = new FtsExtension();
   const health = await ext.healthCheck();
   assertEquals(health.healthy, false);
   assertEquals(health.details, undefined);
 });
 
-Deno.test("FtsExtension - healthCheck reports healthy after initialize", async () => {
+Ende.test("FtsExtension - healthCheck reports healthy after initialize", async () => {
   const ext = new FtsExtension();
   await ext.initialize(makeContext());
   const health = await ext.healthCheck();
@@ -289,7 +289,7 @@ Deno.test("FtsExtension - healthCheck reports healthy after initialize", async (
   assertEquals(health.details, "FTS enabled (language: english)");
 });
 
-Deno.test("FtsExtension - custom language applied to compiler hooks", () => {
+Ende.test("FtsExtension - custom language applied to compiler hooks", () => {
   const ext = new FtsExtension("spanish");
   const hook = ext.getCompilerHooks()[0];
   const result = hook.transformFunctionCall?.(
@@ -302,33 +302,33 @@ Deno.test("FtsExtension - custom language applied to compiler hooks", () => {
   );
 });
 
-Deno.test("FtsExtension - custom language shown in healthCheck", async () => {
+Ende.test("FtsExtension - custom language shown in healthCheck", async () => {
   const ext = new FtsExtension("german");
   await ext.initialize(makeContext());
   const health = await ext.healthCheck();
   assertEquals(health.details, "FTS enabled (language: german)");
 });
 
-Deno.test("FtsExtension - getDatabaseSetup returns empty setupSql (tsvector is built-in)", () => {
+Ende.test("FtsExtension - getDatabaseSetup returns empty setupSql (tsvector is built-in)", () => {
   const ext = new FtsExtension();
   const setup = ext.getDatabaseSetup();
   assertEquals(setup.setupSql.length, 0);
 });
 
-Deno.test("FtsExtension - getFunctions returns 2 functions", () => {
+Ende.test("FtsExtension - getFunctions returns 2 functions", () => {
   const ext = new FtsExtension();
   const fns = ext.getFunctions();
   assertEquals(fns.length, 2);
 });
 
-Deno.test("FtsExtension - getFunctions includes fts::search and fts::rank", () => {
+Ende.test("FtsExtension - getFunctions includes fts::search and fts::rank", () => {
   const ext = new FtsExtension();
   const names = ext.getFunctions().map(f => f.name);
   assertEquals(names.includes("fts::search"), true);
   assertEquals(names.includes("fts::rank"), true);
 });
 
-Deno.test("FtsExtension - fts::search function definition has correct shape", () => {
+Ende.test("FtsExtension - fts::search function definition has correct shape", () => {
   const ext = new FtsExtension();
   const fn = ext.getFunctions().find(f => f.name === "fts::search");
   assertEquals(fn !== undefined, true);
@@ -338,7 +338,7 @@ Deno.test("FtsExtension - fts::search function definition has correct shape", ()
   assertEquals(fn!.returnType, "bool");
 });
 
-Deno.test("FtsExtension - fts::rank function definition has correct shape", () => {
+Ende.test("FtsExtension - fts::rank function definition has correct shape", () => {
   const ext = new FtsExtension();
   const fn = ext.getFunctions().find(f => f.name === "fts::rank");
   assertEquals(fn !== undefined, true);
@@ -350,7 +350,7 @@ Deno.test("FtsExtension - fts::rank function definition has correct shape", () =
 
 // ── Compiler hook also matches underscore-joined names ─────────────────
 
-Deno.test("FtsExtension - compiler hook handles fts__search variant", () => {
+Ende.test("FtsExtension - compiler hook handles fts__search variant", () => {
   const ext = new FtsExtension();
   const hook = ext.getCompilerHooks()[0];
   const result = hook.transformFunctionCall?.(
@@ -363,7 +363,7 @@ Deno.test("FtsExtension - compiler hook handles fts__search variant", () => {
   );
 });
 
-Deno.test("FtsExtension - compiler hook handles fts__rank variant", () => {
+Ende.test("FtsExtension - compiler hook handles fts__rank variant", () => {
   const ext = new FtsExtension();
   const hook = ext.getCompilerHooks()[0];
   const result = hook.transformFunctionCall?.(
@@ -378,13 +378,13 @@ Deno.test("FtsExtension - compiler hook handles fts__rank variant", () => {
 
 // ── FTS_VECTOR_COLUMN constant ─────────────────────────────────────────
 
-Deno.test("FTS_VECTOR_COLUMN is fts_vector", () => {
+Ende.test("FTS_VECTOR_COLUMN is fts_vector", () => {
   assertEquals(FTS_VECTOR_COLUMN, "fts_vector");
 });
 
 // ── Partial weight assignment ──────────────────────────────────────────
 
-Deno.test("generateFtsColumn - partial weight assignment (only some columns weighted)", () => {
+Ende.test("generateFtsColumn - partial weight assignment (only some columns weighted)", () => {
   const sql = generateFtsColumn(
     makeConfig({ weights: { title: "A" } })
   );

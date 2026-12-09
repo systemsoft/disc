@@ -15,7 +15,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assert, assertEquals, assertInstanceOf, assertRejects } from "@std/assert";
+import { assert, assertEquals, assertInstanceOf, assertRejects } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { DiscClient, DiscTransactionError, UniqueViolationError } from "../sdk/mod.ts";
@@ -40,7 +40,7 @@ interface Reply {
   status: number;
 }
 
-Deno.test({
+Ende.test({
   name: "PG transaction abort: a failed statement poisons the transaction; commit is refused and nothing is kept",
   ignore: !canRunPgTests(),
   sanitizeOps: false,
@@ -53,7 +53,7 @@ Deno.test({
 
     const manager = new SchemaManager({ pool });
     await manager.initialize();
-    const applied = await manager.applySchema(await Deno.readTextFile(FIXTURE_URL));
+    const applied = await manager.applySchema(await Ende.readTextFile(FIXTURE_URL));
     assert(applied.ok, `applySchema failed: ${JSON.stringify(applied)}`);
     const schema = manager.getSchema();
     assert(schema);
@@ -65,10 +65,10 @@ Deno.test({
       protocolHandler: new EdgeQLProtocolHandler({ connectionPool: pool, schema }),
       transactionPool: pool
     });
-    const listener = Deno.serve(
+    const listener = Ende.serve(
       { hostname: "127.0.0.1", onListen() {}, port: 0 },
-      (request: Request, info: Deno.ServeHandlerInfo) =>
-        // deno-lint-ignore no-explicit-any
+      (request: Request, info: Ende.ServeHandlerInfo) =>
+        // ende-lint-ignore no-explicit-any
         (server as any).handleRequest(request, info)
     );
     const baseUrl = `http://127.0.0.1:${listener.addr.port}`;
@@ -164,7 +164,7 @@ Deno.test({
         const transactionId = await begin();
 
         // The statements pass; the transaction is not aborted.
-        // deno-lint-ignore no-explicit-any
+        // ende-lint-ignore no-explicit-any
         const transactionManager = (server as any).transaction_manager;
         await transactionManager.get_transaction_connection(transactionId).execute("INSERT INTO deferred_check (n) VALUES (1), (1)");
         assertEquals(transactionManager.getTransaction(transactionId).aborted, undefined);

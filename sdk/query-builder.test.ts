@@ -10,16 +10,16 @@
  * accepts is reachable from here.
  */
 
-import { assert, assertEquals, assertThrows } from "@std/assert";
+import { assert, assertEquals, assertThrows } from "@ende/assert";
 import { from } from "./query-builder.ts";
 
-Deno.test("from(Type).select({ field: true }) emits flat shape", () => {
+Ende.test("from(Type).select({ field: true }) emits flat shape", () => {
   const compiled = from("User").select({ email: true, name: true }).toEdgeQL();
   assertEquals(compiled.query, "select User { email, name }");
   assertEquals(compiled.variables, {});
 });
 
-Deno.test("nested shape expands link sub-selection", () => {
+Ende.test("nested shape expands link sub-selection", () => {
   const compiled = from("User")
     .select({ email: true, posts: { title: true, body: true } })
     .toEdgeQL();
@@ -29,7 +29,7 @@ Deno.test("nested shape expands link sub-selection", () => {
   );
 });
 
-Deno.test("filter eq parameterizes the value with a typed cast", () => {
+Ende.test("filter eq parameterizes the value with a typed cast", () => {
   const compiled = from("User")
     .select({ email: true })
     .filter(u => u.email.eq("user@example.com"))
@@ -41,7 +41,7 @@ Deno.test("filter eq parameterizes the value with a typed cast", () => {
   assertEquals(compiled.variables, { p0: "user@example.com" });
 });
 
-Deno.test("comparison operators emit the right EdgeQL operator", () => {
+Ende.test("comparison operators emit the right EdgeQL operator", () => {
   const cases: Array<[string, string]> = [
     ["neq", "!="],
     ["lt", "<"],
@@ -52,7 +52,7 @@ Deno.test("comparison operators emit the right EdgeQL operator", () => {
   for (const [method, op] of cases) {
     const compiled = from("Post")
       .select({ id: true })
-      // deno-lint-ignore no-explicit-any
+      // ende-lint-ignore no-explicit-any
       .filter(p => ((p.score as any)[method] as (v: number) => any)(10))
       .toEdgeQL();
     assertEquals(
@@ -63,7 +63,7 @@ Deno.test("comparison operators emit the right EdgeQL operator", () => {
   }
 });
 
-Deno.test("typed casts cover string/number/boolean/Date/bigint/Uint8Array", () => {
+Ende.test("typed casts cover string/number/boolean/Date/bigint/Uint8Array", () => {
   const date = new Date("2026-01-15T00:00:00Z");
   const bytes = new Uint8Array([1, 2, 3]);
   const cases: Array<[unknown, string]> = [
@@ -85,7 +85,7 @@ Deno.test("typed casts cover string/number/boolean/Date/bigint/Uint8Array", () =
   }
 });
 
-Deno.test("multiple filter clauses combine with `and`", () => {
+Ende.test("multiple filter clauses combine with `and`", () => {
   const compiled = from("User")
     .select({ id: true })
     .filter(u => u.email.eq("a@b.c"))
@@ -98,7 +98,7 @@ Deno.test("multiple filter clauses combine with `and`", () => {
   assertEquals(compiled.variables, { p0: "a@b.c", p1: true });
 });
 
-Deno.test("orderBy ascending by default; .desc() flips to desc", () => {
+Ende.test("orderBy ascending by default; .desc() flips to desc", () => {
   const asc = from("User")
     .select({ id: true })
     .orderBy(u => u.name)
@@ -112,7 +112,7 @@ Deno.test("orderBy ascending by default; .desc() flips to desc", () => {
   assertEquals(desc.query, "select User { id } order by .name desc");
 });
 
-Deno.test("limit and offset emit literal integers (not parameters)", () => {
+Ende.test("limit and offset emit literal integers (not parameters)", () => {
   const compiled = from("User")
     .select({ id: true })
     .limit(10)
@@ -122,7 +122,7 @@ Deno.test("limit and offset emit literal integers (not parameters)", () => {
   assertEquals(compiled.variables, {});
 });
 
-Deno.test("limit and offset reject non-integers", () => {
+Ende.test("limit and offset reject non-integers", () => {
   assertThrows(
     () => from("User").select({ id: true }).limit(1.5),
     Error,
@@ -135,7 +135,7 @@ Deno.test("limit and offset reject non-integers", () => {
   );
 });
 
-Deno.test("clause order is filter → order by → limit → offset", () => {
+Ende.test("clause order is filter → order by → limit → offset", () => {
   const compiled = from("User")
     .select({ id: true })
     .limit(5)
@@ -149,7 +149,7 @@ Deno.test("clause order is filter → order by → limit → offset", () => {
   );
 });
 
-Deno.test("type and field names are validated as safe identifiers", () => {
+Ende.test("type and field names are validated as safe identifiers", () => {
   assertThrows(() => from("User; drop table"), Error);
   assertThrows(
     () => from("User").select({ "id; drop": true }).toEdgeQL(),
@@ -157,7 +157,7 @@ Deno.test("type and field names are validated as safe identifiers", () => {
   );
 });
 
-Deno.test("exists() emits `exists .field`", () => {
+Ende.test("exists() emits `exists .field`", () => {
   const compiled = from("User")
     .select({ id: true })
     .filter(u => u.deletedAt.exists())
@@ -168,7 +168,7 @@ Deno.test("exists() emits `exists .field`", () => {
   );
 });
 
-Deno.test("camelCase property names pass through verbatim", () => {
+Ende.test("camelCase property names pass through verbatim", () => {
   // EdgeQL uses camelCase (matching SDL). The compiler converts to
   // snake_case when generating SQL — that's not the builder's job.
   const compiled = from("User")
@@ -181,7 +181,7 @@ Deno.test("camelCase property names pass through verbatim", () => {
   );
 });
 
-Deno.test("nested shape preserves camelCase in sub-selection", () => {
+Ende.test("nested shape preserves camelCase in sub-selection", () => {
   const compiled = from("User")
     .select({ id: true, blogPosts: { createdAt: true } })
     .toEdgeQL();
@@ -191,14 +191,14 @@ Deno.test("nested shape preserves camelCase in sub-selection", () => {
   );
 });
 
-Deno.test("toEdgeQL is pure — calling twice returns the same compiled output", () => {
+Ende.test("toEdgeQL is pure — calling twice returns the same compiled output", () => {
   const chain = from("User").select({ id: true }).filter(u => u.email.eq("a@b.c"));
   const a = chain.toEdgeQL();
   const b = chain.toEdgeQL();
   assertEquals(a, b);
 });
 
-Deno.test("attaching a client makes the chain awaitable", async () => {
+Ende.test("attaching a client makes the chain awaitable", async () => {
   const calls: Array<{ query: string; variables: unknown; }> = [];
   const fakeClient = {
     query: <T = unknown>(
@@ -224,7 +224,7 @@ Deno.test("attaching a client makes the chain awaitable", async () => {
   assertEquals(calls[0].variables, { p0: "a@b.c" });
 });
 
-Deno.test("first() limits to 1 and unwraps the single row (or null)", async () => {
+Ende.test("first() limits to 1 and unwraps the single row (or null)", async () => {
   const fakeClient = {
     query: <T = unknown>(
       _q: string,
@@ -247,7 +247,7 @@ Deno.test("first() limits to 1 and unwraps the single row (or null)", async () =
   assertEquals(await qb2.User.select({ id: true }).first(), null);
 });
 
-Deno.test("first() compiles with `limit 1`", () => {
+Ende.test("first() compiles with `limit 1`", () => {
   const compiled = from("User").select({ id: true }).limit(1).toEdgeQL();
   assertEquals(compiled.query, "select User { id } limit 1");
   // Sanity: explicit limit does the same as first()'s internal limit.
@@ -256,7 +256,7 @@ Deno.test("first() compiles with `limit 1`", () => {
 
 // --- Stage B: combinators accept Expr OR Filter objects ---
 
-Deno.test("Stage B — and() with Filter objects produces an Expr the codegen path will compile", async () => {
+Ende.test("Stage B — and() with Filter objects produces an Expr the codegen path will compile", async () => {
   const { and } = await import("./query-builder.ts");
   const node = and({ email: "a@b.c" }, { active: true });
   // Internal shape: combinators wrap their args verbatim under `exprs`.
@@ -269,7 +269,7 @@ Deno.test("Stage B — and() with Filter objects produces an Expr the codegen pa
   assertEquals(node.exprs[1], { active: true });
 });
 
-Deno.test("Stage B — or() mixes Filter objects and Expr nodes", async () => {
+Ende.test("Stage B — or() mixes Filter objects and Expr nodes", async () => {
   const { or } = await import("./query-builder.ts");
   const exprNode = from("User").select({ id: true });
   // Build a binop manually for the assertion (don't need a FieldRef here)
@@ -289,7 +289,7 @@ Deno.test("Stage B — or() mixes Filter objects and Expr nodes", async () => {
   void exprNode;
 });
 
-Deno.test("Stage B — not() wraps a single Filter object", async () => {
+Ende.test("Stage B — not() wraps a single Filter object", async () => {
   const { not } = await import("./query-builder.ts");
   const node = not({ active: false });
   assertEquals(node.kind, "not");
@@ -299,7 +299,7 @@ Deno.test("Stage B — not() wraps a single Filter object", async () => {
   assertEquals(node.expr, { active: false });
 });
 
-Deno.test("Stage B — runtime SelectChain rejects Filter-object combinator children with a clear error", async () => {
+Ende.test("Stage B — runtime SelectChain rejects Filter-object combinator children with a clear error", async () => {
   const { and } = await import("./query-builder.ts");
   // Wrap a filter object inside and(), feed to a SelectChain — should throw
   // when toEdgeQL() walks the tree and hits the plain object child.

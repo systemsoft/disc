@@ -9,7 +9,7 @@
  * systems (codegen, DDL, differ, introspection) handle multi-parent types.
  */
 
-import { assertEquals, assertExists } from "@std/assert";
+import { assertEquals, assertExists } from "@ende/assert";
 import { emitTypeScript } from "../codegen/emit-typescript.ts";
 import { schemaToIR } from "../codegen/schema-to-ir.ts";
 import { DDLGenerator } from "../migration/ddl.ts";
@@ -92,7 +92,7 @@ function makeTypeDeclaration(
 // 1. Schema manager: multiple parents merge properties
 // ===========================================================================
 
-Deno.test("multiple inheritance - schema manager merges properties from multiple parents", () => {
+Ende.test("multiple inheritance - schema manager merges properties from multiple parents", () => {
   const sdl = `
     abstract type Timestamped {
       property created_at: datetime;
@@ -163,7 +163,7 @@ Deno.test("multiple inheritance - schema manager merges properties from multiple
 // 2. Schema manager: diamond problem — first-seen wins
 // ===========================================================================
 
-Deno.test("multiple inheritance - diamond problem: inherited property appears once (first-seen wins)", () => {
+Ende.test("multiple inheritance - diamond problem: inherited property appears once (first-seen wins)", () => {
   const sdl = `
     abstract type Base {
       property name: str;
@@ -225,7 +225,7 @@ Deno.test("multiple inheritance - diamond problem: inherited property appears on
 // 3. getTypeHierarchy: multiple parents BFS
 // ===========================================================================
 
-Deno.test("multiple inheritance - getTypeHierarchy returns BFS ancestry with no duplicates", () => {
+Ende.test("multiple inheritance - getTypeHierarchy returns BFS ancestry with no duplicates", () => {
   const base = makeTypeDef({
     name: "Base",
     tableName: "bases",
@@ -279,7 +279,7 @@ Deno.test("multiple inheritance - getTypeHierarchy returns BFS ancestry with no 
 // 4. getAllSubtypes: type with multiple children from different parents
 // ===========================================================================
 
-Deno.test("multiple inheritance - getAllSubtypes includes children from multiple parents", () => {
+Ende.test("multiple inheritance - getAllSubtypes includes children from multiple parents", () => {
   const timestamped = makeTypeDef({
     name: "Timestamped",
     tableName: "timestampeds",
@@ -351,7 +351,7 @@ Deno.test("multiple inheritance - getAllSubtypes includes children from multiple
 // 5. Codegen: multiple inheritance generates extends clause
 // ===========================================================================
 
-Deno.test("multiple inheritance - codegen generates interface with multiple extends", () => {
+Ende.test("multiple inheritance - codegen generates interface with multiple extends", () => {
   const timestamped: TypeDef = makeTypeDef({
     name: "Timestamped",
     tableName: "timestampeds",
@@ -467,7 +467,7 @@ Deno.test("multiple inheritance - codegen generates interface with multiple exte
 // 6. DDL: discriminator column on types in hierarchy
 // ===========================================================================
 
-Deno.test("multiple inheritance - DDL generates __type__ discriminator for child type with parentTypes", () => {
+Ende.test("multiple inheritance - DDL generates __type__ discriminator for child type with parentTypes", () => {
   const sdl = `
     abstract type Timestamped {
       property created_at: datetime;
@@ -530,7 +530,7 @@ Deno.test("multiple inheritance - DDL generates __type__ discriminator for child
 // 7. Differ: multiple parents stored in operation
 // ===========================================================================
 
-Deno.test("multiple inheritance - differ stores multiple parent types in CreateTypeOperation", () => {
+Ende.test("multiple inheritance - differ stores multiple parent types in CreateTypeOperation", () => {
   const typeDecl = makeTypeDeclaration("BlogPost", {
     extending: ["Timestamped", "Authored"],
     members: []
@@ -552,7 +552,7 @@ Deno.test("multiple inheritance - differ stores multiple parent types in CreateT
 // 8. Introspection: parentTypes reported as array
 // ===========================================================================
 
-Deno.test("multiple inheritance - introspection reports parentTypes as array", () => {
+Ende.test("multiple inheritance - introspection reports parentTypes as array", () => {
   const blogPost = makeTypeDef({
     name: "BlogPost",
     tableName: "blog_posts",

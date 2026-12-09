@@ -22,7 +22,7 @@
  * these tests lift the function out by name and exercise it in isolation.
  */
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 
 const INSTALL_SH = new URL("../install.sh", import.meta.url);
 
@@ -58,11 +58,11 @@ async function runShellFunction(
   name: string,
   args: string[]
 ): Promise<ShellResult> {
-  const source = await Deno.readTextFile(INSTALL_SH);
+  const source = await Ende.readTextFile(INSTALL_SH);
   const script = `set -e\n${extractShellFunction(source, name)}\n` +
     `${name} "$@"\n`;
 
-  const { code, stdout, stderr } = await new Deno.Command("sh", {
+  const { code, stdout, stderr } = await new Ende.Command("sh", {
     args: ["-c", script, "sh", ...args]
   })
     .output();
@@ -97,22 +97,22 @@ async function runningDiscPids(exe: string): Promise<number[]> {
 async function withTwoInstalls(
   run: (target: string, other: string, targetPid: number) => Promise<void>
 ): Promise<void> {
-  const dir = await Deno.makeTempDir({ prefix: "disc-install-sh-" });
+  const dir = await Ende.makeTempDir({ prefix: "disc-install-sh-" });
   const target = `${dir}/target/disc`;
   const other = `${dir}/other/disc`;
 
-  await Deno.mkdir(`${dir}/target`);
-  await Deno.mkdir(`${dir}/other`);
-  await Deno.copyFile(Deno.execPath(), target);
-  await Deno.copyFile(Deno.execPath(), other);
-  await Deno.chmod(target, 0o755);
-  await Deno.chmod(other, 0o755);
+  await Ende.mkdir(`${dir}/target`);
+  await Ende.mkdir(`${dir}/other`);
+  await Ende.copyFile(Ende.execPath(), target);
+  await Ende.copyFile(Ende.execPath(), other);
+  await Ende.chmod(target, 0o755);
+  await Ende.chmod(other, 0o755);
 
   // Long enough to outlive the assertions, short enough that a leaked child
   // from a crashed test reaps itself instead of lingering on the machine.
   const idle = ["eval", "await new Promise((r) => setTimeout(r, 60_000))"];
-  const targetProc = new Deno.Command(target, { args: idle }).spawn();
-  const otherProc = new Deno.Command(other, { args: idle }).spawn();
+  const targetProc = new Ende.Command(target, { args: idle }).spawn();
+  const otherProc = new Ende.Command(other, { args: idle }).spawn();
 
   try {
     await run(target, other, targetProc.pid);
@@ -121,7 +121,7 @@ async function withTwoInstalls(
     otherProc.kill("SIGKILL");
     await targetProc.status;
     await otherProc.status;
-    await Deno.remove(dir, { recursive: true });
+    await Ende.remove(dir, { recursive: true });
   }
 }
 
@@ -140,7 +140,7 @@ async function waitForDetection(exe: string, pid: number): Promise<number[]> {
   return await runningDiscPids(exe);
 }
 
-Deno.test("running_disc_pids reports a process running the target binary", async () => {
+Ende.test("running_disc_pids reports a process running the target binary", async () => {
   await withTwoInstalls(async (target, _other, targetPid) => {
     const pids = await waitForDetection(target, targetPid);
     assert(
@@ -150,7 +150,7 @@ Deno.test("running_disc_pids reports a process running the target binary", async
   });
 });
 
-Deno.test("running_disc_pids ignores a different disc install", async () => {
+Ende.test("running_disc_pids ignores a different disc install", async () => {
   await withTwoInstalls(async (target, other, targetPid) => {
     await waitForDetection(target, targetPid);
 
@@ -167,7 +167,7 @@ Deno.test("running_disc_pids ignores a different disc install", async () => {
   });
 });
 
-Deno.test("running_disc_pids reports nothing for an unused path", async () => {
+Ende.test("running_disc_pids reports nothing for an unused path", async () => {
   await withTwoInstalls(async (target, _other, targetPid) => {
     await waitForDetection(target, targetPid);
 
@@ -176,7 +176,7 @@ Deno.test("running_disc_pids reports nothing for an unused path", async () => {
   });
 });
 
-Deno.test("warn_running_instances stays silent when nothing was running", async () => {
+Ende.test("warn_running_instances stays silent when nothing was running", async () => {
   // The overwhelmingly common case: a first install, or an upgrade with no
   // server up. A warning here would be noise on every clean run.
   const { stdout, stderr } = await runShellFunction("warn_running_instances", [""]);
@@ -184,7 +184,7 @@ Deno.test("warn_running_instances stays silent when nothing was running", async 
   assertEquals(stderr, "");
 });
 
-Deno.test("warn_running_instances names every stale pid", async () => {
+Ende.test("warn_running_instances names every stale pid", async () => {
   const { stdout, stderr } = await runShellFunction(
     "warn_running_instances",
     ["4242 4243"]

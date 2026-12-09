@@ -5,7 +5,7 @@
  * Go-to-definition tests (#7411 + #655 — Phase 3)
  */
 
-import { assertEquals, assertExists } from "@std/assert";
+import { assertEquals, assertExists } from "@ende/assert";
 import { provideDefinition } from "./definition.ts";
 import type { Position } from "./protocol.ts";
 
@@ -30,7 +30,7 @@ function findPos(haystack: string, needle: string, occurrence = 0): Position {
   return { line, character };
 }
 
-Deno.test("provideDefinition - jumps from type reference to type declaration", () => {
+Ende.test("provideDefinition - jumps from type reference to type declaration", () => {
   const text = `module default {
   type User {
     required name: str;
@@ -49,7 +49,7 @@ Deno.test("provideDefinition - jumps from type reference to type declaration", (
   assertEquals(loc!.range.start.line, 1);
 });
 
-Deno.test("provideDefinition - cursor on the declaration itself returns its own range", () => {
+Ende.test("provideDefinition - cursor on the declaration itself returns its own range", () => {
   const text = `module default {
   type User {
     required name: str;
@@ -61,7 +61,7 @@ Deno.test("provideDefinition - cursor on the declaration itself returns its own 
   assertEquals(loc!.range.start.line, 1);
 });
 
-Deno.test("provideDefinition - scalar reference returns null (no definition in doc)", () => {
+Ende.test("provideDefinition - scalar reference returns null (no definition in doc)", () => {
   const text = `module default {
   type User {
     required name: str;
@@ -73,7 +73,7 @@ Deno.test("provideDefinition - scalar reference returns null (no definition in d
   assertEquals(loc, null);
 });
 
-Deno.test("provideDefinition - unknown identifier returns null", () => {
+Ende.test("provideDefinition - unknown identifier returns null", () => {
   const text = `module default {
   type User {
     required name: NotAType;
@@ -84,7 +84,7 @@ Deno.test("provideDefinition - unknown identifier returns null", () => {
   assertEquals(loc, null);
 });
 
-Deno.test("provideDefinition - whitespace cursor returns null", () => {
+Ende.test("provideDefinition - whitespace cursor returns null", () => {
   const text = `module default {
 
 }`;

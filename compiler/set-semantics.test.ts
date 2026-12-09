@@ -47,7 +47,7 @@
  * Real-PG coverage: `compiler/pg-set-semantics.test.ts`.
  */
 
-import { assertEquals, assertMatch, assertStringIncludes, assertThrows } from "@std/assert";
+import { assertEquals, assertMatch, assertStringIncludes, assertThrows } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { CompilationError } from "../lib/errors.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
@@ -96,7 +96,7 @@ function compile(edgeql: string): string {
 
 // ── with a := (select <scalars>) ─────────────────────────────────────────
 
-Deno.test("with binding of a select of scalars: filter and order by read the current row", () => {
+Ende.test("with binding of a select of scalars: filter and order by read the current row", () => {
   const sql = compile("with a := (select array_unpack(<array<int64>>$x)) select a filter a > 1 order by a desc");
 
   assertStringIncludes(sql, "WITH a (value) AS (SELECT UNNEST(CAST($1 AS bigint[])))");
@@ -104,7 +104,7 @@ Deno.test("with binding of a select of scalars: filter and order by read the cur
   assertStringIncludes(sql, "ORDER BY a_1.value DESC");
 });
 
-Deno.test("with binding of a select of a type's property is scalars, not the type's objects", () => {
+Ende.test("with binding of a select of a type's property is scalars, not the type's objects", () => {
   const sql = compile("with a := (select User.name) select a filter a != 'x'");
 
   assertMatch(sql, /^WITH a \(value\) AS \(SELECT user_\d+\.name FROM "user" AS user_\d+\)/);
@@ -113,7 +113,7 @@ Deno.test("with binding of a select of a type's property is scalars, not the typ
 
 // ── for over objects: empty values add no element ────────────────────────
 
-Deno.test("for over objects: a scalar expression body of an optional value adds no element for an empty one", () => {
+Ende.test("for over objects: a scalar expression body of an optional value adds no element for an empty one", () => {
   assertStringIncludes(compile("for u in User union (u.visits + 1)"), "WHERE for_sub IS NOT NULL");
   assertStringIncludes(compile("for u in User union str_upper(u.name)"), "WHERE for_sub IS NOT NULL");
   // A shape is never empty.
@@ -122,7 +122,7 @@ Deno.test("for over objects: a scalar expression body of an optional value adds 
 
 // ── element-wise functions over set arguments ────────────────────────────
 
-Deno.test("element-wise function over a path from a type: applied to each of the path's values", () => {
+Ende.test("element-wise function over a path from a type: applied to each of the path's values", () => {
   assertMatch(
     compile("select str_upper(User.name)"),
     /^SELECT UPPER\(__arg_\d+\.value\) FROM \(SELECT user_\d+\.name FROM "user" AS user_\d+\) AS __arg_\d+\(value\)$/
@@ -132,19 +132,19 @@ Deno.test("element-wise function over a path from a type: applied to each of the
   assertMatch(compile("select len(User.tags)"), /^SELECT CARDINALITY\(__arg_\d+\.value\) FROM /);
 });
 
-Deno.test("element-wise function over a multi path of the current object: a shape element is its array", () => {
+Ende.test("element-wise function over a multi path of the current object: a shape element is its array", () => {
   const sql = compile("select User { name, up := str_upper(.posts.title) }");
 
   assertStringIncludes(sql, "'up', (SELECT COALESCE(jsonb_agg(__agg.v), '[]'::jsonb) FROM (SELECT UPPER(");
 });
 
-Deno.test("aggregates over a path from a type aggregate the path's set", () => {
+Ende.test("aggregates over a path from a type aggregate the path's set", () => {
   assertStringIncludes(compile("select count(User.posts.title)"), "SELECT COUNT(*) FROM (SELECT");
   assertStringIncludes(compile("select array_agg(User.name)"), "ARRAY_AGG(__set.value)");
   assertStringIncludes(compile("select count(str_upper(User.name))"), "SELECT COUNT(*) FROM (SELECT UPPER(");
 });
 
-Deno.test("element-wise function over a set literal: one element each, multiple set arguments crossed", () => {
+Ende.test("element-wise function over a set literal: one element each, multiple set arguments crossed", () => {
   assertMatch(
     compile("select str_upper({'a', 'b'})"),
     /^SELECT UPPER\(__arg_\d+\.value\) FROM \(SELECT set_\d+\.\* FROM \(SELECT 'a' UNION ALL SELECT 'b'\) AS set_\d+\) AS __arg_\d+\(value\)$/
@@ -159,7 +159,7 @@ Deno.test("element-wise function over a set literal: one element each, multiple 
   assertMatch(compile("select str_upper(str_trim({' a', 'b '}))"), /^SELECT UPPER\(__arg_\d+\.value\) FROM \(SELECT TRIM\(__arg_\d+\.value\) FROM /);
 });
 
-Deno.test("element-wise function over a set elsewhere in an expression is a compile error, not a record or a scalar subquery", () => {
+Ende.test("element-wise function over a set elsewhere in an expression is a compile error, not a record or a scalar subquery", () => {
   const error = assertThrows(() => compile("select [str_upper({'a', 'b'})]"));
   assertStringIncludes((error as Error).message, "str_upper()");
   assertStringIncludes((error as Error).message, "set");
@@ -167,7 +167,7 @@ Deno.test("element-wise function over a set elsewhere in an expression is a comp
 
 // ── select x := expr ─────────────────────────────────────────────────────
 
-Deno.test("named select: the name in the filter and order by is the current element", () => {
+Ende.test("named select: the name in the filter and order by is the current element", () => {
   const objects = compile("select u := User { name } filter u.name = 'a' order by u.name");
   assertMatch(objects, /WHERE u_\d+\.name = 'a' ORDER BY u_\d+\.name ASC/);
 
@@ -177,7 +177,7 @@ Deno.test("named select: the name in the filter and order by is the current elem
 
 // ── element-wise operators over sets ─────────────────────────────────────
 
-Deno.test("operator over a set literal: applied to each element, the set is the select's FROM", () => {
+Ende.test("operator over a set literal: applied to each element, the set is the select's FROM", () => {
   assertMatch(
     compile("select {1, 2} + 1"),
     /^SELECT __arg_\d+\.value \+ 1 FROM \(SELECT set_\d+\.\* FROM \(SELECT 1 UNION ALL SELECT 2\) AS set_\d+\) AS __arg_\d+\(value\)$/
@@ -191,39 +191,39 @@ Deno.test("operator over a set literal: applied to each element, the set is the 
   assertMatch(compile("select {1, 2} in {1}"), /^SELECT __arg_\d+\.value IN \(1\) FROM \(.*\) AS __arg_\d+\(value\)$/);
 });
 
-Deno.test("operator over two sets: the operands' sets are crossed, left outermost", () => {
+Ende.test("operator over two sets: the operands' sets are crossed, left outermost", () => {
   assertMatch(
     compile("select {1, 2} + {10, 20}"),
     /^SELECT (__arg_\d+)\.value \+ (__arg_\d+)\.value FROM \(.*\) AS \1\(value\), \(.*\) AS \2\(value\)$/
   );
 });
 
-Deno.test("operator over a path from a type: applied to each of the path's values", () => {
+Ende.test("operator over a path from a type: applied to each of the path's values", () => {
   assertMatch(
     compile("select User.name ++ '!'"),
     /^SELECT __arg_\d+\.value \|\| '!' FROM \(SELECT user_\d+\.name FROM "user" AS user_\d+\) AS __arg_\d+\(value\)$/
   );
 });
 
-Deno.test("operator over a set with an operand that may be empty: an empty operand adds no element", () => {
+Ende.test("operator over a set with an operand that may be empty: an empty operand adds no element", () => {
   assertMatch(compile("select User { v := .visits + {1, 2} }"), /WHERE user_\d+\.visits IS NOT NULL/);
   // A literal is never empty; `?=` compares empty operands.
   assertEquals(compile("select {1, 2} + 1").includes("IS NOT NULL"), false);
   assertEquals(compile("select User { v := .visits ?= {1, 2} }").includes("IS NOT NULL"), false);
 });
 
-Deno.test("nested operators and functions over sets: each set-valued operand is the outer expression's set", () => {
+Ende.test("nested operators and functions over sets: each set-valued operand is the outer expression's set", () => {
   assertMatch(compile("select ({1, 2} + 1) * 2"), /^SELECT __arg_\d+\.value \* 2 FROM \(SELECT __arg_\d+\.value \+ 1 FROM /);
   assertMatch(compile("select str_upper({'a', 'b'} ++ '!')"), /^SELECT UPPER\(__arg_\d+\.value\) FROM \(SELECT __arg_\d+\.value \|\| '!' FROM /);
   assertMatch(compile("select str_upper({'a', 'b'}) ++ '!'"), /^SELECT __arg_\d+\.value \|\| '!' FROM \(SELECT UPPER\(__arg_\d+\.value\) FROM /);
   assertStringIncludes(compile("select count({1, 2} + {10, 20})"), "SELECT COUNT(*) FROM (SELECT");
 });
 
-Deno.test("for body over a set operator: one element per crossed pair", () => {
+Ende.test("for body over a set operator: one element per crossed pair", () => {
   assertMatch(compile("for x in {1, 2} union x + {10, 20}"), /__arg_\d+\.value/);
 });
 
-Deno.test("set-valued computed shape element: its elements as an array", () => {
+Ende.test("set-valued computed shape element: its elements as an array", () => {
   assertStringIncludes(compile("select User { x := {1, 2} }"), "'x', (SELECT COALESCE(jsonb_agg(__agg.v), '[]'::jsonb) FROM (SELECT set_");
   assertMatch(
     compile("select User { y := {.name, 'z'} }"),
@@ -241,7 +241,7 @@ Deno.test("set-valued computed shape element: its elements as an array", () => {
   assertStringIncludes(compile("select User { x := {1} }"), "'x', (1)");
 });
 
-Deno.test("filter over a set: true when any element is true (Gel: EXISTS over the set's true elements)", () => {
+Ende.test("filter over a set: true when any element is true (Gel: EXISTS over the set's true elements)", () => {
   assertMatch(
     compile("select User { name } filter {1, 2} = .visits"),
     /WHERE EXISTS \(SELECT 1 FROM \(.*\) AS (__arg_\d+)\(value\) WHERE \(user_\d+\.visits IS NOT NULL\) AND \(\1\.value = user_\d+\.visits\)\)$/
@@ -263,7 +263,7 @@ function errorLocation(edgeql: string): [number | undefined, number | undefined]
   return [error.context?.location?.line, error.context?.location?.column];
 }
 
-Deno.test("order by a set is a compile error with its location, as in Gel", () => {
+Ende.test("order by a set is a compile error with its location, as in Gel", () => {
   const error = assertThrows(() => compile("select User { name } order by {1, 2}"));
   assertStringIncludes((error as Error).message, "order by");
   assertStringIncludes((error as Error).message, "more than one element");
@@ -271,7 +271,7 @@ Deno.test("order by a set is a compile error with its location, as in Gel", () =
   assertThrows(() => compile("select User { name } order by .name ++ {'a', 'b'}"), CompilationError, "order by");
 });
 
-Deno.test("a set as one value inside another expression is a compile error with its location, not a record", () => {
+Ende.test("a set as one value inside another expression is a compile error with its location, not a record", () => {
   assertThrows(() => compile("select [{1, 2} + 1]"), CompilationError, "'+' of a set is a set");
   assertEquals(errorLocation("select [{1, 2} + 1]"), [1, 9]);
   assertThrows(() => compile("select ({1, 2} + 1) ?? 3"), CompilationError, "of a set is a set");
@@ -291,7 +291,7 @@ Deno.test("a set as one value inside another expression is a compile error with 
 const ELEMENTS = (name: string, select: string): RegExp =>
   new RegExp(`'${name}', \\(SELECT COALESCE\\(jsonb_agg\\(__agg\\.v\\), '\\[\\]'::jsonb\\) FROM \\(SELECT ${select} FROM `);
 
-Deno.test("comparison of a multi path in a shape element: one boolean per element (Gel), an array", () => {
+Ende.test("comparison of a multi path in a shape element: one boolean per element (Gel), an array", () => {
   const perElement = (edgeql: string, select: string): void => {
     const sql = compile(edgeql);
     assertMatch(sql, ELEMENTS("b", select), edgeql);
@@ -310,7 +310,7 @@ Deno.test("comparison of a multi path in a shape element: one boolean per elemen
   assertStringIncludes(compile("select User { b := 'a1' in .nicks }"), "'b', 'a1' = ANY(user_1.nicks)");
 });
 
-Deno.test("comparison of a multi path selected, in a for body or as a function's argument: one element per element", () => {
+Ende.test("comparison of a multi path selected, in a for body or as a function's argument: one element per element", () => {
   assertMatch(compile("select User { b := (select .nicks = 'a1') }"), ELEMENTS("b", "__arg_\\d+\\.value = 'a1'"));
   assertMatch(compile("for u in User union (u.nicks = 'a1')"), /LATERAL \(SELECT __arg_\d+\.value = 'a1' FROM /);
   assertMatch(compile("select User { c := count(.nicks = 'a1') }"), /'c', \(SELECT COUNT\(\*\) FROM \(SELECT __arg_\d+\.value = 'a1' FROM /);
@@ -319,7 +319,7 @@ Deno.test("comparison of a multi path selected, in a for body or as a function's
   assertMatch(compile("select User { e := exists (.nicks = 'a1') }"), /'e', EXISTS \(SELECT __arg_\d+\.value = 'a1' FROM /);
 });
 
-Deno.test("comparison of a multi path in an order by or inside another expression is a compile error, as other sets", () => {
+Ende.test("comparison of a multi path in an order by or inside another expression is a compile error, as other sets", () => {
   assertThrows(() => compile("select User { name } order by .nicks = 'a1'"), CompilationError, "order by");
   assertEquals(errorLocation("select User { name } order by .nicks = 'a1'"), [1, 32]);
   assertThrows(() => compile("select User { name } order by .posts.title = 'p1'"), CompilationError, "more than one element");
@@ -328,7 +328,7 @@ Deno.test("comparison of a multi path in an order by or inside another expressio
   assertThrows(() => compile("select User { b := [.posts.title = 'p1'] }"), CompilationError, "'=' of a set is a set");
 });
 
-Deno.test("comparison of a multi path in a filter: true when any element matches, compiled in place", () => {
+Ende.test("comparison of a multi path in a filter: true when any element matches, compiled in place", () => {
   assertMatch(compile("select User { name } filter .nicks = 'a1'"), /WHERE 'a1' = ANY\(user_\d+\.nicks\)$/);
   assertMatch(compile("select User { name } filter 'a1' = .nicks"), /WHERE 'a1' = ANY\(user_\d+\.nicks\)$/);
   assertMatch(compile("select User { name } filter .posts.title = 'p1'"), /WHERE EXISTS \(SELECT 1 FROM "user_posts" .*"__t_posts"\."title" = 'p1'\)$/);
@@ -349,7 +349,7 @@ Deno.test("comparison of a multi path in a filter: true when any element matches
   assertMatch(compile("delete User filter .posts.title = 'p1'"), /WHERE EXISTS \(SELECT 1 FROM "user_posts"/);
 });
 
-Deno.test("comparison of a multi path under not or or in a filter: one boolean per element, as in Gel", () => {
+Ende.test("comparison of a multi path under not or or in a filter: one boolean per element, as in Gel", () => {
   // `not (.nicks = 'a1')`: some nick is not a1 (Gel), not "no nick is a1".
   assertMatch(
     compile("select User { name } filter not (.nicks = 'a1')"),
@@ -372,7 +372,7 @@ Deno.test("comparison of a multi path under not or or in a filter: one boolean p
   assertMatch(compile("update User filter not (.nicks = 'a1') set { visits := 1 }"), /WHERE EXISTS \(SELECT 1 FROM \(SELECT __arg_/);
 });
 
-Deno.test("any() of a comparison of a multi path: one boolean, tested in place", () => {
+Ende.test("any() of a comparison of a multi path: one boolean, tested in place", () => {
   assertMatch(compile("select User { name } filter any(.nicks = 'a1')"), /WHERE 'a1' = ANY\(user_\d+\.nicks\)$/);
   assertMatch(compile("select User { name } filter not any(.nicks = 'a1')"), /WHERE NOT 'a1' = ANY\(user_\d+\.nicks\)$/);
   assertMatch(
@@ -389,7 +389,7 @@ Deno.test("any() of a comparison of a multi path: one boolean, tested in place",
   assertEquals(sdk.includes("__arg_"), false, sdk);
 });
 
-Deno.test("any() and all() of another set of booleans aggregate its rows", () => {
+Ende.test("any() and all() of another set of booleans aggregate its rows", () => {
   assertMatch(
     compile("select User { name } filter not any(.best.tags.name = 't1')"),
     /WHERE NOT \(SELECT COALESCE\(BOOL_OR\(__set\.value\), FALSE\) FROM \(SELECT __arg_\d+\.value = 't1' FROM .*\) AS __set\(value\)\)$/
@@ -402,7 +402,7 @@ Deno.test("any() and all() of another set of booleans aggregate its rows", () =>
 
 // ── aggregates over a value of the current object ────────────────────────
 
-Deno.test("aggregate over a path of the current object in a shape aggregates that object's set, not the table's", () => {
+Ende.test("aggregate over a path of the current object in a shape aggregates that object's set, not the table's", () => {
   const perObject = (edgeql: string, aggregate: string): void => {
     const sql = compile(edgeql);
     assertStringIncludes(sql, `(SELECT ${aggregate} FROM (SELECT `, edgeql);
@@ -420,7 +420,7 @@ Deno.test("aggregate over a path of the current object in a shape aggregates tha
   perObject("select User { c := count(.best) }", "COUNT(*)");
 });
 
-Deno.test("aggregate over a value of the current object in a filter, an order by or a for body: one per object", () => {
+Ende.test("aggregate over a value of the current object in a filter, an order by or a for body: one per object", () => {
   assertMatch(
     compile("select User { name } filter any(.visits > 1)"),
     /WHERE \(SELECT COALESCE\(BOOL_OR\(__set\.value\), FALSE\) FROM \(SELECT user_\d+\.visits > 1\)/
@@ -430,7 +430,7 @@ Deno.test("aggregate over a value of the current object in a filter, an order by
   assertMatch(compile("for u in User union count(u.visits)"), /LATERAL \(SELECT \(SELECT COUNT\(\*\) FROM \(SELECT for_iter_\d+\.visits\)/);
 });
 
-Deno.test("all() and other aggregates over a comparison of a multi path aggregate its elements", () => {
+Ende.test("all() and other aggregates over a comparison of a multi path aggregate its elements", () => {
   assertMatch(
     compile("select User { b := all(.nicks = 'a1') }"),
     /'b', \(SELECT COALESCE\(BOOL_AND\(__set\.value\), TRUE\) FROM \(SELECT __arg_\d+\.value = 'a1' FROM /
@@ -440,7 +440,7 @@ Deno.test("all() and other aggregates over a comparison of a multi path aggregat
 
 // ── empty operands of and, or and if ─────────────────────────────────────
 
-Deno.test("or / and over an operand that may be empty is empty when it is (Gel), not SQL's NULL OR TRUE", () => {
+Ende.test("or / and over an operand that may be empty is empty when it is (Gel), not SQL's NULL OR TRUE", () => {
   // In a filter: the `or` holds only when its operands have values.
   assertMatch(
     compile("select User { name } filter .visits = 1 or .name = 'bob'"),
@@ -458,7 +458,7 @@ Deno.test("or / and over an operand that may be empty is empty when it is (Gel),
   assertStringIncludes(compile("select User { name } filter not (.visits = 1 and .name = 'x')"), "WHERE NOT CASE WHEN (user_1.visits = 1) IS NOT NULL THEN");
 });
 
-Deno.test("or / and over operands that are never empty compile as they are", () => {
+Ende.test("or / and over operands that are never empty compile as they are", () => {
   assertMatch(compile("select User { name } filter .name = 'a' or .name = 'b'"), /WHERE \(user_\d+\.name = 'a'\) OR \(user_\d+\.name = 'b'\)$/);
   // A filter's conjunction: NULL and FALSE keep no object alike.
   assertMatch(compile("select User { name } filter .visits = 1 and .name = 'x'"), /WHERE \(user_\d+\.visits = 1\) AND \(user_\d+\.name = 'x'\)$/);
@@ -474,7 +474,7 @@ Deno.test("or / and over operands that are never empty compile as they are", () 
   );
 });
 
-Deno.test("`x ?? false` in a filter's condition is `x`: the SDK's form keeps an index usable", () => {
+Ende.test("`x ?? false` in a filter's condition is `x`: the SDK's form keeps an index usable", () => {
   assertMatch(
     compile("select User { name } filter ((.visits = <int64>$a) ?? false) or ((.name = <str>$b) ?? false)"),
     /WHERE \(user_\d+\.visits = CAST\(\$1 AS bigint\)\) OR \(user_\d+\.name = CAST\(\$2 AS text\)\)$/
@@ -484,7 +484,7 @@ Deno.test("`x ?? false` in a filter's condition is `x`: the SDK's form keeps an 
   assertStringIncludes(compile("select User { b := (.visits = 1) ?? false }"), "'b', COALESCE(user_1.visits = 1, FALSE)");
 });
 
-Deno.test("if / else over a condition that may be empty is empty when it is (Gel), not the else branch", () => {
+Ende.test("if / else over a condition that may be empty is empty when it is (Gel), not the else branch", () => {
   assertStringIncludes(
     compile("select User { i := 'y' if .visits = 1 else 'n' }"),
     "'i', CASE WHEN user_1.visits = 1 THEN 'y' WHEN NOT user_1.visits = 1 THEN 'n' END"
@@ -492,6 +492,6 @@ Deno.test("if / else over a condition that may be empty is empty when it is (Gel
   assertStringIncludes(compile("select User { i := 'y' if .name = 'x' else 'n' }"), "'i', CASE WHEN user_1.name = 'x' THEN 'y' ELSE 'n' END");
 });
 
-Deno.test("a group's filter still aggregates the group's rows", () => {
+Ende.test("a group's filter still aggregates the group's rows", () => {
   assertStringIncludes(compile("group User by .name filter count(User) > 1"), "HAVING COUNT(*) > 1");
 });

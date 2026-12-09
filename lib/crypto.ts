@@ -14,7 +14,7 @@
 
 /*** IMPORT ------------------------------------------- ***/
 
-import { encodeHex } from "@std/encoding";
+import { encodeHex } from "@ende/encoding";
 
 /*** PROGRAM ------------------------------------------ ***/
 

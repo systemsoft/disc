@@ -1,7 +1,7 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-// deno-lint-ignore-file
+// ende-lint-ignore-file
 /**
  * Phase 5: Wire-level integration tests for the binary protocol.
  *
@@ -21,7 +21,7 @@
  *  10. Binary port CLI flag wiring
  */
 
-import { assertEquals, assertNotEquals } from "@std/assert";
+import { assertEquals, assertNotEquals } from "@ende/assert";
 import { createTestSchema } from "../compiler/context.ts";
 import { BinaryProtocolServer } from "./binary-server.ts";
 import {
@@ -52,7 +52,7 @@ function createSchema() {
 const ZERO_UUID = new Uint8Array(16);
 
 async function readMessage(
-  conn: Deno.TcpConn
+  conn: Ende.TcpConn
 ): Promise<{ mtype: number; payload: Uint8Array; } | null> {
   const header = new Uint8Array(5);
   const headerRead = await readExact(conn, header);
@@ -77,7 +77,7 @@ async function readMessage(
 }
 
 async function readExact(
-  conn: Deno.TcpConn,
+  conn: Ende.TcpConn,
   buf: Uint8Array
 ): Promise<boolean> {
   let offset = 0;
@@ -96,7 +96,7 @@ function decode(raw: { mtype: number; payload: Uint8Array; }): ServerMessage {
 }
 
 async function sendMessage(
-  conn: Deno.TcpConn,
+  conn: Ende.TcpConn,
   msg: ClientMessage
 ): Promise<void> {
   const bytes = encodeClientMessage(msg);
@@ -162,7 +162,7 @@ function parseMsg(query: string): ClientMessage {
  * Perform handshake and consume all setup messages through ReadyForCommand.
  */
 async function performNoAuthHandshake(
-  conn: Deno.TcpConn
+  conn: Ende.TcpConn
 ): Promise<ServerMessage[]> {
   const messages: ServerMessage[] = [];
 
@@ -204,7 +204,7 @@ async function performNoAuthHandshake(
  * with Sync.
  */
 async function readExecuteResponse(
-  conn: Deno.TcpConn
+  conn: Ende.TcpConn
 ): Promise<ServerMessage[]> {
   await sendMessage(conn, { kind: "Sync" });
   const msgs: ServerMessage[] = [];
@@ -221,14 +221,14 @@ async function readExecuteResponse(
 // Test 1: Connect -> handshake -> Execute simple SELECT -> verify Data
 // ---------------------------------------------------------------------------
 
-Deno.test("wire-integration - handshake + simple SELECT returns Data response", async () => {
+Ende.test("wire-integration - handshake + simple SELECT returns Data response", async () => {
   const server = new BinaryProtocolServer({
     port: 0,
     schema: createSchema()
   });
   server.start();
 
-  const conn = await Deno.connect({
+  const conn = await Ende.connect({
     hostname: "127.0.0.1",
     port: server.port
   });
@@ -255,14 +255,14 @@ Deno.test("wire-integration - handshake + simple SELECT returns Data response", 
 // Test 2: Execute SELECT with shape -> verify descriptor has shape info
 // ---------------------------------------------------------------------------
 
-Deno.test("wire-integration - SELECT with shape returns CommandDataDescription with descriptor IDs", async () => {
+Ende.test("wire-integration - SELECT with shape returns CommandDataDescription with descriptor IDs", async () => {
   const server = new BinaryProtocolServer({
     port: 0,
     schema: createSchema()
   });
   server.start();
 
-  const conn = await Deno.connect({
+  const conn = await Ende.connect({
     hostname: "127.0.0.1",
     port: server.port
   });
@@ -291,14 +291,14 @@ Deno.test("wire-integration - SELECT with shape returns CommandDataDescription w
 // Test 3: Two queries sequentially -> both succeed
 // ---------------------------------------------------------------------------
 
-Deno.test("wire-integration - two sequential queries both succeed", async () => {
+Ende.test("wire-integration - two sequential queries both succeed", async () => {
   const server = new BinaryProtocolServer({
     port: 0,
     schema: createSchema()
   });
   server.start();
 
-  const conn = await Deno.connect({
+  const conn = await Ende.connect({
     hostname: "127.0.0.1",
     port: server.port
   });
@@ -332,14 +332,14 @@ Deno.test("wire-integration - two sequential queries both succeed", async () => 
 // Test 4: Error recovery - bad query -> ErrorResponse -> good query -> works
 // ---------------------------------------------------------------------------
 
-Deno.test("wire-integration - error recovery: bad query then good query succeeds", async () => {
+Ende.test("wire-integration - error recovery: bad query then good query succeeds", async () => {
   const server = new BinaryProtocolServer({
     port: 0,
     schema: createSchema()
   });
   server.start();
 
-  const conn = await Deno.connect({
+  const conn = await Ende.connect({
     hostname: "127.0.0.1",
     port: server.port
   });
@@ -370,7 +370,7 @@ Deno.test("wire-integration - error recovery: bad query then good query succeeds
   await server.stop();
 });
 
-Deno.test("wire-integration - a failed Execute answers ErrorResponse, skips to the Sync, then one ReadyForCommand", async () => {
+Ende.test("wire-integration - a failed Execute answers ErrorResponse, skips to the Sync, then one ReadyForCommand", async () => {
   // As Gel's server does (recover_from_error): after an error it discards
   // messages until Sync and answers the Sync alone with ReadyForCommand, so
   // a client pairing Execute with Sync never sees a second, stray one.
@@ -386,7 +386,7 @@ Deno.test("wire-integration - a failed Execute answers ErrorResponse, skips to t
   });
   server.start();
 
-  const conn = await Deno.connect({ hostname: "127.0.0.1", port: server.port });
+  const conn = await Ende.connect({ hostname: "127.0.0.1", port: server.port });
   await performNoAuthHandshake(conn);
 
   // Execute (fails), Execute (discarded), Sync, then a good Execute and Sync.
@@ -416,7 +416,7 @@ Deno.test("wire-integration - a failed Execute answers ErrorResponse, skips to t
 // Test 5: Full SCRAM auth flow -> Execute query -> succeeds
 // ---------------------------------------------------------------------------
 
-Deno.test("wire-integration - full SCRAM auth flow then Execute succeeds", async () => {
+Ende.test("wire-integration - full SCRAM auth flow then Execute succeeds", async () => {
   const password = "integration-test-password";
   const server = new BinaryProtocolServer({
     port: 0,
@@ -425,7 +425,7 @@ Deno.test("wire-integration - full SCRAM auth flow then Execute succeeds", async
   });
   server.start();
 
-  const conn = await Deno.connect({
+  const conn = await Ende.connect({
     hostname: "127.0.0.1",
     port: server.port
   });
@@ -501,14 +501,14 @@ Deno.test("wire-integration - full SCRAM auth flow then Execute succeeds", async
 // Test 6: Parse -> Execute (two-step) -> verify results match
 // ---------------------------------------------------------------------------
 
-Deno.test("wire-integration - Parse then Execute (two-step) returns matching descriptors", async () => {
+Ende.test("wire-integration - Parse then Execute (two-step) returns matching descriptors", async () => {
   const server = new BinaryProtocolServer({
     port: 0,
     schema: createSchema()
   });
   server.start();
 
-  const conn = await Deno.connect({
+  const conn = await Ende.connect({
     hostname: "127.0.0.1",
     port: server.port
   });
@@ -548,14 +548,14 @@ Deno.test("wire-integration - Parse then Execute (two-step) returns matching des
 // Test 7: Terminate -> connection closed
 // ---------------------------------------------------------------------------
 
-Deno.test("wire-integration - Terminate closes connection", async () => {
+Ende.test("wire-integration - Terminate closes connection", async () => {
   const server = new BinaryProtocolServer({
     port: 0,
     schema: createSchema()
   });
   server.start();
 
-  const conn = await Deno.connect({
+  const conn = await Ende.connect({
     hostname: "127.0.0.1",
     port: server.port
   });
@@ -583,14 +583,14 @@ Deno.test("wire-integration - Terminate closes connection", async () => {
 // Test 8: Execute DESCRIBE TYPE -> verify type description response
 // ---------------------------------------------------------------------------
 
-Deno.test("wire-integration - Execute DESCRIBE TYPE returns description", async () => {
+Ende.test("wire-integration - Execute DESCRIBE TYPE returns description", async () => {
   const server = new BinaryProtocolServer({
     port: 0,
     schema: createSchema()
   });
   server.start();
 
-  const conn = await Deno.connect({
+  const conn = await Ende.connect({
     hostname: "127.0.0.1",
     port: server.port
   });
@@ -624,7 +624,7 @@ Deno.test("wire-integration - Execute DESCRIBE TYPE returns description", async 
 // Test 9: DiscServer integration - binaryPort option starts binary server
 // ---------------------------------------------------------------------------
 
-Deno.test("wire-integration - DiscServer with binaryPort starts binary protocol", async () => {
+Ende.test("wire-integration - DiscServer with binaryPort starts binary protocol", async () => {
   // Import DiscServer
   const { DiscServer } = await import("../server/server.ts");
 
@@ -653,7 +653,7 @@ Deno.test("wire-integration - DiscServer with binaryPort starts binary protocol"
 // Test 10: Multiple connections to same server
 // ---------------------------------------------------------------------------
 
-Deno.test("wire-integration - multiple connections to same binary server", async () => {
+Ende.test("wire-integration - multiple connections to same binary server", async () => {
   const server = new BinaryProtocolServer({
     port: 0,
     schema: createSchema()
@@ -661,14 +661,14 @@ Deno.test("wire-integration - multiple connections to same binary server", async
   server.start();
 
   // Connect client 1
-  const conn1 = await Deno.connect({
+  const conn1 = await Ende.connect({
     hostname: "127.0.0.1",
     port: server.port
   });
   await performNoAuthHandshake(conn1);
 
   // Connect client 2
-  const conn2 = await Deno.connect({
+  const conn2 = await Ende.connect({
     hostname: "127.0.0.1",
     port: server.port
   });

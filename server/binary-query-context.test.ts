@@ -10,7 +10,7 @@
  * No PostgreSQL: a recording pool captures the SQL.
  */
 
-import { assert, assertEquals, assertRejects } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { EdgeQLProtocolHandler } from "./edgeql-protocol.ts";
@@ -75,7 +75,7 @@ function makeContext(auth: Partial<AuthContext>, bypass = false): QueryContext {
   };
 }
 
-Deno.test("executeBinaryQuery - does not inherit a bypass from the previous HTTP caller", async () => {
+Ende.test("executeBinaryQuery - does not inherit a bypass from the previous HTTP caller", async () => {
   const { handler, statements } = await makeHandler();
 
   await handler.handleRequest({ query: "select Doc { title }" }, makeContext({ roles: ["admin"], userId: USER_A }, true));
@@ -90,7 +90,7 @@ Deno.test("executeBinaryQuery - does not inherit a bypass from the previous HTTP
   assert(statements.at(-1)!.includes("WHERE doc.owner_id = NULL"), `the update ran without the owner policy: ${statements.at(-1)}`);
 });
 
-Deno.test("executeBinaryQuery - does not run as the previous HTTP caller", async () => {
+Ende.test("executeBinaryQuery - does not run as the previous HTTP caller", async () => {
   const { handler, statements } = await makeHandler();
 
   await handler.handleRequest({ query: "select Doc { title }" }, makeContext({ userId: USER_A }));
@@ -101,7 +101,7 @@ Deno.test("executeBinaryQuery - does not run as the previous HTTP caller", async
   assert(statements.at(-1)!.includes("WHERE"), `the binary query ran without the select policy: ${statements.at(-1)}`);
 });
 
-Deno.test("executeBinaryQuery - read-only mode rejects writes, nested ones included, before they reach the database", async () => {
+Ende.test("executeBinaryQuery - read-only mode rejects writes, nested ones included, before they reach the database", async () => {
   const { handler, statements } = await makeHandler({ readOnly: true });
 
   for (
@@ -120,7 +120,7 @@ Deno.test("executeBinaryQuery - read-only mode rejects writes, nested ones inclu
   assertEquals(statements.length, 1, "reads still run in read-only mode");
 });
 
-Deno.test("executeBinaryQuery - writes run when the server is not read-only", async () => {
+Ende.test("executeBinaryQuery - writes run when the server is not read-only", async () => {
   const { handler, statements } = await makeHandler();
   await handler.executeBinaryQuery("delete Note", {});
   assertEquals(statements.length, 1);

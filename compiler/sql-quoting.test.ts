@@ -13,7 +13,7 @@
  * end the quoting early and leave the rest of the name as SQL text.
  */
 
-import { assert, assertEquals, assertThrows } from "@std/assert";
+import { assert, assertEquals, assertThrows } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { CompilationError, ConfigurationError, DiscError } from "../lib/errors.ts";
 import { SQLCodeGenerator } from "./codegen.ts";
@@ -80,14 +80,14 @@ function assertQuoted(source: string): void {
   assert(!leaksName(sql), `${source} leaves the name unquoted:\n${sql}`);
 }
 
-Deno.test("sql quoting: the test's scanner finds a name that ends its quoting early", () => {
+Ende.test("sql quoting: the test's scanner finds a name that ends its quoting early", () => {
   assertEquals(unquotedText(`SELECT "a""b", 'c''d', E'e\\'f'`), "SELECT  ,  , E ");
   assertEquals(leaksName(`SELECT "inj""qqq'zzz", 'inj"qqq''zzz', inj_qqq_zzz_2`), false);
   assertEquals(leaksName(`SELECT "inj"qqq'zzz_2"."id"`), true);
   assertEquals(leaksName(`SELECT 'inj"qqq'zzz'`), true);
 });
 
-Deno.test("sql quoting: a with binding's name in correlated subqueries, link paths and backlinks", () => {
+Ende.test("sql quoting: a with binding's name in correlated subqueries, link paths and backlinks", () => {
   for (
     const body of [
       "select B { name }",
@@ -109,7 +109,7 @@ Deno.test("sql quoting: a with binding's name in correlated subqueries, link pat
   }
 });
 
-Deno.test("sql quoting: a with binding that inserts or updates, read back through its CTE", () => {
+Ende.test("sql quoting: a with binding that inserts or updates, read back through its CTE", () => {
   assertQuoted(`with ${NAME} := (insert User { name := 'a', email := 'b' }) select ${NAME} { name }`);
   assertQuoted(`with ${NAME} := (insert User { name := 'a', email := 'b' }) select User { name }`);
   assertQuoted(`with ${NAME} := (update User filter .name = 'a' set { name := 'b' }) select ${NAME} { name, posts: { title } }`);
@@ -120,7 +120,7 @@ Deno.test("sql quoting: a with binding that inserts or updates, read back throug
   assert(!leaksName(sql), sql);
 });
 
-Deno.test("sql quoting: link, backlink, property and type names that aren't in the schema", () => {
+Ende.test("sql quoting: link, backlink, property and type names that aren't in the schema", () => {
   for (
     const query of [
       `select User { name } filter .${NAME}.title = 'x'`,
@@ -151,13 +151,13 @@ Deno.test("sql quoting: link, backlink, property and type names that aren't in t
   }
 });
 
-Deno.test("sql quoting: for variables and group bindings", () => {
+Ende.test("sql quoting: for variables and group bindings", () => {
   assertQuoted(`for ${NAME} in (select User) union (select ${NAME} { name })`);
   assertQuoted(`for ${NAME} in {1, 2} union (select ${NAME} + 1)`);
   assertQuoted(`group User { name } using ${NAME} := .name by ${NAME}`);
 });
 
-Deno.test("sql quoting: a cast to a type that doesn't exist is an error, never a PostgreSQL type name", () => {
+Ende.test("sql quoting: a cast to a type that doesn't exist is an error, never a PostgreSQL type name", () => {
   for (
     const query of [
       `select <${NAME}>1`,
@@ -173,7 +173,7 @@ Deno.test("sql quoting: a cast to a type that doesn't exist is an error, never a
   }
 });
 
-Deno.test("sql quoting: a configure key that isn't a configuration parameter's name is an error", () => {
+Ende.test("sql quoting: a configure key that isn't a configuration parameter's name is an error", () => {
   for (
     const query of [
       "configure session set `x = 1; select 1; --` := 1",

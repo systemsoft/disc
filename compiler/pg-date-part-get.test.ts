@@ -15,7 +15,7 @@
  * Requires PostgreSQL: set DISC_PG_TEST_URL or DISC_PG_AUTO=1.
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 import type { ConnectionPool } from "../lib/connection-pool.ts";
 import { unwrapExactNumbers } from "../lib/exact-json.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
@@ -84,7 +84,7 @@ async function withHandler(fn: (value: Value, failure: Failure) => Promise<void>
   }
 }
 
-Deno.test({
+Ende.test({
   name: "PG datetime_get: Gel's units, epochseconds as the Unix epoch",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -99,7 +99,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG duration_get, cal::time_get, cal::date_get: Gel's units",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -115,7 +115,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG *_get with a parameter unit: checked when the query runs, InvalidValueError for any other unit",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -135,7 +135,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG *_get with a literal unit that is not one of Gel's fails before running",
   ignore: !canRunPgTests(),
   fn: async () => {

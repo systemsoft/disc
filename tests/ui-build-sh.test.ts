@@ -19,8 +19,8 @@
  * in isolation rather than executing the whole build.
  */
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
-import { join } from "@std/path";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
+import { join } from "@ende/path";
 
 const BUILD_SH = new URL("../ui/build.sh", import.meta.url);
 
@@ -48,23 +48,23 @@ function extractShellFunction(source: string, name: string): string {
 async function runRegenerate(
   options: { endeExitCode: number | null; }
 ): Promise<{ code: number; recordedArgs: string; stdout: string; }> {
-  const source = await Deno.readTextFile(BUILD_SH);
+  const source = await Ende.readTextFile(BUILD_SH);
   const fn = extractShellFunction(source, "regenerate_manifest");
 
-  const tmp = await Deno.makeTempDir({ prefix: "disc-ui-build-sh-" });
+  const tmp = await Ende.makeTempDir({ prefix: "disc-ui-build-sh-" });
 
   try {
     const binDir = join(tmp, "bin");
     const repoRoot = join(tmp, "repo");
     const recordPath = join(tmp, "ende-args.txt");
-    await Deno.mkdir(binDir);
-    await Deno.mkdir(repoRoot);
+    await Ende.mkdir(binDir);
+    await Ende.mkdir(repoRoot);
 
     if (options.endeExitCode !== null) {
       const stub = `#!/bin/bash\nprintf '%s ' "$@" > ${recordPath}\nexit ${options.endeExitCode}\n`;
       const endeStub = join(binDir, "ende");
-      await Deno.writeTextFile(endeStub, stub);
-      await Deno.chmod(endeStub, 0o755);
+      await Ende.writeTextFile(endeStub, stub);
+      await Ende.chmod(endeStub, 0o755);
     }
 
     // A minimal PATH: the stub dir plus the basics `command -v` needs.
@@ -75,10 +75,10 @@ regenerate_manifest "${repoRoot}"
 echo "EXIT:$?"
 `;
     const scriptPath = join(tmp, "run.sh");
-    await Deno.writeTextFile(scriptPath, script);
-    await Deno.chmod(scriptPath, 0o755);
+    await Ende.writeTextFile(scriptPath, script);
+    await Ende.chmod(scriptPath, 0o755);
 
-    const output = await new Deno.Command("bash", {
+    const output = await new Ende.Command("bash", {
       args: [scriptPath],
       stderr: "piped",
       stdout: "piped"
@@ -90,7 +90,7 @@ echo "EXIT:$?"
 
     let recordedArgs = "";
     try {
-      recordedArgs = await Deno.readTextFile(recordPath);
+      recordedArgs = await Ende.readTextFile(recordPath);
     } catch {
       // Stub was never invoked.
     }
@@ -101,18 +101,18 @@ echo "EXIT:$?"
       stdout
     };
   } finally {
-    await Deno.remove(tmp, { recursive: true });
+    await Ende.remove(tmp, { recursive: true });
   }
 }
 
-Deno.test("ui/build.sh defines regenerate_manifest", async () => {
-  const source = await Deno.readTextFile(BUILD_SH);
+Ende.test("ui/build.sh defines regenerate_manifest", async () => {
+  const source = await Ende.readTextFile(BUILD_SH);
   const fn = extractShellFunction(source, "regenerate_manifest");
   assert(fn.length > 0);
 });
 
-Deno.test("ui/build.sh calls it after a successful build", async () => {
-  const source = await Deno.readTextFile(BUILD_SH);
+Ende.test("ui/build.sh calls it after a successful build", async () => {
+  const source = await Ende.readTextFile(BUILD_SH);
 
   // The refresh has to describe the build that just ran, so it must come
   // after `bun run build` rather than before it.
@@ -122,7 +122,7 @@ Deno.test("ui/build.sh calls it after a successful build", async () => {
   assert(callAt > buildAt, "regenerate_manifest must run after the build");
 });
 
-Deno.test("regenerate_manifest runs the ui:manifest task", async () => {
+Ende.test("regenerate_manifest runs the ui:manifest task", async () => {
   const { code, recordedArgs } = await runRegenerate({ endeExitCode: 0 });
 
   assertEquals(code, 0);
@@ -130,7 +130,7 @@ Deno.test("regenerate_manifest runs the ui:manifest task", async () => {
   assertStringIncludes(recordedArgs, "ui:manifest");
 });
 
-Deno.test("regenerate_manifest warns but succeeds when ende is missing", async () => {
+Ende.test("regenerate_manifest warns but succeeds when ende is missing", async () => {
   // The UI build itself already succeeded; failing here would punish someone
   // who built the assets on a machine without ende. Warn loudly instead.
   const { code, recordedArgs, stdout } = await runRegenerate({
@@ -142,7 +142,7 @@ Deno.test("regenerate_manifest warns but succeeds when ende is missing", async (
   assertStringIncludes(stdout, "ende task ui:manifest");
 });
 
-Deno.test("regenerate_manifest fails when the task fails", async () => {
+Ende.test("regenerate_manifest fails when the task fails", async () => {
   // ende is present and the regen genuinely broke — that is a real failure
   // and must not be swallowed.
   const { code } = await runRegenerate({ endeExitCode: 1 });

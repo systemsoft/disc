@@ -14,7 +14,7 @@
  * Requires PostgreSQL: set DISC_PG_TEST_URL or DISC_PG_AUTO=1.
  */
 
-import { assert, assertEquals, assertRejects, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertRejects, assertStringIncludes } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { postgresErrorFields } from "../lib/errors.ts";
 import { canRunPgTests, getTestDsn, makePool, resetTestDatabase } from "../tests/pg-test-harness.ts";
@@ -111,7 +111,7 @@ async function run(fn: (pool: ConnectionPool) => Promise<void>): Promise<void> {
   }
 }
 
-Deno.test({
+Ende.test({
   name: "PG expression constraint: exactly one of two links is enforced on insert and update, with Gel's error",
   ignore: !canRunPgTests(),
   fn: () =>
@@ -136,7 +136,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG expression constraint: an empty expression passes, as in Gel; errmessage is the message",
   ignore: !canRunPgTests(),
   fn: () =>
@@ -157,7 +157,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG expression constraint: added, changed and dropped by migrations, and each undone by rollback",
   ignore: !canRunPgTests(),
   fn: () =>
@@ -198,7 +198,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG expression constraint: an abstract parent's constraint holds on its subtypes' tables and names the subtype",
   ignore: !canRunPgTests(),
   fn: () =>
@@ -226,7 +226,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG expression constraint: a migration adding one that stored rows violate fails whole, naming it",
   ignore: !canRunPgTests(),
   fn: () =>
@@ -269,7 +269,7 @@ async function allChecksOn(pool: ConnectionPool, table: string): Promise<string[
   return result.rows.map(row => row.conname as string);
 }
 
-Deno.test({
+Ende.test({
   name: "PG property expression constraint: len() and a quoted literal compile; created, migrated and enforced with Gel's error",
   ignore: !canRunPgTests(),
   fn: () =>
@@ -298,7 +298,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG property expression constraint: a CHECK an earlier version pasted from the text is replaced on the next migrate",
   ignore: !canRunPgTests(),
   fn: () =>
@@ -319,7 +319,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG expression constraint: a database migrated before Disc created the CHECK gets it on the next migrate, once",
   ignore: !canRunPgTests(),
   fn: () =>

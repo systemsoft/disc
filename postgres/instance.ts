@@ -1,10 +1,10 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-import { deadline } from "@std/async";
-import { ensureDir } from "@std/fs";
-import { join } from "@std/path";
-import { Client } from "https://deno.land/x/postgres@v0.19.3/mod.ts";
+import { deadline } from "@ende/async";
+import { ensureDir } from "@ende/fs";
+import { join } from "@ende/path";
+import { Client } from "@db/postgres";
 import { postgresErrorFields } from "../lib/errors.ts";
 import { PostgresConfig, pruneStaleLogFiles } from "./config.ts";
 import { PostgresBinaryDownloader } from "./downloader.ts";
@@ -95,14 +95,14 @@ export class PostgresInstance {
       ] as const
     ) {
       try {
-        const stat = await Deno.lstat(dir);
+        const stat = await Ende.lstat(dir);
         if (!stat.isDirectory) {
           throw new Error(
             `PostgreSQL ${label} path exists but is not a directory: ${dir}. Remove or rename it and retry.`
           );
         }
       } catch (err) {
-        if (!(err instanceof Deno.errors.NotFound)) {
+        if (!(err instanceof Ende.errors.NotFound)) {
           // Non-NotFound errors re-throw; NotFound just means ensureDir
           // will create it fresh below.
           throw err;
@@ -114,7 +114,7 @@ export class PostgresInstance {
     // Check if data directory is already initialized
     const pgVersionFile = join(this.dataDir, "PG_VERSION");
     try {
-      await Deno.stat(pgVersionFile);
+      await Ende.stat(pgVersionFile);
       logger.debug("Data directory already initialized");
       return;
     } catch {
@@ -132,7 +132,7 @@ export class PostgresInstance {
     });
 
     const configPath = join(this.dataDir, "postgresql.conf");
-    await Deno.writeTextFile(configPath, configContent);
+    await Ende.writeTextFile(configPath, configContent);
 
     logger.debug(`PostgreSQL instance initialized at ${this.dataDir}`);
   }
@@ -140,7 +140,7 @@ export class PostgresInstance {
   /** The exact version of the binaries in `pgBinDir`, from `postgres --version`. */
   private async readBinaryVersion(): Promise<string> {
     const postgresPath = join(this.pgBinDir!, "postgres");
-    const output = await new Deno.Command(postgresPath, { args: ["--version"], stderr: "piped", stdout: "piped" })
+    const output = await new Ende.Command(postgresPath, { args: ["--version"], stderr: "piped", stdout: "piped" })
       .output();
     const text = new TextDecoder().decode(output.stdout);
     const version = output.success ? parsePostgresVersion(text) : null;
@@ -154,7 +154,7 @@ export class PostgresInstance {
   private async runInitDb(): Promise<void> {
     const initdbPath = join(this.pgBinDir!, "initdb");
 
-    const cmd = new Deno.Command(initdbPath, {
+    const cmd = new Ende.Command(initdbPath, {
       args: [
         "-D",
         this.dataDir,
@@ -165,7 +165,7 @@ export class PostgresInstance {
         "--auth-host=trust"
       ],
       env: {
-        ...Deno.env.toObject(),
+        ...Ende.env.toObject(),
         PGDATA: this.dataDir
       }
     });
@@ -202,7 +202,7 @@ export class PostgresInstance {
     await ensureDir(logsDir);
     const logFile = join(logsDir, "postgresql.log");
 
-    const cmd = new Deno.Command(pgCtlPath, {
+    const cmd = new Ende.Command(pgCtlPath, {
       args: [
         "start",
         "-D",
@@ -216,7 +216,7 @@ export class PostgresInstance {
         "60" // 60 second timeout
       ],
       env: {
-        ...Deno.env.toObject(),
+        ...Ende.env.toObject(),
         PGDATA: this.dataDir
       }
     });
@@ -229,7 +229,7 @@ export class PostgresInstance {
 
     // Get the PID
     const pidFile = join(this.dataDir, "postmaster.pid");
-    const pidContent = await Deno.readTextFile(pidFile);
+    const pidContent = await Ende.readTextFile(pidFile);
     this.pid = parseInt(pidContent.split("\n")[0]);
     this.startedAt = new Date();
 
@@ -311,9 +311,9 @@ export class PostgresInstance {
     let current: string | undefined;
 
     try {
-      current = await Deno.readTextFile(configPath);
+      current = await Ende.readTextFile(configPath);
     } catch (err) {
-      if (!(err instanceof Deno.errors.NotFound))
+      if (!(err instanceof Ende.errors.NotFound))
         throw err;
     }
 
@@ -321,7 +321,7 @@ export class PostgresInstance {
       const upgraded = this.config.upgradeLegacyLogging(current);
 
       if (upgraded !== current) {
-        await Deno.writeTextFile(configPath, upgraded);
+        await Ende.writeTextFile(configPath, upgraded);
         logger.info(`Updated PostgreSQL logging defaults in ${configPath} (log_statement = 'ddl', one log file per weekday)`);
       }
     }
@@ -410,7 +410,7 @@ export class PostgresInstance {
 
     const pgCtlPath = join(this.pgBinDir!, "pg_ctl");
 
-    const cmd = new Deno.Command(pgCtlPath, {
+    const cmd = new Ende.Command(pgCtlPath, {
       args: [
         "stop",
         "-D",
@@ -422,7 +422,7 @@ export class PostgresInstance {
         "60"
       ],
       env: {
-        ...Deno.env.toObject(),
+        ...Ende.env.toObject(),
         PGDATA: this.dataDir
       }
     });
@@ -446,7 +446,7 @@ export class PostgresInstance {
     }
 
     try {
-      Deno.kill(this.pid, "SIGTERM");
+      Ende.kill(this.pid, "SIGTERM");
       await this.waitForShutdown(5000);
     } catch {
       // Process might already be dead
@@ -455,7 +455,7 @@ export class PostgresInstance {
     // If still running, force kill
     if (await this.isRunning() && this.pid) {
       try {
-        Deno.kill(this.pid, "SIGKILL");
+        Ende.kill(this.pid, "SIGKILL");
       } catch {
         // Process already dead
       }
@@ -487,7 +487,7 @@ export class PostgresInstance {
     // postmaster.pid file.
     if (running && this.startedAt === undefined) {
       try {
-        const pidContent = await Deno.readTextFile(
+        const pidContent = await Ende.readTextFile(
           join(this.dataDir, "postmaster.pid")
         );
         const lines = pidContent.split("\n");
@@ -520,9 +520,9 @@ export class PostgresInstance {
    */
   private async cleanupStaleSocket(): Promise<void> {
     try {
-      for await (const entry of Deno.readDir(this.socketDir)) {
+      for await (const entry of Ende.readDir(this.socketDir)) {
         if (entry.name.startsWith(".s.PGSQL.")) {
-          await Deno.remove(join(this.socketDir, entry.name)).catch(() => {});
+          await Ende.remove(join(this.socketDir, entry.name)).catch(() => {});
         }
       }
     } catch {
@@ -535,7 +535,7 @@ export class PostgresInstance {
 
     let pidContent: string;
     try {
-      pidContent = await Deno.readTextFile(pidFile);
+      pidContent = await Ende.readTextFile(pidFile);
     } catch {
       // PID file doesn't exist
       return false;
@@ -544,10 +544,10 @@ export class PostgresInstance {
     const pid = parseInt(pidContent.split("\n")[0]);
 
     try {
-      Deno.kill(pid, 0); // Signal 0 just checks if process exists
+      Ende.kill(pid, 0); // Signal 0 just checks if process exists
     } catch {
       // Process doesn't exist, clean up stale PID file
-      await Deno.remove(pidFile).catch(() => {});
+      await Ende.remove(pidFile).catch(() => {});
       return false;
     }
 
@@ -561,14 +561,14 @@ export class PostgresInstance {
     // pidfile can be reclaimed, and report not-running so callers (start,
     // status, monitor) take the restart path.
     try {
-      await Deno.lstat(this.getSocketPath());
+      await Ende.lstat(this.getSocketPath());
       return true;
     } catch {
       logger.warn(
         `PostgreSQL process ${pid} is alive but its Unix socket ${this.getSocketPath()} is missing from disk; terminating the orphan so the instance can be restarted`
       );
       try {
-        Deno.kill(pid, "SIGTERM");
+        Ende.kill(pid, "SIGTERM");
       } catch {
         // Already exited between the kill(0) check and now — fall through.
       }
@@ -576,20 +576,20 @@ export class PostgresInstance {
       const deadline = Date.now() + 5000;
       while (Date.now() < deadline) {
         try {
-          Deno.kill(pid, 0);
+          Ende.kill(pid, 0);
           await new Promise(r => setTimeout(r, 100));
         } catch {
           break;
         }
       }
       try {
-        Deno.kill(pid, 0);
+        Ende.kill(pid, 0);
         // Still alive — escalate.
-        Deno.kill(pid, "SIGKILL");
+        Ende.kill(pid, "SIGKILL");
       } catch {
         // Dead — proceed to cleanup.
       }
-      await Deno.remove(pidFile).catch(() => {});
+      await Ende.remove(pidFile).catch(() => {});
       this.pid = undefined;
       return false;
     }

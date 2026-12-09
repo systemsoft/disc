@@ -1,12 +1,12 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-// deno-lint-ignore-file no-console
+// ende-lint-ignore-file no-console
 /**
  * Simple test for basic SELECT compilation
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { SQLCodeGenerator } from "./codegen.ts";
 import { EdgeQLCompiler } from "./compiler.ts";
@@ -122,7 +122,7 @@ function createTestSchema(): Context.Schema {
   return { types, functions };
 }
 
-Deno.test("Simple SELECT - Basic query", () => {
+Ende.test("Simple SELECT - Basic query", () => {
   const edgeql = "SELECT User";
 
   // Parse
@@ -150,7 +150,7 @@ Deno.test("Simple SELECT - Basic query", () => {
   assertEquals(sql.includes("users"), true); // Should use the table name
 });
 
-Deno.test("Simple SELECT - With filter", () => {
+Ende.test("Simple SELECT - With filter", () => {
   const edgeql = "SELECT User FILTER .name = \"Ada\"";
 
   // Parse
@@ -178,7 +178,7 @@ Deno.test("Simple SELECT - With filter", () => {
   assertEquals(sql.includes("Ada"), true);
 });
 
-Deno.test("Simple SELECT - With shape", () => {
+Ende.test("Simple SELECT - With shape", () => {
   const edgeql = "SELECT User { name, email }";
 
   // Parse
@@ -210,7 +210,7 @@ Deno.test("Simple SELECT - With shape", () => {
   );
 });
 
-Deno.test("Simple SELECT - With ORDER BY", () => {
+Ende.test("Simple SELECT - With ORDER BY", () => {
   const edgeql = "SELECT User ORDER BY .name";
 
   // Parse
@@ -237,7 +237,7 @@ Deno.test("Simple SELECT - With ORDER BY", () => {
   assertEquals(sql.includes("name"), true);
 });
 
-Deno.test("Simple SELECT - With LIMIT", () => {
+Ende.test("Simple SELECT - With LIMIT", () => {
   const edgeql = "SELECT User LIMIT 10";
 
   // Parse

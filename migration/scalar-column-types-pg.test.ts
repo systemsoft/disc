@@ -13,7 +13,7 @@
  * Requires PostgreSQL: set DISC_PG_TEST_URL or DISC_PG_AUTO=1.
  */
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { EdgeQLProtocolHandler } from "../server/edgeql-protocol.ts";
 import * as ServerTypes from "../server/types.ts";
@@ -91,7 +91,7 @@ function makeContext(): ServerTypes.QueryContext {
   };
 }
 
-Deno.test({
+Ende.test({
   name: "PG scalar column types: bigint is numeric; insert, select and arithmetic through the compiler",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -142,7 +142,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG scalar column types: migrate converts legacy TEXT columns, keeping values and defaults; the next migrate is a no-op",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -188,7 +188,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG scalar column types: a legacy TEXT value that does not convert fails the migration, naming the column and the value",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -234,7 +234,7 @@ async function makeLegacyTextArrayColumn(pool: ConnectionPool, column: string): 
   await pool.query(`ALTER TABLE sct_bag ADD COLUMN ${column} TEXT[] NOT NULL DEFAULT '{}'`);
 }
 
-Deno.test({
+Ende.test({
   name: "PG scalar column types: migrate converts legacy text[] multi columns and TEXT array<range> columns; the next migrate is a no-op",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -297,7 +297,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG scalar column types: a legacy text[] element that does not convert fails the migration, naming the column and the value",
   ignore: !canRunPgTests(),
   fn: async () => {

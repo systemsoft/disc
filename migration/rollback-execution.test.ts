@@ -8,7 +8,7 @@
  * Uses mocks for ConnectionPool and database queries.
  */
 
-import { assertEquals, assertExists, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertExists, assertStringIncludes } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { MigrationEngine } from "./engine.ts";
 import { SchemaManager } from "./schema-manager.ts";
@@ -87,7 +87,7 @@ function createTestConfig(
 // A. Tracker method tests
 // ---------------------------------------------------------------------------
 
-Deno.test("Tracker - getLatestMigration returns the last applied migration, by applied order (applied_at can tie)", async () => {
+Ende.test("Tracker - getLatestMigration returns the last applied migration, by applied order (applied_at can tie)", async () => {
   const responses = new Map<string, { rows: any[]; rowCount: number; }>();
 
   // Response for CREATE TABLE IF NOT EXISTS (initialization)
@@ -123,7 +123,7 @@ Deno.test("Tracker - getLatestMigration returns the last applied migration, by a
   await tracker.close();
 });
 
-Deno.test("Tracker - getLatestMigration returns null when empty", async () => {
+Ende.test("Tracker - getLatestMigration returns null when empty", async () => {
   const responses = new Map<string, { rows: any[]; rowCount: number; }>();
   responses.set("CREATE TABLE IF NOT EXISTS", { rows: [], rowCount: 0 });
 
@@ -143,7 +143,7 @@ Deno.test("Tracker - getLatestMigration returns null when empty", async () => {
   await tracker.close();
 });
 
-Deno.test("Tracker - getMigrationsAfter returns correct subset in reverse order", async () => {
+Ende.test("Tracker - getMigrationsAfter returns correct subset in reverse order", async () => {
   const responses = new Map<string, { rows: any[]; rowCount: number; }>();
   responses.set("CREATE TABLE IF NOT EXISTS", { rows: [], rowCount: 0 });
 
@@ -194,7 +194,7 @@ Deno.test("Tracker - getMigrationsAfter returns correct subset in reverse order"
   await tracker.close();
 });
 
-Deno.test("Tracker - getRollbackSQL returns stored SQL array", async () => {
+Ende.test("Tracker - getRollbackSQL returns stored SQL array", async () => {
   const responses = new Map<string, { rows: any[]; rowCount: number; }>();
   responses.set("CREATE TABLE IF NOT EXISTS", { rows: [], rowCount: 0 });
 
@@ -223,7 +223,7 @@ Deno.test("Tracker - getRollbackSQL returns stored SQL array", async () => {
   await tracker.close();
 });
 
-Deno.test("Tracker - getRollbackSQL throws for unknown migration", async () => {
+Ende.test("Tracker - getRollbackSQL throws for unknown migration", async () => {
   const responses = new Map<string, { rows: any[]; rowCount: number; }>();
   responses.set("CREATE TABLE IF NOT EXISTS", { rows: [], rowCount: 0 });
 
@@ -246,7 +246,7 @@ Deno.test("Tracker - getRollbackSQL throws for unknown migration", async () => {
   await tracker.close();
 });
 
-Deno.test("Tracker - removeMigration deletes record", async () => {
+Ende.test("Tracker - removeMigration deletes record", async () => {
   const executedStatements: string[] = [];
   const responses = new Map<string, { rows: any[]; rowCount: number; }>();
   responses.set("CREATE TABLE IF NOT EXISTS", { rows: [], rowCount: 0 });
@@ -275,7 +275,7 @@ Deno.test("Tracker - removeMigration deletes record", async () => {
 // B. Engine rollback tests
 // ---------------------------------------------------------------------------
 
-Deno.test("Engine - executeRollback executes rollback SQL in transaction", async () => {
+Ende.test("Engine - executeRollback executes rollback SQL in transaction", async () => {
   const executedStatements: string[] = [];
   const responses = new Map<string, { rows: any[]; rowCount: number; }>();
   responses.set("CREATE TABLE IF NOT EXISTS", { rows: [], rowCount: 0 });
@@ -313,7 +313,7 @@ Deno.test("Engine - executeRollback executes rollback SQL in transaction", async
   assertExists(dropStatement);
 });
 
-Deno.test("Engine - executeRollback removes migration record after execution", async () => {
+Ende.test("Engine - executeRollback removes migration record after execution", async () => {
   const executedStatements: string[] = [];
   const responses = new Map<string, { rows: any[]; rowCount: number; }>();
   responses.set("CREATE TABLE IF NOT EXISTS", { rows: [], rowCount: 0 });
@@ -347,7 +347,7 @@ Deno.test("Engine - executeRollback removes migration record after execution", a
   assertExists(deleteStatement);
 });
 
-Deno.test("Engine - executeRollback throws when no rollback SQL available", async () => {
+Ende.test("Engine - executeRollback throws when no rollback SQL available", async () => {
   const responses = new Map<string, { rows: any[]; rowCount: number; }>();
   responses.set("CREATE TABLE IF NOT EXISTS", { rows: [], rowCount: 0 });
 
@@ -374,7 +374,7 @@ Deno.test("Engine - executeRollback throws when no rollback SQL available", asyn
   }
 });
 
-Deno.test("Engine - executeRollbackTo rolls back all migrations after target", async () => {
+Ende.test("Engine - executeRollbackTo rolls back all migrations after target", async () => {
   const executedStatements: string[] = [];
   const responses = new Map<string, { rows: any[]; rowCount: number; }>();
   responses.set("CREATE TABLE IF NOT EXISTS", { rows: [], rowCount: 0 });
@@ -442,7 +442,7 @@ Deno.test("Engine - executeRollbackTo rolls back all migrations after target", a
   assertEquals(dropStatements.length, 2);
 });
 
-Deno.test("Engine - executeRollbackTo preserves target migration", async () => {
+Ende.test("Engine - executeRollbackTo preserves target migration", async () => {
   const executedStatements: string[] = [];
   const responses = new Map<string, { rows: any[]; rowCount: number; }>();
   responses.set("CREATE TABLE IF NOT EXISTS", { rows: [], rowCount: 0 });
@@ -501,7 +501,7 @@ Deno.test("Engine - executeRollbackTo preserves target migration", async () => {
   assertEquals(engine.isMigrationApplied("m001"), true);
 });
 
-Deno.test("Engine - getMigrationStatus returns correct counts", async () => {
+Ende.test("Engine - getMigrationStatus returns correct counts", async () => {
   const responses = new Map<string, { rows: any[]; rowCount: number; }>();
   responses.set("CREATE TABLE IF NOT EXISTS", { rows: [], rowCount: 0 });
 
@@ -544,7 +544,7 @@ Deno.test("Engine - getMigrationStatus returns correct counts", async () => {
 // C. SchemaManager wrapper tests
 // ---------------------------------------------------------------------------
 
-Deno.test("SchemaManager - rollbackLastMigration delegates to engine", async () => {
+Ende.test("SchemaManager - rollbackLastMigration delegates to engine", async () => {
   const executedStatements: string[] = [];
   const responses = new Map<string, { rows: any[]; rowCount: number; }>();
   responses.set("CREATE TABLE IF NOT EXISTS", { rows: [], rowCount: 0 });
@@ -597,7 +597,7 @@ Deno.test("SchemaManager - rollbackLastMigration delegates to engine", async () 
   await manager.close();
 });
 
-Deno.test("SchemaManager - rollbackToMigration delegates to engine", async () => {
+Ende.test("SchemaManager - rollbackToMigration delegates to engine", async () => {
   const executedStatements: string[] = [];
   const responses = new Map<string, { rows: any[]; rowCount: number; }>();
   responses.set("CREATE TABLE IF NOT EXISTS", { rows: [], rowCount: 0 });
@@ -648,7 +648,7 @@ Deno.test("SchemaManager - rollbackToMigration delegates to engine", async () =>
   await manager.close();
 });
 
-Deno.test("SchemaManager - getMigrationStatus returns formatted status", async () => {
+Ende.test("SchemaManager - getMigrationStatus returns formatted status", async () => {
   const responses = new Map<string, { rows: any[]; rowCount: number; }>();
   responses.set("CREATE TABLE IF NOT EXISTS", { rows: [], rowCount: 0 });
 
@@ -691,7 +691,7 @@ Deno.test("SchemaManager - getMigrationStatus returns formatted status", async (
 // D. CLI integration tests (flag validation)
 // ---------------------------------------------------------------------------
 
-Deno.test("CLI - --status flag is recognized as boolean", () => {
+Ende.test("CLI - --status flag is recognized as boolean", () => {
   // Verify that the args shape used by commands.migrate handles the status flag
   const args = {
     _: ["migrate"],
@@ -700,7 +700,7 @@ Deno.test("CLI - --status flag is recognized as boolean", () => {
   assertEquals(args.status, true);
 });
 
-Deno.test("CLI - --rollback requires --force (documented behavior)", () => {
+Ende.test("CLI - --rollback requires --force (documented behavior)", () => {
   // This test verifies the logic in handleRollback
   // When --rollback is set without --force, it should print an error
   // We verify the behavior by checking the method exists and the pattern
@@ -716,7 +716,7 @@ Deno.test("CLI - --rollback requires --force (documented behavior)", () => {
   assertEquals(args.force, false);
 });
 
-Deno.test("CLI - --rollback-to requires --force (documented behavior)", () => {
+Ende.test("CLI - --rollback-to requires --force (documented behavior)", () => {
   const args = {
     _: ["migrate"],
     "rollback-to": "m001",

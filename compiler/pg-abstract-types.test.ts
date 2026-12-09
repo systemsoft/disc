@@ -16,7 +16,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assertEquals, assertRejects, assertThrows } from "@std/assert";
+import { assertEquals, assertRejects, assertThrows } from "@ende/assert";
 import type { ConnectionPool } from "../lib/connection-pool.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { canRunPgTests, getTestDsn, makePool } from "../tests/pg-test-harness.ts";
@@ -133,7 +133,7 @@ async function run(pool: ConnectionPool, schema: Schema, edgeql: string): Promis
 // Bug 1: paths and `for` over an abstract type
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "PG abstract: a path rooted at an abstract type reads every concrete subtype",
   ignore: !RUN_PG,
   fn: () =>
@@ -147,7 +147,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG abstract: a shape of an abstract type reads multi links declared on it",
   ignore: !RUN_PG,
   fn: async () => {
@@ -163,7 +163,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG abstract: a `for` over an abstract type iterates every concrete subtype",
   ignore: !RUN_PG,
   fn: () =>
@@ -180,7 +180,7 @@ Deno.test({
 // Bug 2: update and delete of an abstract type
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "PG abstract: update of an abstract type updates the matching objects of every subtype",
   ignore: !RUN_PG,
   fn: () =>
@@ -200,7 +200,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG abstract: an update of an abstract type bound in a with returns its objects",
   ignore: !RUN_PG,
   fn: () =>
@@ -213,7 +213,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG abstract: delete of an abstract type deletes the matching objects of every subtype",
   ignore: !RUN_PG,
   fn: () =>
@@ -225,7 +225,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG abstract: update and delete of a `for` variable over an abstract type",
   ignore: !RUN_PG,
   fn: () =>
@@ -237,7 +237,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG abstract: insert of an abstract type is an error",
   ignore: !RUN_PG,
   fn: () =>
@@ -251,7 +251,7 @@ Deno.test({
 // Bug 3: links whose target is abstract
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "PG abstract: a link to an abstract type stores, reads and filters through subtype objects",
   ignore: !RUN_PG,
   fn: () =>
@@ -276,7 +276,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG abstract: an id that is no object of the abstract type's subtypes is rejected",
   ignore: !RUN_PG,
   fn: () =>
@@ -287,7 +287,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG abstract: deleting the target of a link to an abstract type follows the link's on target delete",
   ignore: !RUN_PG,
   fn: () =>
@@ -313,7 +313,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG abstract: renaming a subtype object keeps a link to it valid",
   ignore: !RUN_PG,
   fn: () =>
@@ -324,7 +324,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG abstract: a link to an abstract type can target an object inserted in the same statement",
   ignore: !RUN_PG,
   fn: () =>
@@ -334,7 +334,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG abstract: an exclusive constraint of an abstract type holds across its subtypes",
   ignore: !RUN_PG,
   fn: () =>
@@ -351,7 +351,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG abstract: a database migrated before links to abstract types worked gets them on its next migration",
   ignore: !RUN_PG,
   fn: () =>
@@ -381,7 +381,7 @@ Deno.test({
 // Nested inserts as the target of a link to an abstract type
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "PG abstract: a nested insert can be the target of a single link to an abstract type",
   ignore: !RUN_PG,
   fn: () =>
@@ -391,7 +391,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG abstract: nested inserts can be the targets of a multi link to an abstract type",
   ignore: !RUN_PG,
   fn: () =>
@@ -405,7 +405,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG abstract: a nested insert two levels deep can be the target of links to an abstract type",
   ignore: !RUN_PG,
   fn: () =>
@@ -420,7 +420,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG abstract: an update can link a nested insert through links to an abstract type",
   ignore: !RUN_PG,
   fn: () =>
@@ -438,7 +438,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG abstract: in a transaction, a link to no object fails at commit and restrict still fails at the delete",
   ignore: !RUN_PG,
   fn: () =>
@@ -464,7 +464,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG abstract: a database whose links to an abstract type check their target immediately gets them deferred on its next migration",
   ignore: !RUN_PG,
   fn: () =>

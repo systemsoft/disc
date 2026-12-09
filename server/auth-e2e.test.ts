@@ -11,7 +11,7 @@
 import {
   assertEquals,
   assertExists
-} from "@std/assert";
+} from "@ende/assert";
 import { AuthRoutes } from "../auth/integration.ts";
 import { AuthMiddleware } from "../auth/middleware.ts";
 import { AuthProvider } from "../auth/provider.ts";
@@ -72,7 +72,7 @@ async function createE2EServer(port: number): Promise<{
   return { server, db, capturedContexts };
 }
 
-Deno.test({
+Ende.test({
   name: "E2E: full auth lifecycle - register -> login -> profile -> query -> logout",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -176,7 +176,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "E2E: query without auth populates empty AuthContext",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -208,7 +208,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "E2E: invalid credentials return proper error",
   sanitizeResources: false,
   sanitizeOps: false,

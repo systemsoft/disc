@@ -11,7 +11,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -68,7 +68,7 @@ function programFields() {
   return program.fields;
 }
 
-Deno.test("codegen link properties - the IR carries them on the link field", () => {
+Ende.test("codegen link properties - the IR carries them on the link field", () => {
   const members = programFields().find(f => f.name === "members")!;
 
   assertEquals(members.linkProperties?.map(p => [p.name, p.type, p.cardinality]), [
@@ -77,11 +77,11 @@ Deno.test("codegen link properties - the IR carries them on the link field", () 
   ]);
 });
 
-Deno.test("codegen link properties - a link without link properties has none in the IR", () => {
+Ende.test("codegen link properties - a link without link properties has none in the IR", () => {
   assertEquals(programFields().find(f => f.name === "viewers")!.linkProperties, undefined);
 });
 
-Deno.test("codegen link properties - the TS type adds optional `@name` keys to the linked object", () => {
+Ende.test("codegen link properties - the TS type adds optional `@name` keys to the linked object", () => {
   const files = emitTypeScript(schemaToIR(schema()), config());
   const types = (files.find(f => f.path.endsWith("types.ts")) ?? files.find(f => f.path.endsWith("interfaces.ts")))!.content;
 
@@ -89,7 +89,7 @@ Deno.test("codegen link properties - the TS type adds optional `@name` keys to t
   assertStringIncludes(types, "viewers?: User[] | null;");
 });
 
-Deno.test("codegen link properties - the query builder's TypeInfo carries their casts, for reviveTyped", () => {
+Ende.test("codegen link properties - the query builder's TypeInfo carries their casts, for reviveTyped", () => {
   const files = emitTypeScript(schemaToIR(schema()), config());
   const queries = files.find(f => f.path.endsWith("queries.ts"))!.content;
 

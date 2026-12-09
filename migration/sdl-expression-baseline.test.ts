@@ -14,7 +14,7 @@
  * Requires PostgreSQL for the end-to-end case — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 import { normalizeModules, type Module } from "../schema/converter.ts";
 import { canRunPgTests, getTestDsn, makePool, resetTestDatabase } from "../tests/pg-test-harness.ts";
 import { MigrationEngine } from "./engine.ts";
@@ -85,7 +85,7 @@ const SCHEMA = `module default {
 
 /*** The modules Disc 83ec629 stored for SCHEMA. ***/
 function storedModules(): Module[] {
-  return JSON.parse(Deno.readTextFileSync(new URL("../tests/fixtures/sdl-expressions-83ec629-modules.json", import.meta.url)));
+  return JSON.parse(Ende.readTextFileSync(new URL("../tests/fixtures/sdl-expressions-83ec629-modules.json", import.meta.url)));
 }
 
 async function parsedModules(): Promise<Module[]> {
@@ -96,7 +96,7 @@ async function parsedModules(): Promise<Module[]> {
   return normalizeModules(parsed.value);
 }
 
-Deno.test("SDL expressions - a schema an older Disc stored plans no migration against the same SDL parsed now", async () => {
+Ende.test("SDL expressions - a schema an older Disc stored plans no migration against the same SDL parsed now", async () => {
   const engine = new MigrationEngine({
     autoApprove: true,
     backupBeforeMigration: false,
@@ -114,7 +114,7 @@ Deno.test("SDL expressions - a schema an older Disc stored plans no migration ag
   assertEquals(ddl.value.map(statement => statement.trim()).filter(statement => statement !== "" && !statement.startsWith("--")), []);
 });
 
-Deno.test({
+Ende.test({
   name: "PG SDL expressions - a database whose baseline an older Disc stored migrates nothing for the same SDL",
   ignore: !canRunPgTests(),
   sanitizeOps: false,

@@ -5,14 +5,14 @@
  * Tests for BufferWriter and BufferReader.
  */
 
-import { assertEquals, assertThrows } from "@std/assert";
+import { assertEquals, assertThrows } from "@ende/assert";
 import { BufferReader, BufferWriter } from "./buffer.ts";
 
 // ---------------------------------------------------------------------------
 // UInt8
 // ---------------------------------------------------------------------------
 
-Deno.test("BufferWriter/Reader - round-trip uint8", () => {
+Ende.test("BufferWriter/Reader - round-trip uint8", () => {
   const w = new BufferWriter();
   w.writeUInt8(0);
   w.writeUInt8(127);
@@ -29,7 +29,7 @@ Deno.test("BufferWriter/Reader - round-trip uint8", () => {
 // UInt16
 // ---------------------------------------------------------------------------
 
-Deno.test("BufferWriter/Reader - round-trip uint16", () => {
+Ende.test("BufferWriter/Reader - round-trip uint16", () => {
   const w = new BufferWriter();
   w.writeUInt16(0);
   w.writeUInt16(256);
@@ -42,7 +42,7 @@ Deno.test("BufferWriter/Reader - round-trip uint16", () => {
   assertEquals(r.remaining, 0);
 });
 
-Deno.test(
+Ende.test(
   "BufferWriter/Reader - uint16 big-endian byte order",
   () => {
     const w = new BufferWriter();
@@ -57,7 +57,7 @@ Deno.test(
 // UInt32
 // ---------------------------------------------------------------------------
 
-Deno.test("BufferWriter/Reader - round-trip uint32", () => {
+Ende.test("BufferWriter/Reader - round-trip uint32", () => {
   const w = new BufferWriter();
   w.writeUInt32(0);
   w.writeUInt32(1);
@@ -72,7 +72,7 @@ Deno.test("BufferWriter/Reader - round-trip uint32", () => {
   assertEquals(r.remaining, 0);
 });
 
-Deno.test(
+Ende.test(
   "BufferWriter/Reader - uint32 big-endian byte order",
   () => {
     const w = new BufferWriter();
@@ -89,7 +89,7 @@ Deno.test(
 // UInt64
 // ---------------------------------------------------------------------------
 
-Deno.test("BufferWriter/Reader - round-trip uint64", () => {
+Ende.test("BufferWriter/Reader - round-trip uint64", () => {
   const w = new BufferWriter();
   w.writeUInt64(0n);
   w.writeUInt64(1n);
@@ -108,7 +108,7 @@ Deno.test("BufferWriter/Reader - round-trip uint64", () => {
 // String
 // ---------------------------------------------------------------------------
 
-Deno.test("BufferWriter/Reader - round-trip empty string", () => {
+Ende.test("BufferWriter/Reader - round-trip empty string", () => {
   const w = new BufferWriter();
   w.writeString("");
 
@@ -117,7 +117,7 @@ Deno.test("BufferWriter/Reader - round-trip empty string", () => {
   assertEquals(r.remaining, 0);
 });
 
-Deno.test("BufferWriter/Reader - round-trip ASCII string", () => {
+Ende.test("BufferWriter/Reader - round-trip ASCII string", () => {
   const w = new BufferWriter();
   w.writeString("hello world");
 
@@ -126,7 +126,7 @@ Deno.test("BufferWriter/Reader - round-trip ASCII string", () => {
   assertEquals(r.remaining, 0);
 });
 
-Deno.test(
+Ende.test(
   "BufferWriter/Reader - round-trip Unicode string",
   () => {
     const w = new BufferWriter();
@@ -139,7 +139,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "BufferWriter/Reader - string length is byte count not char count",
   () => {
     const w = new BufferWriter();
@@ -159,7 +159,7 @@ Deno.test(
 // UUID
 // ---------------------------------------------------------------------------
 
-Deno.test("BufferWriter/Reader - round-trip UUID", () => {
+Ende.test("BufferWriter/Reader - round-trip UUID", () => {
   const uuid = new Uint8Array([
     0x01,
     0x02,
@@ -188,7 +188,7 @@ Deno.test("BufferWriter/Reader - round-trip UUID", () => {
   assertEquals(r.remaining, 0);
 });
 
-Deno.test(
+Ende.test(
   "BufferWriter - writeUUID rejects non-16-byte input",
   () => {
     const w = new BufferWriter();
@@ -209,7 +209,7 @@ Deno.test(
 // LenPrefixedBytes
 // ---------------------------------------------------------------------------
 
-Deno.test(
+Ende.test(
   "BufferWriter/Reader - round-trip len-prefixed bytes",
   () => {
     const data = new Uint8Array([10, 20, 30, 40, 50]);
@@ -223,7 +223,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "BufferWriter/Reader - round-trip empty len-prefixed bytes",
   () => {
     const w = new BufferWriter();
@@ -240,7 +240,7 @@ Deno.test(
 // Multiple values in sequence
 // ---------------------------------------------------------------------------
 
-Deno.test(
+Ende.test(
   "BufferWriter/Reader - mixed types in sequence",
   () => {
     const w = new BufferWriter();
@@ -274,22 +274,22 @@ Deno.test(
 // Edge cases
 // ---------------------------------------------------------------------------
 
-Deno.test("BufferReader - underflow throws on readUInt8", () => {
+Ende.test("BufferReader - underflow throws on readUInt8", () => {
   const r = new BufferReader(new Uint8Array(0));
   assertThrows(() => r.readUInt8(), Error, "Buffer underflow");
 });
 
-Deno.test("BufferReader - underflow throws on readUInt32", () => {
+Ende.test("BufferReader - underflow throws on readUInt32", () => {
   const r = new BufferReader(new Uint8Array(3));
   assertThrows(() => r.readUInt32(), Error, "Buffer underflow");
 });
 
-Deno.test("BufferReader - underflow throws on readUInt64", () => {
+Ende.test("BufferReader - underflow throws on readUInt64", () => {
   const r = new BufferReader(new Uint8Array(7));
   assertThrows(() => r.readUInt64(), Error, "Buffer underflow");
 });
 
-Deno.test("BufferReader - position tracks correctly", () => {
+Ende.test("BufferReader - position tracks correctly", () => {
   const w = new BufferWriter();
   w.writeUInt8(1);
   w.writeUInt16(2);
@@ -306,7 +306,7 @@ Deno.test("BufferReader - position tracks correctly", () => {
   assertEquals(r.remaining, 0);
 });
 
-Deno.test(
+Ende.test(
   "BufferWriter - length property reflects total written",
   () => {
     const w = new BufferWriter();
@@ -321,7 +321,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "BufferReader - can be constructed with initial offset",
   () => {
     const w = new BufferWriter();
@@ -336,7 +336,7 @@ Deno.test(
   }
 );
 
-Deno.test("BufferWriter - writeBytes copies data", () => {
+Ende.test("BufferWriter - writeBytes copies data", () => {
   const original = new Uint8Array([1, 2, 3]);
   const w = new BufferWriter();
   w.writeBytes(original);

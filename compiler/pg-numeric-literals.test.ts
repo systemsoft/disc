@@ -13,7 +13,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import type { ConnectionPool } from "../lib/connection-pool.ts";
 import { bootstrapStdlib } from "../lib/stdlib-sql.ts";
 import { canRunPgTests, getTestDsn, makePool } from "../tests/pg-test-harness.ts";
@@ -42,7 +42,7 @@ async function value(pool: ConnectionPool, edgeql: string): Promise<unknown> {
   return columns[0];
 }
 
-Deno.test({
+Ende.test({
   name: "PG numeric literals: bigint and decimal literals are exact numerics",
   ignore: !RUN_PG,
   fn: () =>
@@ -57,7 +57,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG numeric literals: bigint and decimal literals divide as decimals",
   ignore: !RUN_PG,
   fn: () =>
@@ -71,7 +71,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG casts apply to a prefix-operator operand",
   ignore: !RUN_PG,
   fn: () =>
@@ -86,7 +86,7 @@ Deno.test({
     })
 });
 
-Deno.test({
+Ende.test({
   name: "PG a float cast to an integer or bigint rounds half to even, a decimal half away from zero (Gel)",
   ignore: !RUN_PG,
   fn: () =>

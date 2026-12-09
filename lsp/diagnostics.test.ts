@@ -9,10 +9,10 @@
  * errors. The server's I/O loop just calls this and ships the result.
  */
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 import { analyzeDiscDocument } from "./diagnostics.ts";
 
-Deno.test("analyzeDiscDocument - clean SDL produces no diagnostics", () => {
+Ende.test("analyzeDiscDocument - clean SDL produces no diagnostics", () => {
   const source = `
     module default {
       type User {
@@ -23,7 +23,7 @@ Deno.test("analyzeDiscDocument - clean SDL produces no diagnostics", () => {
   assertEquals(analyzeDiscDocument(source).length, 0);
 });
 
-Deno.test("analyzeDiscDocument - parse error produces a diagnostic with location", () => {
+Ende.test("analyzeDiscDocument - parse error produces a diagnostic with location", () => {
   // Missing semicolon + unknown token inside the property block.
   const source = `
     module default {
@@ -45,7 +45,7 @@ Deno.test("analyzeDiscDocument - parse error produces a diagnostic with location
   assert(d.range.start.character >= 0);
 });
 
-Deno.test("analyzeDiscDocument - validator error produces an Error diagnostic", () => {
+Ende.test("analyzeDiscDocument - validator error produces an Error diagnostic", () => {
   // `custom_note` is not a built-in annotation and not declared abstract,
   // so the validator emits an error.
   const source = `
@@ -64,7 +64,7 @@ Deno.test("analyzeDiscDocument - validator error produces an Error diagnostic", 
   );
 });
 
-Deno.test("analyzeDiscDocument - LSP positions are 0-indexed", () => {
+Ende.test("analyzeDiscDocument - LSP positions are 0-indexed", () => {
   // Trigger an error on the first line — character 0 of line 0 is the
   // earliest-possible position. The parser's 1-indexed line should
   // round-trip to LSP's 0-indexed line.
@@ -85,11 +85,11 @@ Deno.test("analyzeDiscDocument - LSP positions are 0-indexed", () => {
   }
 });
 
-Deno.test("analyzeDiscDocument - empty document produces no diagnostics", () => {
+Ende.test("analyzeDiscDocument - empty document produces no diagnostics", () => {
   assertEquals(analyzeDiscDocument("").length, 0);
 });
 
-Deno.test("analyzeDiscDocument - multiple errors recovered in a single pass", () => {
+Ende.test("analyzeDiscDocument - multiple errors recovered in a single pass", () => {
   // Both a parse error and a validation error in the same file. The
   // parser's `parseWithRecovery` collects multiple errors; the validator
   // also collects multiple. analyzeDiscDocument should report from both.

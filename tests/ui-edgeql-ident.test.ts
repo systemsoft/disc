@@ -9,7 +9,7 @@
  * straight into Deno without DOM/Svelte deps.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import {
   quoteIdent,
   RESERVED_KEYWORDS as UI_RESERVED
@@ -17,7 +17,7 @@ import {
 import { RESERVED_KEYWORDS as CANON } from "../edgeql/tokens.ts";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 
-Deno.test("quoteIdent - backtick-quotes reserved keywords, leaves others bare", () => {
+Ende.test("quoteIdent - backtick-quotes reserved keywords, leaves others bare", () => {
   assertEquals(quoteIdent("for"), "`for`");
   assertEquals(quoteIdent("order"), "`order`");
   assertEquals(quoteIdent("name"), "name");
@@ -26,11 +26,11 @@ Deno.test("quoteIdent - backtick-quotes reserved keywords, leaves others bare", 
   assertEquals(quoteIdent("from"), "from");
 });
 
-Deno.test("quoteIdent - UI keyword set stays in sync with edgeql/tokens.ts", () => {
+Ende.test("quoteIdent - UI keyword set stays in sync with edgeql/tokens.ts", () => {
   assertEquals([...UI_RESERVED].sort(), [...CANON].sort());
 });
 
-Deno.test("quoteIdent - a generated shape with a `for` link parses", () => {
+Ende.test("quoteIdent - a generated shape with a `for` link parses", () => {
   // Mirrors the data viewer's buildSelect for a Session type with a
   // `required link \`for\` -> Customer` link.
   const fields = ["id", "token", `${quoteIdent("for")}: { id }`];

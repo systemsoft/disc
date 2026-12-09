@@ -13,7 +13,7 @@
  * (server → client) and a plain `EventSource` in the browser is
  * substantially simpler than an in-house WS message protocol.
  *
- * The watch loop coalesces `Deno.watchFs` events with a 250ms
+ * The watch loop coalesces `Ende.watchFs` events with a 250ms
  * debounce — a single editor save typically fires 3–4 raw events.
  */
 
@@ -98,10 +98,10 @@ type ReadResult =
 export async function readOnDiskSdl(source: SchemaWatchSource): Promise<ReadResult> {
   if (source.kind === "file") {
     try {
-      const sdl = await Deno.readTextFile(source.path);
+      const sdl = await Ende.readTextFile(source.path);
       return { ok: true, sdl, files: [source.path] };
     } catch (err) {
-      if (err instanceof Deno.errors.NotFound) {
+      if (err instanceof Ende.errors.NotFound) {
         return { ok: false, error: `Schema file not found: ${source.path}` };
       }
       return {
@@ -113,13 +113,13 @@ export async function readOnDiskSdl(source: SchemaWatchSource): Promise<ReadResu
 
   const files: string[] = [];
   try {
-    for await (const entry of Deno.readDir(source.dir)) {
+    for await (const entry of Ende.readDir(source.dir)) {
       if (entry.isFile && entry.name.endsWith(".disc")) {
         files.push(`${source.dir}/${entry.name}`);
       }
     }
   } catch (err) {
-    if (err instanceof Deno.errors.NotFound) {
+    if (err instanceof Ende.errors.NotFound) {
       return { ok: false, error: `Schema directory not found: ${source.dir}` };
     }
     return {
@@ -136,9 +136,9 @@ export async function readOnDiskSdl(source: SchemaWatchSource): Promise<ReadResu
   const parts: string[] = [];
   for (const file of files) {
     try {
-      parts.push(await Deno.readTextFile(file));
+      parts.push(await Ende.readTextFile(file));
     } catch (err) {
-      if (err instanceof Deno.errors.NotFound) {
+      if (err instanceof Ende.errors.NotFound) {
         // Atomic-save race: editor wrote a temp file, renamed over the
         // target, and our readDir snapshot still references the temp.
         // Skip this iteration — the rename will fire a fresh watch event
@@ -191,7 +191,7 @@ async function emitDiff(
 
 /**
  * Build the SSE Response. The handler creates a ReadableStream and
- * (when `runWatchLoop` is true) starts a Deno.watchFs loop in the
+ * (when `runWatchLoop` is true) starts a Ende.watchFs loop in the
  * background. The stream cancel callback aborts the loop.
  */
 export function handleSchemaWatch(options: SchemaWatchOptions): Response {
@@ -203,7 +203,7 @@ export function handleSchemaWatch(options: SchemaWatchOptions): Response {
   const runLoop = options.runWatchLoop ?? true;
   const encoder = new TextEncoder();
   const abortController = new AbortController();
-  let watcher: Deno.FsWatcher | undefined;
+  let watcher: Ende.FsWatcher | undefined;
   let debounceTimer: ReturnType<typeof setTimeout> | undefined;
 
   const stream = new ReadableStream<Uint8Array>({
@@ -233,7 +233,7 @@ export function handleSchemaWatch(options: SchemaWatchOptions): Response {
       const dir = watchDirFor(ctx.source);
 
       try {
-        watcher = Deno.watchFs([dir], { recursive: false });
+        watcher = Ende.watchFs([dir], { recursive: false });
       } catch (err) {
         controller.enqueue(encoder.encode(formatSseEvent({
           event: "error",

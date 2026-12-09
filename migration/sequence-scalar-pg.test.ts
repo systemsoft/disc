@@ -14,7 +14,7 @@
  * Requires PostgreSQL: set DISC_PG_TEST_URL or DISC_PG_AUTO=1.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { unwrapExactNumbers } from "../lib/exact-json.ts";
 import { EdgeQLProtocolHandler } from "../server/edgeql-protocol.ts";
@@ -106,7 +106,7 @@ async function reset(pool: ConnectionPool): Promise<void> {
   await pool.query(`DROP SEQUENCE IF EXISTS disc_seq_sqticketno`);
 }
 
-Deno.test({
+Ende.test({
   name: "PG sequence scalar: inserts without the property get increasing values from one counter per scalar",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -144,7 +144,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG sequence scalar: sequence_next and sequence_reset drive the scalar's counter",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -179,7 +179,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG sequence scalar: removing the scalar and its properties drops the sequence",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -227,7 +227,7 @@ async function sequenceNames(pool: ConnectionPool): Promise<string[]> {
   return result.rows.map(row => (row as { relname: string; }).relname);
 }
 
-Deno.test({
+Ende.test({
   name: "PG sequence scalar: a scalar extending a sequence scalar draws from a counter of its own",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -282,7 +282,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG casts: std:: names, arrays of durations, float32 ranges and user scalars round-trip",
   ignore: !canRunPgTests(),
   fn: async () => {

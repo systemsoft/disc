@@ -6,7 +6,7 @@
  * Phase 23.2: Tuple index access (.0, .1) and named field access (.name)
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import type { SelectQuery } from "../edgeql/ast.ts";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { SQLCodeGenerator } from "./codegen.ts";
@@ -38,7 +38,7 @@ function parseEdgeQL(source: string) {
 // Parser Tests: Numeric Tuple Index Access
 // =========================================================================
 
-Deno.test("Tuple Access - Parse numeric index .0 on tuple", () => {
+Ende.test("Tuple Access - Parse numeric index .0 on tuple", () => {
   const ast = parseEdgeQL("SELECT (1, 2, 3).0") as SelectQuery;
 
   assertEquals(ast.kind, "SelectQuery");
@@ -51,7 +51,7 @@ Deno.test("Tuple Access - Parse numeric index .0 on tuple", () => {
   }
 });
 
-Deno.test("Tuple Access - Parse numeric index .2 on tuple", () => {
+Ende.test("Tuple Access - Parse numeric index .2 on tuple", () => {
   const ast = parseEdgeQL("SELECT (10, 20, 30).2") as SelectQuery;
 
   assertEquals(ast.kind, "SelectQuery");
@@ -67,7 +67,7 @@ Deno.test("Tuple Access - Parse numeric index .2 on tuple", () => {
 // Parser Tests: Named Tuple Field Access
 // =========================================================================
 
-Deno.test("Tuple Access - Parse named field access .name", () => {
+Ende.test("Tuple Access - Parse named field access .name", () => {
   const ast = parseEdgeQL("SELECT (name := 'foo').name") as SelectQuery;
 
   assertEquals(ast.kind, "SelectQuery");
@@ -80,7 +80,7 @@ Deno.test("Tuple Access - Parse named field access .name", () => {
   }
 });
 
-Deno.test("Tuple Access - Parse named field access .age", () => {
+Ende.test("Tuple Access - Parse named field access .age", () => {
   const ast = parseEdgeQL(
     "SELECT (name := 'foo', age := 30).age"
   ) as SelectQuery;
@@ -98,7 +98,7 @@ Deno.test("Tuple Access - Parse named field access .age", () => {
 // Compiler Tests: Numeric Index Access
 // =========================================================================
 
-Deno.test("Tuple Access - Compile .0 on tuple reads element 0 as its type", () => {
+Ende.test("Tuple Access - Compile .0 on tuple reads element 0 as its type", () => {
   const sql = compileEdgeQL("SELECT (1, 2, 3).0");
 
   assertEquals(
@@ -113,7 +113,7 @@ Deno.test("Tuple Access - Compile .0 on tuple reads element 0 as its type", () =
   );
 });
 
-Deno.test("Tuple Access - Compile .2 on tuple for third element", () => {
+Ende.test("Tuple Access - Compile .2 on tuple for third element", () => {
   const sql = compileEdgeQL("SELECT (10, 20, 30).2");
 
   assertEquals(
@@ -132,7 +132,7 @@ Deno.test("Tuple Access - Compile .2 on tuple for third element", () => {
 // Compiler Tests: Named Field Access
 // =========================================================================
 
-Deno.test("Tuple Access - Named tuple .name access produces ->> 'name'", () => {
+Ende.test("Tuple Access - Named tuple .name access produces ->> 'name'", () => {
   const sql = compileEdgeQL("SELECT (name := 'foo').name");
 
   assertEquals(
@@ -147,7 +147,7 @@ Deno.test("Tuple Access - Named tuple .name access produces ->> 'name'", () => {
   );
 });
 
-Deno.test("Tuple Access - Named tuple .age access produces ->> 'age'", () => {
+Ende.test("Tuple Access - Named tuple .age access produces ->> 'age'", () => {
   const sql = compileEdgeQL("SELECT (name := 'foo', age := 30).age");
 
   assertEquals(
@@ -162,20 +162,20 @@ Deno.test("Tuple Access - Named tuple .age access produces ->> 'age'", () => {
   );
 });
 
-Deno.test("Tuple Access - a named element reads as its type, a str element as text", () => {
+Ende.test("Tuple Access - a named element reads as its type, a str element as text", () => {
   assertEquals(compileEdgeQL("SELECT (a := 1).a").includes("CAST((jsonb_build_object('a', 1)) ->> 'a' AS bigint)"), true);
   assertEquals(compileEdgeQL("SELECT (a := 1, b := 'x').b").includes("(jsonb_build_object('a', 1, 'b', 'x')) ->> 'b'"), true);
   // By position, a named tuple's element is read by its name.
   assertEquals(compileEdgeQL("SELECT (a := 1, b := 'x').1").includes("->> 'b'"), true);
 });
 
-Deno.test("Tuple Access - an element read inside an operator binding tighter than ->> is grouped", () => {
+Ende.test("Tuple Access - an element read inside an operator binding tighter than ->> is grouped", () => {
   assertEquals(compileEdgeQL("SELECT 'y' ++ (a := 'x').a").includes("'y' || ((jsonb_build_object('a', 'x')) ->> 'a')"), true);
   // A comparison binds looser, and needs none.
   assertEquals(compileEdgeQL("SELECT 'x' = (a := 'x').a").includes("'x' = (jsonb_build_object('a', 'x')) ->> 'a'"), true);
 });
 
-Deno.test("Tuple Access - '??' and 'if … else' over differently named tuples read them by position", () => {
+Ende.test("Tuple Access - '??' and 'if … else' over differently named tuples read them by position", () => {
   assertEquals(compileEdgeQL("SELECT (a := 1) ?? (b := 2)").includes("jsonb_build_array((jsonb_build_object('a', 1)) -> 'a')"), true);
   assertEquals(compileEdgeQL("SELECT (a := 1) if true else (b := 2)").includes("jsonb_build_array((jsonb_build_object('b', 2)) -> 'b')"), true);
   assertEquals(compileEdgeQL("SELECT (a := 1) ?? (a := 2)").includes("jsonb_build_array"), false);
@@ -185,7 +185,7 @@ Deno.test("Tuple Access - '??' and 'if … else' over differently named tuples r
 // Integration Tests: Tuple Access in SELECT
 // =========================================================================
 
-Deno.test("Tuple Access - Tuple access in SELECT expression", () => {
+Ende.test("Tuple Access - Tuple access in SELECT expression", () => {
   const sql = compileEdgeQL("SELECT (1, 2, 3).1");
 
   assertEquals(
@@ -205,7 +205,7 @@ Deno.test("Tuple Access - Tuple access in SELECT expression", () => {
   );
 });
 
-Deno.test("Tuple Access - Nested tuple access: outer tuple first element", () => {
+Ende.test("Tuple Access - Nested tuple access: outer tuple first element", () => {
   const sql = compileEdgeQL("SELECT ((1, 2), (3, 4)).0");
 
   assertEquals(
@@ -224,7 +224,7 @@ Deno.test("Tuple Access - Nested tuple access: outer tuple first element", () =>
 // Codegen Unit Tests: JsonbAccessExpression
 // =========================================================================
 
-Deno.test("Tuple Access - Codegen: JsonbAccessExpression with ->", () => {
+Ende.test("Tuple Access - Codegen: JsonbAccessExpression with ->", () => {
   const gen = new SQLCodeGenerator();
   const sql = gen.generate({
     kind: "SelectStatement",
@@ -256,7 +256,7 @@ Deno.test("Tuple Access - Codegen: JsonbAccessExpression with ->", () => {
   );
 });
 
-Deno.test("Tuple Access - Codegen: JsonbAccessExpression with ->>", () => {
+Ende.test("Tuple Access - Codegen: JsonbAccessExpression with ->>", () => {
   const gen = new SQLCodeGenerator();
   const sql = gen.generate({
     kind: "SelectStatement",
@@ -296,7 +296,7 @@ Deno.test("Tuple Access - Codegen: JsonbAccessExpression with ->>", () => {
 // Stored named-tuple property fields: `.stamp.when`
 // =========================================================================
 
-Deno.test("Tuple Access - field of a stored named-tuple property reads as the field's type", async () => {
+Ende.test("Tuple Access - field of a stored named-tuple property reads as the field's type", async () => {
   const { SchemaManager } = await import("../migration/schema-manager.ts");
   const manager = new SchemaManager({ dryRun: true });
   const parsed = manager.parseSDL(

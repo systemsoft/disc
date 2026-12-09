@@ -1,7 +1,7 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-// deno-lint-ignore-file no-console
+// ende-lint-ignore-file no-console
 /**
  * `disc db import <dir>` — import a Gel CSV export into a Disc database.
  *
@@ -14,7 +14,7 @@
 
 /*** IMPORT ------------------------------------------- ***/
 
-import { parse } from "@std/csv";
+import { parse } from "@ende/csv";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -106,7 +106,7 @@ export class DbImport {
 
     if (manifest.errors.length > 0) {
       console.error(`\n✗ ${manifest.errors.length} file${manifest.errors.length === 1 ? "" : "s"} could not be classified (schema/export mismatch).`);
-      Deno.exit(1);
+      Ende.exit(1);
     }
 
     await this.importData(manifest);
@@ -145,7 +145,7 @@ export class DbImport {
       });
     } catch (err) {
       console.error(`\n✗ Import failed (transaction rolled back): ${err instanceof Error ? err.message : String(err)}`);
-      Deno.exit(1);
+      Ende.exit(1);
     }
 
     this.logImportSummary(manifest, counts);
@@ -162,14 +162,14 @@ export class DbImport {
       return "skip";
 
     console.error(`✗ invalid --on-conflict "${raw}" (expected "skip" or "error")`);
-    Deno.exit(1);
+    Ende.exit(1);
   }
 
   /** List `*.csv` files in the import directory (filenames only, sorted). */
   private async enumerateCsvFiles(): Promise<string[]> {
     const names: string[] = [];
 
-    for await (const entry of Deno.readDir(this.dir)) {
+    for await (const entry of Ende.readDir(this.dir)) {
       if (entry.isFile && entry.name.toLowerCase().endsWith(".csv"))
         names.push(entry.name);
     }
@@ -357,7 +357,7 @@ export class DbImport {
   /** True if the CSV has no data rows (header-only or completely empty). */
   private async isFileEmpty(fileName: string): Promise<boolean> {
     const path = `${this.dir}/${fileName}`;
-    const text = await Deno.readTextFile(path);
+    const text = await Ende.readTextFile(path);
 
     if (text.trim().length === 0)
       return true;
@@ -452,7 +452,7 @@ export class DbImport {
         continue;
 
       const path = `${this.dir}/${file.fileName}`;
-      const text = Deno.readTextFileSync(path);
+      const text = Ende.readTextFileSync(path);
       const rows = parse(text, { skipFirstRow: false }) as string[][];
 
       if (rows.length === 0)
@@ -653,7 +653,7 @@ export class DbImport {
   /** Insert all `(source,target)` rows for one link file; returns the count. */
   private async insertLinkRows(conn: DatabaseConnection, link: LinkFileEntry, onConflict: "error" | "skip"): Promise<number> {
     const path = `${this.dir}/${link.fileName}`;
-    const text = Deno.readTextFileSync(path);
+    const text = Ende.readTextFileSync(path);
     const rows = parse(text, { skipFirstRow: false }) as string[][];
 
     if (rows.length <= 1)

@@ -1,12 +1,12 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-// deno-lint-ignore-file
+// ende-lint-ignore-file
 /**
  * Tests for AuthExtensionAdapter
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import type { AuthContext, RequestHandler } from "../auth/middleware.ts";
 import type {
   AuthResponse,
@@ -113,17 +113,17 @@ function makeAdapter(): AuthExtensionAdapter {
 
 // ── Metadata ──────────────────────────────────────────────────────────
 
-Deno.test("AuthExtensionAdapter - metadata name is auth", () => {
+Ende.test("AuthExtensionAdapter - metadata name is auth", () => {
   const adapter = makeAdapter();
   assertEquals(adapter.metadata.name, "auth");
 });
 
-Deno.test("AuthExtensionAdapter - metadata version is 1.0.0", () => {
+Ende.test("AuthExtensionAdapter - metadata version is 1.0.0", () => {
   const adapter = makeAdapter();
   assertEquals(adapter.metadata.version, "1.0.0");
 });
 
-Deno.test("AuthExtensionAdapter - metadata description is set", () => {
+Ende.test("AuthExtensionAdapter - metadata description is set", () => {
   const adapter = makeAdapter();
   assertEquals(typeof adapter.metadata.description, "string");
   assertEquals((adapter.metadata.description ?? "").length > 0, true);
@@ -131,67 +131,67 @@ Deno.test("AuthExtensionAdapter - metadata description is set", () => {
 
 // ── Routes ────────────────────────────────────────────────────────────
 
-Deno.test("AuthExtensionAdapter - getRoutes returns exactly 10 routes", () => {
+Ende.test("AuthExtensionAdapter - getRoutes returns exactly 10 routes", () => {
   const adapter = makeAdapter();
   const routes = adapter.getRoutes();
   assertEquals(routes.length, 10);
 });
 
-Deno.test("AuthExtensionAdapter - getRoutes includes /auth/register", () => {
+Ende.test("AuthExtensionAdapter - getRoutes includes /auth/register", () => {
   const adapter = makeAdapter();
   const paths = adapter.getRoutes().map(r => r.path);
   assertEquals(paths.includes("/auth/register"), true);
 });
 
-Deno.test("AuthExtensionAdapter - getRoutes includes /auth/login", () => {
+Ende.test("AuthExtensionAdapter - getRoutes includes /auth/login", () => {
   const adapter = makeAdapter();
   const paths = adapter.getRoutes().map(r => r.path);
   assertEquals(paths.includes("/auth/login"), true);
 });
 
-Deno.test("AuthExtensionAdapter - getRoutes includes /auth/logout", () => {
+Ende.test("AuthExtensionAdapter - getRoutes includes /auth/logout", () => {
   const adapter = makeAdapter();
   const paths = adapter.getRoutes().map(r => r.path);
   assertEquals(paths.includes("/auth/logout"), true);
 });
 
-Deno.test("AuthExtensionAdapter - getRoutes includes /auth/refresh", () => {
+Ende.test("AuthExtensionAdapter - getRoutes includes /auth/refresh", () => {
   const adapter = makeAdapter();
   const paths = adapter.getRoutes().map(r => r.path);
   assertEquals(paths.includes("/auth/refresh"), true);
 });
 
-Deno.test("AuthExtensionAdapter - getRoutes includes /auth/profile", () => {
+Ende.test("AuthExtensionAdapter - getRoutes includes /auth/profile", () => {
   const adapter = makeAdapter();
   const paths = adapter.getRoutes().map(r => r.path);
   assertEquals(paths.includes("/auth/profile"), true);
 });
 
-Deno.test("AuthExtensionAdapter - getRoutes includes /auth/password", () => {
+Ende.test("AuthExtensionAdapter - getRoutes includes /auth/password", () => {
   const adapter = makeAdapter();
   const paths = adapter.getRoutes().map(r => r.path);
   assertEquals(paths.includes("/auth/password"), true);
 });
 
-Deno.test("AuthExtensionAdapter - getRoutes includes /auth/reset", () => {
+Ende.test("AuthExtensionAdapter - getRoutes includes /auth/reset", () => {
   const adapter = makeAdapter();
   const paths = adapter.getRoutes().map(r => r.path);
   assertEquals(paths.includes("/auth/reset"), true);
 });
 
-Deno.test("AuthExtensionAdapter - getRoutes includes /auth/reset/confirm", () => {
+Ende.test("AuthExtensionAdapter - getRoutes includes /auth/reset/confirm", () => {
   const adapter = makeAdapter();
   const paths = adapter.getRoutes().map(r => r.path);
   assertEquals(paths.includes("/auth/reset/confirm"), true);
 });
 
-Deno.test("AuthExtensionAdapter - getRoutes includes /auth/verify", () => {
+Ende.test("AuthExtensionAdapter - getRoutes includes /auth/verify", () => {
   const adapter = makeAdapter();
   const paths = adapter.getRoutes().map(r => r.path);
   assertEquals(paths.includes("/auth/verify"), true);
 });
 
-Deno.test("AuthExtensionAdapter - getRoutes includes POST /auth/verify/resend", () => {
+Ende.test("AuthExtensionAdapter - getRoutes includes POST /auth/verify/resend", () => {
   const adapter = makeAdapter();
   const route = adapter.getRoutes().find(r => r.path === "/auth/verify/resend");
   assertEquals(route?.method, "POST");
@@ -199,18 +199,18 @@ Deno.test("AuthExtensionAdapter - getRoutes includes POST /auth/verify/resend", 
 
 // ── Lifecycle ─────────────────────────────────────────────────────────
 
-Deno.test("AuthExtensionAdapter - state starts as uninitialized", () => {
+Ende.test("AuthExtensionAdapter - state starts as uninitialized", () => {
   const adapter = makeAdapter();
   assertEquals(adapter.state, "uninitialized");
 });
 
-Deno.test("AuthExtensionAdapter - initialize sets state to ready", async () => {
+Ende.test("AuthExtensionAdapter - initialize sets state to ready", async () => {
   const adapter = makeAdapter();
   await adapter.initialize(makeContext());
   assertEquals(adapter.state, "ready");
 });
 
-Deno.test("AuthExtensionAdapter - shutdown sets state to shutdown", async () => {
+Ende.test("AuthExtensionAdapter - shutdown sets state to shutdown", async () => {
   const adapter = makeAdapter();
   await adapter.initialize(makeContext());
   await adapter.shutdown();
@@ -219,7 +219,7 @@ Deno.test("AuthExtensionAdapter - shutdown sets state to shutdown", async () => 
 
 // ── Middleware ────────────────────────────────────────────────────────
 
-Deno.test("AuthExtensionAdapter - getMiddleware returns one middleware entry", () => {
+Ende.test("AuthExtensionAdapter - getMiddleware returns one middleware entry", () => {
   const adapter = makeAdapter();
   const middleware = adapter.getMiddleware();
   assertEquals(middleware.length, 1);
@@ -228,14 +228,14 @@ Deno.test("AuthExtensionAdapter - getMiddleware returns one middleware entry", (
 
 // ── Database setup ────────────────────────────────────────────────────
 
-Deno.test("AuthExtensionAdapter - getDatabaseSetup includes users table DDL", () => {
+Ende.test("AuthExtensionAdapter - getDatabaseSetup includes users table DDL", () => {
   const adapter = makeAdapter();
   const setup = adapter.getDatabaseSetup();
   const combined = setup.setupSql.join("\n");
   assertEquals(combined.includes("CREATE TABLE IF NOT EXISTS users"), true);
 });
 
-Deno.test("AuthExtensionAdapter - getDatabaseSetup includes sessions table DDL", () => {
+Ende.test("AuthExtensionAdapter - getDatabaseSetup includes sessions table DDL", () => {
   const adapter = makeAdapter();
   const setup = adapter.getDatabaseSetup();
   const combined = setup.setupSql.join("\n");
@@ -244,13 +244,13 @@ Deno.test("AuthExtensionAdapter - getDatabaseSetup includes sessions table DDL",
 
 // ── Health check ──────────────────────────────────────────────────────
 
-Deno.test("AuthExtensionAdapter - healthCheck returns unhealthy before initialize", async () => {
+Ende.test("AuthExtensionAdapter - healthCheck returns unhealthy before initialize", async () => {
   const adapter = makeAdapter();
   const result = await adapter.healthCheck();
   assertEquals(result.healthy, false);
 });
 
-Deno.test("AuthExtensionAdapter - healthCheck returns healthy after initialize when provider is up", async () => {
+Ende.test("AuthExtensionAdapter - healthCheck returns healthy after initialize when provider is up", async () => {
   // Provide a mock that throws an AuthError-like error (not "not initialized"),
   // which means the provider is initialized and operational.
   const initializedProvider = {

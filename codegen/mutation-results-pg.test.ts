@@ -27,7 +27,7 @@
  * Go and Rust steps, `go` or `cargo`; without them those steps are skipped.
  */
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 import type { Schema } from "../compiler/context.ts";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
@@ -80,7 +80,7 @@ interface GeneratedClient {
 
 /** Generate the typed client into a temp directory and import it, with its SDK import pointed at this repo's `sdk/`. */
 async function withGeneratedClient(schema: Schema, baseUrl: string, fn: (client: GeneratedClient) => Promise<void>): Promise<void> {
-  const outputDir = await Deno.makeTempDir({ prefix: "disc-mutation-results-client-" });
+  const outputDir = await Ende.makeTempDir({ prefix: "disc-mutation-results-client-" });
 
   try {
     const files = emitTypeScript(schemaToIR(schema), {
@@ -95,7 +95,7 @@ async function withGeneratedClient(schema: Schema, baseUrl: string, fn: (client:
     });
 
     for (const file of files)
-      await Deno.writeTextFile(file.path, file.content);
+      await Ende.writeTextFile(file.path, file.content);
 
     const generated = await import(new URL(`file://${outputDir}/client.ts`).href) as {
       DiscClient: new(config: { baseUrl: string; }) => GeneratedClient;
@@ -103,7 +103,7 @@ async function withGeneratedClient(schema: Schema, baseUrl: string, fn: (client:
 
     await fn(new generated.DiscClient({ baseUrl }));
   } finally {
-    await Deno.remove(outputDir, { recursive: true });
+    await Ende.remove(outputDir, { recursive: true });
   }
 }
 
@@ -192,14 +192,14 @@ fn main() {
 
 async function toolAvailable(tool: string, args: string[]): Promise<boolean> {
   try {
-    return (await new Deno.Command(tool, { args, stderr: "null", stdout: "null" }).output()).success;
+    return (await new Ende.Command(tool, { args, stderr: "null", stdout: "null" }).output()).success;
   } catch {
     return false;
   }
 }
 
 async function run(tool: string, args: string[], cwd: string): Promise<string> {
-  const out = await new Deno.Command(tool, { args, cwd, stderr: "piped", stdout: "piped" }).output();
+  const out = await new Ende.Command(tool, { args, cwd, stderr: "piped", stdout: "piped" }).output();
   const decoder = new TextDecoder();
   assert(out.success, `${tool} ${args.join(" ")} failed:\n${decoder.decode(out.stderr)}`);
   return decoder.decode(out.stdout).trim();
@@ -207,16 +207,16 @@ async function run(tool: string, args: string[], cwd: string): Promise<string> {
 
 /*** Write a generated client plus one program (`main`, at `mainPath`) into a temp directory for `body`. ***/
 async function withProject(files: GeneratedFile[], mainPath: string, main: string, body: (dir: string) => Promise<void>): Promise<void> {
-  const dir = await Deno.makeTempDir({ prefix: "disc_mutation_results_" });
+  const dir = await Ende.makeTempDir({ prefix: "disc_mutation_results_" });
   try {
     for (const file of [...files, { content: main, path: mainPath }]) {
       const full = `${dir}/${file.path}`;
-      await Deno.mkdir(full.slice(0, full.lastIndexOf("/")), { recursive: true });
-      await Deno.writeTextFile(full, file.content);
+      await Ende.mkdir(full.slice(0, full.lastIndexOf("/")), { recursive: true });
+      await Ende.writeTextFile(full, file.content);
     }
     await body(dir);
   } finally {
-    await Deno.remove(dir, { recursive: true });
+    await Ende.remove(dir, { recursive: true });
   }
 }
 
@@ -232,7 +232,7 @@ const typedSchema = defineSchema({
   MrUser: { name: t.str() }
 });
 
-Deno.test({
+Ende.test({
   name: "PG mutation results carry single links as ids; link-without-shape selections return ids",
   ignore: !canRunPgTests(),
   sanitizeOps: false,
@@ -254,10 +254,10 @@ Deno.test({
       config: { databaseUrl: dsn, enableCors: false, enableWebsockets: false, host: "127.0.0.1", maxConnections: 4, port: 0, requestTimeout: 30000 },
       protocolHandler: new EdgeQLProtocolHandler({ connectionPool: pool, schema })
     });
-    const listener = Deno.serve(
+    const listener = Ende.serve(
       { hostname: "127.0.0.1", onListen() {}, port: 0 },
-      (request: Request, info: Deno.ServeHandlerInfo) =>
-        // deno-lint-ignore no-explicit-any
+      (request: Request, info: Ende.ServeHandlerInfo) =>
+        // ende-lint-ignore no-explicit-any
         (server as any).handleRequest(request, info)
     );
     const baseUrl = `http://127.0.0.1:${listener.addr.port}`;

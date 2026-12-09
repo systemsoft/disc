@@ -1,7 +1,7 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-// deno-lint-ignore-file no-console
+// ende-lint-ignore-file no-console
 /**
  * Binary protocol TCP server for Gel/EdgeDB compatibility
  * Handles incoming connections and protocol negotiation
@@ -19,7 +19,7 @@ export interface ServerOptions {
   port?: number;
   maxConnections?: number;
   connectionTimeout?: number;
-  tls?: Deno.ListenTlsOptions & Deno.TlsCertifiedKeyPem;
+  tls?: Ende.ListenTlsOptions & Ende.TlsCertifiedKeyPem;
 }
 
 export interface User {
@@ -36,11 +36,11 @@ interface ResolvedServerOptions {
   port: number;
   maxConnections: number;
   connectionTimeout: number;
-  tls?: Deno.ListenTlsOptions & Deno.TlsCertifiedKeyPem;
+  tls?: Ende.ListenTlsOptions & Ende.TlsCertifiedKeyPem;
 }
 
 export class ProtocolServer {
-  private listener: Deno.Listener | null = null;
+  private listener: Ende.Listener | null = null;
   private connections = new Map<number, Connection>();
   private users = new Map<string, AuthenticationCredentials>();
   private options: ResolvedServerOptions;
@@ -96,13 +96,13 @@ export class ProtocolServer {
 
     // Create listener based on TLS configuration
     if (this.options.tls) {
-      this.listener = Deno.listenTls({
+      this.listener = Ende.listenTls({
         ...this.options.tls,
         hostname: this.options.hostname,
         port: this.options.port
       });
     } else {
-      this.listener = Deno.listen({
+      this.listener = Ende.listen({
         hostname: this.options.hostname,
         port: this.options.port
       });
@@ -177,9 +177,9 @@ export class ProtocolServer {
   /**
    * Handle a new connection
    */
-  private async handleConnection(conn: Deno.Conn): Promise<void> {
+  private async handleConnection(conn: Ende.Conn): Promise<void> {
     const connectionId = this.nextConnectionId++;
-    const remoteAddr = conn.remoteAddr as Deno.NetAddr;
+    const remoteAddr = conn.remoteAddr as Ende.NetAddr;
 
     console.log(
       `New connection ${connectionId} from ${remoteAddr.hostname}:${remoteAddr.port}`
@@ -258,7 +258,7 @@ export class ProtocolServer {
  */
 class Connection {
   private protocol: ProtocolConnection;
-  private conn: Deno.Conn;
+  private conn: Ende.Conn;
   private connectionId: number;
   private buffer = new Uint8Array(65536); // 64KB read buffer
   private running = false;
@@ -266,7 +266,7 @@ class Connection {
 
   constructor(
     connectionId: number,
-    conn: Deno.Conn,
+    conn: Ende.Conn,
     credentials: AuthenticationCredentials,
     options?: {
       onClose?: () => void;
@@ -309,7 +309,7 @@ class Connection {
         }
       }
     } catch (error) {
-      if (error instanceof Deno.errors.BadResource) {
+      if (error instanceof Ende.errors.BadResource) {
         // Connection already closed
       } else {
         console.error(`Connection ${this.connectionId} error:`, error);

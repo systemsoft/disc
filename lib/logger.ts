@@ -3,7 +3,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { bgBrightRed, bgBrightYellow, gray, inverse } from "@std/fmt/colors";
+import { bgBrightRed, bgBrightYellow, gray, inverse } from "@ende/fmt/colors";
 
 /*** EXPORT ------------------------------------------- ***/
 
@@ -97,7 +97,7 @@ export class Logger {
       ...extra
     };
 
-    // deno-lint-ignore no-console
+    // ende-lint-ignore no-console
     const output = globalConfig.output || console.error;
 
     if (globalConfig.format === "json") {

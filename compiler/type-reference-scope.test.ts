@@ -28,7 +28,7 @@
  * Real-PG coverage: `compiler/pg-type-reference-scope.test.ts`.
  */
 
-import { assertEquals, assertMatch, assertStringIncludes, assertThrows } from "@std/assert";
+import { assertEquals, assertMatch, assertStringIncludes, assertThrows } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { CompilationError, InvalidReferenceError } from "../lib/errors.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
@@ -77,7 +77,7 @@ function errorLocation(edgeql: string): [number | undefined, number | undefined]
 
 // ── another type in a shape or a filter is all of its objects ────────────
 
-Deno.test("an aggregate of another type in a shape counts all of its objects, not the outer rows", () => {
+Ende.test("an aggregate of another type in a shape counts all of its objects, not the outer rows", () => {
   const sql = compile("select Cart { code, n := count(Item) }");
 
   assertMatch(sql, /'n', \(SELECT COUNT\(\*\) FROM \(SELECT jsonb_build_object\('id', item_\d+\.id\) FROM item AS item_\d+\) AS __set\)/);
@@ -86,20 +86,20 @@ Deno.test("an aggregate of another type in a shape counts all of its objects, no
   assertMatch(compile("select Cart { e := exists Item }"), /'e', EXISTS \(SELECT jsonb_build_object\('id', item_\d+\.id\) FROM item AS item_\d+\)/);
 });
 
-Deno.test("an aggregate of another type in a filter is a subquery, not an aggregate over the filtered rows", () => {
+Ende.test("an aggregate of another type in a filter is a subquery, not an aggregate over the filtered rows", () => {
   const sql = compile("select Cart { code } filter count(Item) > 2");
 
   assertMatch(sql, /WHERE \(SELECT COUNT\(\*\) FROM \(SELECT .* FROM item AS item_\d+\) AS __set\) > 2$/);
 });
 
-Deno.test("select count of a type counts its objects once, without a FROM of its own", () => {
+Ende.test("select count of a type counts its objects once, without a FROM of its own", () => {
   assertMatch(
     compile("select count(Item)"),
     /^SELECT \(SELECT COUNT\(\*\) FROM \(SELECT jsonb_build_object\('id', item_\d+\.id\) FROM item AS item_\d+\) AS __set\)$/
   );
 });
 
-Deno.test("a computed select of another type's objects is an array, unless it keeps at most one", () => {
+Ende.test("a computed select of another type's objects is an array, unless it keeps at most one", () => {
   assertMatch(
     compile("select Cart { x := (select Item { name }) }"),
     /'x', \(SELECT COALESCE\(jsonb_agg\(__agg\.v\), '\[\]'::jsonb\) FROM \(SELECT jsonb_build_object\('name', item_\d+\.name\) FROM item AS item_\d+\) AS __agg\(v\)\)/
@@ -116,13 +116,13 @@ Deno.test("a computed select of another type's objects is an array, unless it ke
   }
 });
 
-Deno.test("select of a select is the inner select's rows, not one scalar subquery", () => {
+Ende.test("select of a select is the inner select's rows, not one scalar subquery", () => {
   assertMatch(compile("select (select Item.name)"), /^SELECT __sub_\d+\.\* FROM \(SELECT item_\d+\.name FROM item AS item_\d+\) AS __sub_\d+$/);
 });
 
 // ── the subject is bound in its filter, order by and shape ───────────────
 
-Deno.test("select of a type's property: the type named in the filter and order by is the current object", () => {
+Ende.test("select of a type's property: the type named in the filter and order by is the current object", () => {
   const sql = compile("select Item.name filter Item.id in {<uuid>$a, <uuid>$b} order by Item.price");
 
   assertMatch(sql, /^SELECT item_(\d+)\.name FROM item AS item_\1 WHERE item_\1\.id IN \(CAST\(\$1 AS uuid\), CAST\(\$2 AS uuid\)\) ORDER BY item_\1\.price/);
@@ -131,7 +131,7 @@ Deno.test("select of a type's property: the type named in the filter and order b
   assertMatch(compile("select (select Item.name filter Item.price > 1)"), /WHERE item_(\d+)\.price > 1\) AS __sub_\d+$/);
 });
 
-Deno.test("select of a type: the type named in the filter, order by and shape is the current object", () => {
+Ende.test("select of a type: the type named in the filter, order by and shape is the current object", () => {
   const sql = compile("select Item { name, n := count(Item), up := str_upper(Item.name) } filter Item.price > 1 order by Item.name");
 
   assertMatch(sql, /'n', \(SELECT COUNT\(\*\) FROM \(SELECT jsonb_build_object\('id', item_(\d+)\.id\)\) AS __set\)/);
@@ -141,13 +141,13 @@ Deno.test("select of a type: the type named in the filter, order by and shape is
   assertMatch(compile("select Item { x := (select Item.name) }"), /^SELECT jsonb_build_object\('x', \(SELECT item_(\d+)\.name\)\) FROM item AS item_\1$/);
 });
 
-Deno.test("detached: the subject's type is every object again", () => {
+Ende.test("detached: the subject's type is every object again", () => {
   assertMatch(compile("select Item { m := count(detached Item) }"), /'m', \(SELECT COUNT\(\*\) FROM \(SELECT .* FROM item AS item_\d+\) AS __set\)/);
   const sql = compile("select Item { others := (select detached Item { name } filter .name != Item.name) }");
   assertMatch(sql, /FROM item AS item_(\d+) WHERE item_\1\.name != item_1\.name/);
 });
 
-Deno.test("update and delete: the type named in the filter and set is the updated or deleted object", () => {
+Ende.test("update and delete: the type named in the filter and set is the updated or deleted object", () => {
   assertStringIncludes(
     compile("update Item filter Item.name = 'a' set { price := Item.price + 1 }"),
     "UPDATE item SET price = item.price + 1 WHERE item.name = 'a'"
@@ -155,7 +155,7 @@ Deno.test("update and delete: the type named in the filter and set is the update
   assertStringIncludes(compile("delete Item filter Item.name = 'a'"), "DELETE FROM item WHERE item.name = 'a'");
 });
 
-Deno.test("select of a path through links: the path is bound in the filter, order by and shape", () => {
+Ende.test("select of a path through links: the path is bound in the filter, order by and shape", () => {
   assertMatch(
     compile("select Cart.items.name filter Cart.items.price > 1"),
     /^SELECT item_(\d+)\.name FROM item AS item_\1 WHERE .* AND \(item_\1\.price > 1\)$/
@@ -166,7 +166,7 @@ Deno.test("select of a path through links: the path is bound in the filter, orde
   );
 });
 
-Deno.test("select of a path through links: its start or a step between named in the filter, order by or shape is Gel's error", () => {
+Ende.test("select of a path through links: its start or a step between named in the filter, order by or shape is Gel's error", () => {
   const message = "reference to 'Cart.code' changes the interpretation of 'Cart' elsewhere in the query";
   assertThrows(() => compile("select Cart.items { name } filter Cart.code = 'o1'"), InvalidReferenceError, message);
   assertEquals(errorLocation("select Cart.items { name } filter Cart.code = 'o1'"), [1, 35]);
@@ -200,7 +200,7 @@ Deno.test("select of a path through links: its start or a step between named in 
 
 // ── membership in a type or a path's set ─────────────────────────────────
 
-Deno.test("membership in a type reads its objects' ids", () => {
+Ende.test("membership in a type reads its objects' ids", () => {
   assertMatch(compile("select Cart { code } filter .best in Item"), /WHERE cart_\d+\.best_id IN \(SELECT item_\d+\.id FROM item AS item_\d+\)$/);
   assertMatch(
     compile("with o := (select Cart filter .code = 'x') select o { code } filter o not in Cart"),
@@ -210,7 +210,7 @@ Deno.test("membership in a type reads its objects' ids", () => {
   assertMatch(compile("select Cart { code } filter Cart not in Cart"), /WHERE cart_(\d+)\.id <> cart_\1\.id$/);
 });
 
-Deno.test("membership in a multi path from a with binding, a for variable or a mutation's result reads the path's set", () => {
+Ende.test("membership in a multi path from a with binding, a for variable or a mutation's result reads the path's set", () => {
   assertMatch(
     compile("with o := (select Cart filter .code = 'x') select Item { name } filter .name in o.items.name"),
     /WHERE item_\d+\.name IN \(SELECT item_\d+\.name FROM item AS item_\d+ WHERE item_\d+\.id IN \(SELECT __j_items_\d+\.target_id FROM cart_items AS __j_items_\d+ WHERE __j_items_\d+\.source_id IN \(SELECT o_\d+\.id FROM o AS o_\d+\)\)\)$/
@@ -223,7 +223,7 @@ Deno.test("membership in a multi path from a with binding, a for variable or a m
   );
 });
 
-Deno.test("a type as one value elsewhere is a compile error with its location, not `*`", () => {
+Ende.test("a type as one value elsewhere is a compile error with its location, not `*`", () => {
   assertThrows(() => compile("select Cart { x := Item = Item }"), CompilationError, "'Item' is the set of all its objects");
   assertEquals(errorLocation("select Cart { x := Item = Item }"), [1, 20]);
 });

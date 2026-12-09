@@ -10,7 +10,7 @@
  * Vite pipeline.
  */
 
-import { assertEquals, assertThrows } from "@std/assert";
+import { assertEquals, assertThrows } from "@ende/assert";
 import {
   coerceValue,
   synthesize,
@@ -26,20 +26,20 @@ function spec(overrides: Partial<QuerySpec>): QuerySpec {
   };
 }
 
-Deno.test("synthesize emits bare select with no shape when no fields are picked", () => {
+Ende.test("synthesize emits bare select with no shape when no fields are picked", () => {
   const out = synthesize(spec({}));
   assertEquals(out.query, "select User");
   assertEquals(out.variables, {});
 });
 
-Deno.test("synthesize compiles flat scalar fields", () => {
+Ende.test("synthesize compiles flat scalar fields", () => {
   const out = synthesize(
     spec({ shape: { fields: ["name", "email"], links: {} } })
   );
   assertEquals(out.query, "select User { name, email }");
 });
 
-Deno.test("synthesize compiles one-level link expansion", () => {
+Ende.test("synthesize compiles one-level link expansion", () => {
   const out = synthesize(
     spec({
       type: "User",
@@ -52,7 +52,7 @@ Deno.test("synthesize compiles one-level link expansion", () => {
   assertEquals(out.query, "select User { name, posts: { title, body } }");
 });
 
-Deno.test("single filter parameterizes the value with the chosen cast", () => {
+Ende.test("single filter parameterizes the value with the chosen cast", () => {
   const out = synthesize(
     spec({
       shape: { fields: ["email"], links: {} },
@@ -63,7 +63,7 @@ Deno.test("single filter parameterizes the value with the chosen cast", () => {
   assertEquals(out.variables, { p0: "a@b.c" });
 });
 
-Deno.test("multiple filters AND with parens", () => {
+Ende.test("multiple filters AND with parens", () => {
   const out = synthesize(
     spec({
       type: "Post",
@@ -81,7 +81,7 @@ Deno.test("multiple filters AND with parens", () => {
   assertEquals(out.variables, { p0: 10, p1: "hello" });
 });
 
-Deno.test("order asc default; desc explicit", () => {
+Ende.test("order asc default; desc explicit", () => {
   const asc = synthesize(
     spec({
       shape: { fields: ["id"], links: {} },
@@ -99,7 +99,7 @@ Deno.test("order asc default; desc explicit", () => {
   assertEquals(desc.query, "select User { id } order by .name desc");
 });
 
-Deno.test("limit and offset emit literal integers in fixed order", () => {
+Ende.test("limit and offset emit literal integers in fixed order", () => {
   const out = synthesize(
     spec({
       shape: { fields: ["id"], links: {} },
@@ -116,7 +116,7 @@ Deno.test("limit and offset emit literal integers in fixed order", () => {
   assertEquals(out.variables, { p0: true });
 });
 
-Deno.test("limit and offset reject non-integers / negatives", () => {
+Ende.test("limit and offset reject non-integers / negatives", () => {
   assertThrows(
     () => synthesize(spec({ limit: 1.5 })),
     Error,
@@ -129,7 +129,7 @@ Deno.test("limit and offset reject non-integers / negatives", () => {
   );
 });
 
-Deno.test("identifier safety — type, field, link, and order names are all checked", () => {
+Ende.test("identifier safety — type, field, link, and order names are all checked", () => {
   assertThrows(() => synthesize(spec({ type: "User; drop" })), Error);
   assertThrows(
     () =>
@@ -169,7 +169,7 @@ Deno.test("identifier safety — type, field, link, and order names are all chec
   );
 });
 
-Deno.test("coerceValue: str / uuid / datetime pass through unchanged", () => {
+Ende.test("coerceValue: str / uuid / datetime pass through unchanged", () => {
   assertEquals(coerceValue("hello", "str", "x"), "hello");
   assertEquals(
     coerceValue("d3a8b2e6-...", "uuid", "x"),
@@ -181,7 +181,7 @@ Deno.test("coerceValue: str / uuid / datetime pass through unchanged", () => {
   );
 });
 
-Deno.test("coerceValue: bool accepts true/false/1/0 (case-insensitive)", () => {
+Ende.test("coerceValue: bool accepts true/false/1/0 (case-insensitive)", () => {
   assertEquals(coerceValue("true", "bool", "x"), true);
   assertEquals(coerceValue("TRUE", "bool", "x"), true);
   assertEquals(coerceValue("1", "bool", "x"), true);
@@ -190,20 +190,20 @@ Deno.test("coerceValue: bool accepts true/false/1/0 (case-insensitive)", () => {
   assertThrows(() => coerceValue("yes", "bool", "x"), Error, "boolean");
 });
 
-Deno.test("coerceValue: int casts reject non-integers and trailing chars", () => {
+Ende.test("coerceValue: int casts reject non-integers and trailing chars", () => {
   assertEquals(coerceValue("42", "int64", "x"), 42);
   assertThrows(() => coerceValue("3.14", "int64", "x"), Error, "int64");
   assertThrows(() => coerceValue("42abc", "int64", "x"), Error, "int64");
   assertThrows(() => coerceValue("", "int32", "x"), Error, "int32");
 });
 
-Deno.test("coerceValue: float casts accept decimals and integers", () => {
+Ende.test("coerceValue: float casts accept decimals and integers", () => {
   assertEquals(coerceValue("3.14", "float64", "x"), 3.14);
   assertEquals(coerceValue("42", "float64", "x"), 42);
   assertThrows(() => coerceValue("nope", "float32", "x"), Error, "float32");
 });
 
-Deno.test("coerceValue error message names the field for UI surfacing", () => {
+Ende.test("coerceValue error message names the field for UI surfacing", () => {
   assertThrows(
     () => coerceValue("nope", "int64", "score"),
     Error,
@@ -211,19 +211,19 @@ Deno.test("coerceValue error message names the field for UI surfacing", () => {
   );
 });
 
-Deno.test("coerceValue: int64 past 2^53 keeps every digit as an exact JSON number", () => {
+Ende.test("coerceValue: int64 past 2^53 keeps every digit as an exact JSON number", () => {
   const value = coerceValue("9007199254740993", "int64", "x");
   assertEquals(JSON.stringify({ p0: value }), `{"p0":9007199254740993}`);
 });
 
-Deno.test("coerceValue: bigint takes any integer and sends it as an exact JSON number", () => {
+Ende.test("coerceValue: bigint takes any integer and sends it as an exact JSON number", () => {
   assertEquals(coerceValue("42", "bigint", "x"), 42);
   assertEquals(JSON.stringify({ p0: coerceValue("-12345678901234567890", "bigint", "x") }), `{"p0":-12345678901234567890}`);
   assertThrows(() => coerceValue("1.5", "bigint", "x"), Error, "x: expected bigint");
   assertThrows(() => coerceValue("12n", "bigint", "x"), Error, "bigint");
 });
 
-Deno.test("coerceValue: decimal takes any number and sends its digits as an exact JSON number", () => {
+Ende.test("coerceValue: decimal takes any number and sends its digits as an exact JSON number", () => {
   assertEquals(coerceValue("0.5", "decimal", "x"), 0.5);
   assertEquals(
     JSON.stringify({ p0: coerceValue(" 0.1000000000000000055511151231257827 ", "decimal", "x") }),
@@ -233,7 +233,7 @@ Deno.test("coerceValue: decimal takes any number and sends its digits as an exac
   assertThrows(() => coerceValue("1.", "decimal", "x"), Error, "decimal");
 });
 
-Deno.test("bigint and decimal filters cast their parameter", () => {
+Ende.test("bigint and decimal filters cast their parameter", () => {
   const out = synthesize(
     spec({
       filters: [

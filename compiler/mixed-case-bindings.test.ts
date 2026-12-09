@@ -16,7 +16,7 @@
  * Real-PG coverage: `compiler/pg-mixed-case-bindings.test.ts`.
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 import type * as AST from "../edgeql/ast.ts";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
@@ -54,7 +54,7 @@ function compile(edgeql: string): string {
   return new SQLCodeGenerator().generate(result.value).replace(/\s+/g, " ");
 }
 
-Deno.test("parser: a capitalised with, for or select name is an identifier where it is bound", () => {
+Ende.test("parser: a capitalised with, for or select name is an identifier where it is bound", () => {
   const withBlock = new EdgeQLParser("with Foo := (select User), Bar := Foo select Bar").parse() as AST.WithBlock;
   assertEquals(withBlock.bindings[1].value.kind, "Identifier");
   assertEquals((withBlock.body as AST.SelectQuery).expr.kind, "Identifier");
@@ -75,7 +75,7 @@ Deno.test("parser: a capitalised with, for or select name is an identifier where
   assertEquals((outer.query as AST.SelectQuery).expr.kind, "TypeName");
 });
 
-Deno.test("a mixed-case with binding's CTE is quoted where declared and read; its aliases are lower case", () => {
+Ende.test("a mixed-case with binding's CTE is quoted where declared and read; its aliases are lower case", () => {
   const sql = compile("with myRows := User select myRows { name, n := count(.posts) }");
   assertStringIncludes(sql, `WITH "myRows" AS (`);
   assertStringIncludes(sql, `FROM "myRows" AS myrows_`);
@@ -83,14 +83,14 @@ Deno.test("a mixed-case with binding's CTE is quoted where declared and read; it
   assertEquals(/[^"]myRows/.test(sql), false, sql);
 });
 
-Deno.test("a capitalised binding compiles as the binding: with, for and select names", () => {
+Ende.test("a capitalised binding compiles as the binding: with, for and select names", () => {
   assertStringIncludes(compile("with Foo := (select User filter .name = 'a') select Foo { name }"), `FROM "Foo" AS foo_`);
   assertStringIncludes(compile("with Foo := (select User) select count(Foo)"), `FROM "Foo" AS`);
   assertStringIncludes(compile("for Xs in {1, 2} union (Xs + 1)"), "+ 1");
   assertStringIncludes(compile("select Mine := User { name } filter Mine.name = 'a'"), `WITH "Mine" AS (`);
 });
 
-Deno.test("a mixed-case mutation binding is read through its quoted CTE", () => {
+Ende.test("a mixed-case mutation binding is read through its quoted CTE", () => {
   const sql = compile("with NewP := (insert Post { title := 'a' }) select NewP { title }");
   assertStringIncludes(sql, `WITH "NewP" AS ( INSERT INTO post`);
   assertStringIncludes(sql, `FROM "NewP"`);

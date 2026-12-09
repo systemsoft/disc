@@ -8,7 +8,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assert, assertEquals, assertRejects } from "@std/assert";
+import { assert, assertEquals, assertRejects } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -36,7 +36,7 @@ import {
 
 /*** --- base64url + CBOR round-trip --- ***/
 
-Deno.test("base64url encode/decode round-trip", () => {
+Ende.test("base64url encode/decode round-trip", () => {
   const input = new Uint8Array([0, 1, 0x7f, 0x80, 0xff, 0xfe]);
   const encoded = base64UrlEncode(input);
   /*** base64url has no padding ***/
@@ -51,7 +51,7 @@ Deno.test("base64url encode/decode round-trip", () => {
   }
 });
 
-Deno.test("CBOR encode/decode round-trip — primitives + map + array", () => {
+Ende.test("CBOR encode/decode round-trip — primitives + map + array", () => {
   const m = new Map<unknown, unknown>([
     ["str", "hello"],
     [1, 42],
@@ -77,7 +77,7 @@ Deno.test("CBOR encode/decode round-trip — primitives + map + array", () => {
 
 /*** --- parseAttestationObject --- ***/
 
-Deno.test("parseAttestationObject — extracts credential id + ES256 pubkey", async () => {
+Ende.test("parseAttestationObject — extracts credential id + ES256 pubkey", async () => {
   const kp = await generateTestKeyPair();
   const credentialId = new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8]);
 
@@ -104,7 +104,7 @@ Deno.test("parseAttestationObject — extracts credential id + ES256 pubkey", as
   }
 });
 
-Deno.test("parseAttestationObject — rejects truncated input", () => {
+Ende.test("parseAttestationObject — rejects truncated input", () => {
   assertRejects(
     async () => {
       await Promise.resolve();
@@ -116,7 +116,7 @@ Deno.test("parseAttestationObject — rejects truncated input", () => {
 
 /*** --- parseAuthenticatorData --- ***/
 
-Deno.test("parseAuthenticatorData — extracts rpIdHash + flags + counter", async () => {
+Ende.test("parseAuthenticatorData — extracts rpIdHash + flags + counter", async () => {
   const authData = await buildAuthenticatorData({ counter: 42, rpId: "example.com" });
   const parsed = parseAuthenticatorData(authData);
   assertEquals(parsed.counter, 42);
@@ -133,7 +133,7 @@ Deno.test("parseAuthenticatorData — extracts rpIdHash + flags + counter", asyn
 
 /*** --- verifyClientData --- ***/
 
-Deno.test("verifyClientData — accepts matching challenge + origin + type", () => {
+Ende.test("verifyClientData — accepts matching challenge + origin + type", () => {
   const challenge = new Uint8Array([0xaa, 0xbb, 0xcc, 0xdd]);
 
   const cd = buildClientDataJSON({
@@ -152,7 +152,7 @@ Deno.test("verifyClientData — accepts matching challenge + origin + type", () 
   assertEquals(parsed.origin, "https://example.com");
 });
 
-Deno.test("verifyClientData — rejects mismatched challenge", () => {
+Ende.test("verifyClientData — rejects mismatched challenge", () => {
   const cd = buildClientDataJSON({
     challenge: new Uint8Array([1, 2, 3]),
     origin: "https://example.com",
@@ -175,7 +175,7 @@ Deno.test("verifyClientData — rejects mismatched challenge", () => {
   );
 });
 
-Deno.test("verifyClientData — rejects mismatched origin", () => {
+Ende.test("verifyClientData — rejects mismatched origin", () => {
   const challenge = new Uint8Array([1, 2, 3]);
 
   const cd = buildClientDataJSON({
@@ -202,7 +202,7 @@ Deno.test("verifyClientData — rejects mismatched origin", () => {
 
 /*** --- verifyAssertionSignature --- ***/
 
-Deno.test("verifyAssertionSignature — accepts a valid ES256 assertion", async () => {
+Ende.test("verifyAssertionSignature — accepts a valid ES256 assertion", async () => {
   const kp = await generateTestKeyPair();
   const credentialId = new Uint8Array([1, 2, 3, 4]);
 
@@ -229,7 +229,7 @@ Deno.test("verifyAssertionSignature — accepts a valid ES256 assertion", async 
   assertEquals(ok, true);
 });
 
-Deno.test("verifyAssertionSignature — rejects a tampered authData", async () => {
+Ende.test("verifyAssertionSignature — rejects a tampered authData", async () => {
   const kp = await generateTestKeyPair();
   const credentialId = new Uint8Array([1, 2, 3, 4]);
 
@@ -258,7 +258,7 @@ Deno.test("verifyAssertionSignature — rejects a tampered authData", async () =
   assertEquals(ok, false);
 });
 
-Deno.test("verifyAssertionSignature — rejects a different credential’s signature", async () => {
+Ende.test("verifyAssertionSignature — rejects a different credential’s signature", async () => {
   const kpA = await generateTestKeyPair();
   const kpB = await generateTestKeyPair();
   const credentialId = new Uint8Array([1, 2, 3, 4]);

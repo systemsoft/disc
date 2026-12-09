@@ -16,7 +16,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { canRunPgTests, getTestDsn, makePool } from "../tests/pg-test-harness.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { compileEdgeQL } from "./test-helpers.ts";
@@ -58,7 +58,7 @@ function scalar(rows: Record<string, unknown>[]): unknown {
   return Object.values(rows[0])[0];
 }
 
-Deno.test({
+Ende.test({
   name: "PG exists / count over a filtered set / optional param",
   ignore: !RUN_PG,
   fn: async () => {

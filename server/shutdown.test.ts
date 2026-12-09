@@ -10,7 +10,7 @@
  * 3. drain() times out after the configured period
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { HttpServer } from "./http.ts";
 import type {
   ProtocolHandler,
@@ -60,7 +60,7 @@ function createTestConfig(
   };
 }
 
-Deno.test(
+Ende.test(
   "HttpServer rejects requests with 503 during shutdown",
   async () => {
     const handler = createMockProtocolHandler();
@@ -89,7 +89,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "drain() waits for in-flight requests to complete",
   async () => {
     const requestDelay = 300;
@@ -116,7 +116,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "drain() resolves immediately when no requests are in flight",
   async () => {
     const handler = createMockProtocolHandler();
@@ -141,7 +141,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "drain() times out after the configured period",
   async () => {
     const handler = createMockProtocolHandler();
@@ -165,7 +165,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "getInFlightCount() starts at zero",
   async () => {
     const handler = createMockProtocolHandler();
@@ -182,7 +182,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "drain() can be called multiple times safely",
   async () => {
     const handler = createMockProtocolHandler();

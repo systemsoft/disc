@@ -12,7 +12,7 @@
  * - Polymorphic shape field compilation (CASE WHEN)
  */
 
-import { assertEquals, assertStringIncludes, assertThrows } from "@std/assert";
+import { assertEquals, assertStringIncludes, assertThrows } from "@ende/assert";
 import type { SelectQuery } from "../edgeql/ast.ts";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { CompilationError } from "../lib/errors.ts";
@@ -286,7 +286,7 @@ function parseEdgeQL(source: string) {
 // Test 1: Parse [IS Circle] in path — AST has type_intersection step
 // ---------------------------------------------------------------------------
 
-Deno.test("polymorphic - parse [IS Type] type intersection in path", () => {
+Ende.test("polymorphic - parse [IS Type] type intersection in path", () => {
   const ast = parseEdgeQL("SELECT Shape[IS Circle]");
 
   // The SELECT expr should be a path with a type_intersection step
@@ -310,7 +310,7 @@ Deno.test("polymorphic - parse [IS Type] type intersection in path", () => {
 // Test 2: Parse polymorphic shape: SELECT Shape { [IS Circle].radius }
 // ---------------------------------------------------------------------------
 
-Deno.test("polymorphic - parse polymorphic shape field [IS Type].property", () => {
+Ende.test("polymorphic - parse polymorphic shape field [IS Type].property", () => {
   const ast = parseEdgeQL("SELECT Shape { [IS Circle].radius }");
 
   assertEquals(ast.kind, "SelectQuery");
@@ -332,7 +332,7 @@ Deno.test("polymorphic - parse polymorphic shape field [IS Type].property", () =
 // Test 3: Compile IS for leaf type (no subtypes) -> __type__ = 'Circle'
 // ---------------------------------------------------------------------------
 
-Deno.test("polymorphic - compile IS for leaf type produces equality check", () => {
+Ende.test("polymorphic - compile IS for leaf type produces equality check", () => {
   const sql = compileEdgeQL("SELECT Shape FILTER .id IS Circle");
 
   // Circle has no subtypes, so it should be __type__ = 'Circle'
@@ -346,7 +346,7 @@ Deno.test("polymorphic - compile IS for leaf type produces equality check", () =
 // Test 4: Compile IS for parent type with subtypes -> __type__ IN (...)
 // ---------------------------------------------------------------------------
 
-Deno.test("polymorphic - compile IS for parent type produces IN check", () => {
+Ende.test("polymorphic - compile IS for parent type produces IN check", () => {
   const sql = compileEdgeQL("SELECT Shape FILTER .id IS Shape");
 
   // Shape has subtypes [Circle, Rectangle], so should use IN
@@ -361,7 +361,7 @@ Deno.test("polymorphic - compile IS for parent type produces IN check", () => {
 // Test 5: Compile IS NOT -> negated check
 // ---------------------------------------------------------------------------
 
-Deno.test("polymorphic - compile IS NOT for leaf type produces != check", () => {
+Ende.test("polymorphic - compile IS NOT for leaf type produces != check", () => {
   const sql = compileEdgeQL("SELECT Shape FILTER .id IS NOT Circle");
 
   assertStringIncludes(sql, "__type__");
@@ -370,7 +370,7 @@ Deno.test("polymorphic - compile IS NOT for leaf type produces != check", () => 
   assertStringIncludes(sql, "!=");
 });
 
-Deno.test("polymorphic - compile IS NOT for parent type produces NOT IN check", () => {
+Ende.test("polymorphic - compile IS NOT for parent type produces NOT IN check", () => {
   const sql = compileEdgeQL("SELECT Shape FILTER .id IS NOT Shape");
 
   assertStringIncludes(sql, "__type__");
@@ -384,7 +384,7 @@ Deno.test("polymorphic - compile IS NOT for parent type produces NOT IN check", 
 // Test 6: Type intersection in filter: SELECT Shape FILTER Shape IS Circle
 // ---------------------------------------------------------------------------
 
-Deno.test("polymorphic - IS in filter clause generates WHERE with __type__ check", () => {
+Ende.test("polymorphic - IS in filter clause generates WHERE with __type__ check", () => {
   const sql = compileEdgeQL("SELECT Shape FILTER .id IS Circle");
 
   assertStringIncludes(sql, "WHERE");
@@ -396,7 +396,7 @@ Deno.test("polymorphic - IS in filter clause generates WHERE with __type__ check
 // Test 7: Polymorphic shape field generates CASE WHEN
 // ---------------------------------------------------------------------------
 
-Deno.test("polymorphic - shape field [IS Circle].radius produces CASE WHEN", () => {
+Ende.test("polymorphic - shape field [IS Circle].radius produces CASE WHEN", () => {
   const sql = compileEdgeQL("SELECT Shape { color, [IS Circle].radius }");
 
   // Should have CASE WHEN for the polymorphic field
@@ -418,7 +418,7 @@ Deno.test("polymorphic - shape field [IS Circle].radius produces CASE WHEN", () 
 // Test 8: Unknown type in IS -> CompilationError
 // ---------------------------------------------------------------------------
 
-Deno.test("polymorphic - IS with unknown type throws CompilationError", () => {
+Ende.test("polymorphic - IS with unknown type throws CompilationError", () => {
   assertThrows(
     () => compileEdgeQL("SELECT Shape FILTER .id IS UnknownType"),
     CompilationError,
@@ -430,7 +430,7 @@ Deno.test("polymorphic - IS with unknown type throws CompilationError", () => {
 // Test 9: Multiple polymorphic fields in same shape
 // ---------------------------------------------------------------------------
 
-Deno.test("polymorphic - multiple polymorphic fields in same shape", () => {
+Ende.test("polymorphic - multiple polymorphic fields in same shape", () => {
   const sql = compileEdgeQL(
     "SELECT Shape { [IS Circle].radius, [IS Rectangle].width }"
   );
@@ -454,7 +454,7 @@ Deno.test("polymorphic - multiple polymorphic fields in same shape", () => {
 // Test 10: Nested hierarchy — IS check includes transitive subtypes
 // ---------------------------------------------------------------------------
 
-Deno.test("polymorphic - IS on type with nested subtypes includes transitive children", () => {
+Ende.test("polymorphic - IS on type with nested subtypes includes transitive children", () => {
   const schema = createMultiLevelSchema();
   const sql = compileEdgeQL("SELECT Shape FILTER .id IS Circle", schema);
 
@@ -469,7 +469,7 @@ Deno.test("polymorphic - IS on type with nested subtypes includes transitive chi
 // Test 11: IS with non-abstract (leaf) type
 // ---------------------------------------------------------------------------
 
-Deno.test("polymorphic - IS with leaf type (Rectangle) uses simple equality", () => {
+Ende.test("polymorphic - IS with leaf type (Rectangle) uses simple equality", () => {
   const sql = compileEdgeQL("SELECT Shape FILTER .id IS Rectangle");
 
   // Rectangle is a leaf with no subtypes
@@ -483,7 +483,7 @@ Deno.test("polymorphic - IS with leaf type (Rectangle) uses simple equality", ()
 // Test 12: Type intersection path step parsing
 // ---------------------------------------------------------------------------
 
-Deno.test("polymorphic - type intersection [IS Type] is distinct from array indexing", () => {
+Ende.test("polymorphic - type intersection [IS Type] is distinct from array indexing", () => {
   // [IS Type] should produce a type_intersection path step
   const astTypeIntersect = parseEdgeQL(
     "SELECT Shape[IS Circle]"
@@ -506,7 +506,7 @@ Deno.test("polymorphic - type intersection [IS Type] is distinct from array inde
 // Test 13: Polymorphic shape with type that has nested subtypes
 // ---------------------------------------------------------------------------
 
-Deno.test("polymorphic - polymorphic shape field with nested subtypes includes them in CASE WHEN", () => {
+Ende.test("polymorphic - polymorphic shape field with nested subtypes includes them in CASE WHEN", () => {
   const schema = createMultiLevelSchema();
   const sql = compileEdgeQL("SELECT Shape { [IS Circle].radius }", schema);
 
@@ -522,7 +522,7 @@ Deno.test("polymorphic - polymorphic shape field with nested subtypes includes t
 // Test 14: Polymorphic shape field with unknown type -> CompilationError
 // ---------------------------------------------------------------------------
 
-Deno.test("polymorphic - polymorphic shape field with unknown type throws error", () => {
+Ende.test("polymorphic - polymorphic shape field with unknown type throws error", () => {
   assertThrows(
     () => compileEdgeQL("SELECT Shape { [IS Triangle].sides }"),
     CompilationError,
@@ -693,7 +693,7 @@ function createPolymorphicLinkSchema(): Schema {
   };
 }
 
-Deno.test("polymorphic - shape field [IS Subtype].link (single FK) produces CASE WHEN", () => {
+Ende.test("polymorphic - shape field [IS Subtype].link (single FK) produces CASE WHEN", () => {
   const sql = compileEdgeQL(
     "SELECT Animal { name, [IS Dog].owner }",
     createPolymorphicLinkSchema()
@@ -710,7 +710,7 @@ Deno.test("polymorphic - shape field [IS Subtype].link (single FK) produces CASE
   assertStringIncludes(sql, "END");
 });
 
-Deno.test("polymorphic - subtype FK column is projected from owning branch + NULL from non-owning branches", () => {
+Ende.test("polymorphic - subtype FK column is projected from owning branch + NULL from non-owning branches", () => {
   const sql = compileEdgeQL(
     "SELECT Animal { [IS Dog].owner }",
     createPolymorphicLinkSchema()
@@ -724,7 +724,7 @@ Deno.test("polymorphic - subtype FK column is projected from owning branch + NUL
   assertStringIncludes(sql, "NULL::uuid");
 });
 
-Deno.test("polymorphic - shape field [IS Subtype].link with non-existent link throws", () => {
+Ende.test("polymorphic - shape field [IS Subtype].link with non-existent link throws", () => {
   // `paws` is neither a property nor a link on Dog. Same error
   // shape as the property case (Bundle BB).
   assertThrows(
@@ -737,7 +737,7 @@ Deno.test("polymorphic - shape field [IS Subtype].link with non-existent link th
   );
 });
 
-Deno.test("polymorphic - shape field [IS Subtype].link mixes with regular polymorphic properties", () => {
+Ende.test("polymorphic - shape field [IS Subtype].link mixes with regular polymorphic properties", () => {
   const sql = compileEdgeQL(
     "SELECT Animal { name, [IS Dog].owner }",
     createPolymorphicLinkSchema()
@@ -753,7 +753,7 @@ Deno.test("polymorphic - shape field [IS Subtype].link mixes with regular polymo
   );
 });
 
-Deno.test("polymorphic - shape field [IS Subtype].multiLink (junction) errors with a clear message", () => {
+Ende.test("polymorphic - shape field [IS Subtype].multiLink (junction) errors with a clear message", () => {
   // Bundle EEE v1: single-cardinality links only. Multi-cardinality
   // (junction-table or backlink) needs a correlated subquery wrapped
   // in CASE — deferred. The error message should call out exactly

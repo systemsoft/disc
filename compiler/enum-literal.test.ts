@@ -1,12 +1,12 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-// deno-lint-ignore-file
+// ende-lint-ignore-file
 /**
  * Tests for enum literal compilation (e.g., Status.active → 'active'::disc_enum_status)
  */
 
-import { assertEquals, assertStringIncludes, assertThrows } from "@std/assert";
+import { assertEquals, assertStringIncludes, assertThrows } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { CompilationError } from "../lib/errors.ts";
 import { SQLCodeGenerator } from "./codegen.ts";
@@ -31,20 +31,20 @@ function compileEdgeQL(source: string): string {
 // Helper Function Tests
 // =========================================================================
 
-Deno.test("isEnumType - returns true for enum types", () => {
+Ende.test("isEnumType - returns true for enum types", () => {
   assertEquals(isEnumType(schema, "Status"), true);
 });
 
-Deno.test("isEnumType - returns false for object types", () => {
+Ende.test("isEnumType - returns false for object types", () => {
   assertEquals(isEnumType(schema, "User"), false);
   assertEquals(isEnumType(schema, "Post"), false);
 });
 
-Deno.test("isEnumType - returns false for unknown types", () => {
+Ende.test("isEnumType - returns false for unknown types", () => {
   assertEquals(isEnumType(schema, "NonExistent"), false);
 });
 
-Deno.test("getEnumSqlType - returns disc_enum_<lowercased simplename>", () => {
+Ende.test("getEnumSqlType - returns disc_enum_<lowercased simplename>", () => {
   // The mapping must mirror `enumTypeName()` in `migration/ddl.ts` so the
   // EdgeQL→SQL compiler emits cast targets that match the PG enum types
   // the migrations create.
@@ -61,7 +61,7 @@ Deno.test("getEnumSqlType - returns disc_enum_<lowercased simplename>", () => {
 // Enum Literal in FILTER Expression
 // =========================================================================
 
-Deno.test("enum literal - in filter expression", () => {
+Ende.test("enum literal - in filter expression", () => {
   const source = `SELECT User FILTER .status = Status.active`;
   const sql = compileEdgeQL(source);
 
@@ -73,7 +73,7 @@ Deno.test("enum literal - in filter expression", () => {
 // Enum Literal in INSERT
 // =========================================================================
 
-Deno.test("enum literal - in insert value", () => {
+Ende.test("enum literal - in insert value", () => {
   // The User type doesn't have a status property in createTestSchema,
   // so we need a schema with that property for a full INSERT test.
   // Instead, test the expression compilation directly by using it in a
@@ -88,7 +88,7 @@ Deno.test("enum literal - in insert value", () => {
 // Enum Literal in IF/ELSE
 // =========================================================================
 
-Deno.test("enum literal - in if/else expression", () => {
+Ende.test("enum literal - in if/else expression", () => {
   const source = `SELECT "yes" IF Status.active = Status.active ELSE "no"`;
   const sql = compileEdgeQL(source);
 
@@ -102,7 +102,7 @@ Deno.test("enum literal - in if/else expression", () => {
 // Unknown Enum Member Error
 // =========================================================================
 
-Deno.test("enum literal - unknown member throws CompilationError", () => {
+Ende.test("enum literal - unknown member throws CompilationError", () => {
   const source = `SELECT Status.nonexistent`;
 
   assertThrows(
@@ -118,7 +118,7 @@ Deno.test("enum literal - unknown member throws CompilationError", () => {
 // Non-Enum Path Unaffected
 // =========================================================================
 
-Deno.test("enum literal - non-enum path is not treated as enum literal", () => {
+Ende.test("enum literal - non-enum path is not treated as enum literal", () => {
   const source = `SELECT User.name`;
   const sql = compileEdgeQL(source);
 
@@ -137,7 +137,7 @@ Deno.test("enum literal - non-enum path is not treated as enum literal", () => {
 // Multiple Enum References in One Query
 // =========================================================================
 
-Deno.test("enum literal - multiple enum references in one query", () => {
+Ende.test("enum literal - multiple enum references in one query", () => {
   const source = `SELECT "match" IF Status.active = Status.active ELSE "no match"`;
   const sql = compileEdgeQL(source);
 
@@ -156,7 +156,7 @@ Deno.test("enum literal - multiple enum references in one query", () => {
 // Enum in Comparison Expression
 // =========================================================================
 
-Deno.test("enum literal - in comparison expression", () => {
+Ende.test("enum literal - in comparison expression", () => {
   const source = `SELECT Status.active = Status.inactive`;
   const sql = compileEdgeQL(source);
 
@@ -169,7 +169,7 @@ Deno.test("enum literal - in comparison expression", () => {
 // Case Sensitivity: Enum Member Must Match Exactly
 // =========================================================================
 
-Deno.test("enum literal - case sensitivity (exact match required)", () => {
+Ende.test("enum literal - case sensitivity (exact match required)", () => {
   // "Active" (capital A) is not a valid member; only "active" (lowercase) is
   const source = `SELECT Status.Active`;
 

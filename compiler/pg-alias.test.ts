@@ -15,7 +15,7 @@
  * Set DISC_PG_TEST_URL or DISC_PG_AUTO=1 to enable them.
  */
 
-import { assertEquals, assertExists } from "@std/assert";
+import { assertEquals, assertExists } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { canRunPgTests, getTestDsn, makePool } from "../tests/pg-test-harness.ts";
@@ -87,7 +87,7 @@ async function cleanup(pool: ConnectionPool, manager: SchemaManager) {
 // Tests
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Alias: alias query with shape returns only matching rows",
   ignore: !RUN_PG,
   fn: async () => {
@@ -135,7 +135,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Alias: alias with additional filter narrows results further",
   ignore: !RUN_PG,
   fn: async () => {
@@ -190,7 +190,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Alias: simple type alias resolves to underlying table",
   ignore: !RUN_PG,
   fn: async () => {
@@ -237,7 +237,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG Alias: multiple aliases work independently",
   ignore: !RUN_PG,
   fn: async () => {

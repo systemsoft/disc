@@ -18,9 +18,9 @@
  * PG-backed: requires DISC_PG_TEST_URL or DISC_PG_AUTO=1.
  */
 
-import { assertEquals } from "@std/assert";
-import { join } from "@std/path";
-import { Client } from "https://deno.land/x/postgres@v0.19.3/mod.ts";
+import { assertEquals } from "@ende/assert";
+import { join } from "@ende/path";
+import { Client } from "@db/postgres";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import {
   canRunPgTests,
@@ -37,7 +37,7 @@ const RUN_PG = canRunPgTests();
 /** Run pg_dump against the test instance and return the SQL bytes. */
 async function pgDump(dsn: string, pgBinDir: string): Promise<Uint8Array> {
   const cfg = parseDsn(dsn);
-  const child = new Deno.Command(join(pgBinDir, "pg_dump"), {
+  const child = new Ende.Command(join(pgBinDir, "pg_dump"), {
     args: [
       "--host",
       cfg.hostname,
@@ -73,7 +73,7 @@ async function pgRestore(
   sql: Uint8Array
 ): Promise<void> {
   const cfg = parseDsn(dsn);
-  const child = new Deno.Command(join(pgBinDir, "psql"), {
+  const child = new Ende.Command(join(pgBinDir, "psql"), {
     args: [
       "--host",
       cfg.hostname,
@@ -103,7 +103,7 @@ async function pgRestore(
   }
 }
 
-Deno.test({
+Ende.test({
   name: "Gel #2071: disc_migrations survives pg_dump/psql round-trip (no `database is empty` after restore)",
   ignore: !RUN_PG,
   fn: async () => {

@@ -20,7 +20,7 @@
  *    skips `PostgresBinaryDownloader`.
  */
 
-import { join } from "@std/path";
+import { join } from "@ende/path";
 import {
   extractEmbeddedPg,
   isEmbeddedPgExtracted,
@@ -55,11 +55,11 @@ export interface ResolveEmbeddedOptions {
  * we want to keep this module's surface minimal.
  */
 function defaultDiscHome(): string {
-  const explicit = Deno.env.get("DISC_HOME");
+  const explicit = Ende.env.get("DISC_HOME");
   if (explicit) {
     return explicit;
   }
-  const home = Deno.env.get("HOME") ?? Deno.env.get("USERPROFILE") ?? "/tmp";
+  const home = Ende.env.get("HOME") ?? Ende.env.get("USERPROFILE") ?? "/tmp";
   return join(home, ".disc");
 }
 
@@ -75,13 +75,13 @@ export async function extractedEmbeddedPgBinDirs(
   const found = new Map<string, string>();
 
   try {
-    for await (const entry of Deno.readDir(root)) {
+    for await (const entry of Ende.readDir(root)) {
       if (entry.isDirectory && await isEmbeddedPgExtracted(join(root, entry.name))) {
         found.set(entry.name, join(root, entry.name, "bin"));
       }
     }
   } catch (err) {
-    if (!(err instanceof Deno.errors.NotFound)) {
+    if (!(err instanceof Ende.errors.NotFound)) {
       throw err;
     }
   }

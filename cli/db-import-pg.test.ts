@@ -18,7 +18,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -67,11 +67,11 @@ const BOOK_B = "33333333-3333-3333-3333-333333333333";
 
 /*** RUNTIME ------------------------------------------ ***/
 
-Deno.test({
+Ende.test({
   fn: async () => {
     const dsn = await getTestDsn();
     const pool = makePool(dsn);
-    const dir = await Deno.makeTempDir({ prefix: "disc-import-test-" });
+    const dir = await Ende.makeTempDir({ prefix: "disc-import-test-" });
 
     try {
       await pool.initialize();
@@ -84,11 +84,11 @@ Deno.test({
       const schema = manager.getSchema()!;
 
       /*** Write fixture export CSVs. ***/
-      await Deno.writeTextFile(`${dir}/public_Shelf.csv`, `id,__type__,name\n${SHELF_ID},sometypeid,Main Shelf\n`);
-      await Deno.writeTextFile(`${dir}/public_Label.csv`, `id,__type__,name\n${LABEL_X},t,fiction\n${LABEL_Y},t,classic\n`);
+      await Ende.writeTextFile(`${dir}/public_Shelf.csv`, `id,__type__,name\n${SHELF_ID},sometypeid,Main Shelf\n`);
+      await Ende.writeTextFile(`${dir}/public_Label.csv`, `id,__type__,name\n${LABEL_X},t,fiction\n${LABEL_Y},t,classic\n`);
 
       /*** Book rows: enum, float, tuple (PG composite text), single-link FK. ***/
-      await Deno.writeTextFile(
+      await Ende.writeTextFile(
         `${dir}/public_Book.csv`,
         `id,__type__,title,status,rating,source,shelf_id\n` +
           `${BOOK_A},v,First,DRAFT,8.976667,"(""Example Source"",https://example.test)",${SHELF_ID}\n` +
@@ -96,7 +96,7 @@ Deno.test({
       );
 
       /*** Junction: Book.labels. ***/
-      await Deno.writeTextFile(
+      await Ende.writeTextFile(
         `${dir}/public_Book.labels.csv`,
         `source,target\n${BOOK_A},${LABEL_X}\n${BOOK_A},${LABEL_Y}\n${BOOK_B},${LABEL_X}\n`
       );
@@ -152,7 +152,7 @@ Deno.test({
     } finally {
       await pool.close();
       await dropTables(dsn, "book_labels", "book", "label", "shelf");
-      await Deno.remove(dir, { recursive: true });
+      await Ende.remove(dir, { recursive: true });
     }
   },
   ignore: !RUN_PG,

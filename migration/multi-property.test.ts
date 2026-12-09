@@ -8,7 +8,7 @@
  * and `required multi` means "at least one element".
  */
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
 import { normalizeModules, SDLConverter, type Module } from "../schema/converter.ts";
 import { SDLParser } from "../schema/parser.ts";
 import { SchemaValidator } from "../schema/validator.ts";
@@ -33,20 +33,20 @@ function checks(ddl: string[]): string[] {
   return ddl.filter(s => s.includes("CHECK"));
 }
 
-Deno.test("multi str property is a TEXT[] column, NOT NULL, empty by default", () => {
+Ende.test("multi str property is a TEXT[] column, NOT NULL, empty by default", () => {
   const ddl = createTypeDDL([prop("scopes", "str")]);
   const createTable = ddl.find(s => s.startsWith("CREATE TABLE"))!;
 
   assertStringIncludes(createTable, "scopes TEXT[] NOT NULL DEFAULT '{}'");
 });
 
-Deno.test("multi int64 property is a BIGINT[] column", () => {
+Ende.test("multi int64 property is a BIGINT[] column", () => {
   const createTable = createTypeDDL([prop("ports", "int64")]).find(s => s.startsWith("CREATE TABLE"))!;
 
   assertStringIncludes(createTable, "ports BIGINT[] NOT NULL DEFAULT '{}'");
 });
 
-Deno.test("one_of on a multi property checks every element with <@", () => {
+Ende.test("one_of on a multi property checks every element with <@", () => {
   const ddl = createTypeDDL([prop("scopes", "str", { constraints: ["one_of(read,write)"] })]);
 
   assertEquals(checks(ddl), [
@@ -54,7 +54,7 @@ Deno.test("one_of on a multi property checks every element with <@", () => {
   ]);
 });
 
-Deno.test("value bounds on a multi property compare against ALL elements", () => {
+Ende.test("value bounds on a multi property compare against ALL elements", () => {
   const ddl = createTypeDDL([prop("ports", "int64", { constraints: ["min_value(1)", "max_ex_value(65536)"] })]);
 
   assertEquals(checks(ddl), [
@@ -63,7 +63,7 @@ Deno.test("value bounds on a multi property compare against ALL elements", () =>
   ]);
 });
 
-Deno.test("length and regexp constraints on a multi property use the element helpers", () => {
+Ende.test("length and regexp constraints on a multi property use the element helpers", () => {
   const ddl = createTypeDDL([prop("tags", "str", { constraints: ["max_len_value(10)", "min_len_value(2)", "regexp(^[a-z]+$)"] })]);
 
   assertEquals(checks(ddl), [
@@ -73,13 +73,13 @@ Deno.test("length and regexp constraints on a multi property use the element hel
   ]);
 });
 
-Deno.test("required multi requires at least one element", () => {
+Ende.test("required multi requires at least one element", () => {
   const ddl = createTypeDDL([prop("roles", "str", { required: true })]);
 
   assertEquals(checks(ddl), ["ALTER TABLE token ADD CONSTRAINT chk_token_roles_required CHECK (cardinality(roles) > 0);"]);
 });
 
-Deno.test("adding a multi property to an existing type adds an empty array column", () => {
+Ende.test("adding a multi property to an existing type adds an empty array column", () => {
   const addProperty: Types.AddPropertyOperation = {
     kind: "AddProperty",
     property: prop("scopes", "str", { constraints: ["one_of(read)"] })
@@ -92,7 +92,7 @@ Deno.test("adding a multi property to an existing type adds an empty array colum
   ]);
 });
 
-Deno.test("single → multi converts the column in place, keeping the value as a one-element set", () => {
+Ende.test("single → multi converts the column in place, keeping the value as a one-element set", () => {
   const differ = new SchemaDiffer();
   const before = modules(`module default { type Token { scope: str { constraint one_of("read", "write"); }; }; };`);
   const after = modules(`module default { type Token { multi scope: str { constraint one_of("read", "write"); }; }; };`);
@@ -109,7 +109,7 @@ Deno.test("single → multi converts the column in place, keeping the value as a
   ]);
 });
 
-Deno.test("multi → single is rejected with a clear error", () => {
+Ende.test("multi → single is rejected with a clear error", () => {
   const differ = new SchemaDiffer();
   const before = modules(`module default { type Token { multi scope: str; }; };`);
   const after = modules(`module default { type Token { scope: str; }; };`);
@@ -124,7 +124,7 @@ Deno.test("multi → single is rejected with a clear error", () => {
   assertStringIncludes(message, "multi → single");
 });
 
-Deno.test("exclusive on a multi property is rejected at validation", () => {
+Ende.test("exclusive on a multi property is rejected at validation", () => {
   const doc = new SDLParser(`module default { type Token { multi scopes: str { constraint exclusive; }; }; };`).parse();
   const result = new SchemaValidator().validate(doc);
 
@@ -132,7 +132,7 @@ Deno.test("exclusive on a multi property is rejected at validation", () => {
   assertStringIncludes(result.errors!.map(e => e.message).join("\n"), "exclusive");
 });
 
-Deno.test("arrow-form multi scalar (`multi tags -> str`) is the same TEXT[] column", () => {
+Ende.test("arrow-form multi scalar (`multi tags -> str`) is the same TEXT[] column", () => {
   const plan = new SchemaDiffer().diff([], modules(`module default { type Token { multi tags -> str; }; };`));
   const createTable = new DDLGenerator().generateDDL(plan).find(s => s.startsWith("CREATE TABLE"))!;
 

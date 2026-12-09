@@ -27,7 +27,7 @@
  * Requires PostgreSQL: set DISC_PG_TEST_URL or DISC_PG_AUTO=1.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { emitTypeScript, schemaToIR } from "../codegen/mod.ts";
 import type { ConnectionPool } from "../lib/connection-pool.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
@@ -77,7 +77,7 @@ function makeContext(): ServerTypes.QueryContext {
 
 /*** The `_typeInfo` of the generated `FltUser` query builder. ***/
 async function generatedUserTypeInfo(schema: Parameters<typeof schemaToIR>[0]): Promise<TypeInfo> {
-  const outputDir = await Deno.makeTempDir({ prefix: "disc-filter-compiler-client-" });
+  const outputDir = await Ende.makeTempDir({ prefix: "disc-filter-compiler-client-" });
   try {
     const files = emitTypeScript(schemaToIR(schema), {
       formatOutput: false,
@@ -90,12 +90,12 @@ async function generatedUserTypeInfo(schema: Parameters<typeof schemaToIR>[0]): 
       target: "client"
     });
     for (const file of files) {
-      await Deno.writeTextFile(file.path, file.content);
+      await Ende.writeTextFile(file.path, file.content);
     }
     const queries = await import(new URL(`file://${outputDir}/queries.ts`).href) as { FltUserQueryBuilder: { _typeInfo: TypeInfo; }; };
     return queries.FltUserQueryBuilder._typeInfo;
   } finally {
-    await Deno.remove(outputDir, { recursive: true });
+    await Ende.remove(outputDir, { recursive: true });
   }
 }
 
@@ -150,7 +150,7 @@ async function withUsers(fn: (filter: (arg: FilterArg) => Promise<unknown[]>) =>
   }
 }
 
-Deno.test({
+Ende.test({
   name: "PG SDK filter: multi property, multi link and single link conditions under and / or / not",
   ignore: !canRunPgTests(),
   fn: async () => {

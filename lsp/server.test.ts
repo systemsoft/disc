@@ -5,10 +5,10 @@
  * LanguageServer message-handling tests (#7411 + #655 — Phase 1)
  *
  * Drives the server via a synthetic transport rather than real stdio
- * pipes — same code path, no Deno.command spawning needed.
+ * pipes — same code path, no Ende.command spawning needed.
  */
 
-import { assertEquals, assertExists } from "@std/assert";
+import { assertEquals, assertExists } from "@ende/assert";
 import type { RpcMessage } from "./protocol.ts";
 import { LanguageServer } from "./server.ts";
 
@@ -41,7 +41,7 @@ async function newServer(): Promise<
   return { srv, tx };
 }
 
-Deno.test("LanguageServer - initialize returns capabilities", async () => {
+Ende.test("LanguageServer - initialize returns capabilities", async () => {
   const tx = new FakeTransport();
   const srv = new LanguageServer(m => tx.send(m));
   await srv.handle({
@@ -60,7 +60,7 @@ Deno.test("LanguageServer - initialize returns capabilities", async () => {
   assertEquals(result.capabilities.textDocumentSync, 1);
 });
 
-Deno.test("LanguageServer - didOpen with valid SDL publishes empty diagnostics", async () => {
+Ende.test("LanguageServer - didOpen with valid SDL publishes empty diagnostics", async () => {
   const { srv, tx } = await newServer();
   tx.outgoing.length = 0; // clear init responses
   await srv.handle({
@@ -84,7 +84,7 @@ Deno.test("LanguageServer - didOpen with valid SDL publishes empty diagnostics",
   assertEquals(params.diagnostics.length, 0);
 });
 
-Deno.test("LanguageServer - didOpen with bad SDL publishes error diagnostics", async () => {
+Ende.test("LanguageServer - didOpen with bad SDL publishes error diagnostics", async () => {
   const { srv, tx } = await newServer();
   tx.outgoing.length = 0;
   await srv.handle({
@@ -119,7 +119,7 @@ Deno.test("LanguageServer - didOpen with bad SDL publishes error diagnostics", a
   );
 });
 
-Deno.test("LanguageServer - didChange re-publishes diagnostics for new text", async () => {
+Ende.test("LanguageServer - didChange re-publishes diagnostics for new text", async () => {
   const { srv, tx } = await newServer();
   await srv.handle({
     jsonrpc: "2.0",
@@ -151,7 +151,7 @@ Deno.test("LanguageServer - didChange re-publishes diagnostics for new text", as
   assertEquals(diags.length > 0, true, "expected diagnostics for broken doc");
 });
 
-Deno.test("LanguageServer - initialize advertises hover + completion capabilities", async () => {
+Ende.test("LanguageServer - initialize advertises hover + completion capabilities", async () => {
   const tx = new FakeTransport();
   const srv = new LanguageServer(m => tx.send(m));
   await srv.handle({
@@ -166,7 +166,7 @@ Deno.test("LanguageServer - initialize advertises hover + completion capabilitie
   assertExists(result.capabilities.completionProvider);
 });
 
-Deno.test("LanguageServer - hover request returns markdown for known scalar", async () => {
+Ende.test("LanguageServer - hover request returns markdown for known scalar", async () => {
   const { srv, tx } = await newServer();
   const text = `module default {
   type T {
@@ -206,7 +206,7 @@ Deno.test("LanguageServer - hover request returns markdown for known scalar", as
   assertEquals(result!.contents.value.includes("str"), true);
 });
 
-Deno.test("LanguageServer - completion returns SDL keywords + scalars", async () => {
+Ende.test("LanguageServer - completion returns SDL keywords + scalars", async () => {
   const { srv, tx } = await newServer();
   await srv.handle({
     jsonrpc: "2.0",
@@ -237,7 +237,7 @@ Deno.test("LanguageServer - completion returns SDL keywords + scalars", async ()
   assertEquals(labels.has("str"), true);
 });
 
-Deno.test("LanguageServer - hover/completion on unknown document returns null/empty", async () => {
+Ende.test("LanguageServer - hover/completion on unknown document returns null/empty", async () => {
   const { srv, tx } = await newServer();
   tx.outgoing.length = 0;
   await srv.handle({
@@ -265,7 +265,7 @@ Deno.test("LanguageServer - hover/completion on unknown document returns null/em
   assertEquals(((compl as { result: unknown; }).result as unknown[]).length, 0);
 });
 
-Deno.test("LanguageServer - initialize advertises definition + documentSymbol capabilities", async () => {
+Ende.test("LanguageServer - initialize advertises definition + documentSymbol capabilities", async () => {
   const tx = new FakeTransport();
   const srv = new LanguageServer(m => tx.send(m));
   await srv.handle({
@@ -280,7 +280,7 @@ Deno.test("LanguageServer - initialize advertises definition + documentSymbol ca
   assertEquals(result.capabilities.documentSymbolProvider, true);
 });
 
-Deno.test("LanguageServer - definition jumps to declaration", async () => {
+Ende.test("LanguageServer - definition jumps to declaration", async () => {
   const { srv, tx } = await newServer();
   const text = `module default {
   type User {
@@ -332,7 +332,7 @@ Deno.test("LanguageServer - definition jumps to declaration", async () => {
   assertEquals(result!.range.start.line, declLine);
 });
 
-Deno.test("LanguageServer - documentSymbol returns the file outline", async () => {
+Ende.test("LanguageServer - documentSymbol returns the file outline", async () => {
   const { srv, tx } = await newServer();
   await srv.handle({
     jsonrpc: "2.0",
@@ -372,7 +372,7 @@ Deno.test("LanguageServer - documentSymbol returns the file outline", async () =
   assertEquals(childNames, ["name", "posts"]);
 });
 
-Deno.test("LanguageServer - initialize advertises references + rename capabilities", async () => {
+Ende.test("LanguageServer - initialize advertises references + rename capabilities", async () => {
   const tx = new FakeTransport();
   const srv = new LanguageServer(m => tx.send(m));
   await srv.handle({
@@ -391,7 +391,7 @@ Deno.test("LanguageServer - initialize advertises references + rename capabiliti
   );
 });
 
-Deno.test("LanguageServer - references returns all use sites of a type", async () => {
+Ende.test("LanguageServer - references returns all use sites of a type", async () => {
   const { srv, tx } = await newServer();
   const text = `module default {
   type User { required name: str; };
@@ -430,7 +430,7 @@ Deno.test("LanguageServer - references returns all use sites of a type", async (
   assertEquals(result.length, 2);
 });
 
-Deno.test("LanguageServer - rename emits a WorkspaceEdit with one TextEdit per occurrence", async () => {
+Ende.test("LanguageServer - rename emits a WorkspaceEdit with one TextEdit per occurrence", async () => {
   const { srv, tx } = await newServer();
   const text = `module default {
   type User { required name: str; };
@@ -479,7 +479,7 @@ Deno.test("LanguageServer - rename emits a WorkspaceEdit with one TextEdit per o
 // Phase 8b — .disc formatting
 // =====================================================================
 
-Deno.test("LanguageServer - formatting on .disc emits a re-indent TextEdit", async () => {
+Ende.test("LanguageServer - formatting on .disc emits a re-indent TextEdit", async () => {
   const { srv, tx } = await newServer();
   const text = `module default {
 type User {
@@ -525,7 +525,7 @@ required name: str;
   );
 });
 
-Deno.test("LanguageServer - formatting on a TS host file is a no-op", async () => {
+Ende.test("LanguageServer - formatting on a TS host file is a no-op", async () => {
   const { srv, tx } = await newServer();
   const text = "const q = eql`select User`;";
   await srv.handle({
@@ -556,7 +556,7 @@ Deno.test("LanguageServer - formatting on a TS host file is a no-op", async () =
   assertEquals((r as { result: unknown[]; }).result.length, 0);
 });
 
-Deno.test("LanguageServer - initialize advertises documentFormattingProvider capability", async () => {
+Ende.test("LanguageServer - initialize advertises documentFormattingProvider capability", async () => {
   const { srv, tx } = await newServer();
   tx.outgoing.length = 0;
   await srv.handle({
@@ -577,7 +577,7 @@ Deno.test("LanguageServer - initialize advertises documentFormattingProvider cap
 // Phase 6 — embedded EdgeQL hover/completion routed by URI
 // =====================================================================
 
-Deno.test("LanguageServer - hover on a TS host file routes through embedded-EdgeQL provider", async () => {
+Ende.test("LanguageServer - hover on a TS host file routes through embedded-EdgeQL provider", async () => {
   const { srv, tx } = await newServer();
   const text = "const q = eql`select User`;";
   await srv.handle({
@@ -611,7 +611,7 @@ Deno.test("LanguageServer - hover on a TS host file routes through embedded-Edge
   assertEquals(result!.contents.value.includes("EdgeQL keyword"), true);
 });
 
-Deno.test("LanguageServer - completion on a TS host file outside any eql tag returns empty", async () => {
+Ende.test("LanguageServer - completion on a TS host file outside any eql tag returns empty", async () => {
   const { srv, tx } = await newServer();
   await srv.handle({
     jsonrpc: "2.0",
@@ -642,7 +642,7 @@ Deno.test("LanguageServer - completion on a TS host file outside any eql tag ret
   assertEquals(result.length, 0);
 });
 
-Deno.test("LanguageServer - completion inside an eql tag returns EdgeQL keywords", async () => {
+Ende.test("LanguageServer - completion inside an eql tag returns EdgeQL keywords", async () => {
   const { srv, tx } = await newServer();
   await srv.handle({
     jsonrpc: "2.0",
@@ -679,7 +679,7 @@ Deno.test("LanguageServer - completion inside an eql tag returns EdgeQL keywords
 // Phase 7 — cross-file SDL resolution (open .disc + open .ts host)
 // =====================================================================
 
-Deno.test("LanguageServer - hover on a TS host file resolves user-defined types from an open .disc", async () => {
+Ende.test("LanguageServer - hover on a TS host file resolves user-defined types from an open .disc", async () => {
   const { srv, tx } = await newServer();
   // Open the SDL first so the server's docs map has both files.
   const sdl = "module default { type Article { required title: str; } }";
@@ -724,7 +724,7 @@ Deno.test("LanguageServer - hover on a TS host file resolves user-defined types 
   assertEquals(result!.contents.value.includes("**Article**"), true);
 });
 
-Deno.test("LanguageServer - definition on a TS host file jumps into the .disc declaration", async () => {
+Ende.test("LanguageServer - definition on a TS host file jumps into the .disc declaration", async () => {
   const { srv, tx } = await newServer();
   const sdl = "module default {\n  type Article {\n    required title: str;\n  }\n}";
   await srv.handle({
@@ -772,7 +772,7 @@ Deno.test("LanguageServer - definition on a TS host file jumps into the .disc de
   assertEquals(result!.range.start.line, 1);
 });
 
-Deno.test("LanguageServer - shutdown returns null result", async () => {
+Ende.test("LanguageServer - shutdown returns null result", async () => {
   const { srv, tx } = await newServer();
   tx.outgoing.length = 0;
   await srv.handle({

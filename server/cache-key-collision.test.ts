@@ -13,7 +13,7 @@
  * No PostgreSQL: a scripted pool records the SQL the handler runs.
  */
 
-import { assertEquals, assertNotEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertNotEquals, assertStringIncludes } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { sha256Hex } from "../lib/crypto.ts";
 import { hashString } from "../lib/query-cache.ts";
@@ -44,11 +44,11 @@ function makeContext(): QueryContext {
   };
 }
 
-Deno.test("cache keys - the two texts really collide under hashString", () => {
+Ende.test("cache keys - the two texts really collide under hashString", () => {
   assertEquals(hashString(FIRST), hashString(SECOND));
 });
 
-Deno.test("cache keys - colliding query texts compile to their own SQL", async () => {
+Ende.test("cache keys - colliding query texts compile to their own SQL", async () => {
   const statements: string[] = [];
   const handler = new EdgeQLProtocolHandler({ connectionPool: recordingPool(statements) });
 
@@ -69,7 +69,7 @@ Deno.test("cache keys - colliding query texts compile to their own SQL", async (
   assertEquals(repeat.extensions?.queryHash, second.extensions?.queryHash);
 });
 
-Deno.test("cache keys - the reported queryHash is the SHA-256 hex digest of the text", async () => {
+Ende.test("cache keys - the reported queryHash is the SHA-256 hex digest of the text", async () => {
   const handler = new EdgeQLProtocolHandler({ connectionPool: recordingPool([]) });
   const response = await handler.handleRequest({ query: FIRST }, makeContext());
   assertEquals(response.extensions?.queryHash, await sha256Hex(FIRST));

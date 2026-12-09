@@ -10,7 +10,7 @@
  * TTL-based expiry is the appropriate strategy here.
  */
 
-// deno-lint-ignore-file camelcase
+// ende-lint-ignore-file camelcase
 
 export interface ExplainCacheConfig {
   /** Time to live in milliseconds. Default: 300_000 (5 minutes). */

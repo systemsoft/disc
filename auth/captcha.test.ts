@@ -8,7 +8,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -30,7 +30,7 @@ interface CapturedRequest {
 
 /*** NoopCaptchaVerifier ***/
 
-Deno.test("NoopCaptchaVerifier — never gates and always succeeds", async () => {
+Ende.test("NoopCaptchaVerifier — never gates and always succeeds", async () => {
   const v = new NoopCaptchaVerifier();
 
   assertEquals(v.isGated("register"), false);
@@ -45,19 +45,19 @@ Deno.test("NoopCaptchaVerifier — never gates and always succeeds", async () =>
 
 /*** createCaptchaVerifier factory ***/
 
-Deno.test("createCaptchaVerifier — returns NoopCaptchaVerifier when config omitted", () => {
+Ende.test("createCaptchaVerifier — returns NoopCaptchaVerifier when config omitted", () => {
   const v = createCaptchaVerifier(undefined);
   assert(v instanceof NoopCaptchaVerifier);
 });
 
-Deno.test("createCaptchaVerifier — returns RemoteCaptchaVerifier when configured", () => {
+Ende.test("createCaptchaVerifier — returns RemoteCaptchaVerifier when configured", () => {
   const v = createCaptchaVerifier({ provider: "hcaptcha", secret: "x" });
   assert(v instanceof RemoteCaptchaVerifier);
 });
 
 /*** isGated / gate config ***/
 
-Deno.test("RemoteCaptchaVerifier — default gate is register + login only", () => {
+Ende.test("RemoteCaptchaVerifier — default gate is register + login only", () => {
   const v = new RemoteCaptchaVerifier({ provider: "hcaptcha", secret: "x" });
 
   assertEquals(v.isGated("register"), true);
@@ -67,7 +67,7 @@ Deno.test("RemoteCaptchaVerifier — default gate is register + login only", () 
   assertEquals(v.isGated("passwordReset"), false);
 });
 
-Deno.test("RemoteCaptchaVerifier — explicit gate config narrows or expands", () => {
+Ende.test("RemoteCaptchaVerifier — explicit gate config narrows or expands", () => {
   const v = new RemoteCaptchaVerifier({
     gate: ["login", "magicLink"],
     provider: "turnstile",
@@ -82,7 +82,7 @@ Deno.test("RemoteCaptchaVerifier — explicit gate config narrows or expands", (
 
 /*** Happy path ***/
 
-Deno.test("RemoteCaptchaVerifier — happy path POSTs form-encoded body and parses success", async () => {
+Ende.test("RemoteCaptchaVerifier — happy path POSTs form-encoded body and parses success", async () => {
   const { calls, fetchImpl } = makeFetch(() =>
     new Response(JSON.stringify({ success: true }), {
       status: 200,
@@ -106,7 +106,7 @@ Deno.test("RemoteCaptchaVerifier — happy path POSTs form-encoded body and pars
   assertEquals(params.get("remoteip"), "203.0.113.5");
 });
 
-Deno.test("RemoteCaptchaVerifier — omits remoteip when not provided", async () => {
+Ende.test("RemoteCaptchaVerifier — omits remoteip when not provided", async () => {
   const { calls, fetchImpl } = makeFetch(() => new Response(JSON.stringify({ success: true }), { status: 200 }));
   const v = new RemoteCaptchaVerifier({ provider: "hcaptcha", secret: "shh" }, { fetchImpl });
   await v.verify("token");
@@ -117,7 +117,7 @@ Deno.test("RemoteCaptchaVerifier — omits remoteip when not provided", async ()
 
 /*** Provider URL routing ***/
 
-Deno.test("RemoteCaptchaVerifier — turnstile uses Cloudflare verify URL by default", async () => {
+Ende.test("RemoteCaptchaVerifier — turnstile uses Cloudflare verify URL by default", async () => {
   const { calls, fetchImpl } = makeFetch(() => new Response(JSON.stringify({ success: true }), { status: 200 }));
   const v = new RemoteCaptchaVerifier({ provider: "turnstile", secret: "shh" }, { fetchImpl });
 
@@ -125,7 +125,7 @@ Deno.test("RemoteCaptchaVerifier — turnstile uses Cloudflare verify URL by def
   assertEquals(calls[0].url, "https://challenges.cloudflare.com/turnstile/v0/siteverify");
 });
 
-Deno.test("RemoteCaptchaVerifier — verifyUrl override wins", async () => {
+Ende.test("RemoteCaptchaVerifier — verifyUrl override wins", async () => {
   const { calls, fetchImpl } = makeFetch(() => new Response(JSON.stringify({ success: true }), { status: 200 }));
 
   const v = new RemoteCaptchaVerifier(
@@ -143,7 +143,7 @@ Deno.test("RemoteCaptchaVerifier — verifyUrl override wins", async () => {
 
 /*** Failure modes ***/
 
-Deno.test("RemoteCaptchaVerifier — non-2xx response returns failure", async () => {
+Ende.test("RemoteCaptchaVerifier — non-2xx response returns failure", async () => {
   const { fetchImpl } = makeFetch(() => new Response("nope", { status: 502 }));
   const v = new RemoteCaptchaVerifier({ provider: "hcaptcha", secret: "x" }, { fetchImpl });
   const result = await v.verify("token");
@@ -152,7 +152,7 @@ Deno.test("RemoteCaptchaVerifier — non-2xx response returns failure", async ()
   assertEquals(result.errorCodes, ["non-2xx-response"]);
 });
 
-Deno.test("RemoteCaptchaVerifier — fetch throw is folded into network-error result", async () => {
+Ende.test("RemoteCaptchaVerifier — fetch throw is folded into network-error result", async () => {
   const fetchImpl = (() => Promise.reject(new Error("ECONNREFUSED"))) as typeof fetch;
   const v = new RemoteCaptchaVerifier({ provider: "hcaptcha", secret: "x" }, { fetchImpl });
   const result = await v.verify("token");
@@ -161,7 +161,7 @@ Deno.test("RemoteCaptchaVerifier — fetch throw is folded into network-error re
   assertEquals(result.errorCodes, ["network-error"]);
 });
 
-Deno.test("RemoteCaptchaVerifier — timeout aborts and returns network-error", async () => {
+Ende.test("RemoteCaptchaVerifier — timeout aborts and returns network-error", async () => {
   const fetchImpl = ((_url: string | URL | Request, init?: RequestInit) => {
     return new Promise<Response>((_resolve, reject) => {
       const sig = init?.signal;
@@ -181,7 +181,7 @@ Deno.test("RemoteCaptchaVerifier — timeout aborts and returns network-error", 
   assertEquals(result.errorCodes, ["network-error"]);
 });
 
-Deno.test("RemoteCaptchaVerifier — provider success: false propagates with error codes", async () => {
+Ende.test("RemoteCaptchaVerifier — provider success: false propagates with error codes", async () => {
   const { fetchImpl } = makeFetch(() =>
     new Response(
       JSON.stringify({
@@ -201,7 +201,7 @@ Deno.test("RemoteCaptchaVerifier — provider success: false propagates with err
 
 /*** Config sanity ***/
 
-Deno.test("RemoteCaptchaVerifier — config object literal type sanity", () => {
+Ende.test("RemoteCaptchaVerifier — config object literal type sanity", () => {
   const cfg: CaptchaConfig = {
     gate: ["register", "login", "magicLink", "magicCode", "passwordReset"],
     provider: "hcaptcha",

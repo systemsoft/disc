@@ -9,7 +9,7 @@
  * their descriptors reference, and checked against the name they carry.
  */
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 import { BufferReader, BufferWriter } from "../protocol/buffer.ts";
 import {
   Cardinality,
@@ -260,7 +260,7 @@ function encodeStrArgs(args: [string, string | string[]][]): Uint8Array {
 export class Client {
   private buffered = new Uint8Array(0);
 
-  constructor(private conn: Deno.TcpConn) {}
+  constructor(private conn: Ende.TcpConn) {}
 
   async send(msg: ClientMessage): Promise<void> {
     const bytes = encodeClientMessage(msg);

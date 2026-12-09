@@ -12,7 +12,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { canRunPgTests, getTestDsn, makePool } from "../tests/pg-test-harness.ts";
@@ -95,7 +95,7 @@ async function run(pool: Pool, schema: Schema, query: string, args: Record<strin
 }
 
 function pgTest(name: string, fn: (pool: Pool, schema: Schema, manager: SchemaManager) => Promise<void>): void {
-  Deno.test({
+  Ende.test({
     name: `PG declared functions: ${name}`,
     ignore: !RUN_PG,
     fn: async () => {

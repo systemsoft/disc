@@ -10,12 +10,12 @@
  * directory ready for `PostgresInstance` to use.
  */
 
-import { assertEquals } from "@std/assert";
-import { join } from "@std/path";
+import { assertEquals } from "@ende/assert";
+import { join } from "@ende/path";
 import { resolveEmbeddedPgBinDir } from "./embedded-pg.ts";
 
-Deno.test("resolveEmbeddedPgBinDir - returns null when manifest is empty (no embed)", async () => {
-  const tmp = await Deno.makeTempDir({ prefix: "disc-embedded-pg-" });
+Ende.test("resolveEmbeddedPgBinDir - returns null when manifest is empty (no embed)", async () => {
+  const tmp = await Ende.makeTempDir({ prefix: "disc-embedded-pg-" });
   try {
     const result = await resolveEmbeddedPgBinDir({
       discHome: tmp,
@@ -24,17 +24,17 @@ Deno.test("resolveEmbeddedPgBinDir - returns null when manifest is empty (no emb
     });
     assertEquals(result, null);
   } finally {
-    await Deno.remove(tmp, { recursive: true });
+    await Ende.remove(tmp, { recursive: true });
   }
 });
 
-Deno.test("resolveEmbeddedPgBinDir - extracts then returns bin dir on first call", async () => {
-  const tmp = await Deno.makeTempDir({ prefix: "disc-embedded-pg-extract-" });
+Ende.test("resolveEmbeddedPgBinDir - extracts then returns bin dir on first call", async () => {
+  const tmp = await Ende.makeTempDir({ prefix: "disc-embedded-pg-extract-" });
   try {
     // Stage a fake "embedded" file we can resolve via file:// URL.
-    const stage = await Deno.makeTempDir({ prefix: "disc-stage-" });
+    const stage = await Ende.makeTempDir({ prefix: "disc-stage-" });
     const fakePostgres = join(stage, "postgres");
-    await Deno.writeFile(fakePostgres, new Uint8Array([0xfa, 0xce]));
+    await Ende.writeFile(fakePostgres, new Uint8Array([0xfa, 0xce]));
 
     const result = await resolveEmbeddedPgBinDir({
       discHome: tmp,
@@ -49,20 +49,20 @@ Deno.test("resolveEmbeddedPgBinDir - extracts then returns bin dir on first call
     });
 
     assertEquals(result, join(tmp, "embedded-postgres", "16.4", "bin"));
-    const bytes = await Deno.readFile(join(result!, "postgres"));
+    const bytes = await Ende.readFile(join(result!, "postgres"));
     assertEquals(Array.from(bytes), [0xfa, 0xce]);
-    await Deno.remove(stage, { recursive: true });
+    await Ende.remove(stage, { recursive: true });
   } finally {
-    await Deno.remove(tmp, { recursive: true });
+    await Ende.remove(tmp, { recursive: true });
   }
 });
 
-Deno.test("resolveEmbeddedPgBinDir - second call is fast (no re-extract)", async () => {
-  const tmp = await Deno.makeTempDir({ prefix: "disc-embedded-pg-fast-" });
+Ende.test("resolveEmbeddedPgBinDir - second call is fast (no re-extract)", async () => {
+  const tmp = await Ende.makeTempDir({ prefix: "disc-embedded-pg-fast-" });
   try {
-    const stage = await Deno.makeTempDir({ prefix: "disc-stage2-" });
+    const stage = await Ende.makeTempDir({ prefix: "disc-stage2-" });
     const fakePostgres = join(stage, "postgres");
-    await Deno.writeFile(fakePostgres, new Uint8Array([0xfa]));
+    await Ende.writeFile(fakePostgres, new Uint8Array([0xfa]));
 
     const entries = [
       {
@@ -78,7 +78,7 @@ Deno.test("resolveEmbeddedPgBinDir - second call is fast (no re-extract)", async
     });
 
     // Tamper to prove we don't re-extract.
-    await Deno.writeFile(fakePostgres, new Uint8Array([0xff, 0xff]));
+    await Ende.writeFile(fakePostgres, new Uint8Array([0xff, 0xff]));
 
     const result = await resolveEmbeddedPgBinDir({
       discHome: tmp,
@@ -86,10 +86,10 @@ Deno.test("resolveEmbeddedPgBinDir - second call is fast (no re-extract)", async
       version: "16.4"
     });
 
-    const stillOriginal = await Deno.readFile(join(result!, "postgres"));
+    const stillOriginal = await Ende.readFile(join(result!, "postgres"));
     assertEquals(Array.from(stillOriginal), [0xfa]);
-    await Deno.remove(stage, { recursive: true });
+    await Ende.remove(stage, { recursive: true });
   } finally {
-    await Deno.remove(tmp, { recursive: true });
+    await Ende.remove(tmp, { recursive: true });
   }
 });

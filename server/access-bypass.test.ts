@@ -17,7 +17,7 @@
  * is exercised below via `headerToBypass()`.
  */
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { EdgeQLProtocolHandler } from "./edgeql-protocol.ts";
 import type { AuthContext, QueryContext, QueryRequest } from "./types.ts";
@@ -77,32 +77,32 @@ function headerToBypass(
   return requested && (roles.includes("admin") || roles.includes("superuser"));
 }
 
-Deno.test("apply_access_policies bypass — admin caller honors header", () => {
+Ende.test("apply_access_policies bypass — admin caller honors header", () => {
   assertEquals(headerToBypass("false", ["admin"]), true);
   assertEquals(headerToBypass("0", ["admin"]), true);
   assertEquals(headerToBypass("NO", ["admin"]), true);
   assertEquals(headerToBypass(" false ", ["admin"]), true);
 });
 
-Deno.test("apply_access_policies bypass — superuser caller honors header", () => {
+Ende.test("apply_access_policies bypass — superuser caller honors header", () => {
   assertEquals(headerToBypass("false", ["superuser"]), true);
   assertEquals(headerToBypass("false", ["viewer", "superuser"]), true);
 });
 
-Deno.test("apply_access_policies bypass — non-admin caller dropped silently", () => {
+Ende.test("apply_access_policies bypass — non-admin caller dropped silently", () => {
   assertEquals(headerToBypass("false", []), false);
   assertEquals(headerToBypass("false", ["user"]), false);
   assertEquals(headerToBypass("false", ["editor", "viewer"]), false);
 });
 
-Deno.test("apply_access_policies bypass — affirmative or absent → no bypass", () => {
+Ende.test("apply_access_policies bypass — affirmative or absent → no bypass", () => {
   assertEquals(headerToBypass(null, ["admin"]), false);
   assertEquals(headerToBypass("", ["admin"]), false);
   assertEquals(headerToBypass("true", ["admin"]), false);
   assertEquals(headerToBypass("1", ["admin"]), false);
 });
 
-Deno.test("EdgeQLProtocolHandler — bypass=true emits SQL without policy WHERE", async () => {
+Ende.test("EdgeQLProtocolHandler — bypass=true emits SQL without policy WHERE", async () => {
   const schema = await schemaFromSDL(SDL_WITH_POLICY);
   const handler = new EdgeQLProtocolHandler({
     schema,
@@ -123,7 +123,7 @@ Deno.test("EdgeQLProtocolHandler — bypass=true emits SQL without policy WHERE"
   );
 });
 
-Deno.test("EdgeQLProtocolHandler — bypass=false applies policy WHERE", async () => {
+Ende.test("EdgeQLProtocolHandler — bypass=false applies policy WHERE", async () => {
   const schema = await schemaFromSDL(SDL_WITH_POLICY);
   const handler = new EdgeQLProtocolHandler({
     schema,
@@ -144,7 +144,7 @@ Deno.test("EdgeQLProtocolHandler — bypass=false applies policy WHERE", async (
   );
 });
 
-Deno.test("EdgeQLProtocolHandler — bypass cache key isolates results", async () => {
+Ende.test("EdgeQLProtocolHandler — bypass cache key isolates results", async () => {
   // Pin: the compilation cache key embeds bypass state so a bypassed
   // compilation can't be served from the cache to a non-bypassed call.
   const schema = await schemaFromSDL(SDL_WITH_POLICY);
@@ -176,7 +176,7 @@ Deno.test("EdgeQLProtocolHandler — bypass cache key isolates results", async (
   );
 });
 
-Deno.test("EdgeQLProtocolHandler — compiled-query cache never serves one user's policy SQL to another (S1)", async () => {
+Ende.test("EdgeQLProtocolHandler — compiled-query cache never serves one user's policy SQL to another (S1)", async () => {
   // The evaluator inlines `global current_user` as a literal, so compiled SQL
   // is per user. Same role, same query text: each caller must get their own id.
   const schema = await schemaFromSDL(SDL_WITH_POLICY);
@@ -228,7 +228,7 @@ type Locked {
 }
 `;
 
-Deno.test("EdgeQLProtocolHandler — with-form update is policy-filtered unless bypassed", async () => {
+Ende.test("EdgeQLProtocolHandler — with-form update is policy-filtered unless bypassed", async () => {
   const schema = await schemaFromSDL(SDL_WITH_WRITE_POLICIES);
   const handler = new EdgeQLProtocolHandler({
     schema,
@@ -259,7 +259,7 @@ Deno.test("EdgeQLProtocolHandler — with-form update is policy-filtered unless 
   );
 });
 
-Deno.test("EdgeQLProtocolHandler — with-form write on a using(false) type reaches no object unless bypassed", async () => {
+Ende.test("EdgeQLProtocolHandler — with-form write on a using(false) type reaches no object unless bypassed", async () => {
   const schema = await schemaFromSDL(SDL_WITH_WRITE_POLICIES);
   const handler = new EdgeQLProtocolHandler({
     schema,
@@ -321,7 +321,7 @@ function headerToDisabled(
   return names.length > 0 ? new Set(names) : undefined;
 }
 
-Deno.test("disable-policies — admin caller parses comma-separated names", () => {
+Ende.test("disable-policies — admin caller parses comma-separated names", () => {
   const result = headerToDisabled(
     "Doc.owner_only, User.admin_check ,Tenant.global",
     ["admin"]
@@ -333,7 +333,7 @@ Deno.test("disable-policies — admin caller parses comma-separated names", () =
   assertEquals(result.has("Tenant.global"), true);
 });
 
-Deno.test("disable-policies — non-admin caller dropped silently", () => {
+Ende.test("disable-policies — non-admin caller dropped silently", () => {
   assertEquals(headerToDisabled("Doc.owner_only", []), undefined);
   assertEquals(headerToDisabled("Doc.owner_only", ["user"]), undefined);
   assertEquals(
@@ -342,14 +342,14 @@ Deno.test("disable-policies — non-admin caller dropped silently", () => {
   );
 });
 
-Deno.test("disable-policies — absent or empty header → undefined", () => {
+Ende.test("disable-policies — absent or empty header → undefined", () => {
   assertEquals(headerToDisabled(null, ["admin"]), undefined);
   assertEquals(headerToDisabled("", ["admin"]), undefined);
   assertEquals(headerToDisabled("   ", ["admin"]), undefined);
   assertEquals(headerToDisabled(",,", ["admin"]), undefined);
 });
 
-Deno.test("disable-policies — cache key isolates results from regular calls", async () => {
+Ende.test("disable-policies — cache key isolates results from regular calls", async () => {
   const schema = await schemaFromSDL(SDL_WITH_POLICY);
   const handler = new EdgeQLProtocolHandler({
     schema,

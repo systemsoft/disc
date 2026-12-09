@@ -15,7 +15,7 @@
  * Real-PG coverage lives in `migration/alter-property-type-pg.test.ts`.
  */
 
-import { assert, assertEquals, assertThrows } from "@std/assert";
+import { assert, assertEquals, assertThrows } from "@ende/assert";
 import { SDLConverter } from "../schema/converter.ts";
 import { SDLParser } from "../schema/parser.ts";
 import { DDLGenerator } from "./ddl.ts";
@@ -59,7 +59,7 @@ function retype(from: string, to: string, rollback = false): string[] {
   return statements.value.map(s => s.replace(/\s+/g, " ").trim()).filter(s => s !== "" && !s.startsWith("--"));
 }
 
-Deno.test("AlterProperty type change - str to int64 checks stored values, then converts with a cast", () => {
+Ende.test("AlterProperty type change - str to int64 checks stored values, then converts with a cast", () => {
   const statements = retype("value: str", "value: int64");
 
   assertEquals(statements.length, 2, statements.join("\n"));
@@ -73,21 +73,21 @@ Deno.test("AlterProperty type change - str to int64 checks stored values, then c
   assertEquals(statements[1], "ALTER TABLE item ALTER COLUMN value TYPE BIGINT USING value::BIGINT;");
 });
 
-Deno.test("AlterProperty type change - str to an enum casts the text to the enum", () => {
+Ende.test("AlterProperty type change - str to an enum casts the text to the enum", () => {
   const statements = retype("value: str", "value: Priority");
 
   assert(statements[0].includes("PERFORM disc_value::disc_enum_priority;"), statements[0]);
   assertEquals(statements[1], "ALTER TABLE item ALTER COLUMN value TYPE disc_enum_priority USING value::disc_enum_priority;");
 });
 
-Deno.test("AlterProperty type change - one enum to another goes through text", () => {
+Ende.test("AlterProperty type change - one enum to another goes through text", () => {
   const statements = retype("value: Priority", "value: Level");
 
   assert(statements[0].includes("PERFORM disc_value::text::disc_enum_level;"), statements[0]);
   assertEquals(statements[1], "ALTER TABLE item ALTER COLUMN value TYPE disc_enum_level USING value::text::disc_enum_level;");
 });
 
-Deno.test("AlterProperty type change - array<str> to array<Enum> casts the array", () => {
+Ende.test("AlterProperty type change - array<str> to array<Enum> casts the array", () => {
   const statements = retype("value: array<str>", "value: array<Priority>");
 
   assert(statements[0].includes("PERFORM disc_value::disc_enum_priority[];"), statements[0]);
@@ -95,25 +95,25 @@ Deno.test("AlterProperty type change - array<str> to array<Enum> casts the array
   assertEquals(statements[1], "ALTER TABLE item ALTER COLUMN value TYPE disc_enum_priority[] USING value::disc_enum_priority[];");
 });
 
-Deno.test("AlterProperty type change - array<Enum> to another enum's array goes through text[]", () => {
+Ende.test("AlterProperty type change - array<Enum> to another enum's array goes through text[]", () => {
   const statements = retype("value: array<Priority>", "value: array<Level>");
 
   assertEquals(statements[1], "ALTER TABLE item ALTER COLUMN value TYPE disc_enum_level[] USING value::text[]::disc_enum_level[];");
 });
 
-Deno.test("AlterProperty type change - to str needs no check", () => {
+Ende.test("AlterProperty type change - to str needs no check", () => {
   assertEquals(retype("value: int32", "value: str"), ["ALTER TABLE item ALTER COLUMN value TYPE TEXT USING value::TEXT;"]);
   assertEquals(retype("value: Priority", "value: str"), ["ALTER TABLE item ALTER COLUMN value TYPE TEXT USING value::TEXT;"]);
 });
 
-Deno.test("AlterProperty type change - between numeric types casts directly", () => {
+Ende.test("AlterProperty type change - between numeric types casts directly", () => {
   const statements = retype("value: float64", "value: int32");
 
   assertEquals(statements[1], "ALTER TABLE item ALTER COLUMN value TYPE INTEGER USING value::INTEGER;");
   assertEquals(retype("value: str", "value: bigint")[1], "ALTER TABLE item ALTER COLUMN value TYPE NUMERIC USING value::NUMERIC;");
 });
 
-Deno.test("AlterProperty type change - a column with a default drops it for the change and sets it again", () => {
+Ende.test("AlterProperty type change - a column with a default drops it for the change and sets it again", () => {
   const statements = retype(`value: str { default := "3"; }`, `value: int64 { default := 3; }`);
 
   assertEquals(
@@ -131,7 +131,7 @@ Deno.test("AlterProperty type change - a column with a default drops it for the 
   );
 });
 
-Deno.test("AlterProperty type change - a multi property converts its array and keeps the empty-set default", () => {
+Ende.test("AlterProperty type change - a multi property converts its array and keeps the empty-set default", () => {
   const statements = retype("multi value: str", "multi value: int64");
 
   assert(statements.some(s => s.includes("PERFORM disc_value::BIGINT[];")), statements.join("\n"));
@@ -144,7 +144,7 @@ Deno.test("AlterProperty type change - a multi property converts its array and k
   );
 });
 
-Deno.test("AlterProperty type change - single to multi with a type change casts each value", () => {
+Ende.test("AlterProperty type change - single to multi with a type change casts each value", () => {
   const statements = retype("value: str", "multi value: int64");
 
   assert(statements.some(s => s.includes("PERFORM disc_value::BIGINT;")), statements.join("\n"));
@@ -156,7 +156,7 @@ Deno.test("AlterProperty type change - single to multi with a type change casts 
   );
 });
 
-Deno.test("AlterProperty type change - a change PostgreSQL has no cast for is refused", () => {
+Ende.test("AlterProperty type change - a change PostgreSQL has no cast for is refused", () => {
   const error = assertThrows(() => retype("value: duration", "value: int64"));
 
   assert(
@@ -167,13 +167,13 @@ Deno.test("AlterProperty type change - a change PostgreSQL has no cast for is re
   );
 });
 
-Deno.test("AlterProperty type change - rollback converts back with a cast", () => {
+Ende.test("AlterProperty type change - rollback converts back with a cast", () => {
   const statements = retype("value: str", "value: int64", true);
 
   assertEquals(statements, ["ALTER TABLE item ALTER COLUMN value TYPE TEXT USING value::TEXT;"]);
 });
 
-Deno.test("AlterProperty type change - a handwritten operation without property definitions still gets a cast", () => {
+Ende.test("AlterProperty type change - a handwritten operation without property definitions still gets a cast", () => {
   const op: Types.AlterTypeOperation = {
     kind: "AlterType",
     operations: [

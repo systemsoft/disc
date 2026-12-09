@@ -18,7 +18,7 @@
  * No PostgreSQL: a scripted pool plays the database.
  */
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 import type { Schema } from "../compiler/context.ts";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
@@ -131,7 +131,7 @@ const SELECT_OVER_MUTATION = [
 ];
 
 for (const query of SELECT_OVER_MUTATION) {
-  Deno.test(`result shape - nothing matched answers [] on the miss and on the hit: ${query}`, async () => {
+  Ende.test(`result shape - nothing matched answers [] on the miss and on the hit: ${query}`, async () => {
     const { data, statements } = await runTwice(query, NOTHING);
 
     assert(statements[0].trimStart().startsWith("WITH "), statements[0]);
@@ -139,7 +139,7 @@ for (const query of SELECT_OVER_MUTATION) {
   });
 }
 
-Deno.test("result shape - a select over a mutation answers with every affected row, unwrapped, on both runs", async () => {
+Ende.test("result shape - a select over a mutation answers with every affected row, unwrapped, on both runs", async () => {
   const rows = [{ jsonb_build_object: { id: "a" } }, { jsonb_build_object: { id: "b" } }];
 
   for (const query of SELECT_OVER_MUTATION.slice(0, 6)) {
@@ -149,7 +149,7 @@ Deno.test("result shape - a select over a mutation answers with every affected r
   }
 });
 
-Deno.test("result shape - a bare insert answers with the same keys on the first and on the repeated call", async () => {
+Ende.test("result shape - a bare insert answers with the same keys on the first and on the repeated call", async () => {
   const { data } = await runTwice("insert Post { title := 't' }", { rowCount: 1, rows: [POST_ROW] });
   const [[first], [second]] = data as Record<string, unknown>[][];
 
@@ -158,7 +158,7 @@ Deno.test("result shape - a bare insert answers with the same keys on the first 
   assertEquals(second, first);
 });
 
-Deno.test("result shape - a bare update answers with the same keys on both runs, and [] when nothing matched", async () => {
+Ende.test("result shape - a bare update answers with the same keys on both runs, and [] when nothing matched", async () => {
   const matched = await runTwice("update Post filter .title = 'x' set { title := 't' }", { rowCount: 1, rows: [POST_ROW] });
   const expected = { createdAt: "2026-09-21T00:00:00Z", id: "a", title: "t" };
 
@@ -168,7 +168,7 @@ Deno.test("result shape - a bare update answers with the same keys on both runs,
   assertEquals(stale.data, [[], []]);
 });
 
-Deno.test("result shape - a bare delete answers the deleted rows and a swallowed insert answers []", async () => {
+Ende.test("result shape - a bare delete answers the deleted rows and a swallowed insert answers []", async () => {
   const rows = [{ id: "a" }, { id: "b" }, { id: "c" }];
   const deleted = await runTwice("delete Post filter .title = 'x'", { rowCount: 3, rows });
   assertEquals(deleted.data, [rows, rows]);
@@ -177,7 +177,7 @@ Deno.test("result shape - a bare delete answers the deleted rows and a swallowed
   assertEquals(swallowed.data, [[], []]);
 });
 
-Deno.test("result shape - a junction-backed multi-link write keeps its single-row response on both runs", async () => {
+Ende.test("result shape - a junction-backed multi-link write keeps its single-row response on both runs", async () => {
   const expected = { createdAt: "2026-09-21T00:00:00Z", id: "a", title: "t" };
   // With nothing matched, each answers `[]` (the update used to say
   // `{ success: true }` — an artifact of sniffing the CTE's SQL, gone since
@@ -201,7 +201,7 @@ Deno.test("result shape - a junction-backed multi-link write keeps its single-ro
 // The simple handler has no compiler and no cache: it emits one plain
 // SELECT/INSERT/UPDATE/DELETE per query and never a CTE. Its response shape
 // follows the query kind the same way.
-Deno.test("result shape - simple handler: a select answers with the row set, [] when empty; a bare update too", async () => {
+Ende.test("result shape - simple handler: a select answers with the row set, [] when empty; a bare update too", async () => {
   const statements: string[] = [];
   const handler = new SimpleEdgeQLProtocolHandler({ connectionPool: scriptedPool(NOTHING, statements), schema: await testSchema() });
 
@@ -218,7 +218,7 @@ Deno.test("result shape - simple handler: a select answers with the row set, [] 
 
 // --- Phase 7, 5a: the bare-mutation shape comes from the query, not from words in its SQL ---
 
-Deno.test("result shape - a bare insert whose SQL contains a link subselect still answers with the row, mapped, on both runs", async () => {
+Ende.test("result shape - a bare insert whose SQL contains a link subselect still answers with the row, mapped, on both runs", async () => {
   const query = "insert Post { title := 't', author := (select Author filter .name = 'ada' limit 1) }";
   const expected = { createdAt: "2026-09-21T00:00:00Z", id: "a", title: "t" };
 
@@ -230,14 +230,14 @@ Deno.test("result shape - a bare insert whose SQL contains a link subselect stil
   assertEquals(swallowed.data, [[], []]);
 });
 
-Deno.test("result shape - a bare delete whose filter walks a link answers the deleted rows", async () => {
+Ende.test("result shape - a bare delete whose filter walks a link answers the deleted rows", async () => {
   const rows = [{ id: "a" }, { id: "b" }];
   const deleted = await runTwice("delete Post filter .author.name = 'ada'", { rowCount: 2, rows });
   assert(/select/i.test(deleted.statements[0]), deleted.statements[0]);
   assertEquals(deleted.data, [rows, rows]);
 });
 
-Deno.test("result shape - a bare update whose filter walks a link answers the row / []", async () => {
+Ende.test("result shape - a bare update whose filter walks a link answers the row / []", async () => {
   const query = "update Post filter .author.name = 'ada' set { title := 'x' }";
   const expected = { createdAt: "2026-09-21T00:00:00Z", id: "a", title: "t" };
 
@@ -247,7 +247,7 @@ Deno.test("result shape - a bare update whose filter walks a link answers the ro
   assertEquals((await runTwice(query, NOTHING)).data, [[], []]);
 });
 
-Deno.test("result shape - the with-form of a bare mutation follows the body's kind", async () => {
+Ende.test("result shape - the with-form of a bare mutation follows the body's kind", async () => {
   // Its rows map to property names, as a bare mutation's do.
   const inserted = await runTwice("with n := 't' insert Post { title := n }", { rowCount: 1, rows: [POST_ROW] });
   const expected = { createdAt: "2026-09-21T00:00:00Z", id: "a", title: "t" };
@@ -260,7 +260,7 @@ Deno.test("result shape - the with-form of a bare mutation follows the body's ki
   assertEquals(deleted.data, [[{ id: "a" }], [{ id: "a" }]]);
 });
 
-Deno.test("result shape - set global takes the session path on a cache hit too", async () => {
+Ende.test("result shape - set global takes the session path on a cache hit too", async () => {
   const statements: string[] = [];
   const handler = new EdgeQLProtocolHandler({
     connectionPool: scriptedPool({ rowCount: 1, rows: [{ ["set_config"]: "x" }] }, statements),

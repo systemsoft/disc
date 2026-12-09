@@ -454,7 +454,7 @@ export class LanguageServer {
  */
 export async function runStdio(): Promise<number> {
   const encoder = new TextEncoder();
-  const writer = Deno.stdout.writable.getWriter();
+  const writer = Ende.stdout.writable.getWriter();
 
   const send = (msg: RpcMessage): void => {
     const body = encoder.encode(JSON.stringify(msg));
@@ -466,7 +466,7 @@ export async function runStdio(): Promise<number> {
   };
 
   const server = new LanguageServer(send);
-  const reader = Deno.stdin.readable.getReader();
+  const reader = Ende.stdin.readable.getReader();
   const decoder = new TextDecoder();
   let buffer = new Uint8Array(0);
 

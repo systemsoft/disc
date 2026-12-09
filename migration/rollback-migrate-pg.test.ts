@@ -12,7 +12,7 @@
  * Requires PostgreSQL: set DISC_PG_TEST_URL or DISC_PG_AUTO=1.
  */
 
-import { assert, assertEquals, assertRejects, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertRejects, assertStringIncludes } from "@ende/assert";
 import { CLICommands } from "../cli/commands.ts";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { canRunPgTests, getColumns, getTestDsn, makePool, resetTestDatabase, tableExists } from "../tests/pg-test-harness.ts";
@@ -101,7 +101,7 @@ async function migrationCount(pool: ConnectionPool): Promise<number> {
 /*** Runs `disc migrate` against `sdl`, the way the CLI does: a fresh process (manager) per run. ***/
 async function cliMigrate(dsn: string, dir: string, sdl: string): Promise<void> {
   const schemaFile = `${dir}/default.disc`;
-  await Deno.writeTextFile(schemaFile, sdl);
+  await Ende.writeTextFile(schemaFile, sdl);
   await new CLICommands().migrate({ _: ["migrate"], "backend-dsn": dsn, quiet: true, schema: schemaFile });
 }
 
@@ -109,7 +109,7 @@ async function cliRollback(dsn: string): Promise<void> {
   await new CLICommands().migrate({ _: ["migrate"], "backend-dsn": dsn, force: true, rollback: true });
 }
 
-Deno.test({
+Ende.test({
   name: "PG: disc migrate --rollback undoes a migration applied by disc migrate, and re-migrating re-applies it",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -118,13 +118,13 @@ Deno.test({
     await pool.initialize();
 
     const capture = new ConsoleCapture();
-    const cwd = Deno.cwd();
+    const cwd = Ende.cwd();
     /*** Run from an empty directory: no disc.toml above it, so the CLI can only reach `--backend-dsn`. ***/
     const tempDir = await createTempDir();
 
     try {
       await resetTestDatabase(pool);
-      Deno.chdir(tempDir);
+      Ende.chdir(tempDir);
       capture.start();
 
       await cliMigrate(dsn, tempDir, V1);
@@ -154,7 +154,7 @@ Deno.test({
       assertEquals(await migrationCount(pool), 2);
     } finally {
       capture.stop();
-      Deno.chdir(cwd);
+      Ende.chdir(cwd);
       await cleanupTempDir(tempDir);
       await resetTestDatabase(pool);
       await pool.close();
@@ -162,7 +162,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG: SchemaManager diffs against the rolled-back-to snapshot after a rollback on the same instance",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -197,7 +197,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG: a migration recorded without rollback SQL still fails with a clear error",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -232,7 +232,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG: rolling back a migration whose CREATE TABLE drift repair skipped keeps the pre-existing table and its rows",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -241,12 +241,12 @@ Deno.test({
     await pool.initialize();
 
     const capture = new ConsoleCapture();
-    const cwd = Deno.cwd();
+    const cwd = Ende.cwd();
     const tempDir = await createTempDir();
 
     try {
       await resetTestDatabase(pool);
-      Deno.chdir(tempDir);
+      Ende.chdir(tempDir);
       capture.start();
 
       await cliMigrate(dsn, tempDir, V1);
@@ -272,7 +272,7 @@ Deno.test({
       assertEquals((await pool.query(`SELECT name FROM channel`)).rows.map(row => row.name), ["kept"]);
     } finally {
       capture.stop();
-      Deno.chdir(cwd);
+      Ende.chdir(cwd);
       await cleanupTempDir(tempDir);
       await resetTestDatabase(pool);
       await pool.close();
@@ -280,7 +280,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG: rolling back a migration removes the junction tables, trigger functions and enums it created, and nothing else",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -289,13 +289,13 @@ Deno.test({
     await pool.initialize();
 
     const capture = new ConsoleCapture();
-    const cwd = Deno.cwd();
+    const cwd = Ende.cwd();
     const tempDir = await createTempDir();
     const created = ["channel_featured", "rbk_tag", "rbk_video", "rbk_video_clips", "rbk_video_tags"];
 
     try {
       await dropLinkedObjects(pool);
-      Deno.chdir(tempDir);
+      Ende.chdir(tempDir);
       capture.start();
 
       await cliMigrate(dsn, tempDir, V1);
@@ -336,7 +336,7 @@ Deno.test({
       assertEquals(await migrationCount(pool), 2, "a further migrate is a no-op");
     } finally {
       capture.stop();
-      Deno.chdir(cwd);
+      Ende.chdir(cwd);
       await cleanupTempDir(tempDir);
       await dropLinkedObjects(pool);
       await pool.close();
@@ -344,7 +344,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG: rolling back a migration whose junction CREATE drift repair skipped keeps the pre-existing junction and its rows",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -353,7 +353,7 @@ Deno.test({
     await pool.initialize();
 
     const capture = new ConsoleCapture();
-    const cwd = Deno.cwd();
+    const cwd = Ende.cwd();
     const tempDir = await createTempDir();
     const linked = `module default {
       type Channel { required name: str; multi tags: RbkTag; };
@@ -362,7 +362,7 @@ Deno.test({
 
     try {
       await resetTestDatabase(pool);
-      Deno.chdir(tempDir);
+      Ende.chdir(tempDir);
       capture.start();
 
       await cliMigrate(dsn, tempDir, linked);
@@ -396,7 +396,7 @@ Deno.test({
       assertEquals((await pool.query(`SELECT count(*)::int AS n FROM channel_tags`)).rows[0].n, 1);
     } finally {
       capture.stop();
-      Deno.chdir(cwd);
+      Ende.chdir(cwd);
       await cleanupTempDir(tempDir);
       await resetTestDatabase(pool);
       await pool.close();
@@ -439,7 +439,7 @@ async function firstMigrationId(pool: ConnectionPool): Promise<string> {
   return (await pool.query(`SELECT id FROM disc_migrations ORDER BY applied_order LIMIT 1`)).rows[0].id as string;
 }
 
-Deno.test({
+Ende.test({
   name: "PG: rolling back the addition of a subtype holding an inherited if-orphan link repairs the other subtypes' triggers",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -448,11 +448,11 @@ Deno.test({
     await pool.initialize();
 
     const capture = new ConsoleCapture();
-    const cwd = Deno.cwd();
+    const cwd = Ende.cwd();
     const tempDir = await createTempDir();
 
     try {
-      Deno.chdir(tempDir);
+      Ende.chdir(tempDir);
       capture.start();
 
       for (const { multi, rollbackTo } of [{ multi: false, rollbackTo: false }, { multi: true, rollbackTo: true }]) {
@@ -489,7 +489,7 @@ Deno.test({
       }
     } finally {
       capture.stop();
-      Deno.chdir(cwd);
+      Ende.chdir(cwd);
       await cleanupTempDir(tempDir);
       await dropLinkedObjects(pool);
       await pool.close();
@@ -497,7 +497,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG: disc migrate --rollback --dry-run previews the repairs the rollback runs, and changes nothing",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -506,12 +506,12 @@ Deno.test({
     await pool.initialize();
 
     const capture = new ConsoleCapture();
-    const cwd = Deno.cwd();
+    const cwd = Ende.cwd();
     const tempDir = await createTempDir();
 
     try {
       await dropLinkedObjects(pool);
-      Deno.chdir(tempDir);
+      Ende.chdir(tempDir);
       capture.start();
 
       await cliMigrate(dsn, tempDir, inheritedIfOrphan(false, ["Note"]));
@@ -537,7 +537,7 @@ Deno.test({
       assertEquals(await noteTriggerBody(pool), bodyBefore, "a dry run replaces no trigger");
     } finally {
       capture.stop();
-      Deno.chdir(cwd);
+      Ende.chdir(cwd);
       await cleanupTempDir(tempDir);
       await dropLinkedObjects(pool);
       await pool.close();
@@ -545,7 +545,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG: rolling back a change of a link's delete rules restores the rolled-back-to schema's foreign key action and trigger",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -554,7 +554,7 @@ Deno.test({
     await pool.initialize();
 
     const capture = new ConsoleCapture();
-    const cwd = Deno.cwd();
+    const cwd = Ende.cwd();
     const tempDir = await createTempDir();
     const linked = (rules: string): string =>
       `module default {
@@ -564,7 +564,7 @@ Deno.test({
 
     try {
       await dropLinkedObjects(pool);
-      Deno.chdir(tempDir);
+      Ende.chdir(tempDir);
       capture.start();
 
       await cliMigrate(dsn, tempDir, linked("on source delete delete target;"));
@@ -584,7 +584,7 @@ Deno.test({
       assertEquals(await migrationCount(pool), 1, "migrating to the rolled-back-to schema is a no-op");
     } finally {
       capture.stop();
-      Deno.chdir(cwd);
+      Ende.chdir(cwd);
       await cleanupTempDir(tempDir);
       await dropLinkedObjects(pool);
       await pool.close();
@@ -592,7 +592,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG: rolling back a change from deferred restrict to restrict makes the foreign key deferred again",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -601,7 +601,7 @@ Deno.test({
     await pool.initialize();
 
     const capture = new ConsoleCapture();
-    const cwd = Deno.cwd();
+    const cwd = Ende.cwd();
     const tempDir = await createTempDir();
     const linked = (policy: string): string =>
       `module default {
@@ -615,7 +615,7 @@ Deno.test({
 
     try {
       await dropLinkedObjects(pool);
-      Deno.chdir(tempDir);
+      Ende.chdir(tempDir);
       capture.start();
 
       await cliMigrate(dsn, tempDir, linked("deferred restrict"));
@@ -630,7 +630,7 @@ Deno.test({
       assertEquals(await migrationCount(pool), 1, "migrating to the rolled-back-to schema is a no-op");
     } finally {
       capture.stop();
-      Deno.chdir(cwd);
+      Ende.chdir(cwd);
       await cleanupTempDir(tempDir);
       await dropLinkedObjects(pool);
       await pool.close();

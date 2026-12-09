@@ -8,7 +8,7 @@
 import {
   assertEquals,
   assertExists
-} from "@std/assert";
+} from "@ende/assert";
 import * as EdgeQLAST from "../edgeql/ast.ts";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { SQLCodeGenerator } from "./codegen.ts";
@@ -18,7 +18,7 @@ import * as SQL from "./sql.ts";
 
 const codegen = new SQLCodeGenerator();
 
-Deno.test("Complex query integration - parse and compile select with filter", () => {
+Ende.test("Complex query integration - parse and compile select with filter", () => {
   const schema = Context.createTestSchema();
   const compiler = new ComplexQueryCompiler(schema);
 
@@ -43,7 +43,7 @@ Deno.test("Complex query integration - parse and compile select with filter", ()
   }
 });
 
-Deno.test("Complex query integration - parse and compile select with order and limit", () => {
+Ende.test("Complex query integration - parse and compile select with order and limit", () => {
   const schema = Context.createTestSchema();
   const compiler = new ComplexQueryCompiler(schema);
 
@@ -65,7 +65,7 @@ Deno.test("Complex query integration - parse and compile select with order and l
   }
 });
 
-Deno.test("Complex query integration - parse and compile insert", () => {
+Ende.test("Complex query integration - parse and compile insert", () => {
   const schema = Context.createTestSchema();
   const compiler = new ComplexQueryCompiler(schema);
 
@@ -88,7 +88,7 @@ Deno.test("Complex query integration - parse and compile insert", () => {
   }
 });
 
-Deno.test("Complex query integration - parse and compile update", () => {
+Ende.test("Complex query integration - parse and compile update", () => {
   const schema = Context.createTestSchema();
   const compiler = new ComplexQueryCompiler(schema);
 
@@ -112,7 +112,7 @@ Deno.test("Complex query integration - parse and compile update", () => {
   }
 });
 
-Deno.test("Complex query integration - update with empty set assigns NULL", () => {
+Ende.test("Complex query integration - update with empty set assigns NULL", () => {
   // Regression: `set { col := {} }` (the EdgeQL "no value" sentinel for optional
   // properties) previously compiled to `SET col = ()`, which Postgres rejects
   // with `syntax error at or near ")"`. In scalar/assignment context, the
@@ -134,7 +134,7 @@ Deno.test("Complex query integration - update with empty set assigns NULL", () =
   }
 });
 
-Deno.test("Complex query integration - parse and compile delete", () => {
+Ende.test("Complex query integration - parse and compile delete", () => {
   const schema = Context.createTestSchema();
   const compiler = new ComplexQueryCompiler(schema);
   const edgeql = `DELETE User FILTER .email = "billie@example.com"`;
@@ -156,7 +156,7 @@ Deno.test("Complex query integration - parse and compile delete", () => {
   }
 });
 
-Deno.test("Complex query integration - parse and compile WITH block", () => {
+Ende.test("Complex query integration - parse and compile WITH block", () => {
   const schema = Context.createTestSchema();
   const compiler = new ComplexQueryCompiler(schema);
   // WITH block: bind a subquery then SELECT from the main type
@@ -178,7 +178,7 @@ Deno.test("Complex query integration - parse and compile WITH block", () => {
   }
 });
 
-Deno.test("Query complexity analysis - simple vs complex ASTs", () => {
+Ende.test("Query complexity analysis - simple vs complex ASTs", () => {
   const schema = Context.createTestSchema();
   const compiler = new ComplexQueryCompiler(schema);
 
@@ -234,7 +234,7 @@ Deno.test("Query complexity analysis - simple vs complex ASTs", () => {
   assertEquals(complexComplexity.warnings.length >= 0, true);
 });
 
-Deno.test("Query complexity analysis - parsed query", () => {
+Ende.test("Query complexity analysis - parsed query", () => {
   const schema = Context.createTestSchema();
   const compiler = new ComplexQueryCompiler(schema);
 
@@ -251,7 +251,7 @@ Deno.test("Query complexity analysis - parsed query", () => {
   assertEquals(complexity.warnings.length, 0);
 });
 
-Deno.test("Complex query integration - compileWindowFunction produces valid SQL", () => {
+Ende.test("Complex query integration - compileWindowFunction produces valid SQL", () => {
   const schema = Context.createTestSchema();
   const compiler = new ComplexQueryCompiler(schema);
 
@@ -297,7 +297,7 @@ Deno.test("Complex query integration - compileWindowFunction produces valid SQL"
   assertExists(sql.match(/ROWS BETWEEN/i));
 });
 
-Deno.test("Complex query integration - compileAggregate with filter", () => {
+Ende.test("Complex query integration - compileAggregate with filter", () => {
   const schema = Context.createTestSchema();
   const compiler = new ComplexQueryCompiler(schema);
 

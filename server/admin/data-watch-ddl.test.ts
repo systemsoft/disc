@@ -9,7 +9,7 @@
  * `data-watch-pg.test.ts`.
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 import {
   CHANGE_LOG_FN,
   CHANGE_LOG_TABLE,
@@ -19,7 +19,7 @@ import {
   DEFAULT_EXCLUDED_TABLES
 } from "./data-watch-ddl.ts";
 
-Deno.test("createChangeLogTableSql — emits idempotent CREATE TABLE IF NOT EXISTS", () => {
+Ende.test("createChangeLogTableSql — emits idempotent CREATE TABLE IF NOT EXISTS", () => {
   const sql = createChangeLogTableSql();
   assertStringIncludes(sql, `CREATE TABLE IF NOT EXISTS ${CHANGE_LOG_TABLE}`);
   assertStringIncludes(sql, "id BIGSERIAL PRIMARY KEY");
@@ -28,7 +28,7 @@ Deno.test("createChangeLogTableSql — emits idempotent CREATE TABLE IF NOT EXIS
   assertStringIncludes(sql, "CREATE INDEX IF NOT EXISTS");
 });
 
-Deno.test("createChangeLogFunctionSql — emits CREATE OR REPLACE plpgsql function", () => {
+Ende.test("createChangeLogFunctionSql — emits CREATE OR REPLACE plpgsql function", () => {
   const sql = createChangeLogFunctionSql();
   assertStringIncludes(sql, `CREATE OR REPLACE FUNCTION ${CHANGE_LOG_FN}()`);
   // Statement-level so a bulk UPDATE only emits one log row.
@@ -38,7 +38,7 @@ Deno.test("createChangeLogFunctionSql — emits CREATE OR REPLACE plpgsql functi
   assertStringIncludes(sql, "LANGUAGE plpgsql");
 });
 
-Deno.test("createTriggerSql — drops then re-creates AFTER trigger for INSERT/UPDATE/DELETE", () => {
+Ende.test("createTriggerSql — drops then re-creates AFTER trigger for INSERT/UPDATE/DELETE", () => {
   const sql = createTriggerSql("users");
   // Idempotent: drop first.
   assertStringIncludes(sql, `DROP TRIGGER IF EXISTS "disc_data_watch_users"`);
@@ -49,14 +49,14 @@ Deno.test("createTriggerSql — drops then re-creates AFTER trigger for INSERT/U
   assertStringIncludes(sql, `EXECUTE FUNCTION ${CHANGE_LOG_FN}()`);
 });
 
-Deno.test("createTriggerSql — quotes the table name (avoids injection)", () => {
+Ende.test("createTriggerSql — quotes the table name (avoids injection)", () => {
   // Even with a "weird but valid" identifier the SQL stays well-formed.
   const sql = createTriggerSql("my_table_42");
   assertStringIncludes(sql, `ON "my_table_42"`);
   assertStringIncludes(sql, `"disc_data_watch_my_table_42"`);
 });
 
-Deno.test("DEFAULT_EXCLUDED_TABLES — excludes the change-log itself + migrations + auth churn", () => {
+Ende.test("DEFAULT_EXCLUDED_TABLES — excludes the change-log itself + migrations + auth churn", () => {
   // The change-log MUST be excluded — otherwise INSERT into the log
   // would trigger another INSERT into the log → infinite loop.
   assertEquals(DEFAULT_EXCLUDED_TABLES.has(CHANGE_LOG_TABLE), true);

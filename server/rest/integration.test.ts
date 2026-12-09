@@ -12,7 +12,7 @@
  * existing PG test sweep).
  */
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 import type { Schema, TypeDef } from "../../compiler/context.ts";
 import { HttpServer } from "../http.ts";
 import { renderOpenApiSpec } from "./openapi.ts";
@@ -165,7 +165,7 @@ async function startServer(opts: {
 // GET list
 // ---------------------------------------------------------------------------
 
-Deno.test("REST integration: GET /api/User round-trips through HTTP", async () => {
+Ende.test("REST integration: GET /api/User round-trips through HTTP", async () => {
   const { baseUrl, captured, cleanup } = await startServer({
     responder: () => [{ id: "u1", name: "Ada" }]
   });
@@ -185,7 +185,7 @@ Deno.test("REST integration: GET /api/User round-trips through HTTP", async () =
   }
 });
 
-Deno.test("REST integration: enableRest=false → 404 on /api routes", async () => {
+Ende.test("REST integration: enableRest=false → 404 on /api routes", async () => {
   const { baseUrl, cleanup } = await startServer({ enableRest: false });
   try {
     const res = await fetch(`${baseUrl}/api/User`);
@@ -196,7 +196,7 @@ Deno.test("REST integration: enableRest=false → 404 on /api routes", async () 
   }
 });
 
-Deno.test("REST integration: GET /api/openapi.json emits an OpenAPI spec", async () => {
+Ende.test("REST integration: GET /api/openapi.json emits an OpenAPI spec", async () => {
   const { baseUrl, cleanup } = await startServer();
   try {
     const res = await fetch(`${baseUrl}/api/openapi.json`);
@@ -221,7 +221,7 @@ Deno.test("REST integration: GET /api/openapi.json emits an OpenAPI spec", async
 // POST insert / PATCH update / DELETE delete
 // ---------------------------------------------------------------------------
 
-Deno.test("REST integration: POST /api/Post compiles an insert", async () => {
+Ende.test("REST integration: POST /api/Post compiles an insert", async () => {
   const { baseUrl, captured, cleanup } = await startServer({
     responder: () => [{ id: "p1", title: "hello" }]
   });
@@ -242,7 +242,7 @@ Deno.test("REST integration: POST /api/Post compiles an insert", async () => {
   }
 });
 
-Deno.test("REST integration: POST /api/Post rejects unknown field with 400", async () => {
+Ende.test("REST integration: POST /api/Post rejects unknown field with 400", async () => {
   const { baseUrl, captured, cleanup } = await startServer();
   try {
     const res = await fetch(`${baseUrl}/api/Post`, {
@@ -260,7 +260,7 @@ Deno.test("REST integration: POST /api/Post rejects unknown field with 400", asy
   }
 });
 
-Deno.test("REST integration: PATCH /api/Post/{id} compiles an update", async () => {
+Ende.test("REST integration: PATCH /api/Post/{id} compiles an update", async () => {
   const id = "11111111-2222-3333-4444-555555555555";
   const { baseUrl, captured, cleanup } = await startServer({
     responder: () => [{ id, title: "renamed" }]
@@ -284,7 +284,7 @@ Deno.test("REST integration: PATCH /api/Post/{id} compiles an update", async () 
   }
 });
 
-Deno.test("REST integration: DELETE /api/Post/{id} returns 204", async () => {
+Ende.test("REST integration: DELETE /api/Post/{id} returns 204", async () => {
   const id = "11111111-2222-3333-4444-555555555555";
   const { baseUrl, captured, cleanup } = await startServer({
     responder: () => [{ id }]
@@ -307,7 +307,7 @@ Deno.test("REST integration: DELETE /api/Post/{id} returns 204", async () => {
 // Linked collection
 // ---------------------------------------------------------------------------
 
-Deno.test("REST integration: GET /api/User/{id}/posts returns linked collection", async () => {
+Ende.test("REST integration: GET /api/User/{id}/posts returns linked collection", async () => {
   const userId = "11111111-2222-3333-4444-555555555555";
   const { baseUrl, captured, cleanup } = await startServer({
     responder: () => [
@@ -335,7 +335,7 @@ Deno.test("REST integration: GET /api/User/{id}/posts returns linked collection"
   }
 });
 
-Deno.test("REST integration: GET /api/User/{id}/nonsense returns 404", async () => {
+Ende.test("REST integration: GET /api/User/{id}/nonsense returns 404", async () => {
   const userId = "11111111-2222-3333-4444-555555555555";
   const { baseUrl, cleanup } = await startServer();
   try {
@@ -351,7 +351,7 @@ Deno.test("REST integration: GET /api/User/{id}/nonsense returns 404", async () 
 // Root landing page — content negotiation + configurable title
 // ---------------------------------------------------------------------------
 
-Deno.test("root: GET / with Accept: text/html serves an HTML page titled by name", async () => {
+Ende.test("root: GET / with Accept: text/html serves an HTML page titled by name", async () => {
   const { baseUrl, cleanup } = await startServer({ name: "Acme" });
   try {
     const res = await fetch(`${baseUrl}/`, {
@@ -370,7 +370,7 @@ Deno.test("root: GET / with Accept: text/html serves an HTML page titled by name
   }
 });
 
-Deno.test("root: GET / with Accept: application/json returns JSON with the configured name", async () => {
+Ende.test("root: GET / with Accept: application/json returns JSON with the configured name", async () => {
   const { baseUrl, cleanup } = await startServer({ name: "Acme" });
   try {
     const res = await fetch(`${baseUrl}/`, {
@@ -388,7 +388,7 @@ Deno.test("root: GET / with Accept: application/json returns JSON with the confi
   }
 });
 
-Deno.test("root: HTML output escapes HTML special chars in the name", async () => {
+Ende.test("root: HTML output escapes HTML special chars in the name", async () => {
   const { baseUrl, cleanup } = await startServer({ name: "A & B <x>" });
   try {
     const res = await fetch(`${baseUrl}/`, {
@@ -406,7 +406,7 @@ Deno.test("root: HTML output escapes HTML special chars in the name", async () =
 // OpenAPI title override
 // ---------------------------------------------------------------------------
 
-Deno.test("openapi: title option overrides info.title", () => {
+Ende.test("openapi: title option overrides info.title", () => {
   const spec = renderOpenApiSpec(buildSchema(), {
     requireAuth: false,
     title: "Acme API"
@@ -414,7 +414,7 @@ Deno.test("openapi: title option overrides info.title", () => {
   assertEquals(spec.info.title, "Acme API");
 });
 
-Deno.test("openapi: omitting title falls back to the default", () => {
+Ende.test("openapi: omitting title falls back to the default", () => {
   const spec = renderOpenApiSpec(buildSchema(), { requireAuth: false });
   assertEquals(spec.info.title, "Disc Schema-Derived REST API");
 });

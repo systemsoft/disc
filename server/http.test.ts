@@ -5,7 +5,7 @@
  * HTTP server module tests
  */
 
-import { assertEquals, assertExists } from "@std/assert";
+import { assertEquals, assertExists } from "@ende/assert";
 
 // Mock HTTP server components for testing
 interface MockRequest {
@@ -144,7 +144,7 @@ class MockHTTPHandler {
   }
 }
 
-Deno.test("HTTP Handler - CORS preflight request", async () => {
+Ende.test("HTTP Handler - CORS preflight request", async () => {
   const handler = new MockHTTPHandler();
 
   const request: MockRequest = {
@@ -171,7 +171,7 @@ Deno.test("HTTP Handler - CORS preflight request", async () => {
   );
 });
 
-Deno.test("HTTP Handler - valid EdgeQL query", async () => {
+Ende.test("HTTP Handler - valid EdgeQL query", async () => {
   const handler = new MockHTTPHandler();
 
   const bodyString = JSON.stringify({
@@ -204,7 +204,7 @@ Deno.test("HTTP Handler - valid EdgeQL query", async () => {
   assertExists(responseData.extensions);
 });
 
-Deno.test("HTTP Handler - invalid EdgeQL query", async () => {
+Ende.test("HTTP Handler - invalid EdgeQL query", async () => {
   const handler = new MockHTTPHandler();
 
   const bodyString = JSON.stringify({
@@ -236,7 +236,7 @@ Deno.test("HTTP Handler - invalid EdgeQL query", async () => {
   assertEquals(responseData.errors[0].code, "MISSING_QUERY");
 });
 
-Deno.test("HTTP Handler - malformed JSON", async () => {
+Ende.test("HTTP Handler - malformed JSON", async () => {
   const handler = new MockHTTPHandler();
 
   const request: MockRequest = {
@@ -262,7 +262,7 @@ Deno.test("HTTP Handler - malformed JSON", async () => {
   assertEquals(responseData.errors[0].code, "PARSE_ERROR");
 });
 
-Deno.test("HTTP Handler - health check endpoint", async () => {
+Ende.test("HTTP Handler - health check endpoint", async () => {
   const handler = new MockHTTPHandler();
 
   const request: MockRequest = {
@@ -282,7 +282,7 @@ Deno.test("HTTP Handler - health check endpoint", async () => {
   assertEquals(typeof responseData.uptime, "number");
 });
 
-Deno.test("HTTP Handler - server info endpoint", async () => {
+Ende.test("HTTP Handler - server info endpoint", async () => {
   const handler = new MockHTTPHandler();
 
   const request: MockRequest = {
@@ -301,7 +301,7 @@ Deno.test("HTTP Handler - server info endpoint", async () => {
   assertEquals(Array.isArray(responseData.features), true);
 });
 
-Deno.test("HTTP Handler - 404 for unknown endpoint", async () => {
+Ende.test("HTTP Handler - 404 for unknown endpoint", async () => {
   const handler = new MockHTTPHandler();
 
   const request: MockRequest = {
@@ -318,7 +318,7 @@ Deno.test("HTTP Handler - 404 for unknown endpoint", async () => {
   assertEquals(responseData.errors[0].code, "NOT_FOUND");
 });
 
-Deno.test("HTTP Handler - query with variables", async () => {
+Ende.test("HTTP Handler - query with variables", async () => {
   const handler = new MockHTTPHandler();
 
   const bodyString = JSON.stringify({
@@ -352,7 +352,7 @@ Deno.test("HTTP Handler - query with variables", async () => {
   assertExists(responseData.extensions);
 });
 
-Deno.test("HTTP Handler - content-type validation", async () => {
+Ende.test("HTTP Handler - content-type validation", async () => {
   const handler = new MockHTTPHandler();
 
   const request: MockRequest = {
@@ -378,7 +378,7 @@ Deno.test("HTTP Handler - content-type validation", async () => {
   assertEquals(responseData.errors[0].code, "PARSE_ERROR");
 });
 
-Deno.test("HTTP Handler - method validation", async () => {
+Ende.test("HTTP Handler - method validation", async () => {
   const handler = new MockHTTPHandler();
 
   const request: MockRequest = {
@@ -392,7 +392,7 @@ Deno.test("HTTP Handler - method validation", async () => {
   assertEquals(response.status, 404); // Falls through to 404
 });
 
-Deno.test("HTTP Handler - large request handling", async () => {
+Ende.test("HTTP Handler - large request handling", async () => {
   const handler = new MockHTTPHandler();
 
   // Create a large but valid query
@@ -422,7 +422,7 @@ Deno.test("HTTP Handler - large request handling", async () => {
   assertEquals(response.status, 200);
 });
 
-Deno.test("HTTP Handler - empty body handling", async () => {
+Ende.test("HTTP Handler - empty body handling", async () => {
   const handler = new MockHTTPHandler();
 
   const request: MockRequest = {

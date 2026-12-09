@@ -13,7 +13,7 @@
  * 6. No pool configured returns healthy status (dev mode)
  */
 
-import { assertEquals, assertExists } from "@std/assert";
+import { assertEquals, assertExists } from "@ende/assert";
 import { HttpServer } from "./http.ts";
 import type {
   HealthStatus,
@@ -101,7 +101,7 @@ function withTestServer(
   port: number;
   cleanup: () => Promise<void>;
   server: HttpServer;
-  testServer: Deno.HttpServer<Deno.NetAddr>;
+  testServer: Ende.HttpServer<Ende.NetAddr>;
 } {
   const config = createTestConfig(configOverrides);
   const server = new HttpServer({
@@ -109,13 +109,13 @@ function withTestServer(
     protocolHandler: handler
   });
 
-  const testServer = Deno.serve(
+  const testServer = Ende.serve(
     {
       hostname: "127.0.0.1",
       port: 0,
       onListen() {}
     },
-    (request: Request, info: Deno.ServeHandlerInfo) => {
+    (request: Request, info: Ende.ServeHandlerInfo) => {
       return (server as any).handleRequest(request, info);
     }
   );
@@ -123,7 +123,7 @@ function withTestServer(
   const port = testServer.addr.port;
 
   // Graceful teardown via shutdown() rather than abortController.abort():
-  // the abort path fires Deno.serve's internal abort listener, which on
+  // the abort path fires Ende.serve's internal abort listener, which on
   // Linux CI can throw BadResource from inside the callback (uncaught,
   // fails the module). See production-ws-e2e.test.ts for the full note.
   const cleanup = async () => {
@@ -136,7 +136,7 @@ function withTestServer(
 
 // --- Tests ---
 
-Deno.test(
+Ende.test(
   "/health/live always returns alive with 200",
   async () => {
     const handler = createBasicProtocolHandler();
@@ -157,7 +157,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "/health/live returns 200 even when DB is unreachable",
   async () => {
     // Use a handler that reports unhealthy — liveness should still
@@ -184,7 +184,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "/health/ready returns 200 when DB is reachable",
   async () => {
     const handler = createHealthyProtocolHandler({
@@ -209,7 +209,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "/health/ready returns 503 when DB is unreachable",
   async () => {
     const handler = createHealthyProtocolHandler({
@@ -234,7 +234,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "/health/ready returns 200 when status is degraded",
   async () => {
     const handler = createHealthyProtocolHandler({
@@ -259,7 +259,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "/health returns full status with pool stats",
   async () => {
     const handler = createHealthyProtocolHandler({
@@ -294,7 +294,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "/health returns degraded when pool has waiters",
   async () => {
     const handler = createHealthyProtocolHandler({
@@ -321,7 +321,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "/health returns 503 when unhealthy",
   async () => {
     const handler = createHealthyProtocolHandler({
@@ -347,7 +347,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "No pool configured returns healthy status (dev mode)",
   async () => {
     // Handler with checkHealth that returns healthy with no DB info
@@ -376,7 +376,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "/health fallback when handler lacks checkHealth",
   async () => {
     // Handler without checkHealth — should fall back to basic healthy
@@ -400,7 +400,7 @@ Deno.test(
   }
 );
 
-Deno.test(
+Ende.test(
   "/health/ready fallback when handler lacks checkHealth",
   async () => {
     const handler = createBasicProtocolHandler();

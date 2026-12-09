@@ -8,7 +8,7 @@
 import {
   assertEquals,
   assertExists
-} from "@std/assert";
+} from "@ende/assert";
 import * as EdgeQLAST from "../edgeql/ast.ts";
 import { SQLCodeGenerator } from "./codegen.ts";
 import { ComplexQueryCompiler } from "./complex-query.ts";
@@ -17,7 +17,7 @@ import * as SQL from "./sql.ts";
 
 const codegen = new SQLCodeGenerator();
 
-Deno.test("ComplexQueryCompiler - compiles nested subqueries", () => {
+Ende.test("ComplexQueryCompiler - compiles nested subqueries", () => {
   const schema = Context.createTestSchema();
   const compiler = new ComplexQueryCompiler(schema);
 
@@ -48,7 +48,7 @@ Deno.test("ComplexQueryCompiler - compiles nested subqueries", () => {
   }
 });
 
-Deno.test("ComplexQueryCompiler - compiles select with shape", () => {
+Ende.test("ComplexQueryCompiler - compiles select with shape", () => {
   const schema = Context.createTestSchema();
   const compiler = new ComplexQueryCompiler(schema);
 
@@ -82,7 +82,7 @@ Deno.test("ComplexQueryCompiler - compiles select with shape", () => {
   }
 });
 
-Deno.test("ComplexQueryCompiler - compiles window functions via compileWindowFunction", () => {
+Ende.test("ComplexQueryCompiler - compiles window functions via compileWindowFunction", () => {
   const schema = Context.createTestSchema();
   const compiler = new ComplexQueryCompiler(schema);
 
@@ -123,7 +123,7 @@ Deno.test("ComplexQueryCompiler - compiles window functions via compileWindowFun
   assertExists(sql.match(/row_number\(\)\s+OVER\s*\(/i));
 });
 
-Deno.test("ComplexQueryCompiler - compiles CTEs (WITH clauses)", () => {
+Ende.test("ComplexQueryCompiler - compiles CTEs (WITH clauses)", () => {
   const schema = Context.createTestSchema();
   const compiler = new ComplexQueryCompiler(schema);
 
@@ -174,7 +174,7 @@ Deno.test("ComplexQueryCompiler - compiles CTEs (WITH clauses)", () => {
   }
 });
 
-Deno.test("ComplexQueryCompiler - compiles aggregate functions via compileAggregate", () => {
+Ende.test("ComplexQueryCompiler - compiles aggregate functions via compileAggregate", () => {
   const schema = Context.createTestSchema();
   const compiler = new ComplexQueryCompiler(schema);
 
@@ -214,7 +214,7 @@ Deno.test("ComplexQueryCompiler - compiles aggregate functions via compileAggreg
   assertExists(sql.match(/FILTER/i));
 });
 
-Deno.test("ComplexQueryCompiler - compiles insert query", () => {
+Ende.test("ComplexQueryCompiler - compiles insert query", () => {
   const schema = Context.createTestSchema();
   const compiler = new ComplexQueryCompiler(schema);
 
@@ -245,7 +245,7 @@ Deno.test("ComplexQueryCompiler - compiles insert query", () => {
   }
 });
 
-Deno.test("ComplexQueryCompiler - compiles delete query", () => {
+Ende.test("ComplexQueryCompiler - compiles delete query", () => {
   const schema = Context.createTestSchema();
   const compiler = new ComplexQueryCompiler(schema);
 
@@ -275,7 +275,7 @@ Deno.test("ComplexQueryCompiler - compiles delete query", () => {
   }
 });
 
-Deno.test("ComplexQueryCompiler - analyzes query complexity", () => {
+Ende.test("ComplexQueryCompiler - analyzes query complexity", () => {
   const schema = Context.createTestSchema();
   const compiler = new ComplexQueryCompiler(schema);
 

@@ -5,10 +5,10 @@
  * Document-symbol tests (#7411 + #655 — Phase 3)
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { provideDocumentSymbols } from "./document-symbols.ts";
 
-Deno.test("provideDocumentSymbols - returns one symbol per type with members nested", () => {
+Ende.test("provideDocumentSymbols - returns one symbol per type with members nested", () => {
   const text = `module default {
   type User {
     required name: str;
@@ -31,7 +31,7 @@ Deno.test("provideDocumentSymbols - returns one symbol per type with members nes
   assertEquals(childNames, ["name", "posts"]);
 });
 
-Deno.test("provideDocumentSymbols - kind reflects type variety", () => {
+Ende.test("provideDocumentSymbols - kind reflects type variety", () => {
   const text = `module default {
   abstract type Timestamped {
     required createdAt: datetime;
@@ -56,11 +56,11 @@ Deno.test("provideDocumentSymbols - kind reflects type variety", () => {
   assertEquals(stat.kind !== user.kind, true);
 });
 
-Deno.test("provideDocumentSymbols - empty document returns []", () => {
+Ende.test("provideDocumentSymbols - empty document returns []", () => {
   assertEquals(provideDocumentSymbols("").length, 0);
 });
 
-Deno.test("provideDocumentSymbols - tolerates malformed source", () => {
+Ende.test("provideDocumentSymbols - tolerates malformed source", () => {
   const text = `garbage; type Half { typo_here; };`;
   const syms = provideDocumentSymbols(text);
   // Should not throw; may or may not find the type.

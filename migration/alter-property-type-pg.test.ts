@@ -13,7 +13,7 @@
  * Requires PostgreSQL: set DISC_PG_TEST_URL or DISC_PG_AUTO=1.
  */
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { canRunPgTests, getTestDsn, makePool, resetTestDatabase } from "../tests/pg-test-harness.ts";
 import { SchemaManager } from "./schema-manager.ts";
@@ -82,7 +82,7 @@ async function columnTypes(pool: ConnectionPool): Promise<Record<string, string>
   return Object.fromEntries(result.rows.map(row => [row.column_name as string, row.udt_name as string]));
 }
 
-Deno.test({
+Ende.test({
   name: "PG AlterProperty type change: stored values convert with a cast; the next migrate is a no-op",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -141,7 +141,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG AlterProperty type change: a value that does not convert fails the migration, naming the column and the value",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -176,7 +176,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG AlterProperty type change: a bad element of a multi property fails the migration, naming the column and the value",
   ignore: !canRunPgTests(),
   fn: async () => {

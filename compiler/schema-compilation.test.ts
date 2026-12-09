@@ -10,7 +10,7 @@
  * EdgeQL queries against that schema and validates the generated SQL.
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { SQLCodeGenerator } from "./codegen.ts";
@@ -75,7 +75,7 @@ const schema = createSchemaFromSDL(TEST_SDL);
 // Tests
 // ---------------------------------------------------------------------------
 
-Deno.test("Schema Compilation - SDL produces correct types", () => {
+Ende.test("Schema Compilation - SDL produces correct types", () => {
   assertEquals(schema.types.has("User"), true);
   assertEquals(schema.types.has("Post"), true);
 
@@ -92,7 +92,7 @@ Deno.test("Schema Compilation - SDL produces correct types", () => {
   assertEquals(post.links.has("author"), true);
 });
 
-Deno.test("Schema Compilation - stored multi-link gets its own junction table", () => {
+Ende.test("Schema Compilation - stored multi-link gets its own junction table", () => {
   // A plain `multi posts -> Post` is its own relationship, stored in a
   // junction table — matching the DDL generator (which always emits
   // `<table>_<link>`) and Gel semantics. It is NOT silently folded into
@@ -106,14 +106,14 @@ Deno.test("Schema Compilation - stored multi-link gets its own junction table", 
   assertEquals(postsLink.junctionTargetColumn, "target_id");
 });
 
-Deno.test("Schema Compilation - SELECT User without shape", () => {
+Ende.test("Schema Compilation - SELECT User without shape", () => {
   const sql = compileWithSchema(schema, "SELECT User");
   assertStringIncludes(sql, "select");
   assertStringIncludes(sql, "user");
   assertStringIncludes(sql, "jsonb_build_object");
 });
 
-Deno.test("Schema Compilation - SELECT User with shape", () => {
+Ende.test("Schema Compilation - SELECT User with shape", () => {
   const sql = compileWithSchema(
     schema,
     `
@@ -129,7 +129,7 @@ Deno.test("Schema Compilation - SELECT User with shape", () => {
   assertStringIncludes(sql, "user");
 });
 
-Deno.test("Schema Compilation - SELECT with FILTER", () => {
+Ende.test("Schema Compilation - SELECT with FILTER", () => {
   const sql = compileWithSchema(
     schema,
     `
@@ -142,7 +142,7 @@ Deno.test("Schema Compilation - SELECT with FILTER", () => {
   assertStringIncludes(sql, "'ada'");
 });
 
-Deno.test("Schema Compilation - SELECT with ORDER BY, LIMIT, OFFSET", () => {
+Ende.test("Schema Compilation - SELECT with ORDER BY, LIMIT, OFFSET", () => {
   const sql = compileWithSchema(
     schema,
     `
@@ -159,19 +159,19 @@ Deno.test("Schema Compilation - SELECT with ORDER BY, LIMIT, OFFSET", () => {
   assertStringIncludes(sql, "offset 5");
 });
 
-Deno.test("Schema Compilation - select count(User)", () => {
+Ende.test("Schema Compilation - select count(User)", () => {
   const sql = compileWithSchema(schema, "select count(User)");
   assertStringIncludes(sql, "count");
   assertStringIncludes(sql, "user");
 });
 
-Deno.test("Schema Compilation - select str_lower function", () => {
+Ende.test("Schema Compilation - select str_lower function", () => {
   const sql = compileWithSchema(schema, `select str_lower("HELLO")`);
   assertStringIncludes(sql, "lower");
   assertStringIncludes(sql, "'hello'");
 });
 
-Deno.test("Schema Compilation - INSERT User", () => {
+Ende.test("Schema Compilation - INSERT User", () => {
   const sql = compileWithSchema(
     schema,
     `
@@ -188,7 +188,7 @@ Deno.test("Schema Compilation - INSERT User", () => {
   assertStringIncludes(sql, "returning");
 });
 
-Deno.test("Schema Compilation - UPDATE User", () => {
+Ende.test("Schema Compilation - UPDATE User", () => {
   const sql = compileWithSchema(
     schema,
     `
@@ -208,7 +208,7 @@ Deno.test("Schema Compilation - UPDATE User", () => {
   assertStringIncludes(sql, "returning");
 });
 
-Deno.test("Schema Compilation - DELETE User", () => {
+Ende.test("Schema Compilation - DELETE User", () => {
   const sql = compileWithSchema(
     schema,
     `
@@ -223,7 +223,7 @@ Deno.test("Schema Compilation - DELETE User", () => {
   assertStringIncludes(sql, "returning");
 });
 
-Deno.test("Schema Compilation - SELECT with nested shape joins the junction table", () => {
+Ende.test("Schema Compilation - SELECT with nested shape joins the junction table", () => {
   const sql = compileWithSchema(
     schema,
     `

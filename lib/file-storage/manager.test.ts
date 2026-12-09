@@ -10,7 +10,7 @@ import {
   assert,
   assertEquals,
   assertRejects
-} from "@std/assert";
+} from "@ende/assert";
 import { TestDatabase } from "../../auth/test-database.ts";
 import { LocalFileStorage } from "./local.ts";
 import {
@@ -34,7 +34,7 @@ async function setup(): Promise<{
   await db.execute(`CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY)`);
   await db.execute("INSERT INTO users (id) VALUES (?)", ["user-A"]);
   await db.execute("INSERT INTO users (id) VALUES (?)", ["user-B"]);
-  const root = await Deno.makeTempDir({ prefix: "disc-fm-test-" });
+  const root = await Ende.makeTempDir({ prefix: "disc-fm-test-" });
   const manager = new FileManager(db, {
     backend: new LocalFileStorage(root),
     maxUploadBytes: 10 * 1024 * 1024
@@ -46,12 +46,12 @@ async function setup(): Promise<{
     root,
     cleanup: async () => {
       await db.close();
-      await Deno.remove(root, { recursive: true });
+      await Ende.remove(root, { recursive: true });
     }
   };
 }
 
-Deno.test("FileManager — upload then read returns the same bytes", async () => {
+Ende.test("FileManager — upload then read returns the same bytes", async () => {
   const { manager, cleanup } = await setup();
   try {
     const body = new TextEncoder().encode("hello, disc files!");
@@ -75,7 +75,7 @@ Deno.test("FileManager — upload then read returns the same bytes", async () =>
   }
 });
 
-Deno.test("FileManager — content-addressed dedup: same bytes share a single blob", async () => {
+Ende.test("FileManager — content-addressed dedup: same bytes share a single blob", async () => {
   const { manager, root, cleanup } = await setup();
   try {
     const body = new TextEncoder().encode("identical content");
@@ -95,7 +95,7 @@ Deno.test("FileManager — content-addressed dedup: same bytes share a single bl
   }
 });
 
-Deno.test("FileManager — owner-only read: cross-user reads reject", async () => {
+Ende.test("FileManager — owner-only read: cross-user reads reject", async () => {
   const { manager, cleanup } = await setup();
   try {
     const body = new TextEncoder().encode("private");
@@ -113,7 +113,7 @@ Deno.test("FileManager — owner-only read: cross-user reads reject", async () =
   }
 });
 
-Deno.test("FileManager — list returns only the requesting user's files", async () => {
+Ende.test("FileManager — list returns only the requesting user's files", async () => {
   const { manager, cleanup } = await setup();
   try {
     await manager.upload({
@@ -140,7 +140,7 @@ Deno.test("FileManager — list returns only the requesting user's files", async
   }
 });
 
-Deno.test("FileManager — delete removes metadata and (only when last ref) the blob", async () => {
+Ende.test("FileManager — delete removes metadata and (only when last ref) the blob", async () => {
   const { manager, root, cleanup } = await setup();
   try {
     const body = new TextEncoder().encode("shared");
@@ -171,7 +171,7 @@ Deno.test("FileManager — delete removes metadata and (only when last ref) the 
   }
 });
 
-Deno.test("FileManager — delete rejects cross-user", async () => {
+Ende.test("FileManager — delete rejects cross-user", async () => {
   const { manager, cleanup } = await setup();
   try {
     const file = await manager.upload({
@@ -187,7 +187,7 @@ Deno.test("FileManager — delete rejects cross-user", async () => {
   }
 });
 
-Deno.test("FileManager — delete on unknown id throws FileNotFoundError", async () => {
+Ende.test("FileManager — delete on unknown id throws FileNotFoundError", async () => {
   const { manager, cleanup } = await setup();
   try {
     await assertRejects(
@@ -199,7 +199,7 @@ Deno.test("FileManager — delete on unknown id throws FileNotFoundError", async
   }
 });
 
-Deno.test("FileManager — upload over maxUploadBytes throws FileTooLargeError", async () => {
+Ende.test("FileManager — upload over maxUploadBytes throws FileTooLargeError", async () => {
   const { manager, cleanup } = await setup();
   try {
     const body = new Uint8Array(11 * 1024 * 1024); // 11 MiB > 10 MiB cap
@@ -212,7 +212,7 @@ Deno.test("FileManager — upload over maxUploadBytes throws FileTooLargeError",
   }
 });
 
-Deno.test("FileManager — metadata round-trips arbitrary JSON", async () => {
+Ende.test("FileManager — metadata round-trips arbitrary JSON", async () => {
   const { manager, cleanup } = await setup();
   try {
     const file = await manager.upload({
@@ -232,7 +232,7 @@ Deno.test("FileManager — metadata round-trips arbitrary JSON", async () => {
 // ── helpers ──────────────────────────────────────────────────────────
 
 async function* walk(root: string): AsyncIterable<string> {
-  for await (const entry of Deno.readDir(root)) {
+  for await (const entry of Ende.readDir(root)) {
     const path = `${root}/${entry.name}`;
     if (entry.isDirectory) {
       yield* walk(path);

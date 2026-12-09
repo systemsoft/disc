@@ -2,7 +2,7 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-// deno-lint-ignore-file no-console
+// ende-lint-ignore-file no-console
 
 /**
  * Disc CLI - Command-line interface for Disc database
@@ -10,7 +10,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { parseArgs } from "@std/cli/parse-args";
+import { parseArgs } from "@ende/cli/parse-args";
 
 import {
   bgBrightRed,
@@ -18,7 +18,7 @@ import {
   brightWhite,
   gray,
   inverse
-} from "@std/fmt/colors";
+} from "@ende/fmt/colors";
 
 /*** IMPORT ------------------------------------------- ***/
 
@@ -654,7 +654,7 @@ const COMMAND_HELP: Record<string, string> = {
 };
 
 async function main() {
-  const args = parseArgs(Deno.args, {
+  const args = parseArgs(Ende.args, {
     boolean: [
       "auto-approve",
       "clean",
@@ -755,11 +755,11 @@ async function main() {
   const command = String(args._[0]);
 
   /*** Load the project's `.env.local` / `.env` before dispatching. Every
-       config path downstream reads `Deno.env`, so this has to happen before a
+       config path downstream reads `Ende.env`, so this has to happen before a
        command touches `buildEnvOptions` or `resolveProjectContext`. Already-set
        variables win, keeping `DISC_FOO=x disc serve` and CLI flags
        authoritative over the files. ***/
-  const projectRoot = findProjectRoot(Deno.cwd());
+  const projectRoot = findProjectRoot(Ende.cwd());
   if (projectRoot)
     loadProjectEnv(projectRoot);
 
@@ -891,7 +891,7 @@ async function main() {
               "Available: admin create-superuser, admin set-password, admin assign-role, admin list-roles, admin list-policies, admin test-policy"
             );
 
-            Deno.exit(1);
+            Ende.exit(1);
           }
         }
 
@@ -923,7 +923,7 @@ async function main() {
 
             if (!dbName) {
               console.error("Error: database name is required. Usage: disc db create <name>");
-              Deno.exit(1);
+              Ende.exit(1);
             }
 
             await commands.dbCreate(dbName, args);
@@ -935,7 +935,7 @@ async function main() {
 
             if (!dropName) {
               console.error("Error: database name is required. Usage: disc db drop <name> --force");
-              Deno.exit(1);
+              Ende.exit(1);
             }
 
             await commands.dbDrop(dropName, args);
@@ -947,7 +947,7 @@ async function main() {
 
             if (!dumpName) {
               console.error("Error: database name is required. Usage: disc db dump <name> [--output <path>] [--format plain|custom]");
-              Deno.exit(1);
+              Ende.exit(1);
             }
 
             await commands.dbDump(dumpName, args);
@@ -959,7 +959,7 @@ async function main() {
 
             if (!importDir) {
               console.error("Error: import directory is required. Usage: disc db import <dir>");
-              Deno.exit(1);
+              Ende.exit(1);
             }
 
             await commands.dbImport(importDir, args);
@@ -984,7 +984,7 @@ async function main() {
 
             if (!restoreName) {
               console.error("Error: database name is required. Usage: disc db restore <name> [--input <path>] [--clean]");
-              Deno.exit(1);
+              Ende.exit(1);
             }
 
             await commands.dbRestore(restoreName, args);
@@ -996,7 +996,7 @@ async function main() {
 
             if (!wipeName) {
               console.error("Error: database name is required. Usage: disc db wipe <name> --force");
-              Deno.exit(1);
+              Ende.exit(1);
             }
 
             await commands.dbWipe(wipeName, args);
@@ -1007,7 +1007,7 @@ async function main() {
             console.error(`Unknown db subcommand: ${dbSubcommand}`);
             console.log("Available: db create, db list, db drop, db wipe, db dump, db restore, db import, db push");
 
-            Deno.exit(1);
+            Ende.exit(1);
           }
         }
 
@@ -1017,7 +1017,7 @@ async function main() {
       case "deploy": {
         if (!args.format) {
           console.error("Error: --format is required for deploy. Valid formats: docker, compose, systemd, env");
-          Deno.exit(1);
+          Ende.exit(1);
         }
 
         await commands.deploy({ format: args.format, output: args.output });
@@ -1043,7 +1043,7 @@ async function main() {
 
       case "lsp": {
         const exitCode = await runLspStdio();
-        Deno.exit(exitCode);
+        Ende.exit(exitCode);
         break;
       }
 
@@ -1070,7 +1070,7 @@ async function main() {
           case "upgrade": {
             if (!args["target-version"]) {
               console.error("Error: --target-version is required for pg upgrade");
-              Deno.exit(1);
+              Ende.exit(1);
             }
 
             await commands.pgUpgrade({
@@ -1087,7 +1087,7 @@ async function main() {
             console.error(`Unknown pg subcommand: ${subcommand}`);
             console.log("Available: pg log, pg upgrade");
 
-            Deno.exit(1);
+            Ende.exit(1);
           }
         }
 
@@ -1127,7 +1127,7 @@ async function main() {
             console.error(`Unknown schema subcommand: ${schemaSubcommand}`);
             console.log("Available: schema export, schema introspect");
 
-            Deno.exit(1);
+            Ende.exit(1);
           }
         }
 
@@ -1207,12 +1207,12 @@ async function main() {
         console.error(`Unknown command: ${command}`);
         console.log(HELP_TEXT);
 
-        Deno.exit(1);
+        Ende.exit(1);
       }
     }
   } catch (error) {
     console.error(`Command "${command}" failed: ${(error as Error).message}`);
-    Deno.exit(1);
+    Ende.exit(1);
   }
 }
 

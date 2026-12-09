@@ -14,7 +14,7 @@
  * is for divergence that doesn't belong in any one slice.
  */
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 
 /**
  * Read a published guide from the documentation submodule.
@@ -32,9 +32,9 @@ import { assert, assertEquals } from "@std/assert";
 async function readPublishedDoc(name: string): Promise<string> {
   const url = new URL(`../vendor/disc.md/documents/${name}`, import.meta.url);
   try {
-    return await Deno.readTextFile(url);
+    return await Ende.readTextFile(url);
   } catch (error) {
-    if (error instanceof Deno.errors.NotFound) {
+    if (error instanceof Ende.errors.NotFound) {
       throw new Error(
         `Documentation submodule not initialized — cannot read ${name}.\n` +
           "Run: git submodule update --init vendor/disc.md"
@@ -71,8 +71,8 @@ function normalizeProse(text: string): string {
 // rewire those entry points, which is a deliberate trade-off rather than
 // a silent migration.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #4408: Ende-task surface is the lint/fmt/test entry point", async () => {
-  const endeJsonText = await Deno.readTextFile(
+Ende.test("Gel #4408: Ende-task surface is the lint/fmt/test entry point", async () => {
+  const endeJsonText = await Ende.readTextFile(
     new URL("../ende.json", import.meta.url)
   );
   const endeJson = JSON.parse(endeJsonText) as {
@@ -101,7 +101,7 @@ Deno.test("Gel #4408: Ende-task surface is the lint/fmt/test entry point", async
   );
 });
 
-Deno.test("Gel #4408: no .pre-commit-config.yaml in the repo (deliberate non-adoption)", async () => {
+Ende.test("Gel #4408: no .pre-commit-config.yaml in the repo (deliberate non-adoption)", async () => {
   // Asserts the absence of the framework's config file so accidentally
   // landing one trips this pin and forces a deliberate decision.
   const candidates = [
@@ -111,9 +111,9 @@ Deno.test("Gel #4408: no .pre-commit-config.yaml in the repo (deliberate non-ado
   for (const url of candidates) {
     let exists = true;
     try {
-      await Deno.stat(url);
+      await Ende.stat(url);
     } catch (e) {
-      if (e instanceof Deno.errors.NotFound) {
+      if (e instanceof Ende.errors.NotFound) {
         exists = false;
       } else {
         throw e;
@@ -136,32 +136,32 @@ Deno.test("Gel #4408: no .pre-commit-config.yaml in the repo (deliberate non-ado
 // messages.
 //
 // SCRAM-over-tunnel-binary therefore has no surface to attach to. The pin
-// asserts the binary server uses TCP/TLS listeners, not `Deno.serve`, so a
+// asserts the binary server uses TCP/TLS listeners, not `Ende.serve`, so a
 // future refactor that adds an HTTP-tunneled binary mode has to land
 // deliberately rather than as a side effect.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #4172: binary protocol server uses TCP/TLS listening, not HTTP serve", async () => {
-  const src = await Deno.readTextFile(
+Ende.test("Gel #4172: binary protocol server uses TCP/TLS listening, not HTTP serve", async () => {
+  const src = await Ende.readTextFile(
     new URL("../protocol/binary-server.ts", import.meta.url)
   );
 
-  // The current implementation listens via `Deno.listenTls` (TLS-on) or
-  // `Deno.listen` (plain TCP). It never goes through `Deno.serve` (HTTP).
-  // A future HTTP-tunneled path would necessarily call `Deno.serve` or
+  // The current implementation listens via `Ende.listenTls` (TLS-on) or
+  // `Ende.listen` (plain TCP). It never goes through `Ende.serve` (HTTP).
+  // A future HTTP-tunneled path would necessarily call `Ende.serve` or
   // route requests through the existing HTTP handler — both would change
   // the structural shape captured here.
   assert(
-    src.includes("Deno.listenTls"),
+    src.includes("Ende.listenTls"),
     "BinaryProtocolServer should expose a TLS listener (TCP+TLS+ALPN edgedb-binary)"
   );
   assert(
-    !src.includes("Deno.serve"),
-    "BinaryProtocolServer must not use Deno.serve — that would be HTTP tunneling (Gel #4172 pin)."
+    !src.includes("Ende.serve"),
+    "BinaryProtocolServer must not use Ende.serve — that would be HTTP tunneling (Gel #4172 pin)."
   );
 });
 
-Deno.test("Gel #4172: binary protocol server advertises ALPN edgedb-binary", async () => {
-  const src = await Deno.readTextFile(
+Ende.test("Gel #4172: binary protocol server advertises ALPN edgedb-binary", async () => {
+  const src = await Ende.readTextFile(
     new URL("../protocol/binary-server.ts", import.meta.url)
   );
   // SCRAM is wired through the binary protocol via the TCP+TLS path.
@@ -177,7 +177,7 @@ Deno.test("Gel #4172: binary protocol server advertises ALPN edgedb-binary", asy
 // gh/geldata#3872 — configurable TLS cipher suites/curves. Gel exposes
 // `tls_ciphers` / `tls_groups` knobs because its server is built on Python's
 // `ssl` module (OpenSSL underneath), which lets the operator name a cipher
-// list. Disc serves TLS through `Deno.serve({ cert, key })`, which is built
+// list. Disc serves TLS through `Ende.serve({ cert, key })`, which is built
 // on rustls under the hood. rustls's design choice is to *not* expose cipher
 // selection — it ships TLS 1.2 + 1.3 only, AEAD-only ciphers
 // (AES-GCM/ChaCha20-Poly1305), and forward-secret key exchanges (ECDHE/DHE)
@@ -185,7 +185,7 @@ Deno.test("Gel #4172: binary protocol server advertises ALPN edgedb-binary", asy
 //
 // Disc therefore aligns with rustls's safe defaults rather than expose a
 // knob that could only weaken the cipher set. If Deno later surfaces a
-// cipher-suite API on `Deno.serve`, this pin should fail (the assertion
+// cipher-suite API on `Ende.serve`, this pin should fail (the assertion
 // below scrapes the type definition) and the operator-facing knob can be
 // added intentionally rather than as a silent regression.
 // ---------------------------------------------------------------------------
@@ -202,8 +202,8 @@ Deno.test("Gel #4172: binary protocol server advertises ALPN edgedb-binary", asy
 // pin walks `provider.ts:login` to confirm both branches share the same
 // shape so a future refactor can't drift them apart.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #7360: login no-such-user response matches wrong-password shape", async () => {
-  const src = await Deno.readTextFile(
+Ende.test("Gel #7360: login no-such-user response matches wrong-password shape", async () => {
+  const src = await Ende.readTextFile(
     new URL("../auth/provider.ts", import.meta.url)
   );
   // Both branches must throw `INVALID_CREDENTIALS` at status 401 with
@@ -238,14 +238,14 @@ Deno.test("Gel #7360: login no-such-user response matches wrong-password shape",
 // substring across the CLI surface so a future refactor that *adds* the
 // log line has to land deliberately rather than as a side-effect.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #3170: CLI does not log 'disconnected' on shutdown", async () => {
+Ende.test("Gel #3170: CLI does not log 'disconnected' on shutdown", async () => {
   const cliFiles = [
     "../cli/shell.ts",
     "../cli/commands.ts",
     "../cli/main.ts"
   ];
   for (const rel of cliFiles) {
-    const src = await Deno.readTextFile(new URL(rel, import.meta.url));
+    const src = await Ende.readTextFile(new URL(rel, import.meta.url));
     // Match the literal log line shape — `"Disconnected"` or
     // `'disconnected from'`. Allow the word to appear in code comments
     // since those don't reach stdout.
@@ -273,8 +273,8 @@ Deno.test("Gel #3170: CLI does not log 'disconnected' on shutdown", async () => 
 // happens before the PG-setup step in `cli/init.ts:execute` so a future
 // reorder can't regress the resumability guarantee.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #5158: disc init writes project files before PG setup", async () => {
-  const src = await Deno.readTextFile(
+Ende.test("Gel #5158: disc init writes project files before PG setup", async () => {
+  const src = await Ende.readTextFile(
     new URL("../cli/init.ts", import.meta.url)
   );
   const filesIdx = src.indexOf("await this.createProjectFiles");
@@ -295,8 +295,8 @@ Deno.test("Gel #5158: disc init writes project files before PG setup", async () 
 // loop in place — a refactor that drops it would re-introduce the same
 // brittleness.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #5480: database connect retries on transient failure", async () => {
-  const src = await Deno.readTextFile(
+Ende.test("Gel #5480: database connect retries on transient failure", async () => {
+  const src = await Ende.readTextFile(
     new URL("../lib/database.ts", import.meta.url)
   );
   // Look for `for (let attempt = 1; attempt <= maxRetries; attempt++)` —
@@ -328,8 +328,8 @@ Deno.test("Gel #5480: database connect retries on transient failure", async () =
 // hint stays in place so a future refactor that swallows the message
 // won't ship.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #8762: disc init resumability hint stays in place", async () => {
-  const src = await Deno.readTextFile(
+Ende.test("Gel #8762: disc init resumability hint stays in place", async () => {
+  const src = await Ende.readTextFile(
     new URL("../cli/init.ts", import.meta.url)
   );
   // The hint must mention `disc start` and reference the project dir
@@ -349,8 +349,8 @@ Deno.test("Gel #8762: disc init resumability hint stays in place", async () => {
 // the `bgcolor` attribute in `auth/email-templates.ts:buttonHtml` so a
 // future template rewrite can't regress the Outlook-clickable cell.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #7972: brandColor reaches bgcolor on auth email CTAs", async () => {
-  const src = await Deno.readTextFile(
+Ende.test("Gel #7972: brandColor reaches bgcolor on auth email CTAs", async () => {
+  const src = await Ende.readTextFile(
     new URL("../auth/email-templates.ts", import.meta.url)
   );
   // The CTA-button helper must compose the bg via `branding.brandColor`
@@ -382,8 +382,8 @@ Deno.test("Gel #7972: brandColor reaches bgcolor on auth email CTAs", async () =
 // EdgeQL execution must wire it through the existing query pipeline,
 // not duplicate it inside the data-migration runner.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #5713: data migration INSERTs use raw conn.query (no buffering layer)", async () => {
-  const src = await Deno.readTextFile(
+Ende.test("Gel #5713: data migration INSERTs use raw conn.query (no buffering layer)", async () => {
+  const src = await Ende.readTextFile(
     new URL("../migration/data-migration.ts", import.meta.url)
   );
   // `runMigration` and `rollbackMigration` must call conn.query(query, params)
@@ -409,11 +409,11 @@ Deno.test("Gel #5713: data migration INSERTs use raw conn.query (no buffering la
 // layer. The whole batch is wrapped in a single PG transaction so DDL
 // runs at the same speed as any other in-process query.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #4319: migration apply runs in-process (no subprocess fork)", async () => {
-  const src = await Deno.readTextFile(
+Ende.test("Gel #4319: migration apply runs in-process (no subprocess fork)", async () => {
+  const src = await Ende.readTextFile(
     new URL("../migration/engine.ts", import.meta.url)
   );
-  // Forbid Deno.Command / Deno.run inside engine.ts — those would
+  // Forbid Ende.Command / Ende.run inside engine.ts — those would
   // signal a subprocess-spawning migration applier.
   assert(
     !/new Deno\.Command|Deno\.run\(/.test(src),
@@ -445,8 +445,8 @@ Deno.test("Gel #4319: migration apply runs in-process (no subprocess fork)", asy
 // fix at source-read time so a refactor flagged as "simplification"
 // can't silently revert.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #5322: differ caches reverse subtype map + inheritance walks", async () => {
-  const src = await Deno.readTextFile(
+Ende.test("Gel #5322: differ caches reverse subtype map + inheritance walks", async () => {
+  const src = await Ende.readTextFile(
     new URL("../migration/differ.ts", import.meta.url)
   );
   assert(
@@ -460,16 +460,16 @@ Deno.test("Gel #5322: differ caches reverse subtype map + inheritance walks", as
   );
 });
 
-Deno.test("Gel #3872: Deno.serve TLS surface does not expose cipher selection", () => {
+Ende.test("Gel #3872: Ende.serve TLS surface does not expose cipher selection", () => {
   // Deno's runtime types live on `Deno`. We can't introspect rustls'
   // internal cipher list from user code, so we assert the structural
-  // shape of `Deno.ServeTlsOptions`: only `cert` + `key` (and the
+  // shape of `Ende.ServeTlsOptions`: only `cert` + `key` (and the
   // shared listen options). A future API addition like `cipherSuites`
   // or `tlsCiphers` would land as a typed property and trip this pin.
-  const httpServerSrc = Deno.readTextFileSync(
+  const httpServerSrc = Ende.readTextFileSync(
     new URL("../server/http-base.ts", import.meta.url)
   );
-  // Disc passes only { hostname, port, cert, key } to Deno.serve when TLS
+  // Disc passes only { hostname, port, cert, key } to Ende.serve when TLS
   // is enabled. If a future bundle adds cipher config it has to touch this
   // call site, which is also where the pin lives.
   assert(
@@ -494,8 +494,8 @@ Deno.test("Gel #3872: Deno.serve TLS surface does not expose cipher selection", 
 // the structural property at source-read time so a refactor that
 // regresses the FK list trips here too.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #7103: auth tables carry ON DELETE CASCADE on user_id FKs", async () => {
-  const src = await Deno.readTextFile(
+Ende.test("Gel #7103: auth tables carry ON DELETE CASCADE on user_id FKs", async () => {
+  const src = await Ende.readTextFile(
     new URL("../auth/provider.ts", import.meta.url)
   );
   // All user-bound auth tables must declare ON DELETE CASCADE.
@@ -546,8 +546,8 @@ Deno.test("Gel #7103: auth tables carry ON DELETE CASCADE on user_id FKs", async
 // AccessPolicyError for each object that fails — every one when insert is
 // denied outright) and does not synthesize a WHERE clause from the policy.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #5504: INSERT access-control is binary allow/deny (no WHERE injection)", async () => {
-  const src = await Deno.readTextFile(
+Ende.test("Gel #5504: INSERT access-control is binary allow/deny (no WHERE injection)", async () => {
+  const src = await Ende.readTextFile(
     new URL("../compiler/compiler.ts", import.meta.url)
   );
   const insertCompiler = src.match(
@@ -619,8 +619,8 @@ Deno.test("Gel #5504: INSERT access-control is binary allow/deny (no WHERE injec
  */
 const STDLIB_VOLATILE_ALLOWLIST = new Set(["disc_access_check", "disc_check_constraint", "disc_each_holds", "disc_uuidv7"]);
 
-Deno.test("Gel #8811: stdlib SQL declares no table reads", async () => {
-  const src = await Deno.readTextFile(
+Ende.test("Gel #8811: stdlib SQL declares no table reads", async () => {
+  const src = await Ende.readTextFile(
     new URL("../lib/stdlib-sql.ts", import.meta.url)
   );
 
@@ -679,8 +679,8 @@ Deno.test("Gel #8811: stdlib SQL declares no table reads", async () => {
 // exempts. A rename or removal in stdlib-sql.ts should force the allowlist to
 // be revisited rather than leaving a stale entry that silently exempts nothing
 // — or worse, silently exempts a future function that reuses the name.
-Deno.test("Gel #8811: stdlib volatile allowlist has no stale entries", async () => {
-  const src = await Deno.readTextFile(
+Ende.test("Gel #8811: stdlib volatile allowlist has no stale entries", async () => {
+  const src = await Ende.readTextFile(
     new URL("../lib/stdlib-sql.ts", import.meta.url)
   );
   for (const name of STDLIB_VOLATILE_ALLOWLIST) {
@@ -702,8 +702,8 @@ Deno.test("Gel #8811: stdlib volatile allowlist has no stale entries", async () 
 // the api.ts module exists and is reachable through the top-level
 // re-export — so a refactor that drops it from `mod.ts` trips here too.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #5911: cli/api.ts is reachable through top-level mod.ts", async () => {
-  const modSrc = await Deno.readTextFile(
+Ende.test("Gel #5911: cli/api.ts is reachable through top-level mod.ts", async () => {
+  const modSrc = await Ende.readTextFile(
     new URL("../mod.ts", import.meta.url)
   );
   assert(
@@ -713,7 +713,7 @@ Deno.test("Gel #5911: cli/api.ts is reachable through top-level mod.ts", async (
   // The api.ts file itself must exist and export at least the core
   // command set. Source-level check so it's caught even if the
   // top-level re-export is wired but the underlying file regresses.
-  const apiSrc = await Deno.readTextFile(
+  const apiSrc = await Ende.readTextFile(
     new URL("../cli/api.ts", import.meta.url)
   );
   for (
@@ -748,16 +748,16 @@ Deno.test("Gel #5911: cli/api.ts is reachable through top-level mod.ts", async (
 // the compiled `disc` binary; these env vars cover the deno-source
 // workflow.)
 // ---------------------------------------------------------------------------
-Deno.test("Gel #3406: downloader honors DISC_PG_BINARY_DIR + DISC_OFFLINE env vars", async () => {
-  const src = await Deno.readTextFile(
+Ende.test("Gel #3406: downloader honors DISC_PG_BINARY_DIR + DISC_OFFLINE env vars", async () => {
+  const src = await Ende.readTextFile(
     new URL("../postgres/downloader.ts", import.meta.url)
   );
   assert(
-    /Deno\.env\.get\("DISC_PG_BINARY_DIR"\)/.test(src),
+    /Ende\.env\.get\("DISC_PG_BINARY_DIR"\)/.test(src),
     "downloader.ts must read DISC_PG_BINARY_DIR (Gel #3406 pin)."
   );
   assert(
-    /Deno\.env\.get\("DISC_OFFLINE"\)/.test(src),
+    /Ende\.env\.get\("DISC_OFFLINE"\)/.test(src),
     "downloader.ts must read DISC_OFFLINE (Gel #3406 pin)."
   );
   // The DISC_OFFLINE error must include the env-var name so operators
@@ -787,8 +787,8 @@ Deno.test("Gel #3406: downloader honors DISC_PG_BINARY_DIR + DISC_OFFLINE env va
 // `--instance` as an argument, and `lib/project-context.ts`
 // derives the instance name from the project context.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #2651: instance name is derived from project context, not a CLI flag", async () => {
-  const cliMain = await Deno.readTextFile(
+Ende.test("Gel #2651: instance name is derived from project context, not a CLI flag", async () => {
+  const cliMain = await Ende.readTextFile(
     new URL("../cli/main.ts", import.meta.url)
   );
   // The CLI help text + argv parser shouldn't list a `--instance`
@@ -798,7 +798,7 @@ Deno.test("Gel #2651: instance name is derived from project context, not a CLI f
     !/--instance(?:\s|=|\b)/.test(cliMain),
     "cli/main.ts must not surface a --instance flag — Disc derives instance from project context (Gel #2651 pin)."
   );
-  const ctxSrc = await Deno.readTextFile(
+  const ctxSrc = await Ende.readTextFile(
     new URL("../lib/project-context.ts", import.meta.url)
   );
   // The project-context resolver must derive `instanceName` from
@@ -830,7 +830,7 @@ Deno.test("Gel #2651: instance name is derived from project context, not a CLI f
 // cross-module resolution would either fail the parse, drop one of
 // the operations, or fail to emit DDL.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #5641: multi-module schema with cross-module refs compiles cleanly", async () => {
+Ende.test("Gel #5641: multi-module schema with cross-module refs compiles cleanly", async () => {
   const { SDLParser } = await import("../schema/parser.ts");
   const { SDLConverter } = await import("../schema/converter.ts");
   const { SchemaDiffer } = await import("../migration/differ.ts");
@@ -928,7 +928,7 @@ Deno.test("Gel #5641: multi-module schema with cross-module refs compiles cleanl
 // covered by the assertion that AlterType ops surface at all when
 // extending changes — both directions go through the same code path.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #4215: dropping `extending A` emits DropProperty for inherited fields", async () => {
+Ende.test("Gel #4215: dropping `extending A` emits DropProperty for inherited fields", async () => {
   const { SDLParser } = await import("../schema/parser.ts");
   const { SDLConverter } = await import("../schema/converter.ts");
   const { SchemaDiffer } = await import("../migration/differ.ts");
@@ -1018,8 +1018,8 @@ Deno.test("Gel #4215: dropping `extending A` emits DropProperty for inherited fi
 // `DiscServer`, or skips the cache flush in `EdgeQLProtocol.updateSchema`
 // would all be regressions.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #2204: schema-reload pipeline (SchemaManager → server → protocol) stays wired", async () => {
-  const smSrc = await Deno.readTextFile(
+Ende.test("Gel #2204: schema-reload pipeline (SchemaManager → server → protocol) stays wired", async () => {
+  const smSrc = await Ende.readTextFile(
     new URL("../migration/schema-manager.ts", import.meta.url)
   );
   // SchemaManager fires onSchemaChange after each apply.
@@ -1028,7 +1028,7 @@ Deno.test("Gel #2204: schema-reload pipeline (SchemaManager → server → proto
     "schema-manager.ts must invoke onSchemaChange after schema reload (Gel #2204 pin)."
   );
 
-  const serverSrc = await Deno.readTextFile(
+  const serverSrc = await Ende.readTextFile(
     new URL("../server/server.ts", import.meta.url)
   );
   // DiscServer wires onSchemaChange to its own updateSchema delegate.
@@ -1037,7 +1037,7 @@ Deno.test("Gel #2204: schema-reload pipeline (SchemaManager → server → proto
     "server.ts must forward updateSchema to the protocol handler (Gel #2204 pin)."
   );
 
-  const protoSrc = await Deno.readTextFile(
+  const protoSrc = await Ende.readTextFile(
     new URL("../server/edgeql-protocol.ts", import.meta.url)
   );
   // EdgeQLProtocol.updateSchema rebuilds the compiler and clears caches.
@@ -1068,8 +1068,8 @@ Deno.test("Gel #2204: schema-reload pipeline (SchemaManager → server → proto
 // ghcr.io login. A future refactor that drops `:latest` (re-introducing
 // #4901) or stops pushing to ghcr.io (#5699) trips here.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #4901 + #5699: release CI pushes Docker image to ghcr.io with :version + :latest tags", async () => {
-  const wf = await Deno.readTextFile(
+Ende.test("Gel #4901 + #5699: release CI pushes Docker image to ghcr.io with :version + :latest tags", async () => {
+  const wf = await Ende.readTextFile(
     new URL("../.github/workflows/release.yml", import.meta.url)
   );
   // Workflow must declare a docker job that logs into ghcr.io.
@@ -1109,7 +1109,7 @@ Deno.test("Gel #4901 + #5699: release CI pushes Docker image to ghcr.io with :ve
 // merging the bag into log entries would break multi-tenant log
 // observability and is what we want to catch.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #6598: Logger.child(extra) supports arbitrary structured fields (incl. tenant)", async () => {
+Ende.test("Gel #6598: Logger.child(extra) supports arbitrary structured fields (incl. tenant)", async () => {
   const { Logger, configureLogging } = await import("../lib/logger.ts");
 
   const captured: string[] = [];
@@ -1147,7 +1147,7 @@ Deno.test("Gel #6598: Logger.child(extra) supports arbitrary structured fields (
 
   // Source-level pin so a refactor that removes `child` from the API
   // surface trips here too — captured only via runtime above.
-  const src = await Deno.readTextFile(
+  const src = await Ende.readTextFile(
     new URL("../lib/logger.ts", import.meta.url)
   );
   assert(
@@ -1175,7 +1175,7 @@ Deno.test("Gel #6598: Logger.child(extra) supports arbitrary structured fields (
 // future "let's adopt release branches" change has to land
 // deliberately rather than as a side effect.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #5190: Disc has a single trunk (no semver-major release branches to backport between)", async () => {
+Ende.test("Gel #5190: Disc has a single trunk (no semver-major release branches to backport between)", async () => {
   // version.txt must carry a ChronVer-shaped date, not a semver-major.
   // (This repo has no CHANGELOG.md; version.txt is the authoritative
   // release-shape anchor.)
@@ -1187,7 +1187,7 @@ Deno.test("Gel #5190: Disc has a single trunk (no semver-major release branches 
   // second release lands the same day.
   const CHRONVER = /^\d{4}\.\d{2}\.\d{2}(?:\.\d+)?(?:-[0-9A-Za-z.-]+)?$/;
 
-  const versionRaw = await Deno.readTextFile(
+  const versionRaw = await Ende.readTextFile(
     new URL("../version.txt", import.meta.url)
   );
   const version = versionRaw.trim();
@@ -1226,8 +1226,8 @@ Deno.test("Gel #5190: Disc has a single trunk (no semver-major release branches 
 // `bootstrapStdlib` runs unconditionally rather than via a
 // version-gated path.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #6697: stdlib is idempotent CREATE OR REPLACE — no versioned schema swap needed", async () => {
-  const src = await Deno.readTextFile(
+Ende.test("Gel #6697: stdlib is idempotent CREATE OR REPLACE — no versioned schema swap needed", async () => {
+  const src = await Ende.readTextFile(
     new URL("../lib/stdlib-sql.ts", import.meta.url)
   );
   // Every wrapper function must use CREATE OR REPLACE — that's what
@@ -1272,7 +1272,7 @@ Deno.test("Gel #6697: stdlib is idempotent CREATE OR REPLACE — no versioned sc
 // pin asserts the shipped slice's structural shape so a refactor
 // that drops the entry point trips here.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #6432: `disc admin list-policies` is a pure SDL introspection command", async () => {
+Ende.test("Gel #6432: `disc admin list-policies` is a pure SDL introspection command", async () => {
   const { collectPoliciesFromSdl } = await import("../cli/admin.ts");
   const sdl = `
     module default {
@@ -1300,7 +1300,7 @@ Deno.test("Gel #6432: `disc admin list-policies` is a pure SDL introspection com
 
   // Source-level pin for the CLI entry point — cli/main.ts must route
   // `admin list-policies` to `adminCommand.listPolicies(...)`.
-  const main = await Deno.readTextFile(
+  const main = await Ende.readTextFile(
     new URL("../cli/main.ts", import.meta.url)
   );
   assert(
@@ -1327,8 +1327,8 @@ Deno.test("Gel #6432: `disc admin list-policies` is a pure SDL introspection com
 // (b) the FK migration block from Bundle MM is the canonical pattern
 // for evolving auth tables in place.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #8909: auth tables evolve via idempotent CREATE TABLE + post-CREATE migrations", async () => {
-  const src = await Deno.readTextFile(
+Ende.test("Gel #8909: auth tables evolve via idempotent CREATE TABLE + post-CREATE migrations", async () => {
+  const src = await Ende.readTextFile(
     new URL("../auth/provider.ts", import.meta.url)
   );
   // Every auth-table create uses CREATE TABLE IF NOT EXISTS — no
@@ -1364,8 +1364,8 @@ Deno.test("Gel #8909: auth tables evolve via idempotent CREATE TABLE + post-CREA
 // + the Bundle TT branch-workflow recipes use these op kinds in the
 // recipes they describe.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #1772 + #1461: RFC 1000 op coverage — every required kind exists in migration/types.ts", async () => {
-  const src = await Deno.readTextFile(
+Ende.test("Gel #1772 + #1461: RFC 1000 op coverage — every required kind exists in migration/types.ts", async () => {
+  const src = await Ende.readTextFile(
     new URL("../migration/types.ts", import.meta.url)
   );
   // Required op kinds per RFC 1000:
@@ -1426,7 +1426,7 @@ Deno.test("Gel #1772 + #1461: RFC 1000 op coverage — every required kind exist
 // This pin asserts the section anchor stays in `migrations.md`
 // so a docs reorg doesn't drop the workflow recipes.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #6083: migrations.md carries the branch-workflow recipes", async () => {
+Ende.test("Gel #6083: migrations.md carries the branch-workflow recipes", async () => {
   const src = normalizeProse(await readPublishedDoc("migrations.md"));
   // The issue reference may be plain text or a Markdown link — the site
   // hyperlinks upstream issues — so match the heading, not its formatting.
@@ -1464,8 +1464,8 @@ Deno.test("Gel #6083: migrations.md carries the branch-workflow recipes", async 
 // only remaining #6432 sub-feature. Tracked as future work in
 // `docs/future-triage.md`.)
 // ---------------------------------------------------------------------------
-Deno.test("Gel #6432 slice 3: per-policy disable threads from HTTP header to evaluator", async () => {
-  const httpSrc = await Deno.readTextFile(
+Ende.test("Gel #6432 slice 3: per-policy disable threads from HTTP header to evaluator", async () => {
+  const httpSrc = await Ende.readTextFile(
     new URL("../server/http-handlers.ts", import.meta.url)
   );
   // The header parser must be admin-gated and produce a Set.
@@ -1479,7 +1479,7 @@ Deno.test("Gel #6432 slice 3: per-policy disable threads from HTTP header to eva
     "server/http-handlers.ts must admin-gate the disabled-policies header (Gel #6432 slice 3 pin)."
   );
 
-  const protoSrc = await Deno.readTextFile(
+  const protoSrc = await Ende.readTextFile(
     new URL("../server/edgeql-protocol.ts", import.meta.url)
   );
   // The protocol handler must thread `disabledPolicies` from
@@ -1496,7 +1496,7 @@ Deno.test("Gel #6432 slice 3: per-policy disable threads from HTTP header to eva
     "edgeql-protocol.ts compilation cache key must embed the disabled-policies set (Gel #6432 slice 3 pin)."
   );
 
-  const evalSrc = await Deno.readTextFile(
+  const evalSrc = await Ende.readTextFile(
     new URL("../access/evaluator.ts", import.meta.url)
   );
   // The evaluator must filter on the qualified `<TypeName>.<policy_name>`
@@ -1524,8 +1524,8 @@ Deno.test("Gel #6432 slice 3: per-policy disable threads from HTTP header to eva
 // (`testPolicyImpl` exported from `cli/admin.ts`, the CLI route in
 // `cli/main.ts`). Behavior is exercised in `cli/admin.test.ts`.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #6432 slice 4: `disc admin test-policy` runs a policy in isolation", async () => {
-  const adminSrc = await Deno.readTextFile(
+Ende.test("Gel #6432 slice 4: `disc admin test-policy` runs a policy in isolation", async () => {
+  const adminSrc = await Ende.readTextFile(
     new URL("../cli/admin.ts", import.meta.url)
   );
   // Exported testPolicyImpl is the testable surface — pure function
@@ -1541,7 +1541,7 @@ Deno.test("Gel #6432 slice 4: `disc admin test-policy` runs a policy in isolatio
     "cli/admin.ts must export collectAccessPolicyAst (Gel #6432 slice 4 pin)."
   );
 
-  const mainSrc = await Deno.readTextFile(
+  const mainSrc = await Ende.readTextFile(
     new URL("../cli/main.ts", import.meta.url)
   );
   assert(
@@ -1563,8 +1563,8 @@ Deno.test("Gel #6432 slice 4: `disc admin test-policy` runs a policy in isolatio
 // future revert (or paste from an outdated tutorial) trips at
 // source-read time rather than at the next CI run.
 // ---------------------------------------------------------------------------
-Deno.test("Bundle ZZ-4: Dockerfile.bundled does not use deprecated apt-key", async () => {
-  const src = await Deno.readTextFile(
+Ende.test("Bundle ZZ-4: Dockerfile.bundled does not use deprecated apt-key", async () => {
+  const src = await Ende.readTextFile(
     new URL("../Dockerfile.bundled", import.meta.url)
   );
   // `apt-key` was deprecated in Debian 11 + removed in Debian 12,
@@ -1602,8 +1602,8 @@ Deno.test("Bundle ZZ-4: Dockerfile.bundled does not use deprecated apt-key", asy
 // This pin asserts the Dockerfile sets ENDE_DIR explicitly and a
 // COPY --from=deps line moves exactly that directory between stages.
 // ---------------------------------------------------------------------------
-Deno.test("Bundle ZZ-2: Dockerfile.bundled COPY path matches an explicit ENDE_DIR", async () => {
-  const src = await Deno.readTextFile(
+Ende.test("Bundle ZZ-2: Dockerfile.bundled COPY path matches an explicit ENDE_DIR", async () => {
+  const src = await Ende.readTextFile(
     new URL("../Dockerfile.bundled", import.meta.url)
   );
   // The deps stage must set ENDE_DIR explicitly so the cache lives
@@ -1642,8 +1642,8 @@ Deno.test("Bundle ZZ-2: Dockerfile.bundled COPY path matches an explicit ENDE_DI
 // invoked from `execute`, and (c) the catch block re-throws when
 // `--platform` is set.
 // ---------------------------------------------------------------------------
-Deno.test("Bundle ZZ: cross-compile build fails loud when PG staging produces 0 files", async () => {
-  const src = await Deno.readTextFile(
+Ende.test("Bundle ZZ: cross-compile build fails loud when PG staging produces 0 files", async () => {
+  const src = await Ende.readTextFile(
     new URL("../cli/build.ts", import.meta.url)
   );
   // The gate method must exist on BuildCommand.
@@ -1682,8 +1682,8 @@ Deno.test("Bundle ZZ: cross-compile build fails loud when PG staging produces 0 
 // the not-supported throw stays gone. A future PR that removes Windows
 // support would have to update this divergence record.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #9117: postgres downloader resolves Windows to the windows-x64 target", async () => {
-  const src = await Deno.readTextFile(
+Ende.test("Gel #9117: postgres downloader resolves Windows to the windows-x64 target", async () => {
+  const src = await Ende.readTextFile(
     new URL("../postgres/downloader.ts", import.meta.url)
   );
   assert(
@@ -1708,8 +1708,8 @@ Deno.test("Gel #9117: postgres downloader resolves Windows to the windows-x64 ta
 // This pin asserts the stdlib stays single-trunk (no version-suffixed
 // files) and every function is idempotent.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #4308: stdlib is single-trunk + idempotent (no minor-upgrade swap needed)", async () => {
-  const src = await Deno.readTextFile(
+Ende.test("Gel #4308: stdlib is single-trunk + idempotent (no minor-upgrade swap needed)", async () => {
+  const src = await Ende.readTextFile(
     new URL("../lib/stdlib-sql.ts", import.meta.url)
   );
   // Every function definition must use CREATE OR REPLACE so a
@@ -1730,7 +1730,7 @@ Deno.test("Gel #4308: stdlib is single-trunk + idempotent (no minor-upgrade swap
   // `stdlib-sql-v1.ts` etc. The lib directory should have a single
   // stdlib file.
   const libEntries = [];
-  for await (const entry of Deno.readDir(new URL("../lib/", import.meta.url))) {
+  for await (const entry of Ende.readDir(new URL("../lib/", import.meta.url))) {
     if (entry.name.startsWith("stdlib-sql") && entry.name.endsWith(".ts")) {
       libEntries.push(entry.name);
     }
@@ -1752,10 +1752,10 @@ Deno.test("Gel #4308: stdlib is single-trunk + idempotent (no minor-upgrade swap
 // This pin documents the deferral so a future PR that wires up
 // Uffizzi/Coherence can update the divergence record cleanly.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #4806: PR preview environments are deferred (release pipeline ships binaries + ghcr.io image)", async () => {
+Ende.test("Gel #4806: PR preview environments are deferred (release pipeline ships binaries + ghcr.io image)", async () => {
   // The release workflow exists and produces artifacts — that's the
   // structural reality. PR previews would be a separate workflow.
-  const releaseSrc = await Deno.readTextFile(
+  const releaseSrc = await Ende.readTextFile(
     new URL("../.github/workflows/release.yml", import.meta.url)
   );
   // Release workflow ships binaries (4 platforms) + Docker image.
@@ -1772,7 +1772,7 @@ Deno.test("Gel #4806: PR preview environments are deferred (release pipeline shi
   // No PR-preview workflow file exists — deferred.
   let hasPreviewWorkflow = false;
   for await (
-    const entry of Deno.readDir(
+    const entry of Ende.readDir(
       new URL("../.github/workflows/", import.meta.url)
     )
   ) {
@@ -1797,14 +1797,14 @@ Deno.test("Gel #4806: PR preview environments are deferred (release pipeline shi
 // This pin asserts the single-port-per-protocol shape. A future PR
 // that adds multi-port support has to update the divergence record.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #3534: server binds one port per protocol (single-port-per-protocol shape)", async () => {
-  const binarySrc = await Deno.readTextFile(
+Ende.test("Gel #3534: server binds one port per protocol (single-port-per-protocol shape)", async () => {
+  const binarySrc = await Ende.readTextFile(
     new URL("../protocol/binary-server.ts", import.meta.url)
   );
-  // The binary server uses Deno.listenTls / Deno.listen on a single
+  // The binary server uses Ende.listenTls / Ende.listen on a single
   // listener — count is exactly one per call site.
-  const tlsListens = (binarySrc.match(/Deno\.listenTls/g) ?? []).length;
-  const plainListens = (binarySrc.match(/Deno\.listen\(/g) ?? []).length;
+  const tlsListens = (binarySrc.match(/Ende\.listenTls/g) ?? []).length;
+  const plainListens = (binarySrc.match(/Ende\.listen\(/g) ?? []).length;
   // The TLS path and plain path are mutually exclusive (single
   // `if/else` branch in `start()`); each is referenced once.
   assert(
@@ -1826,8 +1826,8 @@ Deno.test("Gel #3534: server binds one port per protocol (single-port-per-protoc
 // IF NOT EXISTS, so an extension "upgrade" is just a re-run of the
 // bootstrap path.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #7724: auth extension bootstrap is idempotent (extension upgrade = re-run bootstrap)", async () => {
-  const src = await Deno.readTextFile(
+Ende.test("Gel #7724: auth extension bootstrap is idempotent (extension upgrade = re-run bootstrap)", async () => {
+  const src = await Ende.readTextFile(
     new URL("../auth/provider.ts", import.meta.url)
   );
   // Strip JS comments (line + block, including the `/*** ***/` variant)
@@ -1865,8 +1865,8 @@ Deno.test("Gel #7724: auth extension bootstrap is idempotent (extension upgrade 
 // "let's drop the auto-id" refactor has to update the divergence
 // record deliberately.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #3510: schema-manager auto-registers id as uuid on every type", async () => {
-  const src = await Deno.readTextFile(
+Ende.test("Gel #3510: schema-manager auto-registers id as uuid on every type", async () => {
+  const src = await Ende.readTextFile(
     new URL("../migration/runtime-schema.ts", import.meta.url)
   );
   // The implicit-id block must declare an `id` property of type
@@ -1897,8 +1897,8 @@ Deno.test("Gel #3510: schema-manager auto-registers id as uuid on every type", a
 // includes access context, and the policy evaluator stays callable
 // from the compiler (no parallel uncached path).
 // ---------------------------------------------------------------------------
-Deno.test("Gel #5505 + #6517: compilation cache embeds access context (one compile per query+role)", async () => {
-  const src = await Deno.readTextFile(
+Ende.test("Gel #5505 + #6517: compilation cache embeds access context (one compile per query+role)", async () => {
+  const src = await Ende.readTextFile(
     new URL("../server/edgeql-protocol.ts", import.meta.url)
   );
   assert(
@@ -1926,8 +1926,8 @@ Deno.test("Gel #5505 + #6517: compilation cache embeds access context (one compi
 // This pin asserts the warm-up loop stays in `initialize()` and the
 // idle-connection reuse path stays in `acquire()`.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #1634: connection pool pre-warms minConnections + reuses idle on acquire", async () => {
-  const src = await Deno.readTextFile(
+Ende.test("Gel #1634: connection pool pre-warms minConnections + reuses idle on acquire", async () => {
+  const src = await Ende.readTextFile(
     new URL("../lib/connection-pool.ts", import.meta.url)
   );
   // The warm-up loop must allocate `minConnections` connections at
@@ -1958,7 +1958,7 @@ Deno.test("Gel #1634: connection pool pre-warms minConnections + reuses idle on 
 // `mock<Command>` helpers from earlier sessions). The pin asserts the
 // guide stays in place + cross-links to `tests/TESTING.md`.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #6127: testing.md carries the test-author guide", async () => {
+Ende.test("Gel #6127: testing.md carries the test-author guide", async () => {
   const src = normalizeProse(await readPublishedDoc("testing.md"));
   for (
     const heading of [
@@ -1990,8 +1990,8 @@ Deno.test("Gel #6127: testing.md carries the test-author guide", async () => {
 // the layout file, extracts the labels, and asserts each one has a
 // matching `## <label>` section in the doc.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #6119/#5820/#5819: every UI nav entry is documented in admin-ui.md", async () => {
-  const layoutSrc = await Deno.readTextFile(
+Ende.test("Gel #6119/#5820/#5819: every UI nav entry is documented in admin-ui.md", async () => {
+  const layoutSrc = await Ende.readTextFile(
     new URL("../ui/src/routes/+layout.svelte", import.meta.url)
   );
   const docSrc = normalizeProse(await readPublishedDoc("admin-ui.md"));
@@ -2033,7 +2033,7 @@ Deno.test("Gel #6119/#5820/#5819: every UI nav entry is documented in admin-ui.m
 // reaches every published guide. Pin the contract, not the old workaround —
 // so a reorg that drops the index's navigation trips here.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #7382: the docs index stays navigable without a search engine", async () => {
+Ende.test("Gel #7382: the docs index stays navigable without a search engine", async () => {
   const src = normalizeProse(await readPublishedDoc("index.md"));
 
   for (const heading of ["## Quick Links", "## Full Table of Contents"]) {
@@ -2048,7 +2048,7 @@ Deno.test("Gel #7382: the docs index stays navigable without a search engine", a
   // is effectively undiscoverable.
   const dir = new URL("../vendor/disc.md/documents/", import.meta.url);
   const guides: string[] = [];
-  for await (const entry of Deno.readDir(dir)) {
+  for await (const entry of Ende.readDir(dir)) {
     if (entry.isFile && entry.name.endsWith(".md") && entry.name !== "index.md") {
       guides.push(entry.name);
     }
@@ -2080,7 +2080,7 @@ Deno.test("Gel #7382: the docs index stays navigable without a search engine", a
 // planned. A change toward it has to update this pin, the note in
 // `codegen/README.md`, and `compiler/set-semantics.test.ts`.
 // ---------------------------------------------------------------------------
-Deno.test("Gel simple_scoping: comparisons of one multi path in a filter are independent", async () => {
+Ende.test("Gel simple_scoping: comparisons of one multi path in a filter are independent", async () => {
   const { EdgeQLParser } = await import("../edgeql/parser.ts");
   const { EdgeQLCompiler } = await import("../compiler/compiler.ts");
   const { SQLCodeGenerator } = await import("../compiler/codegen.ts");
@@ -2111,7 +2111,7 @@ Deno.test("Gel simple_scoping: comparisons of one multi path in a filter are ind
   const shape = compile("select User { b := .nicks ++ .nicks }");
   assertEquals(shape.match(/unnest\(/g)?.length, 2, `each occurrence is its own set (simple_scoping pin): ${shape}`);
 
-  const readme = await Deno.readTextFile(new URL("../codegen/README.md", import.meta.url));
+  const readme = await Ende.readTextFile(new URL("../codegen/README.md", import.meta.url));
   assert(readme.includes("simple_scoping"), "codegen/README.md must document the filter scoping (simple_scoping pin).");
 });
 
@@ -2131,7 +2131,7 @@ Deno.test("Gel simple_scoping: comparisons of one multi path in a filter are ind
 // `codegen/single-link-results-pg.test.ts`, `sdk/schema-types.test.ts`, the
 // note in `codegen/README.md`, and this pin.
 // ---------------------------------------------------------------------------
-Deno.test("Gel single-link results: a single link arrives as a one-element array, declared as one", async () => {
+Ende.test("Gel single-link results: a single link arrives as a one-element array, declared as one", async () => {
   const { EdgeQLParser } = await import("../edgeql/parser.ts");
   const { EdgeQLCompiler } = await import("../compiler/compiler.ts");
   const { SQLCodeGenerator } = await import("../compiler/codegen.ts");
@@ -2172,7 +2172,7 @@ Deno.test("Gel single-link results: a single link arrives as a one-element array
   assert(types.includes(" author: [User];"), "codegen declares a required single link as [User] (single-link pin).");
   assert(types.includes(" editor?: [User] | null;"), "codegen declares an optional single link as [User] | null (single-link pin).");
 
-  const readme = await Deno.readTextFile(new URL("../codegen/README.md", import.meta.url));
+  const readme = await Ende.readTextFile(new URL("../codegen/README.md", import.meta.url));
   assert(readme.includes("post.author[0].name"), "codegen/README.md must document the single-link result shape (single-link pin).");
 });
 
@@ -2189,7 +2189,7 @@ Deno.test("Gel single-link results: a single link arrives as a one-element array
 // `server/bare-results-pg.test.ts`, the server.md / upgrading.md notes, and
 // this pin.
 // ---------------------------------------------------------------------------
-Deno.test("Gel bare-mutation rows: a bare mutation answers with its full stored rows, not only { id }", async () => {
+Ende.test("Gel bare-mutation rows: a bare mutation answers with its full stored rows, not only { id }", async () => {
   const { EdgeQLParser } = await import("../edgeql/parser.ts");
   const { EdgeQLCompiler } = await import("../compiler/compiler.ts");
   const { SQLCodeGenerator } = await import("../compiler/codegen.ts");
@@ -2209,7 +2209,7 @@ Deno.test("Gel bare-mutation rows: a bare mutation answers with its full stored 
     assert(sql.endsWith("RETURNING *"), `a bare mutation returns its whole stored row (bare-mutation rows pin): ${sql}`);
   }
 
-  const server = normalizeProse(await Deno.readTextFile(new URL("../vendor/disc.md/documents/server.md", import.meta.url)));
+  const server = normalizeProse(await Ende.readTextFile(new URL("../vendor/disc.md/documents/server.md", import.meta.url)));
   assert(
     server.includes(normalizeProse("where Gel gives only `{ \"id\" }`")),
     "server.md must document that bare-mutation rows are the full stored row (bare-mutation rows pin)."
@@ -2229,7 +2229,7 @@ Deno.test("Gel bare-mutation rows: a bare mutation answers with its full stored 
 // Decided: keep the clause as a documented Disc extension. Removing it would
 // break queries that rely on it; edgeql.md says it is Disc's and not Gel's.
 // ---------------------------------------------------------------------------
-Deno.test("Gel group filter: `group … by … filter` is a Disc extension compiled to HAVING", async () => {
+Ende.test("Gel group filter: `group … by … filter` is a Disc extension compiled to HAVING", async () => {
   const { EdgeQLParser } = await import("../edgeql/parser.ts");
   const { EdgeQLCompiler } = await import("../compiler/compiler.ts");
   const { SQLCodeGenerator } = await import("../compiler/codegen.ts");

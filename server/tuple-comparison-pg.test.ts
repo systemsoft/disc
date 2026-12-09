@@ -18,7 +18,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { compileEdgeQL } from "../compiler/test-helpers.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { canRunPgTests, getTestDsn, makePool } from "../tests/pg-test-harness.ts";
@@ -96,7 +96,7 @@ async function names(run: Run, query: string, variables?: Record<string, unknown
   return (await run(query, variables)).map(row => row.name as string).sort();
 }
 
-Deno.test({
+Ende.test({
   name: "PG tuple comparison: named tuple with datetime compares by value (literal vs param writes)",
   ignore: !RUN_PG,
   fn: async () => {
@@ -133,7 +133,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG tuple comparison: unnamed tuple and nested tuple with decimal compare by value",
   ignore: !RUN_PG,
   fn: async () => {
@@ -164,7 +164,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG array<tuple> literal: insert, empty cast and update write the parameter form's jsonb array",
   ignore: !RUN_PG,
   fn: async () => {
@@ -206,7 +206,7 @@ async function insertOrdered(run: Run): Promise<void> {
   });
 }
 
-Deno.test({
+Ende.test({
   name: "PG tuple order: `order by` a whole tuple sorts its typed elements in declared order",
   ignore: !RUN_PG,
   fn: async () => {
@@ -225,7 +225,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG tuple distinct and group: equal tuples written as different JSON are one value",
   ignore: !RUN_PG,
   fn: async () => {
@@ -246,7 +246,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG tuple membership: `in array_unpack(<array<tuple<…>>>…)` compares whole tuples by value",
   ignore: !RUN_PG,
   fn: async () => {
@@ -266,7 +266,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG tuple comparison: named and unnamed tuples compare by position (Gel 7.1)",
   ignore: !RUN_PG,
   fn: async () => {
@@ -283,7 +283,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG array<tuple> literal outside a write: output is Gel's JSON",
   ignore: !RUN_PG,
   fn: async () => {
@@ -297,7 +297,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG tuple write: a parameter is stored as the JSON a literal of the same value writes",
   ignore: !RUN_PG,
   fn: async () => {
@@ -312,7 +312,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG array<tuple> write: a parameter is stored as the jsonb array a literal of the same value writes",
   ignore: !RUN_PG,
   fn: async () => {
@@ -353,7 +353,7 @@ async function values(run: Run, query: string, variables?: Record<string, unknow
   return await run(query, variables);
 }
 
-Deno.test({
+Ende.test({
   name: "PG array<tuple> expressions: literals, parameters and aggregates are one jsonb array form (Gel 7.1)",
   ignore: !RUN_PG,
   fn: async () => {
@@ -385,7 +385,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG array<tuple> properties: len, index, slice, concat and order by (Gel 7.1)",
   ignore: !RUN_PG,
   fn: async () => {

@@ -1,7 +1,7 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-// deno-lint-ignore-file no-console
+// ende-lint-ignore-file no-console
 /**
  * `disc admin` — out-of-band user/role management.
  *
@@ -147,7 +147,7 @@ class AdminCommand {
    */
   async listPolicies(opts: { schema?: string; type?: string; }): Promise<void> {
     const schemaFile = opts.schema ?? "./dbschema/default.disc";
-    const sdl = await Deno.readTextFile(schemaFile);
+    const sdl = await Ende.readTextFile(schemaFile);
     const policiesByType = collectPoliciesFromSdl(sdl);
 
     const targetTypes = opts.type ?
@@ -312,7 +312,7 @@ export async function testPolicyImpl(
   emit: (line: string) => void
 ): Promise<void> {
   const schemaFile = opts.schema ?? "./dbschema/default.disc";
-  const sdl = await Deno.readTextFile(schemaFile);
+  const sdl = await Ende.readTextFile(schemaFile);
   const action: AccessOperation = opts.action ?? "select";
   const target = opts.target ?? "";
   let typeName: string;
@@ -446,14 +446,14 @@ function collectFromTypeDecls(decls: ReadonlyArray<{ kind: string; }>, out: Map<
 }
 
 async function openAuth(opts: BaseOptions): Promise<AuthCtx> {
-  const dsn = opts["database-url"] ?? Deno.env.get("DATABASE_URL");
+  const dsn = opts["database-url"] ?? Ende.env.get("DATABASE_URL");
 
   if (!dsn)
     throw new Error("--database-url is required (or set DATABASE_URL env var)");
 
   const jwtSecret = opts["jwt-secret"] ??
-    Deno.env.get("DISC_JWT_SECRET") ??
-    Deno.env.get("JWT_SECRET");
+    Ende.env.get("DISC_JWT_SECRET") ??
+    Ende.env.get("JWT_SECRET");
 
   if (!jwtSecret || jwtSecret.length < 32)
     throw new Error("--jwt-secret is required (or set DISC_JWT_SECRET / JWT_SECRET); must be ≥32 bytes");

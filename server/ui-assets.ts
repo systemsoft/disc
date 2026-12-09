@@ -6,7 +6,7 @@
  *
  * Serves the SvelteKit static build under the `/ui` path prefix. In a
  * compiled binary the asset bytes come from the `--include ui/build`
- * embed, accessed via `Deno.readFile(new URL(..., import.meta.url))`.
+ * embed, accessed via `Ende.readFile(new URL(..., import.meta.url))`.
  * In development the same URL resolution falls back to the on-disk
  * path under `<repo>/ui/build/`.
  *
@@ -73,7 +73,7 @@ async function readUiAsset(relPath: string): Promise<Uint8Array | null> {
   const url = new URL(`../ui/build/${relPath}`, import.meta.url);
 
   try {
-    return await Deno.readFile(url);
+    return await Ende.readFile(url);
   } catch {
     return null;
   }
@@ -139,7 +139,7 @@ export function createUiAssetHandler(): UiAssetHandler {
         "no-cache"
     };
 
-    // Wrap in a fresh Uint8Array<ArrayBuffer> view: Deno.readFile may
+    // Wrap in a fresh Uint8Array<ArrayBuffer> view: Ende.readFile may
     // return Uint8Array<ArrayBufferLike> (which TypeScript narrows to
     // include SharedArrayBuffer), but Response only accepts the strict
     // ArrayBuffer-backed view. The .slice() copies into a regular

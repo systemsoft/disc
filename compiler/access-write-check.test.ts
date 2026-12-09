@@ -9,7 +9,7 @@
  * they always had. End-to-end behaviour: pg-access-policy-writes.test.ts.
  */
 
-import { assert, assertEquals, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
 import type { AccessContext } from "../access/types.ts";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
@@ -64,7 +64,7 @@ async function compile(edgeql: string, context: AccessContext | undefined): Prom
   return new SQLCodeGenerator().generate(result.value).replace(/\s+/g, " ");
 }
 
-Deno.test("write check - inserts and updates of a policied type check what they write", async () => {
+Ende.test("write check - inserts and updates of a policied type check what they write", async () => {
   const insert = await compile(`insert Owned { title := 't', owner := <uuid>'${USER_ID}' }`, { userId: USER_ID });
   assertStringIncludes(
     insert,
@@ -82,12 +82,12 @@ Deno.test("write check - inserts and updates of a policied type check what they 
   assertStringIncludes(forUpdate, `${CHECK} update of default::Owned')`);
 });
 
-Deno.test("write check - a nested insert in a link assignment is checked", async () => {
+Ende.test("write check - a nested insert in a link assignment is checked", async () => {
   const sql = await compile("insert Holder { name := 'h', item := (insert Owned { title := 't' }) }", { userId: USER_ID });
   assertStringIncludes(sql, `${CHECK} insert of default::Owned')`);
 });
 
-Deno.test("write check - a type without policies and a bypass caller compile as without access control", async () => {
+Ende.test("write check - a type without policies and a bypass caller compile as without access control", async () => {
   for (const edgeql of ["insert Holder { name := 'h' }", "update Holder set { name := 'x' }"]) {
     assertEquals(await compile(edgeql, { userId: USER_ID }), await compile(edgeql, undefined));
   }

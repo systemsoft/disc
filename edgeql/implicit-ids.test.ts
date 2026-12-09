@@ -1,7 +1,7 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import type * as AST from "./ast.ts";
 import { withImplicitIds } from "./implicit-ids.ts";
 import { EdgeQLParser } from "./parser.ts";
@@ -24,7 +24,7 @@ function shapeNames(node: unknown): string[][] {
 
 const names = (text: string): string[][] => shapeNames(withImplicitIds(new EdgeQLParser(text).parse()));
 
-Deno.test("withImplicitIds selects id first in each output shape that doesn't", () => {
+Ende.test("withImplicitIds selects id first in each output shape that doesn't", () => {
   assertEquals(names("select Author { name, books: { title, @rank }, fans := .<best[is Author] { name } }"), [
     ["id", "name", "books", "fans"],
     ["id", "title", "@rank"],
@@ -34,14 +34,14 @@ Deno.test("withImplicitIds selects id first in each output shape that doesn't", 
   assertEquals(names("with a := (select Author filter .name = 'x') select a { name }"), [["id", "name"]]);
 });
 
-Deno.test("withImplicitIds leaves shapes selecting id, splats, and mutations as they are", () => {
+Ende.test("withImplicitIds leaves shapes selecting id, splats, and mutations as they are", () => {
   assertEquals(names("select Author { id, name }"), [["id", "name"]]);
   assertEquals(names("select Book { * }"), [["*"]]);
   assertEquals(names("insert Author { name := 'x', books := (select Book { @rank := 1 }) }"), [["name", "books"], ["@rank"]]);
   assertEquals(names("update Author set { name := 'y' }"), [["name"]]);
 });
 
-Deno.test("withImplicitIds leaves the parsed query as it was", () => {
+Ende.test("withImplicitIds leaves the parsed query as it was", () => {
   const query = new EdgeQLParser("select Author { name }").parse();
   withImplicitIds(query);
   assertEquals(shapeNames(query), [["name"]]);

@@ -5,7 +5,7 @@
  * Tests for CustomFunctionsExtension
  */
 
-import { assertEquals, assertThrows } from "@std/assert";
+import { assertEquals, assertThrows } from "@ende/assert";
 import { ExtensionConfigError } from "../extensions/errors.ts";
 import type { ExtensionContext } from "../extensions/types.ts";
 import { CustomFunctionsExtension } from "./extension.ts";
@@ -42,19 +42,19 @@ function makeContext(): ExtensionContext {
 
 // ── Metadata ──────────────────────────────────────────────────────────
 
-Deno.test("CustomFunctionsExtension - metadata has correct name", () => {
+Ende.test("CustomFunctionsExtension - metadata has correct name", () => {
   const ext = new CustomFunctionsExtension({ functions: [] });
   assertEquals(ext.metadata.name, "custom-functions");
 });
 
-Deno.test("CustomFunctionsExtension - metadata has correct version", () => {
+Ende.test("CustomFunctionsExtension - metadata has correct version", () => {
   const ext = new CustomFunctionsExtension({ functions: [] });
   assertEquals(ext.metadata.version, "1.0.0");
 });
 
 // ── Constructor validation ────────────────────────────────────────────
 
-Deno.test("CustomFunctionsExtension - constructor throws ExtensionConfigError when functions is missing", () => {
+Ende.test("CustomFunctionsExtension - constructor throws ExtensionConfigError when functions is missing", () => {
   assertThrows(
     () => new CustomFunctionsExtension({} as CustomFunctionsConfig),
     ExtensionConfigError,
@@ -62,7 +62,7 @@ Deno.test("CustomFunctionsExtension - constructor throws ExtensionConfigError wh
   );
 });
 
-Deno.test("CustomFunctionsExtension - constructor throws ExtensionConfigError when functions is not an array", () => {
+Ende.test("CustomFunctionsExtension - constructor throws ExtensionConfigError when functions is not an array", () => {
   assertThrows(
     () =>
       new CustomFunctionsExtension(
@@ -75,7 +75,7 @@ Deno.test("CustomFunctionsExtension - constructor throws ExtensionConfigError wh
 
 // ── initialize ────────────────────────────────────────────────────────
 
-Deno.test("CustomFunctionsExtension - initialize sets state to ready (no pool)", async () => {
+Ende.test("CustomFunctionsExtension - initialize sets state to ready (no pool)", async () => {
   const ext = new CustomFunctionsExtension({ functions: [] });
   await ext.initialize(makeContext());
   assertEquals(ext.state, "ready");
@@ -83,7 +83,7 @@ Deno.test("CustomFunctionsExtension - initialize sets state to ready (no pool)",
 
 // ── getFunctions ──────────────────────────────────────────────────────
 
-Deno.test("CustomFunctionsExtension - getFunctions returns FunctionDef for sql_name implementation", () => {
+Ende.test("CustomFunctionsExtension - getFunctions returns FunctionDef for sql_name implementation", () => {
   const ext = new CustomFunctionsExtension({
     functions: [
       {
@@ -106,7 +106,7 @@ Deno.test("CustomFunctionsExtension - getFunctions returns FunctionDef for sql_n
   assertEquals(fns[0].args[0].required, true);
 });
 
-Deno.test("CustomFunctionsExtension - getFunctions returns FunctionDef for sql_expression implementation", () => {
+Ende.test("CustomFunctionsExtension - getFunctions returns FunctionDef for sql_expression implementation", () => {
   const ext = new CustomFunctionsExtension({
     functions: [
       {
@@ -123,7 +123,7 @@ Deno.test("CustomFunctionsExtension - getFunctions returns FunctionDef for sql_e
   assertEquals(fns[0].sqlName, "$1 * 2");
 });
 
-Deno.test("CustomFunctionsExtension - getFunctions returns FunctionDef for plpgsql implementation", () => {
+Ende.test("CustomFunctionsExtension - getFunctions returns FunctionDef for plpgsql implementation", () => {
   const ext = new CustomFunctionsExtension({
     functions: [
       {
@@ -144,7 +144,7 @@ Deno.test("CustomFunctionsExtension - getFunctions returns FunctionDef for plpgs
   assertEquals(fns[0].sqlName, "greet"); // plpgsql uses own name
 });
 
-Deno.test("CustomFunctionsExtension - getFunctions defaults required to true when omitted", () => {
+Ende.test("CustomFunctionsExtension - getFunctions defaults required to true when omitted", () => {
   const ext = new CustomFunctionsExtension({
     functions: [
       {
@@ -160,14 +160,14 @@ Deno.test("CustomFunctionsExtension - getFunctions defaults required to true whe
   assertEquals(fns[0].args[0].required, true);
 });
 
-Deno.test("CustomFunctionsExtension - getFunctions returns empty array when no functions configured", () => {
+Ende.test("CustomFunctionsExtension - getFunctions returns empty array when no functions configured", () => {
   const ext = new CustomFunctionsExtension({ functions: [] });
   assertEquals(ext.getFunctions().length, 0);
 });
 
 // ── getDatabaseSetup ──────────────────────────────────────────────────
 
-Deno.test("CustomFunctionsExtension - getDatabaseSetup returns CREATE SQL only for plpgsql functions", () => {
+Ende.test("CustomFunctionsExtension - getDatabaseSetup returns CREATE SQL only for plpgsql functions", () => {
   const ext = new CustomFunctionsExtension({
     functions: [
       {
@@ -196,7 +196,7 @@ Deno.test("CustomFunctionsExtension - getDatabaseSetup returns CREATE SQL only f
   );
 });
 
-Deno.test("CustomFunctionsExtension - getDatabaseSetup returns DROP SQL for all functions", () => {
+Ende.test("CustomFunctionsExtension - getDatabaseSetup returns DROP SQL for all functions", () => {
   const ext = new CustomFunctionsExtension({
     functions: [
       {
@@ -229,7 +229,7 @@ Deno.test("CustomFunctionsExtension - getDatabaseSetup returns DROP SQL for all 
   );
 });
 
-Deno.test("CustomFunctionsExtension - getDatabaseSetup returns empty setup for sql_name only config", () => {
+Ende.test("CustomFunctionsExtension - getDatabaseSetup returns empty setup for sql_name only config", () => {
   const ext = new CustomFunctionsExtension({
     functions: [
       {

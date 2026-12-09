@@ -18,7 +18,7 @@
  * Requires PostgreSQL — set DISC_PG_AUTO=1 or DISC_PG_TEST_URL.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import {
   canRunPgTests,
   getTestDsn,
@@ -110,7 +110,7 @@ async function seed(pool: ConnectionPool): Promise<SchemaManager> {
   return manager;
 }
 
-Deno.test({
+Ende.test({
   name: "PG link sub-shape filter: narrows a backlink multi, keeps the parent",
   ignore: !RUN_PG,
   fn: async () => {
@@ -177,7 +177,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG link sub-shape filter: composes with order by, and with a top-level filter",
   ignore: !RUN_PG,
   fn: async () => {
@@ -221,7 +221,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG link sub-shape filter: narrows a junction-backed multi link",
   ignore: !RUN_PG,
   fn: async () => {

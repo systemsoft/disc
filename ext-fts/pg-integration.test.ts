@@ -11,7 +11,7 @@
  * Set DISC_PG_TEST_URL or DISC_PG_AUTO=1 to enable these tests.
  */
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 import {
   canRunPgTests,
   getTestDsn,
@@ -29,7 +29,7 @@ const RUN_PG = canRunPgTests();
 // Test 1: Create table with FTS column and GIN index
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "FTS PG - create table with fts_vector column and GIN index, verify index exists",
   ignore: !RUN_PG,
   fn: async () => {
@@ -85,7 +85,7 @@ Deno.test({
 // Test 2: Insert data and search with fts_vector @@ plainto_tsquery
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "FTS PG - insert data and fts::search returns matching rows",
   ignore: !RUN_PG,
   fn: async () => {
@@ -146,7 +146,7 @@ Deno.test({
 // Test 3: ts_rank ordering -- higher-ranked results first
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "FTS PG - fts::rank ordering returns higher-ranked results first",
   ignore: !RUN_PG,
   fn: async () => {
@@ -206,7 +206,7 @@ Deno.test({
 // Test 4: Search with no matches returns empty result
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "FTS PG - search with no matches returns empty result",
   ignore: !RUN_PG,
   fn: async () => {
@@ -248,7 +248,7 @@ Deno.test({
 // Test 5: Multi-column weighted search -- title matches rank higher
 // ---------------------------------------------------------------------------
 
-Deno.test({
+Ende.test({
   name: "FTS PG - multi-column weighted search ranks title matches higher than body",
   ignore: !RUN_PG,
   fn: async () => {

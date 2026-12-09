@@ -10,7 +10,7 @@
  * they double as regression coverage when run under `deno check`.
  */
 
-import { assertEquals, assertThrows } from "@std/assert";
+import { assertEquals, assertThrows } from "@ende/assert";
 import { createQueryBuilder } from "./query-builder.ts";
 import type { TypedQueryBuilder, TypedSelectChain } from "./query-builder.ts";
 import { defineSchema, t } from "./schema-types.ts";
@@ -45,7 +45,7 @@ const blogSchema = defineSchema({
 
 // --- Runtime: defineSchema() validation ---
 
-Deno.test("defineSchema returns a wrapper carrying the spec", () => {
+Ende.test("defineSchema returns a wrapper carrying the spec", () => {
   assertEquals(Object.keys(blogSchema.spec).sort(), ["Post", "User"]);
   assertEquals(blogSchema.spec.User.email.kind, "scalar");
   assertEquals(
@@ -54,7 +54,7 @@ Deno.test("defineSchema returns a wrapper carrying the spec", () => {
   );
 });
 
-Deno.test("defineSchema rejects non-PascalCase type names", () => {
+Ende.test("defineSchema rejects non-PascalCase type names", () => {
   assertThrows(
     () => defineSchema({ user: { name: t.str() } }),
     Error,
@@ -67,7 +67,7 @@ Deno.test("defineSchema rejects non-PascalCase type names", () => {
   );
 });
 
-Deno.test("defineSchema rejects invalid field names", () => {
+Ende.test("defineSchema rejects invalid field names", () => {
   assertThrows(
     () => defineSchema({ User: { "name; drop": t.str() } }),
     Error,
@@ -75,16 +75,16 @@ Deno.test("defineSchema rejects invalid field names", () => {
   );
 });
 
-Deno.test("defineSchema rejects malformed markers", () => {
+Ende.test("defineSchema rejects malformed markers", () => {
   assertThrows(
-    // deno-lint-ignore no-explicit-any
+    // ende-lint-ignore no-explicit-any
     () => defineSchema({ User: { name: { kind: "wat" } as any } }),
     Error,
     "Invalid field marker"
   );
 });
 
-Deno.test("defineSchema catches links to undefined types", () => {
+Ende.test("defineSchema catches links to undefined types", () => {
   assertThrows(
     () => defineSchema({ User: { posts: t.multi("MissingType") } }),
     Error,
@@ -98,7 +98,7 @@ Deno.test("defineSchema catches links to undefined types", () => {
   );
 });
 
-Deno.test("defineSchema accepts self-referential and mutual links", () => {
+Ende.test("defineSchema accepts self-referential and mutual links", () => {
   const recursive = defineSchema({
     Node: {
       label: t.str(),
@@ -115,7 +115,7 @@ Deno.test("defineSchema accepts self-referential and mutual links", () => {
 
 // --- Runtime: schema-aware createQueryBuilder ---
 
-Deno.test("typed createQueryBuilder refuses access to types not in the schema", () => {
+Ende.test("typed createQueryBuilder refuses access to types not in the schema", () => {
   const fakeClient = {
     query: <T = unknown>(): Promise<T> => Promise.resolve([] as T)
   };
@@ -125,19 +125,19 @@ Deno.test("typed createQueryBuilder refuses access to types not in the schema", 
   assertEquals(typeof chain.select, "function");
   // Undeclared types throw immediately.
   assertThrows(
-    // deno-lint-ignore no-explicit-any
+    // ende-lint-ignore no-explicit-any
     () => (qb as any).Ghost,
     Error,
     "not defined in the schema"
   );
 });
 
-Deno.test("typed createQueryBuilder runtime emits the same EdgeQL as the untyped path", () => {
+Ende.test("typed createQueryBuilder runtime emits the same EdgeQL as the untyped path", () => {
   const fakeClient = {
     query: <T = unknown>(): Promise<T> => Promise.resolve([] as T)
   };
   const qb = createQueryBuilder(fakeClient, blogSchema);
-  // deno-lint-ignore no-explicit-any
+  // ende-lint-ignore no-explicit-any
   const compiled = (qb.User.select({ email: true, name: true }) as any)
     .toEdgeQL();
   assertEquals(compiled.query, "select User { email, name }");
@@ -223,14 +223,14 @@ declare const _resolveSelectedChecks: [
   Expect<Equal<LinkIdRow, { manager: string | null; posts: string[]; }>>
 ];
 
-Deno.test("typed link without a sub-shape is its target's id, not an object", () => {
+Ende.test("typed link without a sub-shape is its target's id, not an object", () => {
   const row: RequiredLinkIdRow = { author: "00000000-0000-0000-0000-000000000000" };
   // @ts-expect-error a link without a sub-shape is an id string
   assertEquals(row.author.id, undefined);
   assertEquals(row.author.length, 36);
 });
 
-Deno.test("typed single link is read through its one-element array, not as an object", () => {
+Ende.test("typed single link is read through its one-element array, not as an object", () => {
   const row: NestedRow = { author: [{ email: "a@b.c" }], title: "x" };
   // @ts-expect-error a single link is a one-element array
   assertEquals(row.author.email, undefined);
@@ -241,7 +241,7 @@ declare const _builderShapeCheck: Expect<
   Equal<Builder["User"], TypedSelectChain<typeof blogSchema.spec, "User">>
 >;
 
-Deno.test("typed select narrows the awaited row type (compile-time check)", async () => {
+Ende.test("typed select narrows the awaited row type (compile-time check)", async () => {
   const fakeClient = {
     query: <T = unknown>(
       _q: string,
@@ -258,7 +258,7 @@ Deno.test("typed select narrows the awaited row type (compile-time check)", asyn
   assertEquals(rows[0].email, "a@b.c");
 });
 
-Deno.test("typed first() returns row | null with the inferred shape", async () => {
+Ende.test("typed first() returns row | null with the inferred shape", async () => {
   const fakeClient = {
     query: <T = unknown>(
       _q: string,
@@ -270,7 +270,7 @@ Deno.test("typed first() returns row | null with the inferred shape", async () =
   assertEquals(row, { title: "hello" });
 });
 
-Deno.test("typed filter predicate gets a typed FieldRef per field", async () => {
+Ende.test("typed filter predicate gets a typed FieldRef per field", async () => {
   const calls: Array<{ query: string; variables: unknown; }> = [];
   const fakeClient = {
     query: <T = unknown>(
@@ -297,7 +297,7 @@ Deno.test("typed filter predicate gets a typed FieldRef per field", async () => 
   assertEquals(calls[0].variables, { p0: 10n, p1: "hello" });
 });
 
-Deno.test("typed results hold the declared types: int64 as bigint, datetime as Date, through links", async () => {
+Ende.test("typed results hold the declared types: int64 as bigint, datetime as Date, through links", async () => {
   const fakeClient = {
     query: <T = unknown>(): Promise<T> =>
       Promise.resolve([{
@@ -319,7 +319,7 @@ Deno.test("typed results hold the declared types: int64 as bigint, datetime as D
   assertEquals(first?.score, 9007199254740993n);
 });
 
-Deno.test("typed orderBy + limit + offset chain compose without losing type info", async () => {
+Ende.test("typed orderBy + limit + offset chain compose without losing type info", async () => {
   const fakeClient = {
     query: <T = unknown>(): Promise<T> => Promise.resolve([{ title: "x", score: 5 }] as T)
   };

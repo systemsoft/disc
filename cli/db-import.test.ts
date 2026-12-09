@@ -11,7 +11,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assertEquals, assertThrows } from "@std/assert";
+import { assertEquals, assertThrows } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -51,7 +51,7 @@ const FILE_NAMES: string[] = [
 
 /*** RUNTIME ------------------------------------------ ***/
 
-Deno.test("parseFileName splits module / type / link", () => {
+Ende.test("parseFileName splits module / type / link", () => {
   const importer = makeImporter();
 
   assertEquals(importer.parseFileName("public_Author.csv"), {
@@ -73,7 +73,7 @@ Deno.test("parseFileName splits module / type / link", () => {
   });
 });
 
-Deno.test("resolveType matches across modules by unqualified name", () => {
+Ende.test("resolveType matches across modules by unqualified name", () => {
   const importer = makeImporter();
 
   assertEquals(importer.resolveType("Author")?.tableName, "author");
@@ -82,7 +82,7 @@ Deno.test("resolveType matches across modules by unqualified name", () => {
   assertEquals(importer.resolveType("Nonexistent"), undefined);
 });
 
-Deno.test("classify buckets the full library export with zero errors", async () => {
+Ende.test("classify buckets the full library export with zero errors", async () => {
   const importer = makeImporter();
   /*** Stub the empty-checker: only Note.mentions is treated as empty. ***/
   const manifest = await importer.classify(FILE_NAMES, name => name === "public_Note.mentions.csv");
@@ -138,7 +138,7 @@ Deno.test("classify buckets the full library export with zero errors", async () 
   assertEquals(manifest.skipped.length, 5);
 });
 
-Deno.test("classify reports unknown type as error", async () => {
+Ende.test("classify reports unknown type as error", async () => {
   const importer = makeImporter();
   const manifest = await importer.classify(["public_Ghost.csv"], () => false);
 
@@ -146,7 +146,7 @@ Deno.test("classify reports unknown type as error", async () => {
   assertEquals(manifest.errors[0].reason, "unknown type \"Ghost\"");
 });
 
-Deno.test("classify reports unknown link as error", async () => {
+Ende.test("classify reports unknown link as error", async () => {
   const importer = makeImporter();
   const manifest = await importer.classify(["public_Author.ghostlink.csv"], () => false);
 
@@ -156,7 +156,7 @@ Deno.test("classify reports unknown link as error", async () => {
 
 /*** STAGE 3/4 — column plan, topo sort, tuple fields ----------- ***/
 
-Deno.test("buildColumnPlan drops __type__, maps author_id FK, builds tupleFields", () => {
+Ende.test("buildColumnPlan drops __type__, maps author_id FK, builds tupleFields", () => {
   const importer = fkImporter();
   const book = importer.resolveType("Book")!;
   const header = ["id", "__type__", "title", "rating", "source", "author_id", "shelf_id", "bogus"];
@@ -183,7 +183,7 @@ Deno.test("buildColumnPlan drops __type__, maps author_id FK, builds tupleFields
   assertEquals(byColumn.get("source")?.typeInfo.tupleFields, ["name", "url"]);
 });
 
-Deno.test("topoSortObjectTables orders FK targets before sources", () => {
+Ende.test("topoSortObjectTables orders FK targets before sources", () => {
   const importer = fkImporter();
 
   const makePlan = (typeName: string, tableName: string): ObjectPlan => ({
@@ -208,7 +208,7 @@ Deno.test("topoSortObjectTables orders FK targets before sources", () => {
   assertEquals(order.length, 3);
 });
 
-Deno.test("topoSortObjectTables throws on a single-link FK cycle", () => {
+Ende.test("topoSortObjectTables throws on a single-link FK cycle", () => {
   /*** A --x--> B, B --y--> A (both single links). ***/
   const types = new Map<string, TypeDef>();
 
@@ -247,7 +247,7 @@ Deno.test("topoSortObjectTables throws on a single-link FK cycle", () => {
   assertThrows(() => importer.topoSortObjectTables(plans), Error, "cycle detected");
 });
 
-Deno.test("topoSortObjectTables tolerates a self-referential single link", () => {
+Ende.test("topoSortObjectTables tolerates a self-referential single link", () => {
   /*** Node --parent--> Node: intra-table, must NOT be treated as a cycle. ***/
   const types = new Map<string, TypeDef>();
 
@@ -275,7 +275,7 @@ Deno.test("topoSortObjectTables tolerates a self-referential single link", () =>
   assertEquals(importer.topoSortObjectTables(plans), ["node"]);
 });
 
-Deno.test("extractTupleFields parses named and array-wrapped tuples", () => {
+Ende.test("extractTupleFields parses named and array-wrapped tuples", () => {
   assertEquals(extractTupleFields("tuple<name: str, url: str>"), ["name", "url"]);
   assertEquals(extractTupleFields("array<tuple<name: str, url: str>>"), ["name", "url"]);
   /*** Unnamed tuple falls back to positional field names. ***/

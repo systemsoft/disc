@@ -1,7 +1,7 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-// deno-lint-ignore-file no-console
+// ende-lint-ignore-file no-console
 /**
  * CLI Deploy Command Implementation - Deployment scaffold generator
  *
@@ -51,11 +51,11 @@ export class DeployCommand {
     console.log(`  Output: ${filePath}`);
 
     /*** Create output directory if it doesn’t exist ***/
-    await Deno.mkdir(outputDir, { recursive: true });
+    await Ende.mkdir(outputDir, { recursive: true });
 
     /*** Generate and write content ***/
     const content = this.generateContent(format, projectName);
-    await Deno.writeTextFile(filePath, content);
+    await Ende.writeTextFile(filePath, content);
 
     console.log(`\nDeploy artifact generated!`);
     console.log(`  File: ${filePath}`);
@@ -395,7 +395,7 @@ export class DeployCommand {
    */
   private async readProjectName(): Promise<string> {
     try {
-      const configFile = await Deno.readTextFile("disc.toml");
+      const configFile = await Ende.readTextFile("disc.toml");
       const match = configFile.match(/name\s*=\s*"([^"]+)"/);
 
       if (match)

@@ -11,7 +11,7 @@
  * See server/bare-type-link-values-pg.test.ts for what PostgreSQL answers.
  */
 
-import { assert, assertEquals, assertStringIncludes, assertThrows } from "@std/assert";
+import { assert, assertEquals, assertStringIncludes, assertThrows } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { SQLCodeGenerator } from "./codegen.ts";
@@ -68,7 +68,7 @@ function compile(edgeql: string, policies = false): string {
   return new SQLCodeGenerator().generate(result.value).replace(/\s+/g, " ");
 }
 
-Deno.test("bare type link values - a type assigned to a multi link is the set of all its objects", () => {
+Ende.test("bare type link values - a type assigned to a multi link is the set of all its objects", () => {
   const pairs: [string, string][] = [
     ["insert Post { tags := Tag }", "insert Post { tags := (select Tag) }"],
     ["update Post set { tags := Tag }", "update Post set { tags := (select Tag) }"],
@@ -82,14 +82,14 @@ Deno.test("bare type link values - a type assigned to a multi link is the set of
   }
 });
 
-Deno.test("bare type link values - the target type's select policies narrow the objects linked", () => {
+Ende.test("bare type link values - the target type's select policies narrow the objects linked", () => {
   const sql = compile("insert Post { tags := Tag }", true);
   assertStringIncludes(sql, "visible");
   assertEquals(sql, compile("insert Post { tags := (select Tag) }", true));
   assert(compile("update Post set { tags += Tag }", true).includes("visible"));
 });
 
-Deno.test("bare type link values - a type assigned to a single link is rejected, as in Gel", () => {
+Ende.test("bare type link values - a type assigned to a single link is rejected, as in Gel", () => {
   for (const query of ["insert Post { author := User }", "update Post set { author := User }"]) {
     const error = assertThrows(() => compile(query));
     assertStringIncludes(
@@ -100,7 +100,7 @@ Deno.test("bare type link values - a type assigned to a single link is rejected,
   }
 });
 
-Deno.test("bare type link values - the subject of an update is still its current object", () => {
+Ende.test("bare type link values - the subject of an update is still its current object", () => {
   // `Post` in its own update's filter is the updated object, not every post.
   assertStringIncludes(compile("update Post filter Post.title = 'a' set { title := 'b' }"), "WHERE");
 });

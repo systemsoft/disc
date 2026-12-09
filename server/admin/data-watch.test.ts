@@ -11,7 +11,7 @@
  *   - emits `invalidate` when the registry fans an invalidation
  */
 
-import { assertEquals, assertGreater, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertGreater, assertStringIncludes } from "@ende/assert";
 import { ConnectionPool } from "../../lib/connection-pool.ts";
 import { DataWatchRegistry } from "./data-watch-registry.ts";
 import { handleDataWatch } from "./data-watch.ts";
@@ -38,7 +38,7 @@ function makeRegistry(): DataWatchRegistry {
   });
 }
 
-Deno.test("handleDataWatch — returns 400 when `tables` param is missing", () => {
+Ende.test("handleDataWatch — returns 400 when `tables` param is missing", () => {
   const registry = makeRegistry();
   const response = handleDataWatch({
     registry,
@@ -71,7 +71,7 @@ async function readUntil(
   return combined;
 }
 
-Deno.test({
+Ende.test({
   name: "handleDataWatch — returns SSE response with the right headers",
   // Same heartbeat-timer false-positive as the next test; disable sanitizers.
   sanitizeOps: false,
@@ -104,7 +104,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "handleDataWatch — emits invalidate when the registry fans an event",
   // Stream cancel() callback uses setTimeout-based clearInterval; Deno's
   // test runner counts the in-flight heartbeat as a leak. The handler

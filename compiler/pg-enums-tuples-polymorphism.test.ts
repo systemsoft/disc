@@ -16,7 +16,7 @@
  * Set DISC_PG_TEST_URL or DISC_PG_AUTO=1 to enable them.
  */
 
-import { assertEquals, assertExists } from "@std/assert";
+import { assertEquals, assertExists } from "@ende/assert";
 import { bootstrapStdlib } from "../lib/stdlib-sql.ts";
 import { canRunPgTests, getTestDsn, makePool } from "../tests/pg-test-harness.ts";
 import { getBuiltinFunctions } from "./builtin-functions.ts";
@@ -33,7 +33,7 @@ const RUN_PG = canRunPgTests();
 // Phase 23.1 -- Enum Literal in FILTER
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Phase 23: Enum literal in FILTER -- Status.active matches correct rows",
   ignore: !RUN_PG,
   fn: async () => {
@@ -157,7 +157,7 @@ Deno.test({
 // Phase 23.2 -- Tuple Element Access
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Phase 23: Tuple element access -- (1, 2, 3).1 returns 2",
   ignore: !RUN_PG,
   fn: async () => {
@@ -201,7 +201,7 @@ Deno.test({
 // Phase 23.2 -- Named Tuple Field Access
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Phase 23: Named tuple field access -- (name := 'hello', age := 42).name returns 'hello'",
   ignore: !RUN_PG,
   fn: async () => {
@@ -248,7 +248,7 @@ Deno.test({
 // Phase 23.3 -- WITH MODULE Namespace Scoping
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Phase 23: WITH MODULE -- resolves unqualified type name in module scope",
   ignore: !RUN_PG,
   fn: async () => {
@@ -338,7 +338,7 @@ Deno.test({
 // column with a default of its own type name (DDL emission at
 // `migration/ddl.ts:398-412`), so `IS <Type>` checks reduce to
 // `__type__ = '<Type>'` over the union — no shared `shapes` table.
-Deno.test({
+Ende.test({
   name: "PG Phase 23: IS type check -- FILTER Shape IS Circle returns only circles",
   ignore: !RUN_PG,
   fn: async () => {
@@ -543,7 +543,7 @@ Deno.test({
 // stays consistent — the outer CASE expression in
 // `compilePolymorphicShapeElement` then resolves `<alias>.<col>`
 // without "column shape_1.<col> does not exist" errors.
-Deno.test({
+Ende.test({
   name: "PG Phase 23: Polymorphic shape -- [IS Circle].radius returns radius for circles, null for others",
   ignore: !RUN_PG,
   fn: async () => {
@@ -783,7 +783,7 @@ Deno.test({
 // Phase 23.6 -- DDL __type__ Column Generation via Real PG
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Phase 23: DDL-generated __type__ column -- INSERT with default and query discriminator",
   ignore: !RUN_PG,
   fn: async () => {

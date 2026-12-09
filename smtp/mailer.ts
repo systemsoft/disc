@@ -18,7 +18,7 @@
  * `SmtpConfig` to get the real thing.
  */
 
-import { encodeBase64 } from "@std/encoding/base64";
+import { encodeBase64 } from "@ende/encoding/base64";
 import { getLogger } from "../lib/logger.ts";
 import { defaultConnectImpl, SmtpClient, type SendEnvelope } from "./client.ts";
 import type {
@@ -122,7 +122,7 @@ export class SmtpMailer implements Mailer {
  * never exercised.
  */
 export class NoopMailer implements Mailer {
-  // deno-lint-ignore require-await
+  // ende-lint-ignore require-await
   async send(email: Email): Promise<MailerResult> {
     const recipients = normalizeRecipients(email.to);
     const messageId = newMessageId("noop@disc.local");
@@ -250,7 +250,7 @@ function buildMultipartAlternative(
  * mail, so we don't bother splitting.
  */
 function encodeHeaderValue(value: string): string {
-  // deno-lint-ignore no-control-regex
+  // ende-lint-ignore no-control-regex
   if (/^[\x00-\x7F]*$/.test(value)) {
     return value;
   }

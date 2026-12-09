@@ -5,7 +5,7 @@
  * Tests for IF/ELSE expression compilation (EdgeQL → SQL CASE/WHEN)
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { SQLCodeGenerator } from "./codegen.ts";
 import { EdgeQLCompiler } from "./compiler.ts";
@@ -25,7 +25,7 @@ function compileEdgeQL(source: string): string {
   return codegen.generate(result.value);
 }
 
-Deno.test("IF/ELSE - simple literal conditional", () => {
+Ende.test("IF/ELSE - simple literal conditional", () => {
   const source = `SELECT "yes" IF true ELSE "no"`;
   const sql = compileEdgeQL(source);
 
@@ -51,7 +51,7 @@ Deno.test("IF/ELSE - simple literal conditional", () => {
   assertEquals(sql.includes("END"), true, "SQL should contain END");
 });
 
-Deno.test("IF/ELSE - computed property in shape", () => {
+Ende.test("IF/ELSE - computed property in shape", () => {
   const source = `
     SELECT User {
       name,
@@ -80,7 +80,7 @@ Deno.test("IF/ELSE - computed property in shape", () => {
   assertEquals(sql.includes("END"), true, "SQL should contain END");
 });
 
-Deno.test("IF/ELSE - nested conditional", () => {
+Ende.test("IF/ELSE - nested conditional", () => {
   const source = `SELECT "a" IF true ELSE "b" IF false ELSE "c"`;
   const sql = compileEdgeQL(source);
 
@@ -113,7 +113,7 @@ Deno.test("IF/ELSE - nested conditional", () => {
   );
 });
 
-Deno.test("IF/ELSE - in filter expression", () => {
+Ende.test("IF/ELSE - in filter expression", () => {
   const source = `
     SELECT User
     FILTER .name = ("admin" IF .active ELSE "guest")
@@ -137,7 +137,7 @@ Deno.test("IF/ELSE - in filter expression", () => {
 });
 
 // P1-05 — multi-branch CASE/WHEN
-Deno.test("CASE/WHEN — multi-branch searched CASE compiles to multi-WHEN SQL", () => {
+Ende.test("CASE/WHEN — multi-branch searched CASE compiles to multi-WHEN SQL", () => {
   const source = `SELECT case when 1 = 1 then "a" when 2 = 2 then "b" else "c" end`;
   const sql = compileEdgeQL(source);
   assertEquals(sql.includes("CASE"), true);
@@ -150,7 +150,7 @@ Deno.test("CASE/WHEN — multi-branch searched CASE compiles to multi-WHEN SQL",
   assertEquals(sql.includes("END"), true);
 });
 
-Deno.test("CASE/WHEN — single WHEN without ELSE is valid", () => {
+Ende.test("CASE/WHEN — single WHEN without ELSE is valid", () => {
   const source = `SELECT case when true then 42 end`;
   const sql = compileEdgeQL(source);
   assertEquals(sql.includes("CASE"), true);
@@ -159,7 +159,7 @@ Deno.test("CASE/WHEN — single WHEN without ELSE is valid", () => {
   assertEquals(sql.includes("END"), true);
 });
 
-Deno.test("CASE/WHEN — empty CASE (no WHEN clauses) throws", () => {
+Ende.test("CASE/WHEN — empty CASE (no WHEN clauses) throws", () => {
   let threw = false;
   try {
     compileEdgeQL(`SELECT case end`);

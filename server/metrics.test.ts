@@ -5,7 +5,7 @@
  * Tests for Prometheus metrics rendering.
  */
 
-import { assertEquals, assertStringIncludes } from "@std/assert";
+import { assertEquals, assertStringIncludes } from "@ende/assert";
 import { renderMetrics } from "./metrics.ts";
 import type { MetricsSource } from "./metrics.ts";
 
@@ -29,7 +29,7 @@ function makeSource(
   };
 }
 
-Deno.test("renderMetrics includes HELP and TYPE comments for HTTP counters", () => {
+Ende.test("renderMetrics includes HELP and TYPE comments for HTTP counters", () => {
   const output = renderMetrics(makeSource());
 
   assertStringIncludes(output, "# HELP disc_http_requests_total");
@@ -49,7 +49,7 @@ Deno.test("renderMetrics includes HELP and TYPE comments for HTTP counters", () 
   );
 });
 
-Deno.test("renderMetrics outputs correct HTTP request counter values", () => {
+Ende.test("renderMetrics outputs correct HTTP request counter values", () => {
   const source = makeSource({
     http: {
       total_requests: 42,
@@ -65,7 +65,7 @@ Deno.test("renderMetrics outputs correct HTTP request counter values", () => {
   assertStringIncludes(output, "disc_http_requests_failed_total 2");
 });
 
-Deno.test("renderMetrics includes cache stats when cache is provided", () => {
+Ende.test("renderMetrics includes cache stats when cache is provided", () => {
   const source = makeSource({
     cache: {
       compilation: { hits: 50, misses: 10, evictions: 2, size: 48 },
@@ -83,7 +83,7 @@ Deno.test("renderMetrics includes cache stats when cache is provided", () => {
   assertStringIncludes(output, "disc_parse_cache_size 29");
 });
 
-Deno.test("renderMetrics omits cache stats when cache is undefined", () => {
+Ende.test("renderMetrics omits cache stats when cache is undefined", () => {
   const source = makeSource({ cache: undefined });
   const output = renderMetrics(source);
 
@@ -92,7 +92,7 @@ Deno.test("renderMetrics omits cache stats when cache is undefined", () => {
   assertEquals(output.includes("parse_cache"), false);
 });
 
-Deno.test("renderMetrics includes pool stats when pool is provided", () => {
+Ende.test("renderMetrics includes pool stats when pool is provided", () => {
   const source = makeSource({
     pool: { total: 10, idle: 7, active: 3, waiters: 1 }
   });
@@ -104,7 +104,7 @@ Deno.test("renderMetrics includes pool stats when pool is provided", () => {
   assertStringIncludes(output, "disc_pool_waiters 1");
 });
 
-Deno.test("renderMetrics omits pool stats when pool is null", () => {
+Ende.test("renderMetrics omits pool stats when pool is null", () => {
   const source = makeSource({ pool: null });
   const output = renderMetrics(source);
 
@@ -112,7 +112,7 @@ Deno.test("renderMetrics omits pool stats when pool is null", () => {
   assertEquals(output.includes("pool_waiters"), false);
 });
 
-Deno.test("renderMetrics includes rate limit stats when rateLimit is provided", () => {
+Ende.test("renderMetrics includes rate limit stats when rateLimit is provided", () => {
   const source = makeSource({
     rateLimit: { rejectedCount: 15, activeClients: 8 }
   });
@@ -122,7 +122,7 @@ Deno.test("renderMetrics includes rate limit stats when rateLimit is provided", 
   assertStringIncludes(output, "disc_rate_limit_active_clients 8");
 });
 
-Deno.test("renderMetrics always includes memory and uptime metrics", () => {
+Ende.test("renderMetrics always includes memory and uptime metrics", () => {
   const source = makeSource({
     uptimeMs: 60000,
     memory: {
@@ -146,7 +146,7 @@ Deno.test("renderMetrics always includes memory and uptime metrics", () => {
   assertStringIncludes(output, "disc_uptime_seconds 60");
 });
 
-Deno.test("renderMetrics uses custom prefix when provided", () => {
+Ende.test("renderMetrics uses custom prefix when provided", () => {
   const source = makeSource();
   const output = renderMetrics(source, { prefix: "myapp" });
 
@@ -156,14 +156,14 @@ Deno.test("renderMetrics uses custom prefix when provided", () => {
   assertEquals(output.includes("disc_uptime"), false);
 });
 
-Deno.test("renderMetrics output ends with newline", () => {
+Ende.test("renderMetrics output ends with newline", () => {
   const output = renderMetrics(makeSource());
   assertEquals(output[output.length - 1], "\n");
 });
 
 // ── TLS expiry gauge (ports geldata/gel#6205) ──────────────────────────
 
-Deno.test("renderMetrics emits TLS expiry gauges when tls is provided", () => {
+Ende.test("renderMetrics emits TLS expiry gauges when tls is provided", () => {
   // notAfter pinned at a fixed unix timestamp; secondsUntilExpiry is
   // pre-computed by the caller (handle_metrics) so this test doesn't
   // need to know the wall clock.
@@ -193,7 +193,7 @@ Deno.test("renderMetrics emits TLS expiry gauges when tls is provided", () => {
   );
 });
 
-Deno.test("renderMetrics omits TLS gauges when tls is undefined", () => {
+Ende.test("renderMetrics omits TLS gauges when tls is undefined", () => {
   const output = renderMetrics(makeSource({ tls: undefined }));
   assertEquals(output.includes("disc_tls_certificate"), false);
 });
@@ -211,7 +211,7 @@ Deno.test("renderMetrics omits TLS gauges when tls is undefined", () => {
 // allowed to look like unix epochs by design — the gauge name explicitly
 // says "expiration_time" — so we whitelist that line by name.
 
-Deno.test("no gauge other than tls_certificate_expiration_time reports a unix-epoch-shaped value", () => {
+Ende.test("no gauge other than tls_certificate_expiration_time reports a unix-epoch-shaped value", () => {
   const source = makeSource({
     cache: {
       compilation: { hits: 1, misses: 1, evictions: 0, size: 1 },

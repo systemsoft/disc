@@ -11,10 +11,10 @@
  *
  * These tests drive the real dispatch path (`handleRequest`) with a
  * synthetic `ServeHandlerInfo` per caller, so the peer address flows exactly
- * as it would from `Deno.serve`.
+ * as it would from `Ende.serve`.
  */
 
-import { assertEquals, assertNotEquals } from "@std/assert";
+import { assertEquals, assertNotEquals } from "@ende/assert";
 import { HttpServer } from "./http.ts";
 
 interface Harness {
@@ -43,15 +43,15 @@ function createHarness(options: { trustProxy?: boolean; }): Harness {
   });
 
   return {
-    // deno-lint-ignore no-explicit-any
+    // ende-lint-ignore no-explicit-any
     close: () => (server as any).rate_limiter?.dispose(),
     get: async (peer: string, headers: Record<string, string> = {}) => {
       const request = new Request("http://127.0.0.1/health/live", { headers });
       const info = {
         completed: Promise.resolve(),
         remoteAddr: { hostname: peer, port: 40000, transport: "tcp" }
-      } as unknown as Deno.ServeHandlerInfo;
-      // deno-lint-ignore no-explicit-any
+      } as unknown as Ende.ServeHandlerInfo;
+      // ende-lint-ignore no-explicit-any
       const response: Response = await (server as any).handleRequest(request, info);
       await response.body?.cancel();
       return response.status;
@@ -59,7 +59,7 @@ function createHarness(options: { trustProxy?: boolean; }): Harness {
   };
 }
 
-Deno.test("server rate limit: two different peer addresses get separate buckets", async () => {
+Ende.test("server rate limit: two different peer addresses get separate buckets", async () => {
   const harness = createHarness({});
 
   try {
@@ -73,7 +73,7 @@ Deno.test("server rate limit: two different peer addresses get separate buckets"
   }
 });
 
-Deno.test("server rate limit: X-Forwarded-For is ignored unless trustProxy is on", async () => {
+Ende.test("server rate limit: X-Forwarded-For is ignored unless trustProxy is on", async () => {
   const harness = createHarness({});
 
   try {
@@ -89,7 +89,7 @@ Deno.test("server rate limit: X-Forwarded-For is ignored unless trustProxy is on
   }
 });
 
-Deno.test("server rate limit: with trustProxy, clients behind one proxy get separate buckets", async () => {
+Ende.test("server rate limit: with trustProxy, clients behind one proxy get separate buckets", async () => {
   const harness = createHarness({ trustProxy: true });
 
   try {

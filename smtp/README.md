@@ -9,7 +9,7 @@ magic links.
 There is no maintained jsr-native SMTP client, and Disc's import policy
 is jsr-only (no `npm:` specifiers, no `https://deno.land/x/...`). The
 SMTP submission protocol surface we need is small enough to implement
-directly on top of `Deno.connect` / `Deno.startTls`.
+directly on top of `Ende.connect` / `Ende.startTls`.
 
 ## Quickstart
 
@@ -83,7 +83,7 @@ shouldn't have to fake an SMTP config to keep the auth surface working.
 mailer.ts           consumer-facing Mailer interface
   ├── SmtpMailer    builds RFC 5322 headers, calls SmtpClient
   └── NoopMailer    logs + synthetic result
-client.ts           raw protocol over Deno.Conn
+client.ts           raw protocol over Ende.Conn
 types.ts            SmtpConfig, Email, MailerResult, SmtpConn
 ```
 

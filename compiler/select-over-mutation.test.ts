@@ -16,7 +16,7 @@
  * the consumer's contract, against the same fixture.
  */
 
-import { assert, assertEquals, assertMatch, assertStringIncludes } from "@std/assert";
+import { assert, assertEquals, assertMatch, assertStringIncludes } from "@ende/assert";
 import type { AccessContext } from "../access/types.ts";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
@@ -41,7 +41,7 @@ async function testSchema(): Promise<Schema> {
   if (!cachedSchema) {
     const manager = new SchemaManager({ dryRun: true });
     await manager.initialize();
-    const parsed = manager.parseSDL(await Deno.readTextFile(FIXTURE_URL));
+    const parsed = manager.parseSDL(await Ende.readTextFile(FIXTURE_URL));
     if (!parsed.ok) {
       throw new Error(`Failed to parse SDL: ${parsed.error.message}`);
     }
@@ -124,7 +124,7 @@ function assertProjects(parts: CteParts, fields: string[], tables: string[]): vo
 // Q1–Q3 as written in the contract
 // ---------------------------------------------------------------------------
 
-Deno.test("select over mutation - Q1: the CAS update is the bare UPDATE inside a CTE; the select reads only the CTE", async () => {
+Ende.test("select over mutation - Q1: the CAS update is the bare UPDATE inside a CTE; the select reads only the CTE", async () => {
   const sql = await sqlOf(`select (${BARE_Q1}) { id }`);
   const parts = cteParts(sql);
 
@@ -138,7 +138,7 @@ Deno.test("select over mutation - Q1: the CAS update is the bare UPDATE inside a
   assertProjects(parts, ["id"], ["git_ref"]);
 });
 
-Deno.test("select over mutation - Q2: the CAS delete is the bare DELETE inside a CTE", async () => {
+Ende.test("select over mutation - Q2: the CAS delete is the bare DELETE inside a CTE", async () => {
   const sql = await sqlOf(`select (${BARE_Q2}) { id }`);
   const parts = cteParts(sql);
 
@@ -149,7 +149,7 @@ Deno.test("select over mutation - Q2: the CAS delete is the bare DELETE inside a
   assertProjects(parts, ["id"], ["git_ref"]);
 });
 
-Deno.test("select over mutation - Q3: create-if-absent keeps its composite conflict target inside the CTE", async () => {
+Ende.test("select over mutation - Q3: create-if-absent keeps its composite conflict target inside the CTE", async () => {
   const sql = await sqlOf(`select (${BARE_Q3}) { id }`);
   const parts = cteParts(sql);
 
@@ -159,7 +159,7 @@ Deno.test("select over mutation - Q3: create-if-absent keeps its composite confl
   assertProjects(parts, ["id"], ["git_ref"]);
 });
 
-Deno.test("select over mutation - Q3 with program := (select Program …) compiles the insert exactly as the bare form does", async () => {
+Ende.test("select over mutation - Q3 with program := (select Program …) compiles the insert exactly as the bare form does", async () => {
   const sql = await sqlOf(`select (${BARE_Q3_SUBSELECT}) { id }`);
   const parts = cteParts(sql);
 
@@ -175,14 +175,14 @@ Deno.test("select over mutation - Q3 with program := (select Program …) compil
 
 const UPDATE_OBJECT = "update GitObject filter .object_id = <str>$o set { size := 1 }";
 
-Deno.test("select over mutation - only the requested fields leave the CTE: content is not in the SQL", async () => {
+Ende.test("select over mutation - only the requested fields leave the CTE: content is not in the SQL", async () => {
   const sql = await sqlOf(`select (${UPDATE_OBJECT}) { object_id, size }`);
 
   assertProjects(cteParts(sql), ["object_id", "size"], ["git_object"]);
   assert(!sql.includes("content"), `content must not be selected unless asked for: ${sql}`);
 });
 
-Deno.test("select over mutation - the with-form projects its shape too, instead of SELECT u.*", async () => {
+Ende.test("select over mutation - the with-form projects its shape too, instead of SELECT u.*", async () => {
   const sql = await sqlOf(`with u := (${UPDATE_OBJECT}) select u { object_id, size }`);
   const parts = cteParts(sql);
 
@@ -192,7 +192,7 @@ Deno.test("select over mutation - the with-form projects its shape too, instead 
   assert(!sql.includes("content"), sql);
 });
 
-Deno.test("select over mutation - both spellings compile to the same statement apart from the CTE name", async () => {
+Ende.test("select over mutation - both spellings compile to the same statement apart from the CTE name", async () => {
   for (const mutation of [BARE_Q1, BARE_Q2, BARE_Q3, UPDATE_OBJECT]) {
     const selectForm = await sqlOf(`select (${mutation}) { id }`);
     const withForm = await sqlOf(`with m := (${mutation}) select m { id }`);
@@ -201,7 +201,7 @@ Deno.test("select over mutation - both spellings compile to the same statement a
   }
 });
 
-Deno.test("select over mutation - content is shipped when the shape asks for it", async () => {
+Ende.test("select over mutation - content is shipped when the shape asks for it", async () => {
   const parts = cteParts(await sqlOf(`select (${UPDATE_OBJECT}) { object_id, content }`));
   const alias = /FROM m AS (m_\d+)/.exec(parts.outer)?.[1];
 
@@ -213,7 +213,7 @@ Deno.test("select over mutation - content is shipped when the shape asks for it"
   assert(!parts.outer.includes("git_object"), parts.outer);
 });
 
-Deno.test("select over mutation - a nested link in the shape is resolved from the CTE row's FK column", async () => {
+Ende.test("select over mutation - a nested link in the shape is resolved from the CTE row's FK column", async () => {
   const sql = await sqlOf(`select (${BARE_Q1}) { name, program: { name } }`);
   const parts = cteParts(sql);
 
@@ -225,7 +225,7 @@ Deno.test("select over mutation - a nested link in the shape is resolved from th
   assert(!parts.outer.includes("git_ref"), parts.outer);
 });
 
-Deno.test("select over mutation - filter, order by and limit on the outer select apply to the CTE rows", async () => {
+Ende.test("select over mutation - filter, order by and limit on the outer select apply to the CTE rows", async () => {
   const sql = await sqlOf("select (update GitRef filter .target = <str>$old set { target := <str>$new }) { id } filter .name = 'main' order by .name limit 5");
   const parts = cteParts(sql);
 
@@ -233,7 +233,7 @@ Deno.test("select over mutation - filter, order by and limit on the outer select
 });
 
 // Keyed by property names, single links as ids, as a bare mutation's rows are.
-Deno.test("select over mutation - without a shape each row of the CTE is its stored row", async () => {
+Ende.test("select over mutation - without a shape each row of the CTE is its stored row", async () => {
   const row = "SELECT jsonb_build_object('id', $.id, 'content', translate(encode($.content, 'base64'), E'\\n', ''), " +
     "'object_id', $.object_id, 'object_type', $.object_type, 'size', $.size, 'program', $.program_id)";
   assertStringIncludes(await sqlOf(`with u := (${UPDATE_OBJECT}) select u`), `) ${row.replaceAll("$", "u_1")} FROM u AS u_1`);
@@ -244,7 +244,7 @@ Deno.test("select over mutation - without a shape each row of the CTE is its sto
 // Things that must fail loudly instead of dropping the shape
 // ---------------------------------------------------------------------------
 
-Deno.test("select over mutation - a shape over an object cast is a compile error, not a silently dropped shape", async () => {
+Ende.test("select over mutation - a shape over an object cast is a compile error, not a silently dropped shape", async () => {
   const shaped = await compile("select (<Program><uuid>$u) { name }");
 
   assert(/shape/i.test(shaped.error ?? ""), `expected a compile error about the shape, got: ${JSON.stringify(shaped)}`);
@@ -257,7 +257,7 @@ Deno.test("select over mutation - a shape over an object cast is a compile error
   );
 });
 
-Deno.test("select over mutation - a shape over a parenthesized select of objects is the inner select with the shape", async () => {
+Ende.test("select over mutation - a shape over a parenthesized select of objects is the inner select with the shape", async () => {
   assertEquals(await sqlOf("select (select GitRef filter .name = 'main') { name }"), await sqlOf("select GitRef { name } filter .name = 'main'"));
 });
 
@@ -265,7 +265,7 @@ Deno.test("select over mutation - a shape over a parenthesized select of objects
 // Access control ENABLED: the mutation inside the CTE keeps its policy
 // ---------------------------------------------------------------------------
 
-Deno.test("select over mutation + policy - update and delete carry the owner predicate inside the CTE, once", async () => {
+Ende.test("select over mutation + policy - update and delete carry the owner predicate inside the CTE, once", async () => {
   const forms = [
     "select (update Doc filter .title = <str>$t set { title := <str>$new }) { id }",
     "with m := (update Doc filter .title = <str>$t set { title := <str>$new }) select m { id }",
@@ -284,7 +284,7 @@ Deno.test("select over mutation + policy - update and delete carry the owner pre
   }
 });
 
-Deno.test("select over mutation + policy - every form on Locked reaches no row, or fails each object it inserts", async () => {
+Ende.test("select over mutation + policy - every form on Locked reaches no row, or fails each object it inserts", async () => {
   const forms = [
     "select (update Locked filter .name = <str>$n set { name := <str>$new }) { id }",
     "select (delete Locked filter .name = <str>$n) { id }",
@@ -306,7 +306,7 @@ Deno.test("select over mutation + policy - every form on Locked reaches no row, 
   }
 });
 
-Deno.test("select over mutation + policy - a bypass caller gets the same statement with no predicate", async () => {
+Ende.test("select over mutation + policy - a bypass caller gets the same statement with no predicate", async () => {
   const sql = await sqlOf("select (update Doc filter .title = <str>$t set { title := <str>$new }) { id }", { bypass: true, userId: USER_ID });
 
   assertEquals(countOf(sql, "owner_id"), 0, sql);
@@ -324,7 +324,7 @@ function describe(edgeql: string): ReturnType<typeof describeResult> {
   return describeResult(new EdgeQLParser(edgeql).parse());
 }
 
-Deno.test("describeResult - a select is a row set, whatever it selects from", () => {
+Ende.test("describeResult - a select is a row set, whatever it selects from", () => {
   assertEquals(describe("select GitRef { id }"), { kind: "rows" });
   assertEquals(describe(`select (${BARE_Q1}) { id }`), { kind: "rows" });
   assertEquals(describe(`select (${BARE_Q2}) { id }`), { kind: "rows" });
@@ -333,14 +333,14 @@ Deno.test("describeResult - a select is a row set, whatever it selects from", ()
   assertEquals(describe("with module default select GitRef { id }"), { kind: "rows" });
 });
 
-Deno.test("describeResult - a bare mutation answers its rows, says which statement, and names the type its rows map through", () => {
+Ende.test("describeResult - a bare mutation answers its rows, says which statement, and names the type its rows map through", () => {
   assertEquals(describe(BARE_Q1), { kind: "mutation", mutatedType: "GitRef", mutation: "update" });
   assertEquals(describe(BARE_Q3), { kind: "mutation", mutatedType: "GitRef", mutation: "insert" });
   assertEquals(describe("insert default::GitRef { name := 'x' }"), { kind: "mutation", mutatedType: "default::GitRef", mutation: "insert" });
   assertEquals(describe(BARE_Q2), { kind: "mutation", mutatedType: "GitRef", mutation: "delete" });
 });
 
-Deno.test("describeResult - the with-form and a set-literal for follow the body's statement, and map its rows through its type", () => {
+Ende.test("describeResult - the with-form and a set-literal for follow the body's statement, and map its rows through its type", () => {
   assertEquals(describe("with module default insert GitRef { name := 'x' }"), { kind: "mutation", mutatedType: "GitRef", mutation: "insert" });
   assertEquals(describe(`with n := 'x' ${BARE_Q1}`), { kind: "mutation", mutatedType: "GitRef", mutation: "update" });
   assertEquals(describe(`with n := 'x' ${BARE_Q2}`), { kind: "mutation", mutatedType: "GitRef", mutation: "delete" });
@@ -349,7 +349,7 @@ Deno.test("describeResult - the with-form and a set-literal for follow the body'
   assertEquals(describe("for x in (select GitRef) union (insert GitRef { name := x.name })"), { kind: "rows" });
 });
 
-Deno.test("describeResult - statements that answer with rows or with a plain status", () => {
+Ende.test("describeResult - statements that answer with rows or with a plain status", () => {
   assertEquals(describe("group GitRef { name } by .name"), { kind: "rows" });
   assertEquals(describe("explain select GitRef { id }"), { kind: "rows" });
   assertEquals(describe("describe schema"), { kind: "rows" });
@@ -357,7 +357,7 @@ Deno.test("describeResult - statements that answer with rows or with a plain sta
   assertEquals(describe("configure system set max_connections := 200"), { kind: "mutation" });
 });
 
-Deno.test("describeResult - set global names the global so a cache hit takes the session path", () => {
+Ende.test("describeResult - set global names the global so a cache hit takes the session path", () => {
   assertEquals(describe("set global current_user_id := <uuid>'11111111-1111-1111-1111-111111111111'"), {
     kind: "mutation",
     setGlobal: { module: undefined, name: "current_user_id" }

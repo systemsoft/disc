@@ -8,7 +8,7 @@
  * for unqualified type resolution during compilation.
  */
 
-import { assertEquals, assertStringIncludes, assertThrows } from "@std/assert";
+import { assertEquals, assertStringIncludes, assertThrows } from "@ende/assert";
 import type * as AST from "../edgeql/ast.ts";
 import { EdgeQLParser } from "../edgeql/parser.ts";
 import { CompilationError } from "../lib/errors.ts";
@@ -144,7 +144,7 @@ function parseEdgeQL(source: string): AST.Query {
 // Parser tests
 // ---------------------------------------------------------------------------
 
-Deno.test("WITH MODULE - Parse WITH MODULE only", () => {
+Ende.test("WITH MODULE - Parse WITH MODULE only", () => {
   const ast = parseEdgeQL("WITH MODULE other SELECT Foo");
   assertEquals(ast.kind, "WithBlock");
   const withBlock = ast as AST.WithBlock;
@@ -153,7 +153,7 @@ Deno.test("WITH MODULE - Parse WITH MODULE only", () => {
   assertEquals(withBlock.body.kind, "SelectQuery");
 });
 
-Deno.test("WITH MODULE - Parse WITH MODULE + bindings", () => {
+Ende.test("WITH MODULE - Parse WITH MODULE + bindings", () => {
   const ast = parseEdgeQL(
     "WITH MODULE other, x := (SELECT Bar) SELECT x"
   );
@@ -169,20 +169,20 @@ Deno.test("WITH MODULE - Parse WITH MODULE + bindings", () => {
 // Compilation tests
 // ---------------------------------------------------------------------------
 
-Deno.test("WITH MODULE - Compile resolves type in module scope", () => {
+Ende.test("WITH MODULE - Compile resolves type in module scope", () => {
   const sql = compileEdgeQL("WITH MODULE other SELECT Foo");
   assertStringIncludes(sql, "other_foo");
   assertStringIncludes(sql, "jsonb_build_object");
 });
 
-Deno.test("WITH MODULE - Explicit :: qualification unaffected", () => {
+Ende.test("WITH MODULE - Explicit :: qualification unaffected", () => {
   // Even with MODULE other, an explicit default::Bar should resolve correctly
   const sql = compileEdgeQL("WITH MODULE other SELECT default::Bar");
   assertStringIncludes(sql, "default_bar");
   assertStringIncludes(sql, "jsonb_build_object");
 });
 
-Deno.test("WITH MODULE - Module scope does not leak to outer query", () => {
+Ende.test("WITH MODULE - Module scope does not leak to outer query", () => {
   // Ensure that after the WITH MODULE block, module scope is restored.
   // We test this by compiling two queries sequentially with the same compiler.
   const compiler = new EdgeQLCompiler(schema);
@@ -205,7 +205,7 @@ Deno.test("WITH MODULE - Module scope does not leak to outer query", () => {
   assertStringIncludes(sql2, "users");
 });
 
-Deno.test("WITH MODULE - Unknown module type produces error", () => {
+Ende.test("WITH MODULE - Unknown module type produces error", () => {
   assertThrows(
     () => {
       compileEdgeQL("WITH MODULE nonexistent SELECT Foo");
@@ -215,7 +215,7 @@ Deno.test("WITH MODULE - Unknown module type produces error", () => {
   );
 });
 
-Deno.test("WITH MODULE - Module scope with FILTER", () => {
+Ende.test("WITH MODULE - Module scope with FILTER", () => {
   const sql = compileEdgeQL(
     `WITH MODULE other SELECT Foo FILTER .name = 'test'`
   );
@@ -224,7 +224,7 @@ Deno.test("WITH MODULE - Module scope with FILTER", () => {
   assertStringIncludes(sql, "'test'");
 });
 
-Deno.test("WITH MODULE - Default module still works without WITH MODULE", () => {
+Ende.test("WITH MODULE - Default module still works without WITH MODULE", () => {
   // Without WITH MODULE, unqualified "User" should resolve from top level
   const sql = compileEdgeQL("SELECT User");
   assertStringIncludes(sql, "users");

@@ -5,7 +5,7 @@
  * Tests for DDL generation utilities
  */
 
-import { assertEquals, assertThrows } from "@std/assert";
+import { assertEquals, assertThrows } from "@ende/assert";
 import { ExtensionConfigError } from "../extensions/errors.ts";
 import {
   generateCreateFunction,
@@ -16,35 +16,35 @@ import type { CustomFunctionDef } from "./types.ts";
 
 // ── mapEdgeqlTypeToPg ─────────────────────────────────────────────────
 
-Deno.test("mapEdgeqlTypeToPg - maps str to text", () => {
+Ende.test("mapEdgeqlTypeToPg - maps str to text", () => {
   assertEquals(mapEdgeqlTypeToPg("str"), "text");
 });
 
-Deno.test("mapEdgeqlTypeToPg - maps int64 to bigint", () => {
+Ende.test("mapEdgeqlTypeToPg - maps int64 to bigint", () => {
   assertEquals(mapEdgeqlTypeToPg("int64"), "bigint");
 });
 
-Deno.test("mapEdgeqlTypeToPg - maps float64 to double precision", () => {
+Ende.test("mapEdgeqlTypeToPg - maps float64 to double precision", () => {
   assertEquals(mapEdgeqlTypeToPg("float64"), "double precision");
 });
 
-Deno.test("mapEdgeqlTypeToPg - maps bool to boolean", () => {
+Ende.test("mapEdgeqlTypeToPg - maps bool to boolean", () => {
   assertEquals(mapEdgeqlTypeToPg("bool"), "boolean");
 });
 
-Deno.test("mapEdgeqlTypeToPg - maps uuid to uuid", () => {
+Ende.test("mapEdgeqlTypeToPg - maps uuid to uuid", () => {
   assertEquals(mapEdgeqlTypeToPg("uuid"), "uuid");
 });
 
-Deno.test("mapEdgeqlTypeToPg - maps datetime to timestamptz", () => {
+Ende.test("mapEdgeqlTypeToPg - maps datetime to timestamptz", () => {
   assertEquals(mapEdgeqlTypeToPg("datetime"), "timestamptz");
 });
 
-Deno.test("mapEdgeqlTypeToPg - maps json to jsonb", () => {
+Ende.test("mapEdgeqlTypeToPg - maps json to jsonb", () => {
   assertEquals(mapEdgeqlTypeToPg("json"), "jsonb");
 });
 
-Deno.test("mapEdgeqlTypeToPg - throws ExtensionConfigError for unknown type", () => {
+Ende.test("mapEdgeqlTypeToPg - throws ExtensionConfigError for unknown type", () => {
   assertThrows(
     () => mapEdgeqlTypeToPg("notatype"),
     ExtensionConfigError,
@@ -54,7 +54,7 @@ Deno.test("mapEdgeqlTypeToPg - throws ExtensionConfigError for unknown type", ()
 
 // ── generateCreateFunction ────────────────────────────────────────────
 
-Deno.test("generateCreateFunction - returns empty string for sql_name implementation", () => {
+Ende.test("generateCreateFunction - returns empty string for sql_name implementation", () => {
   const def: CustomFunctionDef = {
     name: "my_func",
     args: [],
@@ -64,7 +64,7 @@ Deno.test("generateCreateFunction - returns empty string for sql_name implementa
   assertEquals(generateCreateFunction(def), "");
 });
 
-Deno.test("generateCreateFunction - returns empty string for sql_expression implementation", () => {
+Ende.test("generateCreateFunction - returns empty string for sql_expression implementation", () => {
   const def: CustomFunctionDef = {
     name: "my_func",
     args: [{ name: "val", type: "int64" }],
@@ -74,7 +74,7 @@ Deno.test("generateCreateFunction - returns empty string for sql_expression impl
   assertEquals(generateCreateFunction(def), "");
 });
 
-Deno.test("generateCreateFunction - generates PL/pgSQL DDL with no args", () => {
+Ende.test("generateCreateFunction - generates PL/pgSQL DDL with no args", () => {
   const def: CustomFunctionDef = {
     name: "get_version",
     args: [],
@@ -90,7 +90,7 @@ Deno.test("generateCreateFunction - generates PL/pgSQL DDL with no args", () => 
   assertEquals(sql.includes("BEGIN\n  RETURN '1.0';\nEND;"), true);
 });
 
-Deno.test("generateCreateFunction - generates DDL with IMMUTABLE volatility", () => {
+Ende.test("generateCreateFunction - generates DDL with IMMUTABLE volatility", () => {
   const def: CustomFunctionDef = {
     name: "add_ints",
     args: [
@@ -109,7 +109,7 @@ Deno.test("generateCreateFunction - generates DDL with IMMUTABLE volatility", ()
   assertEquals(sql.includes("VOLATILE"), false);
 });
 
-Deno.test("generateCreateFunction - generates DDL with STABLE volatility", () => {
+Ende.test("generateCreateFunction - generates DDL with STABLE volatility", () => {
   const def: CustomFunctionDef = {
     name: "lookup_user",
     args: [{ name: "user_id", type: "uuid" }],
@@ -124,7 +124,7 @@ Deno.test("generateCreateFunction - generates DDL with STABLE volatility", () =>
   assertEquals(sql.includes("STABLE"), true);
 });
 
-Deno.test("generateCreateFunction - generates DDL with multiple args", () => {
+Ende.test("generateCreateFunction - generates DDL with multiple args", () => {
   const def: CustomFunctionDef = {
     name: "combine",
     args: [
@@ -150,7 +150,7 @@ Deno.test("generateCreateFunction - generates DDL with multiple args", () => {
 
 // ── generateDropFunction ──────────────────────────────────────────────
 
-Deno.test("generateDropFunction - generates DROP FUNCTION for no-arg function", () => {
+Ende.test("generateDropFunction - generates DROP FUNCTION for no-arg function", () => {
   const def: CustomFunctionDef = {
     name: "get_version",
     args: [],
@@ -163,7 +163,7 @@ Deno.test("generateDropFunction - generates DROP FUNCTION for no-arg function", 
   );
 });
 
-Deno.test("generateDropFunction - generates DROP FUNCTION with arg types", () => {
+Ende.test("generateDropFunction - generates DROP FUNCTION with arg types", () => {
   const def: CustomFunctionDef = {
     name: "add_ints",
     args: [
@@ -179,7 +179,7 @@ Deno.test("generateDropFunction - generates DROP FUNCTION with arg types", () =>
   );
 });
 
-Deno.test("generateDropFunction - generates DROP FUNCTION for sql_name implementation", () => {
+Ende.test("generateDropFunction - generates DROP FUNCTION for sql_name implementation", () => {
   const def: CustomFunctionDef = {
     name: "my_lower",
     args: [{ name: "input", type: "str" }],

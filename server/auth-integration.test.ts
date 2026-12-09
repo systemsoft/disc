@@ -11,7 +11,7 @@
 import {
   assertEquals,
   assertExists
-} from "@std/assert";
+} from "@ende/assert";
 import { AuthRoutes } from "../auth/integration.ts";
 import { AuthMiddleware } from "../auth/middleware.ts";
 import { AuthProvider } from "../auth/provider.ts";
@@ -86,7 +86,7 @@ function createNoAuthServer(): HttpServer {
 
 // --- Auth disabled tests ---
 
-Deno.test("auth routes return 404 when auth not configured", async () => {
+Ende.test("auth routes return 404 when auth not configured", async () => {
   const server = createNoAuthServer();
 
   // Start server in background
@@ -114,7 +114,7 @@ Deno.test("auth routes return 404 when auth not configured", async () => {
   }
 });
 
-Deno.test("root endpoint excludes auth when not configured", async () => {
+Ende.test("root endpoint excludes auth when not configured", async () => {
   const server = createNoAuthServer();
 
   void server.start();
@@ -133,7 +133,7 @@ Deno.test("root endpoint excludes auth when not configured", async () => {
 
 // --- Auth enabled tests ---
 
-Deno.test("root endpoint includes auth endpoints when configured", async () => {
+Ende.test("root endpoint includes auth endpoints when configured", async () => {
   const { server, db } = await createAuthServer();
 
   void server.start();
@@ -155,7 +155,7 @@ Deno.test("root endpoint includes auth endpoints when configured", async () => {
   }
 });
 
-Deno.test("register and login flow via HTTP", async () => {
+Ende.test("register and login flow via HTTP", async () => {
   const { server, db } = await createAuthServer();
 
   void server.start();
@@ -202,7 +202,7 @@ Deno.test("register and login flow via HTTP", async () => {
   }
 });
 
-Deno.test({
+Ende.test({
   name: "profile requires authentication",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -254,7 +254,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "query endpoint populates AuthContext with valid token",
   sanitizeResources: false,
   sanitizeOps: false,
@@ -343,7 +343,7 @@ Deno.test({
   }
 });
 
-Deno.test("query endpoint works without token (optional auth)", async () => {
+Ende.test("query endpoint works without token (optional auth)", async () => {
   const { server, db } = await createAuthServer();
 
   void server.start();
@@ -366,7 +366,7 @@ Deno.test("query endpoint works without token (optional auth)", async () => {
   }
 });
 
-Deno.test("unknown auth endpoint returns 404", async () => {
+Ende.test("unknown auth endpoint returns 404", async () => {
   const { server, db } = await createAuthServer();
 
   void server.start();

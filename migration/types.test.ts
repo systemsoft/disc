@@ -5,11 +5,11 @@
  * Migration types module tests
  */
 
-import { assertEquals, assertExists } from "@std/assert";
+import { assertEquals, assertExists } from "@ende/assert";
 import { Result } from "../lib/result.ts";
 import * as Types from "./types.ts";
 
-Deno.test("MigrationConfig - default values", () => {
+Ende.test("MigrationConfig - default values", () => {
   const config: Types.MigrationConfig = {
     migrationsDir: "./migrations",
     schemaFile: "./schema.disc",
@@ -27,7 +27,7 @@ Deno.test("MigrationConfig - default values", () => {
   assertEquals(config.rollbackOnError, true);
 });
 
-Deno.test("MigrationState - structure", () => {
+Ende.test("MigrationState - structure", () => {
   const state: Types.MigrationState = {
     appliedMigrations: ["migration-001"],
     currentSchemaHash: "abc123",
@@ -39,7 +39,7 @@ Deno.test("MigrationState - structure", () => {
   assertEquals(state.lastMigrationId, "migration-001");
 });
 
-Deno.test("MigrationPlan - structure", () => {
+Ende.test("MigrationPlan - structure", () => {
   const plan: Types.MigrationPlan = {
     migrations: [
       {
@@ -69,7 +69,7 @@ Deno.test("MigrationPlan - structure", () => {
   assertEquals(plan.migrations[0].operations[0].kind, "CreateType");
 });
 
-Deno.test("CreateTypeOperation - structure", () => {
+Ende.test("CreateTypeOperation - structure", () => {
   const operation: Types.CreateTypeOperation = {
     kind: "CreateType",
     typeName: "User",
@@ -101,7 +101,7 @@ Deno.test("CreateTypeOperation - structure", () => {
   assertEquals(operation.properties[0].constraints.length, 1);
 });
 
-Deno.test("AlterTypeOperation - structure", () => {
+Ende.test("AlterTypeOperation - structure", () => {
   const operation: Types.AlterTypeOperation = {
     kind: "AlterType",
     typeName: "User",
@@ -131,7 +131,7 @@ Deno.test("AlterTypeOperation - structure", () => {
   assertEquals(operation.operations[1].kind, "DropProperty");
 });
 
-Deno.test("DropTypeOperation - structure", () => {
+Ende.test("DropTypeOperation - structure", () => {
   const operation: Types.DropTypeOperation = {
     kind: "DropType",
     typeName: "ObsoleteType"
@@ -141,7 +141,7 @@ Deno.test("DropTypeOperation - structure", () => {
   assertEquals(operation.typeName, "ObsoleteType");
 });
 
-Deno.test("PropertyDefinition - all fields", () => {
+Ende.test("PropertyDefinition - all fields", () => {
   const property: Types.PropertyDefinition = {
     name: "createdAt",
     type: "datetime",
@@ -166,7 +166,7 @@ Deno.test("PropertyDefinition - all fields", () => {
   assertEquals(property.annotations.computed, true);
 });
 
-Deno.test("LinkDefinition - single and multi links", () => {
+Ende.test("LinkDefinition - single and multi links", () => {
   const singleLink: Types.LinkDefinition = {
     name: "author",
     target: "User",
@@ -194,7 +194,7 @@ Deno.test("LinkDefinition - single and multi links", () => {
   assertEquals(multiLink.annotations.onDelete, "restrict");
 });
 
-Deno.test("MigrationResult - success case", () => {
+Ende.test("MigrationResult - success case", () => {
   const result: Types.MigrationResult = {
     migrationId: "migration-001",
     success: true,
@@ -207,7 +207,7 @@ Deno.test("MigrationResult - success case", () => {
   assertExists(result.appliedAt);
 });
 
-Deno.test("MigrationResult - failure case", () => {
+Ende.test("MigrationResult - failure case", () => {
   const result: Types.MigrationResult = {
     migrationId: "migration-002",
     success: false,
@@ -220,7 +220,7 @@ Deno.test("MigrationResult - failure case", () => {
   assertEquals(result.error, "Constraint violation: duplicate key");
 });
 
-Deno.test("AddPropertyOperation - structure", () => {
+Ende.test("AddPropertyOperation - structure", () => {
   const operation: Types.AddPropertyOperation = {
     kind: "AddProperty",
     property: {
@@ -239,7 +239,7 @@ Deno.test("AddPropertyOperation - structure", () => {
   assertEquals(operation.property.constraints.length, 1);
 });
 
-Deno.test("DropPropertyOperation - structure", () => {
+Ende.test("DropPropertyOperation - structure", () => {
   const operation: Types.DropPropertyOperation = {
     kind: "DropProperty",
     propertyName: "deprecated_field"
@@ -249,7 +249,7 @@ Deno.test("DropPropertyOperation - structure", () => {
   assertEquals(operation.propertyName, "deprecated_field");
 });
 
-Deno.test("AlterPropertyOperation - structure", () => {
+Ende.test("AlterPropertyOperation - structure", () => {
   const operation: Types.AlterPropertyOperation = {
     kind: "AlterProperty",
     propertyName: "email",
@@ -278,7 +278,7 @@ Deno.test("AlterPropertyOperation - structure", () => {
   assertEquals(operation.changes[2].kind, "DropConstraint");
 });
 
-Deno.test("MigrationOperation - discriminated union", () => {
+Ende.test("MigrationOperation - discriminated union", () => {
   const operations: Types.MigrationOperation[] = [
     {
       kind: "CreateType",
@@ -310,7 +310,7 @@ Deno.test("MigrationOperation - discriminated union", () => {
   assertExists(op2.operations);
 });
 
-Deno.test("Result type - success and error cases", () => {
+Ende.test("Result type - success and error cases", () => {
   const successResult: Result<string, Error> = {
     ok: true,
     value: "success"

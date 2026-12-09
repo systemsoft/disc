@@ -1,8 +1,8 @@
 /*** SPDX-License-Identifier: Apache-2.0
      Copyright 2026 Ideas Never Cease ***/
 
-// deno-lint-ignore-file
-import { assertEquals, assertInstanceOf, assertRejects } from "@std/assert";
+// ende-lint-ignore-file
+import { assertEquals, assertInstanceOf, assertRejects } from "@ende/assert";
 
 import { DiscClient } from "./client.ts";
 import { DiscValidationError } from "./errors.ts";
@@ -73,7 +73,7 @@ const asyncUserSchema: StandardSchemaV1<User> = {
 
 // --- applyValidator unit tests ---
 
-Deno.test("applyValidator - function returns value", async () => {
+Ende.test("applyValidator - function returns value", async () => {
   const result = await applyValidator(
     (v: unknown) => v as { ok: true; },
     { ok: true }
@@ -81,7 +81,7 @@ Deno.test("applyValidator - function returns value", async () => {
   assertEquals(result.ok, true);
 });
 
-Deno.test("applyValidator - function throw becomes DiscValidationError", async () => {
+Ende.test("applyValidator - function throw becomes DiscValidationError", async () => {
   await assertRejects(
     () =>
       applyValidator(() => {
@@ -92,13 +92,13 @@ Deno.test("applyValidator - function throw becomes DiscValidationError", async (
   );
 });
 
-Deno.test("applyValidator - schema success", async () => {
+Ende.test("applyValidator - schema success", async () => {
   const u = await applyValidator(userSchema, { name: "Ada", age: 36 });
   assertEquals(u.name, "Ada");
   assertEquals(u.age, 36);
 });
 
-Deno.test("applyValidator - schema failure preserves issues", async () => {
+Ende.test("applyValidator - schema failure preserves issues", async () => {
   try {
     await applyValidator(userSchema, { name: "Ada" });
     throw new Error("should have thrown");
@@ -112,12 +112,12 @@ Deno.test("applyValidator - schema failure preserves issues", async () => {
   }
 });
 
-Deno.test("applyValidator - async schema is awaited", async () => {
+Ende.test("applyValidator - async schema is awaited", async () => {
   const u = await applyValidator(asyncUserSchema, { name: "Lin", age: 28 });
   assertEquals(u.name, "Lin");
 });
 
-Deno.test("applyValidator - schema throw becomes DiscValidationError", async () => {
+Ende.test("applyValidator - schema throw becomes DiscValidationError", async () => {
   const throwing: StandardSchemaV1<unknown> = {
     "~standard": {
       version: 1,
@@ -136,7 +136,7 @@ Deno.test("applyValidator - schema throw becomes DiscValidationError", async () 
 
 // --- client.query<T>() integration ---
 
-Deno.test("client.query - validate function transforms data", async () => {
+Ende.test("client.query - validate function transforms data", async () => {
   const restore = mockFetch(() => new Response(JSON.stringify({ data: { name: "Ada", age: 36 } })));
   try {
     const client = new DiscClient();
@@ -156,7 +156,7 @@ Deno.test("client.query - validate function transforms data", async () => {
   }
 });
 
-Deno.test("client.query - validate schema rejects mismatched response", async () => {
+Ende.test("client.query - validate schema rejects mismatched response", async () => {
   const restore = mockFetch(() => new Response(JSON.stringify({ data: { name: "Ada" } })));
   try {
     const client = new DiscClient();
@@ -172,7 +172,7 @@ Deno.test("client.query - validate schema rejects mismatched response", async ()
   }
 });
 
-Deno.test("client.query - validate not run on query errors", async () => {
+Ende.test("client.query - validate not run on query errors", async () => {
   let validatorCalled = false;
   const restore = mockFetch(() => new Response(JSON.stringify({ errors: [{ message: "boom" }] })));
   try {
@@ -191,7 +191,7 @@ Deno.test("client.query - validate not run on query errors", async () => {
   }
 });
 
-Deno.test("client.query - omitted validator preserves cast behavior", async () => {
+Ende.test("client.query - omitted validator preserves cast behavior", async () => {
   const restore = mockFetch(() => new Response(JSON.stringify({ data: { whatever: true } })));
   try {
     const client = new DiscClient();
@@ -207,7 +207,7 @@ Deno.test("client.query - omitted validator preserves cast behavior", async () =
 
 // --- revive option (P1-29) ---
 
-Deno.test("client.query - revive: true converts ISO datetime to Date", async () => {
+Ende.test("client.query - revive: true converts ISO datetime to Date", async () => {
   const restore = mockFetch(() =>
     new Response(JSON.stringify({
       data: { created_at: "2026-05-05T12:00:00Z", name: "Ada" }
@@ -228,7 +228,7 @@ Deno.test("client.query - revive: true converts ISO datetime to Date", async () 
   }
 });
 
-Deno.test("client.query - revive runs before validator (validator sees Date)", async () => {
+Ende.test("client.query - revive runs before validator (validator sees Date)", async () => {
   const restore = mockFetch(() =>
     new Response(JSON.stringify({
       data: { created_at: "2026-05-05T12:00:00Z" }
@@ -256,7 +256,7 @@ Deno.test("client.query - revive runs before validator (validator sees Date)", a
   }
 });
 
-Deno.test("client.query - omitted revive leaves strings alone", async () => {
+Ende.test("client.query - omitted revive leaves strings alone", async () => {
   const restore = mockFetch(() =>
     new Response(JSON.stringify({
       data: { created_at: "2026-05-05T12:00:00Z" }
@@ -275,7 +275,7 @@ Deno.test("client.query - omitted revive leaves strings alone", async () => {
 
 // --- transaction.query<T>() integration ---
 
-Deno.test("transaction.query - validator runs and rejects", async () => {
+Ende.test("transaction.query - validator runs and rejects", async () => {
   const restore = mockFetch(url => {
     if (url.endsWith("/transaction/begin")) {
       return new Response(JSON.stringify({ transactionId: "tx-v" }));
@@ -304,7 +304,7 @@ Deno.test("transaction.query - validator runs and rejects", async () => {
   }
 });
 
-Deno.test("transaction.query - validator success", async () => {
+Ende.test("transaction.query - validator success", async () => {
   const restore = mockFetch(url => {
     if (url.endsWith("/transaction/begin")) {
       return new Response(JSON.stringify({ transactionId: "tx-v2" }));

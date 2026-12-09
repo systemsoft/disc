@@ -25,12 +25,12 @@
  *
  * Returns `null` when neither a trusted header nor a socket address is
  * available — including when `info` is absent because the caller was
- * invoked outside `Deno.serve` (caller decides whether to bucket as
+ * invoked outside `Ende.serve` (caller decides whether to bucket as
  * "anonymous", reject, or log).
  */
 export function getClientIp(
   request: Request,
-  info: Deno.ServeHandlerInfo | undefined,
+  info: Ende.ServeHandlerInfo | undefined,
   trustProxy: boolean
 ): string | null {
   if (trustProxy) {

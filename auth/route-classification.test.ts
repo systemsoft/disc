@@ -14,7 +14,7 @@
 
 /*** NATIVE ------------------------------------------- ***/
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals } from "@ende/assert";
 
 /*** UTILITY ------------------------------------------ ***/
 
@@ -22,7 +22,7 @@ import { AUTH_AUTHENTICATED_ROUTES, AUTH_PUBLIC_ROUTES, AUTH_SERVICE_ROUTES, cla
 
 /*** RUNTIME ------------------------------------------ ***/
 
-Deno.test("classifyAuthRoute — bootstrap routes resolve to public", () => {
+Ende.test("classifyAuthRoute — bootstrap routes resolve to public", () => {
   for (
     const route of [
       "register",
@@ -44,7 +44,7 @@ Deno.test("classifyAuthRoute — bootstrap routes resolve to public", () => {
   }
 });
 
-Deno.test("classifyAuthRoute — privileged routes require auth", () => {
+Ende.test("classifyAuthRoute — privileged routes require auth", () => {
   for (
     const route of [
       "logout",
@@ -63,7 +63,7 @@ Deno.test("classifyAuthRoute — privileged routes require auth", () => {
   }
 });
 
-Deno.test("classifyAuthRoute — admin operations on other users are service-only", () => {
+Ende.test("classifyAuthRoute — admin operations on other users are service-only", () => {
   assertEquals(classifyAuthRoute("admin/users/delete"), "service");
   assertEquals(classifyAuthRoute("admin/users/lookup"), "service");
 
@@ -73,16 +73,16 @@ Deno.test("classifyAuthRoute — admin operations on other users are service-onl
   }
 });
 
-Deno.test("classifyAuthRoute — unknown routes fail closed", () => {
+Ende.test("classifyAuthRoute — unknown routes fail closed", () => {
   assertEquals(classifyAuthRoute("admin/wipe"), "unknown");
   assertEquals(classifyAuthRoute(""), "unknown");
   assertEquals(classifyAuthRoute("login/extra"), "unknown");
 });
 
-Deno.test("classifyAuthRoute — every dispatched route is classified", async () => {
+Ende.test("classifyAuthRoute — every dispatched route is classified", async () => {
   /*** Read the dispatcher and extract every route literal in the switch. A route reachable in the
        switch but absent from both sets would be a silent shipping bug — pin catches it. ***/
-  const httpSrc = await Deno.readTextFile(new URL("../server/http.ts", import.meta.url));
+  const httpSrc = await Ende.readTextFile(new URL("../server/http.ts", import.meta.url));
   const switchStart = httpSrc.indexOf("switch (route) {");
   assert(switchStart > 0, "could not locate auth-route switch");
 
@@ -105,7 +105,7 @@ Deno.test("classifyAuthRoute — every dispatched route is classified", async ()
   }
 });
 
-Deno.test("classifyAuthRoute — public allowlist excludes mutation surfaces", () => {
+Ende.test("classifyAuthRoute — public allowlist excludes mutation surfaces", () => {
   /*** Belt-and-suspenders: the names below are sensitive enough that they must never end up in the
        public bootstrap set, even by typo. ***/
   for (

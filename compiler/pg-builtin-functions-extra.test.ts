@@ -11,7 +11,7 @@
  * Set DISC_PG_TEST_URL or DISC_PG_AUTO=1 to enable them.
  */
 
-import { assertEquals, assertExists } from "@std/assert";
+import { assertEquals, assertExists } from "@ende/assert";
 import { canRunPgTests, getTestDsn, makePool } from "../tests/pg-test-harness.ts";
 
 const RUN_PG = canRunPgTests();
@@ -24,7 +24,7 @@ const RUN_PG = canRunPgTests();
 // 1. str_lower / str_upper / str_title
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Stage 43: str_lower/str_upper/str_title on actual data",
   ignore: !RUN_PG,
   fn: async () => {
@@ -51,7 +51,7 @@ Deno.test({
 // 2. str_split produces array
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Stage 43: str_split — STRING_TO_ARRAY produces array",
   ignore: !RUN_PG,
   fn: async () => {
@@ -78,7 +78,7 @@ Deno.test({
 // 3. re_match returns first match
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Stage 43: re_match — REGEXP_MATCH returns first match",
   ignore: !RUN_PG,
   fn: async () => {
@@ -106,7 +106,7 @@ Deno.test({
 // 4. re_replace substitutes pattern
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Stage 43: re_replace — REGEXP_REPLACE substitutes pattern",
   ignore: !RUN_PG,
   fn: async () => {
@@ -130,7 +130,7 @@ Deno.test({
 // 5. re_test filters matching rows
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Stage 43: re_test — ~ operator filters matching patterns",
   ignore: !RUN_PG,
   fn: async () => {
@@ -158,7 +158,7 @@ Deno.test({
 // 6. math_sqrt and math_power
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Stage 43: math_sqrt and math_power on numeric data",
   ignore: !RUN_PG,
   fn: async () => {
@@ -182,7 +182,7 @@ Deno.test({
 // 7. math_log, math_log10, math_log2
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Stage 43: math_log, math_log10, math_log2 on numeric data",
   ignore: !RUN_PG,
   fn: async () => {
@@ -219,7 +219,7 @@ Deno.test({
 // 8. uuid_generate_v4 returns valid UUID
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Stage 43: uuid_generate_v4 — GEN_RANDOM_UUID() returns valid UUID",
   ignore: !RUN_PG,
   fn: async () => {
@@ -250,7 +250,7 @@ Deno.test({
 // 9. datetime_of_transaction returns timestamp
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Stage 43: datetime_of_transaction — TRANSACTION_TIMESTAMP() returns timestamp",
   ignore: !RUN_PG,
   fn: async () => {
@@ -285,7 +285,7 @@ Deno.test({
 // 10. json_typeof on different JSON values
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Stage 43: json_typeof — JSONB_TYPEOF on different JSON values",
   ignore: !RUN_PG,
   fn: async () => {
@@ -333,7 +333,7 @@ Deno.test({
 // 11. bytes_get_bit — GET_BIT on bytea
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Stage 43: bytes_get_bit — GET_BIT on bytea data",
   ignore: !RUN_PG,
   fn: async () => {
@@ -363,7 +363,7 @@ Deno.test({
 // 12. bytes_to_str — CONVERT_FROM
 // =========================================================================
 
-Deno.test({
+Ende.test({
   name: "PG Stage 43: bytes_to_str — CONVERT_FROM converts bytea to text",
   ignore: !RUN_PG,
   fn: async () => {

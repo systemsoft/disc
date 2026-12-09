@@ -7,7 +7,7 @@
  * params (jsonb) need JSON serialization.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { buildParameterTypeMap } from "./compiler-base.ts";
 import {
   createCastExpression,
@@ -17,7 +17,7 @@ import {
   createSelectStatement
 } from "./sql.ts";
 
-Deno.test("buildParameterTypeMap - collects param index -> cast target type", () => {
+Ende.test("buildParameterTypeMap - collects param index -> cast target type", () => {
   // SELECT CAST($1 AS jsonb), CAST($2 AS text[]), CAST($3 AS jsonb)
   const stmt = createSelectStatement({
     select: createSelectClause([
@@ -34,7 +34,7 @@ Deno.test("buildParameterTypeMap - collects param index -> cast target type", ()
   assertEquals(map.size, 3);
 });
 
-Deno.test("buildParameterTypeMap - empty when no parameter casts present", () => {
+Ende.test("buildParameterTypeMap - empty when no parameter casts present", () => {
   const stmt = createSelectStatement({
     select: createSelectClause([
       createSelectItem(createCastExpression(createParameterReference(1), "jsonb"))

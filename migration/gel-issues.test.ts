@@ -17,7 +17,7 @@
  *   gh/geldata#5617 — user-specified IDs in migrations (open upstream); Disc supports via insert.id
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import { SDLConverter } from "../schema/converter.ts";
 import { SDLParser } from "../schema/parser.ts";
 import { DDLGenerator } from "./ddl.ts";
@@ -36,7 +36,7 @@ function diff(beforeSrc: string, afterSrc: string): Types.MigrationOperation[] {
 // when re-applied. Disc must produce a non-empty diff once and an empty
 // diff on the second pass (idempotent).
 // ---------------------------------------------------------------------------
-Deno.test("Gel #1147: abstract extraction is idempotent (no ISE on rerun)", () => {
+Ende.test("Gel #1147: abstract extraction is idempotent (no ISE on rerun)", () => {
   const before = `
     module default {
       type User {
@@ -97,7 +97,7 @@ Deno.test("Gel #1147: abstract extraction is idempotent (no ISE on rerun)", () =
 // `constraint expression on (...)` removal is currently a no-op in the
 // differ; see `Disc-vs-Gel divergence` in the continuity ledger.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #4343: property-level DROP CONSTRAINT produces an AlterProperty op", () => {
+Ende.test("Gel #4343: property-level DROP CONSTRAINT produces an AlterProperty op", () => {
   const before = `
     module default {
       type User {
@@ -133,7 +133,7 @@ Deno.test("Gel #4343: property-level DROP CONSTRAINT produces an AlterProperty o
 // Disc now extracts scalar declarations alongside object types and emits
 // explicit operations for enum value adds, removes, and reorders.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #8517: adding an enum value emits AddEnumValue", () => {
+Ende.test("Gel #8517: adding an enum value emits AddEnumValue", () => {
   const before = `
     module default {
       scalar type CurrentRoles extending enum<admin, user>;
@@ -180,7 +180,7 @@ Deno.test("Gel #8517: adding an enum value emits AddEnumValue", () => {
   assertEquals(midAdd?.before, "user");
 });
 
-Deno.test("Gel #8517: AddEnumValue emits ALTER TYPE ... ADD VALUE DDL", () => {
+Ende.test("Gel #8517: AddEnumValue emits ALTER TYPE ... ADD VALUE DDL", () => {
   const before = `
     module default {
       scalar type Status extending enum<draft, published>;
@@ -212,7 +212,7 @@ Deno.test("Gel #8517: AddEnumValue emits ALTER TYPE ... ADD VALUE DDL", () => {
 // Disc emits a single RecreateScalar op flagged unsafe so the gate refuses
 // it without --unsafe.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #2564: removing an enum value emits RecreateScalar (removed-values)", () => {
+Ende.test("Gel #2564: removing an enum value emits RecreateScalar (removed-values)", () => {
   const before = `
     module default {
       scalar type Status extending enum<draft, published, archived>;
@@ -234,7 +234,7 @@ Deno.test("Gel #2564: removing an enum value emits RecreateScalar (removed-value
   assertEquals(recreate!.oldEnumValues, ["draft", "published", "archived"]);
 });
 
-Deno.test("Gel #2564: reordering enum values emits RecreateScalar (reordered-values)", () => {
+Ende.test("Gel #2564: reordering enum values emits RecreateScalar (reordered-values)", () => {
   const before = `
     module default {
       scalar type Status extending enum<draft, published, archived>;
@@ -253,7 +253,7 @@ Deno.test("Gel #2564: reordering enum values emits RecreateScalar (reordered-val
   assertEquals(recreate!.reason, "reordered-values");
 });
 
-Deno.test("Gel #2564: RecreateScalar DDL guards against orphaning dependents", () => {
+Ende.test("Gel #2564: RecreateScalar DDL guards against orphaning dependents", () => {
   const before = `
     module default {
       scalar type Status extending enum<draft, published, archived>;
@@ -282,7 +282,7 @@ Deno.test("Gel #2564: RecreateScalar DDL guards against orphaning dependents", (
 // DDL fails fast) and `pg_advisory_xact_lock` (so concurrent migrators
 // serialize). Both pragmas are user-overridable via MigrationConfig.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #6304: migration apply emits lock_timeout + advisory lock pragmas", async () => {
+Ende.test("Gel #6304: migration apply emits lock_timeout + advisory lock pragmas", async () => {
   const { MigrationEngine } = await import("./engine.ts");
   const { MIGRATION_ADVISORY_LOCK_KEY } = await import("./types.ts");
 
@@ -333,7 +333,7 @@ Deno.test("Gel #6304: migration apply emits lock_timeout + advisory lock pragmas
   );
 });
 
-Deno.test("Gel #6304: lockTimeoutMs=0 disables the timeout pragma", async () => {
+Ende.test("Gel #6304: lockTimeoutMs=0 disables the timeout pragma", async () => {
   const { MigrationEngine } = await import("./engine.ts");
 
   const executed: string[] = [];
@@ -376,7 +376,7 @@ Deno.test("Gel #6304: lockTimeoutMs=0 disables the timeout pragma", async () => 
 // write `insert User { id := <uuid>'...', ... }` and the SQL generator
 // emits the literal id alongside the other columns. This pins that path.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #5617: insert with explicit id compiles to INSERT with id column", async () => {
+Ende.test("Gel #5617: insert with explicit id compiles to INSERT with id column", async () => {
   const { EdgeQLParser } = await import("../edgeql/parser.ts");
   const { EdgeQLCompiler } = await import("../compiler/compiler.ts");
   const { SQLCodeGenerator } = await import("../compiler/codegen.ts");
@@ -427,7 +427,7 @@ Deno.test("Gel #5617: insert with explicit id compiles to INSERT with id column"
 // non-interactive design here so a future "let's add interactive resolution"
 // PR has to make a deliberate decision rather than silently regressing.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #3208: migration create is non-interactive (no answer-resolution loop)", async () => {
+Ende.test("Gel #3208: migration create is non-interactive (no answer-resolution loop)", async () => {
   const { MigrationEngine } = await import("./engine.ts");
   // The public surface — `applyDiff`, `validate`, etc. — never returns a
   // structure with "questions" or accepts "answers". Confirming the
@@ -455,7 +455,7 @@ Deno.test("Gel #3208: migration create is non-interactive (no answer-resolution 
 // upstream bug rides on doesn't exist in Disc — pinning that DDL output for
 // a drop never references an internal alias-bookkeeping type.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #5132: alias drop emits no-op DDL — no internal bookkeeping types to corrupt", () => {
+Ende.test("Gel #5132: alias drop emits no-op DDL — no internal bookkeeping types to corrupt", () => {
   const before = `
     module default {
       type User {
@@ -511,7 +511,7 @@ Deno.test("Gel #5132: alias drop emits no-op DDL — no internal bookkeeping typ
 // transaction starts with the lock acquisition. If a future refactor moves
 // the lock outside the transaction, the SIGTERM-recovery story breaks.
 // ---------------------------------------------------------------------------
-Deno.test("Gel #2910: every migration tx acquires pg_advisory_xact_lock (auto-released on SIGTERM)", async () => {
+Ende.test("Gel #2910: every migration tx acquires pg_advisory_xact_lock (auto-released on SIGTERM)", async () => {
   const { MigrationEngine } = await import("./engine.ts");
   const { MIGRATION_ADVISORY_LOCK_KEY } = await import("./types.ts");
 

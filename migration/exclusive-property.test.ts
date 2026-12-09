@@ -12,7 +12,7 @@
  * The PG tests require PostgreSQL: set DISC_PG_TEST_URL or DISC_PG_AUTO=1.
  */
 
-import { assertEquals } from "@std/assert";
+import { assertEquals } from "@ende/assert";
 import type { ConnectionPool } from "../lib/connection-pool.ts";
 import { canRunPgTests, getTestDsn, makePool, resetTestDatabase } from "../tests/pg-test-harness.ts";
 import { DDLGenerator } from "./ddl.ts";
@@ -48,7 +48,7 @@ function alterConstraint(change: Types.PropertyChange): string[] {
   return new DDLGenerator().generateDDL([operation]);
 }
 
-Deno.test("CREATE TABLE gives an exclusive property exactly one unique index", () => {
+Ende.test("CREATE TABLE gives an exclusive property exactly one unique index", () => {
   const operation: Types.CreateTypeOperation = {
     kind: "CreateType",
     links: [],
@@ -63,13 +63,13 @@ Deno.test("CREATE TABLE gives an exclusive property exactly one unique index", (
   assertEquals(ddl.filter(s => s.includes("UNIQUE")), ["CREATE UNIQUE INDEX uk_git_object_object_id ON git_object (object_id);"]);
 });
 
-Deno.test("adding exclusive to an existing property creates the same uk_ index CREATE TABLE does", () => {
+Ende.test("adding exclusive to an existing property creates the same uk_ index CREATE TABLE does", () => {
   const ddl = alterConstraint({ kind: "AddConstraint", newValue: "exclusive" });
 
   assertEquals(ddl.filter(s => s.includes("UNIQUE")), ["CREATE UNIQUE INDEX uk_git_object_object_id ON git_object (object_id);"]);
 });
 
-Deno.test("a new exclusive property on an existing type gets the uk_ index", () => {
+Ende.test("a new exclusive property on an existing type gets the uk_ index", () => {
   const addProperty: Types.AddPropertyOperation = { kind: "AddProperty", property: objectIdProperty(["exclusive"]) };
   const operation: Types.AlterTypeOperation = { kind: "AlterType", operations: [addProperty], typeName: "GitObject" };
   const ddl = new DDLGenerator().generateDDL([operation]);
@@ -77,7 +77,7 @@ Deno.test("a new exclusive property on an existing type gets the uk_ index", () 
   assertEquals(ddl.filter(s => s.includes("UNIQUE")), ["CREATE UNIQUE INDEX uk_git_object_object_id ON git_object (object_id);"]);
 });
 
-Deno.test("dropping exclusive removes the uk_ index and the legacy names", () => {
+Ende.test("dropping exclusive removes the uk_ index and the legacy names", () => {
   const ddl = alterConstraint({ kind: "DropConstraint", oldValue: "exclusive" });
 
   for (
@@ -131,7 +131,7 @@ async function insertTwice(pool: ConnectionPool): Promise<number> {
   return count.rows[0].n as number;
 }
 
-Deno.test({
+Ende.test({
   name: "PG: a fresh exclusive property is backed by exactly one unique index",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -150,7 +150,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG: migrating a property's exclusive away lets duplicate values in",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -171,7 +171,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG: dropping exclusive heals a database that has the legacy unique names",
   ignore: !canRunPgTests(),
   fn: async () => {
@@ -197,7 +197,7 @@ Deno.test({
   }
 });
 
-Deno.test({
+Ende.test({
   name: "PG: re-adding exclusive after dropping it enforces uniqueness again",
   ignore: !canRunPgTests(),
   fn: async () => {

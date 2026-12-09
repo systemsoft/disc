@@ -44,7 +44,7 @@ export class RateLimiter {
     // Unref the timer so it doesn't keep Deno's event loop alive. Without
     // this the process (and test runners) would hang waiting for the
     // interval to fire even after the limiter is otherwise idle.
-    Deno.unrefTimer(this.cleanup_timer);
+    Ende.unrefTimer(this.cleanup_timer);
   }
 
   allow(clientIp: string): boolean {

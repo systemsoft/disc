@@ -13,12 +13,12 @@ export const ENDE_VERSION = "v2026.10.20";
  * (`compile`, `fmt`), in the order to try them.
  *
  * From source, that is whatever is running Disc right now, so
- * `Deno.execPath()` is used rather than a hardcoded name. A compiled `disc`
+ * `Ende.execPath()` is used rather than a hardcoded name. A compiled `disc`
  * binary *is* the runtime (`execPath()` points at `disc` itself), so there
  * the toolchain has to come from PATH: Ende first, since Disc is built on it,
  * then Deno, which users' projects may run on instead (both read the
  * `deno.json` that `disc init` writes).
  */
-export function runtimeExecutables(standalone: boolean = Deno.build.standalone): string[] {
-  return standalone ? ["ende", "deno"] : [Deno.execPath()];
+export function runtimeExecutables(standalone: boolean = Ende.build.standalone): string[] {
+  return standalone ? ["ende", "deno"] : [Ende.execPath()];
 }
