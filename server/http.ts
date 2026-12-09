@@ -535,6 +535,8 @@ export class HttpServer extends HttpRouteHandlers {
         return await this.authRoutes.deleteWebAuthnCredential()(request);
       case "admin/users/delete":
         return await this.authRoutes.deleteUser()(request);
+      case "admin/users/lookup":
+        return await this.authRoutes.lookupUser()(request);
       default:
         return this.create_error_response("Unknown auth endpoint", 404);
     }

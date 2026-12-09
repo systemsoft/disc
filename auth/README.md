@@ -558,6 +558,31 @@ Delete an auth user and every auth row keyed to them: sessions (their tokens sto
 
 Programmatic equivalent: `await provider.deleteUser(userId)`.
 
+### POST /auth/admin/users/lookup
+
+Read another user’s email address and whether it is verified, by auth user id — for a backend that has to check an email on a user’s behalf without that user’s session (for example, matching a signed commit’s committer email). Answers only `email`, `emailVerified` and `id`.
+
+**Auth:** service token only — `Authorization: Bearer <serviceToken>` (`ServerConfig.serviceToken` / `DISC_SERVICE_TOKEN`). A user JWT is never accepted, and the route is refused outright when no service token is configured.
+
+**Request:**
+
+```json
+{
+  "userId": "user_id"
+}
+```
+
+**Responses:**
+
+| Status | Body                                                                  | When                                  |
+| ------ | --------------------------------------------------------------------- | ------------------------------------- |
+| 200    | `{ "email": "user@example.com", "emailVerified": true, "id": "..." }` | User found                            |
+| 400    | `{ "code": "MISSING_USER_ID", "error": "userId is required" }`        | No `userId` in the body               |
+| 401    | `{ "error": "Service token required" }`                               | Missing, wrong, or non-service bearer |
+| 404    | `{ "code": "USER_NOT_FOUND", "error": "User not found" }`             | No user with that id                  |
+
+Programmatic equivalent: `await provider.getUser(userId)` (the full record; strip `passwordHash` before exposing it).
+
 ## Error Handling
 
 The auth module uses structured error codes:

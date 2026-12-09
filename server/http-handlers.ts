@@ -196,7 +196,8 @@ export abstract class HttpRouteHandlers extends HttpServerBase {
         webauthn_login_finish: "/auth/webauthn/login/finish",
         webauthn_credentials: "/auth/webauthn/credentials",
         webauthn_credentials_delete: "/auth/webauthn/credentials/delete",
-        admin_users_delete: "/auth/admin/users/delete"
+        admin_users_delete: "/auth/admin/users/delete",
+        admin_users_lookup: "/auth/admin/users/lookup"
       };
     }
 

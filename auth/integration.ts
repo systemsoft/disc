@@ -115,7 +115,8 @@ export const AUTH_AUTHENTICATED_ROUTES: ReadonlySet<string> = new Set([
  * only be mounted behind that gate.
  */
 export const AUTH_SERVICE_ROUTES: ReadonlySet<string> = new Set([
-  "admin/users/delete"
+  "admin/users/delete",
+  "admin/users/lookup"
 ]);
 
 export type AuthRouteClassification = "authenticated" | "public" | "service" | "unknown";
@@ -650,6 +651,44 @@ export class AuthRoutes {
         }
       }
     );
+  }
+
+  /**
+   * Look up another user’s email and whether it is verified, by auth
+   * user id. Body: `{ userId: "..." }`. Answers only `{ email,
+   * emailVerified, id }`. Service-token only: this handler does no auth
+   * check of its own — the router gates it via `AUTH_SERVICE_ROUTES`.
+   * Unknown user → 404.
+   */
+  lookupUser(): (request: Request) => Promise<Response> {
+    return async (request: Request) => {
+      try {
+        const body = await request.json();
+
+        if (!body.userId) {
+          return new Response(JSON.stringify({ code: "MISSING_USER_ID", error: "userId is required" }), {
+            headers: { "Content-Type": "application/json" },
+            status: 400
+          });
+        }
+
+        const user = await this.provider.getUser(String(body.userId));
+
+        if (!user) {
+          return new Response(JSON.stringify({ code: "USER_NOT_FOUND", error: "User not found" }), {
+            headers: { "Content-Type": "application/json" },
+            status: 404
+          });
+        }
+
+        return new Response(JSON.stringify({ email: user.email, emailVerified: user.emailVerified, id: user.id }), {
+          headers: { "Content-Type": "application/json" },
+          status: 200
+        });
+      } catch (error) {
+        return this.handleError(error);
+      }
+    };
   }
 
   /**

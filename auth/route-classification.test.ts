@@ -65,6 +65,7 @@ Deno.test("classifyAuthRoute — privileged routes require auth", () => {
 
 Deno.test("classifyAuthRoute — admin operations on other users are service-only", () => {
   assertEquals(classifyAuthRoute("admin/users/delete"), "service");
+  assertEquals(classifyAuthRoute("admin/users/lookup"), "service");
 
   for (const route of AUTH_SERVICE_ROUTES) {
     assert(!AUTH_PUBLIC_ROUTES.has(route), `${route} must not be public`);
