@@ -255,6 +255,9 @@ export class BuildCommand {
       "--allow-write",
       "--allow-env",
       "--allow-run",
+      /*** `lib/database.ts` imports the Postgres client from deno.land and the import map uses
+           jsr:, which Ende 2026.12.07 and later refuse to fetch without import permission ***/
+      "--allow-import=deno.land:443,jsr.io:443",
       "--output",
       outputPath
     ];
