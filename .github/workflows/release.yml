@@ -82,7 +82,7 @@ jobs:
             runner: ubuntu-latest
             artifact: disc-linux-arm64
           - platform: darwin-arm64
-            runner: macos-14
+            runner: macos-15
             artifact: disc-darwin-arm64
           # Cross-compiled on ubuntu-latest (not windows-latest): `ende
           # compile --target x86_64-pc-windows-msvc` produces the .exe,
