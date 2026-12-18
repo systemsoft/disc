@@ -5,8 +5,9 @@
  * `bytes` parameters on the way in (D9).
  *
  * JSON has no byte string, so a `<bytes>$p` variable arrives as base64
- * (RFC 4648). The handler decodes it to a `Uint8Array` before binding — bound
- * as the string, PostgreSQL would store the base64 text's ASCII characters and
+ * (RFC 4648). The handler decodes it and binds PostgreSQL's hex input (`\x…`),
+ * never a `Uint8Array`, which the driver hex-encodes a byte at a time — bound
+ * as the base64 string, PostgreSQL would store its ASCII characters and
  * report success. A string starting with `\x` is PostgreSQL's own hex input
  * and is passed through untouched. Anything else is a 400 naming the variable,
  * and nothing reaches the database.
@@ -64,15 +65,25 @@ Ende.test("bytes parameter - base64 is decoded to the bytes it stands for, on a 
     const response = await handler.handleRequest({ query: ONE, variables: { content: "H4sA/w==" } }, makeContext());
     assertEquals(response.errors, undefined, round);
     assertEquals(response.extensions?.cacheHit, round === "cache hit", round);
-    assertEquals(calls.at(-1)!.params, [new Uint8Array([0x1f, 0x8b, 0x00, 0xff])], round);
+    assertEquals(calls.at(-1)!.params, ["\\x1f8b00ff"], round);
   }
+});
+
+Ende.test("bytes parameter - a multi-megabyte value binds as hex text, not a Uint8Array the driver would encode a byte at a time", async () => {
+  const { calls, handler } = makeHandler();
+  const bytes = Uint8Array.from({ length: 2 * 1024 * 1024 }, (_, i) => (i * 31 + (i >> 8)) & 0xff);
+
+  const response = await handler.handleRequest({ query: ONE, variables: { content: bytes.toBase64() } }, makeContext());
+
+  assertEquals(response.errors, undefined);
+  assertEquals(calls.at(-1)!.params, [`\\x${bytes.toHex()}`]);
 });
 
 Ende.test("bytes parameter - the empty string is zero bytes; null stays null", async () => {
   const { calls, handler } = makeHandler();
 
   assertEquals((await handler.handleRequest({ query: ONE, variables: { content: "" } }, makeContext())).errors, undefined);
-  assertEquals(calls.at(-1)!.params, [new Uint8Array(0)]);
+  assertEquals(calls.at(-1)!.params, ["\\x"]);
 
   assertEquals((await handler.handleRequest({ query: ONE, variables: { content: null } }, makeContext())).errors, undefined);
   assertEquals(calls.at(-1)!.params, [null]);
@@ -145,7 +156,7 @@ Ende.test("bytes parameter - other parameters of the same query are untouched", 
   const params = calls.at(-1)!.params;
   assertEquals(params.length, 2);
   assert(params.includes("AQID"), "the <str> parameter keeps its text");
-  assert(params.some(value => value instanceof Uint8Array && value.length === 3), "the <bytes> parameter is decoded");
+  assert(params.includes("\\x010203"), "the <bytes> parameter is decoded");
 });
 
 Ende.test("bytes parameter - a multi-megabyte value is not written to the debug log", async () => {

@@ -119,10 +119,15 @@ function summarizeVariables(variables: Record<string, any>): string {
 
 /**
  * One `bytes` variable (or one element of an `array<bytes>`) as the driver
- * binds it: base64 (RFC 4648) decoded to a `Uint8Array`; a string starting
- * with `\x` is PostgreSQL's hex input format and goes through as it is, so
+ * binds it: base64 (RFC 4648) decoded and bound as PostgreSQL's hex input
+ * (`\x…`); a string already starting with `\x` goes through as it is, so
  * PostgreSQL validates it. Anything else is the caller's mistake and names the
  * variable — never a silent store of the wrong bytes.
+ *
+ * Hex text, not a `Uint8Array`: deno-postgres binds a `Uint8Array` by building
+ * its hex one byte at a time (`encodeBytes` in its `query/encode.ts`), about
+ * 170 ms for 2 MiB against a few for `encodeHex`, and it cannot bind an array
+ * of them at all.
  */
 function decodeBytesVariable(value: unknown, name: string | undefined): unknown {
   if (value === undefined || value === null) {
@@ -133,7 +138,7 @@ function decodeBytesVariable(value: unknown, name: string | undefined): unknown 
       return value;
     }
     try {
-      return decodeBase64(value);
+      return `\\x${encodeHex(decodeBase64(value))}`;
     } catch {
       // Fall through to the error below.
     }
@@ -966,12 +971,9 @@ export class EdgeQLProtocolHandler implements Types.ProtocolHandler {
         if (!Array.isArray(value)) {
           throw new ValidationError(`Invalid value for $${name}: array<bytes> expects an array of base64 strings`);
         }
-        // deno-postgres cannot bind an array of Uint8Array ("Can't encode array
-        // of buffers"); a `\\x…` string element is PostgreSQL's bytea input.
-        return value.map(element => {
-          const bytes = decodeBytesVariable(element, name);
-          return bytes instanceof Uint8Array ? `\\x${encodeHex(bytes)}` : bytes;
-        });
+        // Each element as hex text, which deno-postgres binds in an array
+        // (it cannot bind an array of Uint8Array: "Can't encode array of buffers").
+        return value.map(element => decodeBytesVariable(element, name));
       }
       return value;
     });
