@@ -116,6 +116,14 @@ Ende.test("encodeBytes - 8 MiB encodes in chunks and matches the reference encod
   assert(elapsed < 5000, `8 MiB took ${elapsed} ms`);
 });
 
+Ende.test("encodeBytes - without a native toBase64, the chunked fallback gives the same base64", () => {
+  for (const length of [0, 1, 2, 3, 32765, 32766, 32767, 65532, 65533, 1024 * 1024]) {
+    const bytes = Uint8Array.from({ length }, (_, i) => (i * 31 + (i >> 8)) & 0xff);
+    Object.defineProperty(bytes, "toBase64", { value: undefined });
+    assertEquals(encodeBytes(bytes), encodeBase64(bytes), `length ${length}`);
+  }
+});
+
 Ende.test("encodeBytes - lengths around the chunk boundary carry no inner padding", () => {
   for (const length of [0, 1, 2, 3, 32765, 32766, 32767, 65532, 65533]) {
     const bytes = Uint8Array.from({ length }, (_, i) => i & 0xff);
