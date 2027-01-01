@@ -220,10 +220,12 @@ Ende.test("bulk insert: a select body over a function iterator reads from it lat
   assertStringIncludes(sql!, "(disc_json_index(for_iter.val, 'name')) #>> '{}'");
 });
 
-Ende.test("bulk insert: update and delete bodies are rejected, not emitted as invalid SQL", async () => {
-  const { error } = await compile("for x in json_array_unpack(<json>$j) union (delete Program filter .name = <str>x)");
+Ende.test("bulk insert: update and delete bodies read the iterator, not inside LATERAL", async () => {
+  const update = await compile("for x in json_array_unpack(<json>$j) union (update Program filter .name = <str>x['from'] set { name := <str>x['to'] })");
+  const deletion = await compile("for x in json_array_unpack(<json>$j) union (delete Program filter .name = <str>x)");
 
-  assertStringIncludes(error ?? "", "insert or select");
+  assertStringIncludes(update.sql!, "FROM JSONB_ARRAY_ELEMENTS(CAST($1 AS jsonb)) AS for_iter(val) WHERE");
+  assertStringIncludes(deletion.sql!, "DELETE FROM program USING JSONB_ARRAY_ELEMENTS(CAST($1 AS jsonb)) AS for_iter(val) WHERE");
 });
 
 Ende.test("bulk insert: an iterator that is not set-returning is rejected", async () => {

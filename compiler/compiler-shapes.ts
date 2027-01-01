@@ -19,6 +19,7 @@ import {
   flattenSetElements,
   isMutationQuery,
   locationOf,
+  mutationIn,
   renderEdgeQLTypeName,
   selectKeepsAtMostOne,
   tupleTypeElements
@@ -195,7 +196,7 @@ export abstract class ShapeCompilerLayer extends PathCompilerLayer {
         body: { ...query, expr: { kind: "Identifier", name } }
       });
     }
-    if (query.expr.kind === "Subquery" && isMutationQuery(query.expr.query)) {
+    if (query.expr.kind === "Subquery" && mutationIn(query.expr.query)) {
       const name = this.claimCteName(MUTATION_CTE_NAME);
       return this.compileQuery({
         kind: "WithBlock",
@@ -867,8 +868,9 @@ export abstract class ShapeCompilerLayer extends PathCompilerLayer {
       }
 
       // `select (select …)` is the inner select's rows, each its own row:
-      // as one value (a scalar subquery), more than one row would fail.
-      if (expr.query.kind === "SelectQuery") {
+      // as one value (a scalar subquery), more than one row would fail. So is
+      // `select (select …).name`, which the parser reads as a `with` block.
+      if (expr.query.kind === "SelectQuery" || (expr.query.kind === "WithBlock" && expr.query.body.kind === "SelectQuery")) {
         const alias = Context.generateAlias(this.ctx, "__sub");
         return {
           fromClause: SQL.createFromClause([{ alias, kind: "TableReference", name: "", subquery: this.compileQuery(expr.query) }]),

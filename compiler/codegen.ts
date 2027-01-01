@@ -438,7 +438,7 @@ export class SQLCodeGenerator {
 
   private generateSubqueryExpression(expr: SQL.SubqueryExpression): string {
     this.indentLevel++;
-    const subquery = this.generateSelectStatement(expr.query);
+    const subquery = this.generateStatement(expr.query);
     this.indentLevel--;
     return `(\n${this.indent()}${subquery}\n${this.indent()})`;
   }

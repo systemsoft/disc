@@ -443,6 +443,11 @@ export function isMutationQuery(
   return query.kind === "InsertQuery" || query.kind === "UpdateQuery" || query.kind === "DeleteQuery";
 }
 
+/*** The mutation `query` runs, itself or as the body of a `for` (`for … union (insert …)`). ***/
+export function mutationIn(query: EdgeQLAST.Query): EdgeQLAST.InsertQuery | EdgeQLAST.UpdateQuery | EdgeQLAST.DeleteQuery | undefined {
+  return query.kind === "ForQuery" ? mutationIn(query.body) : isMutationQuery(query) ? query : undefined;
+}
+
 const MUTATION_OF: Record<string, ResultInfo["mutation"]> = {
   DeleteQuery: "delete",
   InsertQuery: "insert",

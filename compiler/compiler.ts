@@ -18,8 +18,8 @@ import {
   compileEmptyOrder,
   detachedOperand,
   flattenSetElements,
-  isMutationQuery,
   locationOf,
+  mutationIn,
   POLICY_ROWS
 } from "./compiler-base.ts";
 import { bindAliases } from "./aliases.ts";
@@ -286,6 +286,9 @@ function rowsSelect(query: EdgeQLAST.Query): EdgeQLAST.SelectQuery | undefined {
 /*** The binding a group of objects other than a type's or a binding's (`group (select …) by …`) groups them through. ***/
 const GROUP_CTE_NAME = "g";
 
+/*** The binding the parser names the expression a path starts from: `(…).name`. ***/
+const PATH_ROOT = "__path_root__";
+
 /**
  * A group's fields as SQL, over its rows (see `EdgeQLCompiler.compileGroupQuery`):
  * `elements`, `grouping`, `key`, each key, and `elementsOf`, the elements as
@@ -330,8 +333,10 @@ function noGroupField(name: string | undefined, node: EdgeQLAST.EdgeQLNode): Inv
 }
 
 export class EdgeQLCompiler extends ShapeCompilerLayer {
-  /** Set while compiling the update or delete body of a `for` over objects, which also reads the iterator's rows. */
+  /** Set while compiling the update or delete body of a `for` over rows, which also reads the iterator's. */
   private mutationReadsIterator = false;
+  /** The `for` a `with` binding or a select reads the rows of, while it is compiled (see `compileBulkInsert`). */
+  private boundForInsert: EdgeQLAST.ForQuery | undefined;
   /** Prefixes the names of a multi-link update's CTEs while it is one of several in a statement (see compileAbstractMutation). */
   private mutationCtePrefix = "";
   /** The rows giving ids to the inserts nested in the statement being compiled (see `NestedInsertRows`). */
@@ -2156,7 +2161,7 @@ export class EdgeQLCompiler extends ShapeCompilerLayer {
       let underlyingTypeName: string | undefined;
       // `n := assert_single(<objects>)` binds the objects, one at most (`assertingOne`).
       const asserted = this.assertedObjects(binding.value);
-      const value = asserted ?? this.bindingSetValue(binding.value);
+      const value = asserted ?? this.objectOfCast(binding) ?? this.bindingSetValue(binding.value);
 
       if (value.kind === "Subquery") {
         // Extract the underlying type name from the inner query for shape
@@ -2171,7 +2176,13 @@ export class EdgeQLCompiler extends ShapeCompilerLayer {
         ) {
           bindingQuery = this.compileSelectQueryRaw(value.query);
         } else {
-          bindingQuery = this.compileQuery(value.query);
+          const outer = this.boundForInsert;
+          this.boundForInsert = value.query.kind === "ForQuery" ? value.query : undefined;
+          try {
+            bindingQuery = this.compileQuery(value.query);
+          } finally {
+            this.boundForInsert = outer;
+          }
         }
         if (asserted) {
           bindingQuery = this.assertingOne(bindingQuery);
@@ -2192,7 +2203,7 @@ export class EdgeQLCompiler extends ShapeCompilerLayer {
       // a WITH of its own (an update or delete of an abstract type, an update
       // of a multi link) has its CTEs join this one, ahead of the binding.
       let lifted: SQL.CTE[] = [];
-      if (bindingQuery.kind === "CTEStatement" && value.kind === "Subquery" && isMutationQuery(value.query)) {
+      if (bindingQuery.kind === "CTEStatement" && value.kind === "Subquery" && mutationIn(value.query)) {
         lifted = bindingQuery.ctes;
         ctes.push(...lifted);
         bindingQuery = bindingQuery.query;
@@ -2226,7 +2237,7 @@ export class EdgeQLCompiler extends ShapeCompilerLayer {
 
       const cteAlias: Context.CTEAlias = {
         cteName,
-        mutation: value.kind === "Subquery" && isMutationQuery(value.query),
+        mutation: value.kind === "Subquery" && mutationIn(value.query) !== undefined,
         select: value.kind === "Subquery" && value.query.kind === "SelectQuery" ? value.query : undefined,
         singleton: asserted !== null || this.bindsOneObject(value),
         typeName: underlyingTypeName,
@@ -2275,6 +2286,24 @@ export class EdgeQLCompiler extends ShapeCompilerLayer {
       return SQL.withCTEs([...emitted, ...mainQuery.ctes], mainQuery.query);
     }
     return SQL.withCTEs(emitted, mainQuery);
+  }
+
+  /**
+   * The select a path off an object cast starts from: `(<T><uuid>x).name` is
+   * `(select T filter T = <T><uuid>x).name`, which fails as the cast does when
+   * no object has the id. Null for any other binding: a cast bound by name
+   * (`with t := <T><uuid>x`) is inlined as the object's id, a link target.
+   */
+  private objectOfCast(binding: EdgeQLAST.WithBinding): EdgeQLAST.Subquery | null {
+    const { name, value } = binding;
+    if (name.name !== PATH_ROOT || value.kind !== "TypeCast" || Context.resolveTypeName(this.ctx, value.type.name.parts.join("::"))?.kind !== "object") {
+      return null;
+    }
+    const type: EdgeQLAST.TypeName = value.type;
+    return {
+      kind: "Subquery",
+      query: { distinct: false, expr: type, filter: EdgeQLAST.createBinaryOp("=", type, value), kind: "SelectQuery" }
+    };
   }
 
   /**
@@ -2487,10 +2516,7 @@ export class EdgeQLCompiler extends ShapeCompilerLayer {
     }
     // A mutation binding returns rows of the mutated type (`RETURNING *`), so
     // the body can project a shape over it like over a select binding.
-    if (isMutationQuery(query)) {
-      return query.type.name.parts.join("::");
-    }
-    return undefined;
+    return mutationIn(query)?.type.name.parts.join("::");
   }
 
   private compileForQuery(query: EdgeQLAST.ForQuery): SQL.SQLStatement {
@@ -2580,20 +2606,10 @@ export class EdgeQLCompiler extends ShapeCompilerLayer {
         sqlOverride: SQL.createColumnReference("val", "for_iter")
       });
 
-      // An insert body is one `INSERT INTO t (cols) SELECT <exprs> FROM <iterator>`.
-      // PostgreSQL has no INSERT inside LATERAL.
-      if (query.body.kind === "InsertQuery") {
-        return this.compileBulkInsert(query.body, iteratorTable);
-      }
-
-      // An update or delete inside LATERAL is not valid PostgreSQL either. The
-      // subquery-iterator form has always emitted it; the function-iterator
-      // form is new and says so instead.
-      if (query.iterator.kind === "FunctionCall" && (query.body.kind === "UpdateQuery" || query.body.kind === "DeleteQuery")) {
-        throw new CompilationError(
-          "A FOR query over a function iterator supports an insert or select body. " +
-            "Run the update or delete once, with a filter over the whole set (e.g. `filter .id in array_unpack(…)`)."
-        );
+      // PostgreSQL has no INSERT, UPDATE or DELETE inside LATERAL: they read the iterator.
+      const mutation = this.compileForMutation(query, iteratorTable);
+      if (mutation) {
+        return mutation;
       }
 
       const bodyStmt = this.compileQuery(query.body);
@@ -2676,26 +2692,12 @@ export class EdgeQLCompiler extends ShapeCompilerLayer {
         type: typeDef.name
       });
 
+      const mutation = this.compileForMutation(query, iteratorTable);
+      if (mutation) {
+        return mutation;
+      }
+
       const { body } = query;
-      if (body.kind === "InsertQuery") {
-        return this.compileBulkInsert(body, iteratorTable);
-      }
-      if (body.kind === "UpdateQuery") {
-        const update = this.compileIteratorMutation(() => this.compileUpdateQuery(body));
-        return this.eachMutation<SQL.UpdateStatement>(update, "UpdateStatement", query, statement => ({
-          ...statement,
-          from: [iteratorTable],
-          returning: [SQL.createSelectItem(SQL.createColumnReference("*", statement.table))]
-        }));
-      }
-      if (body.kind === "DeleteQuery") {
-        const deletion = this.compileIteratorMutation(() => this.compileDeleteQuery(body));
-        return this.eachMutation<SQL.DeleteStatement>(deletion, "DeleteStatement", query, statement => ({
-          ...statement,
-          returning: [SQL.createSelectItem(SQL.createColumnReference("*", statement.table))],
-          using: [iteratorTable]
-        }));
-      }
 
       return SQL.createSelectStatement({
         from: SQL.createFromClause([
@@ -2713,8 +2715,37 @@ export class EdgeQLCompiler extends ShapeCompilerLayer {
   }
 
   /**
-   * `apply` to the update or delete that is the body of a `for` over
-   * objects — or, for one of an abstract type, to each subtype's (see
+   * The body of a `for` that writes, as one statement reading the iterator:
+   * an insert is `INSERT … SELECT … FROM <iterator>`, an update
+   * `UPDATE … FROM <iterator>` and a delete `DELETE … USING <iterator>`.
+   * Undefined for any other body.
+   */
+  private compileForMutation(query: EdgeQLAST.ForQuery, iteratorTable: SQL.TableReference): SQL.SQLStatement | undefined {
+    const { body } = query;
+    if (body.kind === "InsertQuery") {
+      return this.compileBulkInsert(body, iteratorTable, query === this.boundForInsert);
+    }
+    if (body.kind === "UpdateQuery") {
+      const update = this.compileIteratorMutation(() => this.compileUpdateQuery(body));
+      return this.eachMutation<SQL.UpdateStatement>(update, "UpdateStatement", query, statement => ({
+        ...statement,
+        from: [iteratorTable],
+        returning: [SQL.createSelectItem(SQL.createColumnReference("*", statement.table))]
+      }));
+    }
+    if (body.kind === "DeleteQuery") {
+      const deletion = this.compileIteratorMutation(() => this.compileDeleteQuery(body));
+      return this.eachMutation<SQL.DeleteStatement>(deletion, "DeleteStatement", query, statement => ({
+        ...statement,
+        returning: [SQL.createSelectItem(SQL.createColumnReference("*", statement.table))],
+        using: [iteratorTable]
+      }));
+    }
+    return undefined;
+  }
+
+  /**
+   * `apply` to the update or delete that is the body of a `for` — or, for one of an abstract type, to each subtype's (see
    * compileAbstractMutation). An update of a multi link is a WITH of other
    * statements too, which the loop cannot run yet.
    */
@@ -2732,7 +2763,7 @@ export class EdgeQLCompiler extends ShapeCompilerLayer {
       return { ...statement, ctes: statement.ctes.map(cte => ({ ...cte, query: apply(cte.query as S) })) };
     }
     throw new CompilationError(
-      "An update in a `for` over objects cannot assign a multi link yet, nor an insert to a link. " +
+      "An update in a `for` cannot assign a multi link yet, nor an insert to a link. " +
         "Update the link without the loop: `update T filter … set { link += … }`.",
       locationOf(query)
     );
@@ -2802,13 +2833,14 @@ export class EdgeQLCompiler extends ShapeCompilerLayer {
    *
    * Only `id` comes back: a bulk insert's rows can be large (`content`), and
    * the ids are enough to tell which rows were new when there is a conflict
-   * clause.
+   * clause. Bound by a `with` or selected from, the rows come back whole
+   * (`wholeRows`): the select reads them, and only what it asks for is sent.
    *
    * With inserts nested in its link assignments, the iterator's rows are a
    * CTE that adds their ids (see `NestedInsertRows`), read by the insert and
    * the nested inserts alike under the iterator's alias.
    */
-  private compileBulkInsert(body: EdgeQLAST.InsertQuery, iteratorTable: SQL.TableReference): SQL.InsertStatement | SQL.CTEStatement {
+  private compileBulkInsert(body: EdgeQLAST.InsertQuery, iteratorTable: SQL.TableReference, wholeRows: boolean): SQL.InsertStatement | SQL.CTEStatement {
     const alias = iteratorTable.alias ?? iteratorTable.name;
     const rows: NestedInsertRows = { alias, columns: [], cte: this.claimCteName("for_rows"), perRow: true };
     return this.withNestedRows(rows, () => {
@@ -2826,7 +2858,7 @@ export class EdgeQLCompiler extends ShapeCompilerLayer {
           select: SQL.createSelectClause(insert.values[0].map(value => SQL.createSelectItem(value))),
           from: SQL.createFromClause([nested.length > 0 ? SQL.createTableReference(rows.cte, alias) : iteratorTable])
         }),
-        returning: [SQL.createSelectItem(SQL.createColumnReference("id"))]
+        returning: [SQL.createSelectItem(SQL.createColumnReference(wholeRows ? "*" : "id"))]
       };
       if (nested.length === 0) {
         return bulk;
@@ -2841,7 +2873,7 @@ export class EdgeQLCompiler extends ShapeCompilerLayer {
           { columns: [], kind: "CTE", name: ins, query: { ...bulk, returning: [SQL.createSelectItem(SQL.createColumnReference("*"))] }, recursive: false },
           ...children
         ],
-        this.selectColumnFrom(ins, "id")
+        wholeRows ? this.selectAllFrom(ins) : this.selectColumnFrom(ins, "id")
       );
     });
   }
