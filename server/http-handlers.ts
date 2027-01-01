@@ -23,6 +23,7 @@ import {
   HttpServerBase
 } from "./http-base.ts";
 
+import { CANCEL_GRACE_MS } from "../lib/connection-pool.ts";
 import { DISC_VERSION } from "../lib/version.ts";
 import { dispatchRest } from "./rest/router.ts";
 import { getLogger } from "../lib/logger.ts";
@@ -454,9 +455,16 @@ export abstract class HttpRouteHandlers extends HttpServerBase {
         transactionConnection
       };
 
-      // Execute query with optional HTTP-level timeout safety net
+      // Execute query with optional HTTP-level timeout safety net. A handler that stops a query at
+      // its deadline answers for it, once PostgreSQL has: the net then only catches one that doesn't.
+      // A transaction's statement is not canceled: its transaction can no longer be committed.
       let response: Types.QueryResponse;
       const timeoutMs = this.config.requestTimeout;
+      const handlerStops = this.protocolHandler.stopsAtDeadline && !transactionId;
+
+      if (handlerStops && timeoutMs > 0) {
+        context.timeout = { deadline: Date.now() + timeoutMs, ms: timeoutMs };
+      }
 
       if (timeoutMs && timeoutMs > 0) {
         let timerId: ReturnType<typeof setTimeout> | undefined;
@@ -465,7 +473,7 @@ export abstract class HttpRouteHandlers extends HttpServerBase {
           (_resolve, reject) => {
             timerId = setTimeout(() => {
               reject(new Error("__HTTP_TIMEOUT__"));
-            }, timeoutMs);
+            }, handlerStops ? timeoutMs + CANCEL_GRACE_MS + 1000 : timeoutMs);
           }
         );
 
@@ -489,7 +497,7 @@ export abstract class HttpRouteHandlers extends HttpServerBase {
               JSON.stringify({
                 errors: [{
                   message: `Request timed out after ${timeoutMs}ms`,
-                  extensions: { code: "TIMEOUT" }
+                  extensions: { code: "TIMEOUT", ...(transactionId ? {} : { outcomeUnknown: true }) }
                 }]
               }),
               {
@@ -537,8 +545,9 @@ export abstract class HttpRouteHandlers extends HttpServerBase {
         // (a non-administrator's persistent CONFIGURE), is a refusal, not a
         // malformed request.
         const forbidden = response.errors?.some(e => e.extensions?.code === "ACCESS_POLICY_ERROR" || e.extensions?.code === "DISABLED_CAPABILITY");
+        const timedOut = response.errors?.some(e => e.extensions?.code === "TIMEOUT");
         return new Response(JSON.stringify(response), {
-          status: forbidden ? 403 : 400,
+          status: forbidden ? 403 : timedOut ? 408 : 400,
           headers: errorHeaders
         });
       }

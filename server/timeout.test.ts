@@ -10,8 +10,10 @@
  * 3. HTTP request exceeding timeout returns 408 status
  */
 
-import { assert, assertEquals, assertStringIncludes } from "@ende/assert";
-import { ConnectionPool } from "../lib/connection-pool.ts";
+import { assert, assertEquals, assertRejects, assertStringIncludes } from "@ende/assert";
+import { FakeTime } from "@ende/testing/time";
+import { CANCEL_GRACE_MS, ConnectionPool } from "../lib/connection-pool.ts";
+import { DatabaseConnection } from "../lib/database.ts";
 import { QueryTimeoutError } from "../lib/errors.ts";
 import { EdgeQLProtocolHandler } from "./edgeql-protocol.ts";
 import { HttpServer } from "./http.ts";
@@ -41,52 +43,59 @@ function makeContext(): QueryContext {
   };
 }
 
-/**
- * Creates a mock ConnectionPool whose `query()` delays for `delayMs`
- * before resolving. Returns a handle with a `cleanup()` method to
- * cancel lingering timers so Deno's test sanitizer stays happy.
- */
-function makeSlowPool(delayMs: number): {
-  pool: ConnectionPool;
-  cleanup: () => void;
-} {
-  const timerIds: ReturnType<typeof setTimeout>[] = [];
-
-  const pool = {
-    query: () =>
-      new Promise(resolve => {
-        const id = setTimeout(
-          () => resolve({ rows: [{ id: 1 }], rowCount: 1 }),
-          delayMs
-        );
-        timerIds.push(id);
-      }),
-    queryWithTimeout: ConnectionPool.prototype.queryWithTimeout,
-    initialize: () => Promise.resolve(),
-    close: () => Promise.resolve()
-  } as unknown as ConnectionPool;
-
-  return {
-    pool,
-    cleanup: () => {
-      for (const id of timerIds) {
-        clearTimeout(id);
-      }
-      timerIds.length = 0;
-    }
-  };
+/*** SQLSTATE `query_canceled`, as the driver reports it ***/
+function queryCanceled(): Error {
+  return Object.assign(new Error("canceling statement due to user request"), { fields: { code: "57014" } });
 }
 
 /**
- * Creates a mock ConnectionPool whose `query()` resolves immediately.
+ * A ConnectionPool over mocked connections: a query takes `delayMs`, and a
+ * cancel does `onCancel` to the one running (ends it, by default). `cleanup()`
+ * closes the pool and restores DatabaseConnection.
  */
-function makeFastPool(): ConnectionPool {
+function makePool(
+  delayMs: number,
+  onCancel: (query: { finish: () => void; reject: (error: Error) => void; }) => void = query => query.reject(queryCanceled())
+): { cleanup: () => Promise<void>; pool: ConnectionPool; } {
+  const { cancel, close, connect, query } = DatabaseConnection.prototype;
+  let running: Parameters<typeof onCancel>[0] | undefined;
+
+  DatabaseConnection.prototype.connect = () => Promise.resolve();
+  DatabaseConnection.prototype.close = () => Promise.resolve();
+  DatabaseConnection.prototype.cancel = () => {
+    onCancel(running!);
+    return Promise.resolve();
+  };
+  DatabaseConnection.prototype.query = () =>
+    new Promise((resolve, reject) => {
+      const id = setTimeout(() => running?.finish(), delayMs);
+      const end = (settle: () => void) => {
+        clearTimeout(id);
+        running = undefined;
+        settle();
+      };
+      running = {
+        finish: () => end(() => resolve({ rowCount: 1, rows: [{ id: 1 }] })),
+        reject: error => end(() => reject(error))
+      };
+    });
+
+  const pool = new ConnectionPool({
+    cleanupInterval: 0,
+    connectionString: "postgresql://test@localhost/test",
+    maxConnections: 1,
+    minConnections: 0,
+    validateOnAcquire: false
+  });
+
   return {
-    query: () => Promise.resolve({ rows: [{ id: 1 }], rowCount: 1 }),
-    queryWithTimeout: ConnectionPool.prototype.queryWithTimeout,
-    initialize: () => Promise.resolve(),
-    close: () => Promise.resolve()
-  } as unknown as ConnectionPool;
+    cleanup: async () => {
+      running?.finish();
+      await pool.close();
+      Object.assign(DatabaseConnection.prototype, { cancel, close, connect, query });
+    },
+    pool
+  };
 }
 
 // --- ConnectionPool.queryWithTimeout tests ---
@@ -94,7 +103,7 @@ function makeFastPool(): ConnectionPool {
 Ende.test(
   "queryWithTimeout - throws QueryTimeoutError when query exceeds timeout",
   async () => {
-    const { pool, cleanup } = makeSlowPool(500);
+    const { pool, cleanup } = makePool(500);
 
     let caught: Error | undefined;
     try {
@@ -102,7 +111,7 @@ Ende.test(
     } catch (error) {
       caught = error as Error;
     } finally {
-      cleanup();
+      await cleanup();
     }
 
     assert(caught !== undefined, "Expected an error to be thrown");
@@ -119,13 +128,14 @@ Ende.test(
 Ende.test(
   "queryWithTimeout - returns result when query completes before timeout",
   async () => {
-    const pool = makeFastPool();
+    const { cleanup, pool } = makePool(0);
 
     const result = await pool.queryWithTimeout(
       "SELECT 1",
       [],
       5000
     );
+    await cleanup();
 
     assertEquals(result.rowCount, 1);
     assertEquals(result.rows[0].id, 1);
@@ -135,22 +145,62 @@ Ende.test(
 Ende.test(
   "queryWithTimeout - delegates to regular query when timeout <= 0",
   async () => {
-    const pool = makeFastPool();
+    const { cleanup, pool } = makePool(0);
 
     const result = await pool.queryWithTimeout("SELECT 1", [], 0);
     assertEquals(result.rowCount, 1);
 
     const result2 = await pool.queryWithTimeout("SELECT 1", [], -1);
     assertEquals(result2.rowCount, 1);
+    await cleanup();
   }
 );
+
+Ende.test("queryWithTimeout - a statement that finished before its cancel arrived answers with its result", async () => {
+  const { cleanup, pool } = makePool(500, query => query.finish());
+
+  try {
+    assertEquals((await pool.queryWithTimeout("INSERT", [], 50)).rowCount, 1);
+    // Closed, not reused: the cancel might still reach its next statement.
+    assertEquals([pool.getPoolSize(), pool.getActiveConnections()], [0, 0]);
+  } finally {
+    await cleanup();
+  }
+});
+
+Ende.test("queryWithTimeout - a statement canceled at its timeout changed nothing, and the error says no more", async () => {
+  const { cleanup, pool } = makePool(500);
+
+  try {
+    const error = await assertRejects(() => pool.queryWithTimeout("INSERT", [], 50), QueryTimeoutError);
+    assertEquals(error.outcomeUnknown, false);
+  } finally {
+    await cleanup();
+  }
+});
+
+Ende.test("queryWithTimeout - a statement that can't be stopped is given up on, its outcome unknown", async () => {
+  using time = new FakeTime();
+  const { cleanup, pool } = makePool(60_000, () => {});
+
+  const rejected = assertRejects(() => pool.queryWithTimeout("INSERT", [], 50), QueryTimeoutError);
+  await time.tickAsync(50 + CANCEL_GRACE_MS);
+  assertEquals((await rejected).outcomeUnknown, true);
+
+  // It still runs, so its connection is still taken.
+  assertEquals(pool.getActiveConnections(), 1);
+  await time.tickAsync(60_000);
+  await time.runMicrotasks();
+  assertEquals(pool.getPoolSize(), 0);
+  await cleanup();
+});
 
 // --- EdgeQLProtocolHandler timeout integration ---
 
 Ende.test(
   "EdgeQLProtocolHandler - returns TIMEOUT error when query times out",
   async () => {
-    const { pool: slowPool, cleanup } = makeSlowPool(500);
+    const { pool: slowPool, cleanup } = makePool(500);
 
     const handler = new EdgeQLProtocolHandler({
       connectionPool: slowPool,
@@ -186,7 +236,7 @@ Ende.test(
         "Expected no data when query times out"
       );
     } finally {
-      cleanup();
+      await cleanup();
     }
   }
 );
@@ -194,7 +244,7 @@ Ende.test(
 Ende.test(
   "EdgeQLProtocolHandler - succeeds when query completes within timeout",
   async () => {
-    const fastPool = makeFastPool();
+    const { cleanup, pool: fastPool } = makePool(0);
 
     const handler = new EdgeQLProtocolHandler({
       connectionPool: fastPool,
@@ -210,6 +260,8 @@ Ende.test(
       request,
       makeContext()
     );
+
+    await cleanup();
 
     // Should succeed
     assert(

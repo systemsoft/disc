@@ -14,7 +14,13 @@
 
 import { logger } from "../postgres/logger.ts";
 import { DatabaseConfig, DatabaseConnection, QueryResult } from "./database.ts";
-import { QueryTimeoutError } from "./errors.ts";
+import { postgresErrorFields, QueryTimeoutError } from "./errors.ts";
+
+/*** How long a statement past its timeout may take to stop once PostgreSQL was asked to cancel it ***/
+export const CANCEL_GRACE_MS = 5000;
+
+/*** SQLSTATE `query_canceled` ***/
+const QUERY_CANCELED = "57014";
 
 export interface PoolConfig extends DatabaseConfig {
   minConnections?: number;
@@ -265,33 +271,97 @@ export class ConnectionPool {
     }
   }
 
+  /*** As query(), but given up at `deadline`, `timeoutMs` from now unless a caller that started
+       counting earlier says so. A QueryTimeoutError means the statement changed nothing: it never
+       started, or PostgreSQL canceled it. One that finished before the cancel arrived answers with
+       its result. Only when it can't be stopped within CANCEL_GRACE_MS is its outcome unknown,
+       and the error says so. ***/
   async queryWithTimeout(
     sql: string,
     params: unknown[],
-    timeoutMs: number
+    timeoutMs: number,
+    deadline = Date.now() + timeoutMs
   ): Promise<QueryResult> {
     if (timeoutMs <= 0) {
       return this.query(sql, params as any[]);
     }
 
-    let timerId: ReturnType<typeof setTimeout> | undefined;
+    const connection = await this.acquireBefore(deadline);
 
-    const timeoutPromise = new Promise<never>((_resolve, reject) => {
-      timerId = setTimeout(() => {
-        reject(new QueryTimeoutError(sql, timeoutMs));
-      }, timeoutMs);
+    if (!connection) {
+      throw new QueryTimeoutError(sql, timeoutMs);
+    }
+
+    let canceled = false;
+    let graceTimerId: ReturnType<typeof setTimeout> | undefined;
+    let giveUp: (error: Error) => void;
+    const unstoppable = new Promise<never>((_resolve, reject) => {
+      giveUp = reject;
     });
 
-    try {
-      const result = await Promise.race([
-        this.query(sql, params as any[]),
-        timeoutPromise
-      ]);
-      return result;
-    } finally {
-      if (timerId !== undefined) {
+    const timerId = setTimeout(() => {
+      canceled = true;
+      graceTimerId = setTimeout(() => giveUp(new QueryTimeoutError(sql, timeoutMs, undefined, true)), CANCEL_GRACE_MS);
+      connection.cancel(sql).catch(error => logger.warn(`Could not cancel a query past its timeout: ${error}`));
+    }, Math.max(0, deadline - Date.now()));
+
+    // The connection stays taken until the statement has ended, whoever still waits for it.
+    const run = async (): Promise<QueryResult> => {
+      try {
+        return await connection.query(sql, params as any[]);
+      } catch (error) {
+        throw canceled && postgresErrorFields(error)?.sqlState === QUERY_CANCELED ?
+          new QueryTimeoutError(sql, timeoutMs) :
+          error;
+      } finally {
         clearTimeout(timerId);
+        clearTimeout(graceTimerId);
+
+        // A cancel still on its way must not reach the connection's next statement.
+        if (canceled) {
+          await this.discard(connection);
+        } else {
+          this.release(connection);
+        }
       }
+    };
+
+    return Promise.race([run(), unstoppable]);
+  }
+
+  /*** A connection, or undefined at `deadline`; one that comes later goes straight back ***/
+  private async acquireBefore(deadline: number): Promise<DatabaseConnection | undefined> {
+    let late = false;
+    let timerId: ReturnType<typeof setTimeout> | undefined;
+    const acquiring = this.acquire();
+    const expired = new Promise<undefined>(resolve => {
+      timerId = setTimeout(() => {
+        late = true;
+        resolve(undefined);
+      }, Math.max(0, deadline - Date.now()));
+    });
+
+    acquiring.then(connection => {
+      if (late) {
+        this.release(connection);
+      }
+    }, () => {});
+
+    try {
+      return await Promise.race([acquiring, expired]);
+    } finally {
+      clearTimeout(timerId);
+    }
+  }
+
+  /*** Closes a connection in use instead of giving it back ***/
+  private async discard(connection: DatabaseConnection): Promise<void> {
+    const pooled = this.connectionToPooled.get(connection);
+
+    if (pooled) {
+      this.clearLeakTimer(pooled);
+      this.activeCount--;
+      await this.destroyConnection(pooled);
     }
   }
 

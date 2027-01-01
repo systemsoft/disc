@@ -147,6 +147,7 @@ function decodeBytesVariable(value: unknown, name: string | undefined): unknown 
 }
 
 export class EdgeQLProtocolHandler implements Types.ProtocolHandler {
+  readonly stopsAtDeadline = true;
   private compiler: Compiler.EdgeQLCompiler;
   private schema: Context.Schema;
   private options: EdgeQLExecutionOptions;
@@ -541,7 +542,8 @@ export class EdgeQLProtocolHandler implements Types.ProtocolHandler {
             extensions: {
               code: "TIMEOUT",
               durationMs: Date.now() - startTime,
-              timeoutMs: error.timeoutMs
+              timeoutMs: error.timeoutMs,
+              ...(error.outcomeUnknown ? { outcomeUnknown: true } : {})
             }
           }]
         };
@@ -812,7 +814,7 @@ export class EdgeQLProtocolHandler implements Types.ProtocolHandler {
       const params = this.prepareParameters(variables, parameterNames, optionalParameters, sqlStatement);
 
       try {
-        const timeoutMs = this.options.requestTimeout ?? 0;
+        const timeoutMs = context.timeout?.ms ?? this.options.requestTimeout ?? 0;
 
         // `queryWithTimeout` is pool-only; a transactional query relies on
         // the HTTP-level timeout in `handle_query` instead.
@@ -820,7 +822,7 @@ export class EdgeQLProtocolHandler implements Types.ProtocolHandler {
         if (transactionConnection) {
           result = await transactionConnection.query(sql, params);
         } else if (timeoutMs > 0) {
-          result = await pool!.queryWithTimeout(sql, params, timeoutMs);
+          result = await pool!.queryWithTimeout(sql, params, timeoutMs, context.timeout?.deadline);
         } else {
           result = await pool!.query(sql, params);
         }

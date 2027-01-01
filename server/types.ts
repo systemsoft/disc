@@ -344,6 +344,8 @@ export interface QueryContext {
   admin?: boolean;
   requestId: string;
   startedAt: Date;
+  /*** When the request times out, for a handler that `stopsAtDeadline` ***/
+  timeout?: { deadline: number; ms: number; };
   /**
    * Connection held by the explicit transaction this query belongs to,
    * resolved by the HTTP layer from the `X-Transaction-ID` header. When set,
@@ -402,6 +404,9 @@ export interface HealthStatus {
 }
 
 export interface ProtocolHandler {
+  /*** The handler itself stops a pooled query at `QueryContext.timeout` and answers `TIMEOUT` once
+       it has, so the HTTP layer waits for that answer instead of giving its own at the deadline ***/
+  stopsAtDeadline?: boolean;
   handleRequest(
     request: QueryRequest,
     context: QueryContext

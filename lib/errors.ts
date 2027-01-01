@@ -209,16 +209,20 @@ export class DatabaseExecutionError extends DiscError {
 export class QueryTimeoutError extends DiscError {
   readonly sql: string;
   readonly timeoutMs: number;
+  /*** The statement could not be stopped, and may still finish. Otherwise it changed nothing. ***/
+  readonly outcomeUnknown: boolean;
 
   constructor(
     sql: string,
     timeoutMs: number,
-    context?: ErrorContext
+    context?: ErrorContext,
+    outcomeUnknown = false
   ) {
     super(
       `Query timed out after ${timeoutMs}ms`,
       context
     );
+    this.outcomeUnknown = outcomeUnknown;
     this.sql = sql;
     this.timeoutMs = timeoutMs;
   }

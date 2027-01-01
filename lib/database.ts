@@ -309,6 +309,23 @@ export class DatabaseConnection {
     return this.connected;
   }
 
+  /*** Asks PostgreSQL, over a connection of its own, to cancel `sql` if this connection is still
+       running it. Whether it was canceled shows in how that query() settles. The process id alone
+       is not enough: behind PgBouncer it is not PostgreSQL's and could name another session. ***/
+  async cancel(sql: string): Promise<void> {
+    const canceler = new DatabaseConnection({ ...this.config, maxRetries: 1 });
+
+    try {
+      await canceler.query(
+        "SELECT pg_cancel_backend(pid) FROM pg_stat_activity " +
+          "WHERE pid = $1 AND state = 'active' AND usename = current_user AND query <> '' AND starts_with($2, query)",
+        [this.client.session.pid, sql]
+      );
+    } finally {
+      await canceler.close();
+    }
+  }
+
   /**
    * Create database if it doesn’t exist
    */

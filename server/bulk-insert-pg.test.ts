@@ -93,6 +93,13 @@ Ende.test({
             return target.query(sql, params);
           };
         }
+        /*** What the HTTP layer's timeout makes of query() ***/
+        if (property === "queryWithTimeout") {
+          return (sql: string, params: unknown[], timeoutMs: number, deadline?: number) => {
+            statements.push(sql);
+            return target.queryWithTimeout(sql, params, timeoutMs, deadline);
+          };
+        }
         const value = Reflect.get(target, property, receiver);
         return typeof value === "function" ? value.bind(target) : value;
       }
