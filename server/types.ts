@@ -92,6 +92,12 @@ export interface ServerConfig {
   jwtSecret?: string;
   enableAuth?: boolean;
   enableAccessPolicies?: boolean;
+  /**
+   * With access policies on, a type without any policy is closed to everyone
+   * but the service credential and an administrator's bypass. Off by default:
+   * such a type is open to everyone.
+   */
+  denyByDefault?: boolean;
   authConfig?: AuthServerConfig;
   /**
    * When true, all data-plane HTTP routes (`/query`, `/schema*`,

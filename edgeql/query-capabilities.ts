@@ -24,6 +24,7 @@ import type { ConfigureQuery, EdgeQLNode, ExplainQuery, Query } from "./ast.ts";
  *   - INSERT / UPDATE / DELETE
  *   - CONFIGURE DATABASE / INSTANCE / SYSTEM (persistent config), also
  *     under a `with` block (`with x := 1 configure system set …`)
+ *   - ADMINISTER (an unknown kind below: refused in read-only mode)
  *   - any query with an INSERT / UPDATE / DELETE nested anywhere inside it:
  *     a `with` binding (`with u := (update …) select u`), a `select (…)`
  *     operand, a `for … union (…)` body, a subquery in a filter or shape
@@ -124,6 +125,22 @@ export function containsPersistentConfigure(node: unknown): boolean {
   }
 
   return Object.values(node).some(containsPersistentConfigure);
+}
+
+/**
+ * The commands in a query that only an administrator may run: a persistent
+ * `configure`, or an `administer`. Undefined when it has neither.
+ */
+export function administratorCommands(node: unknown): "administration" | "configuration" | undefined {
+  return containsPersistentConfigure(node) ? "configuration" : containsAdminister(node) ? "administration" : undefined;
+}
+
+function containsAdminister(node: unknown): boolean {
+  if (!node || typeof node !== "object") {
+    return false;
+  }
+
+  return (node as { kind?: unknown; }).kind === "AdministerQuery" || Object.values(node).some(containsAdminister);
 }
 
 /**

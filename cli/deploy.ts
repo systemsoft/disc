@@ -192,6 +192,9 @@ export class DeployCommand {
       # Enable object-level access policies (requires auth)
       DISC_ENABLE_ACCESS_POLICIES="false"
 
+      # With access policies on, close types that have none (true/false)
+      DISC_DENY_BY_DEFAULT="false"
+
       # =============================================================================
       # Auth Email (password reset, verification, magic link)
       # =============================================================================

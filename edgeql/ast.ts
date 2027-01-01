@@ -26,6 +26,7 @@ export type Query =
   | DescribeSchemaQuery
   | SetGlobalQuery
   | ExplainQuery
+  | AdministerQuery
   | ConfigureQuery;
 
 // SELECT query
@@ -128,6 +129,13 @@ export interface ExplainQuery extends EdgeQLNode {
   analyze?: boolean;
   buffers?: boolean;
   format?: "JSON" | "TEXT" | "YAML" | "XML";
+}
+
+// ADMINISTER query: `administer statistics_update(T, …)`, every table without a type
+export interface AdministerQuery extends EdgeQLNode {
+  kind: "AdministerQuery";
+  operation: "statistics_update";
+  types: TypeName[];
 }
 
 // CONFIGURE query

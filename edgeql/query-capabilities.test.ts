@@ -9,7 +9,7 @@
 import { assertEquals } from "@ende/assert";
 import type { Query } from "./ast.ts";
 import { EdgeQLParser } from "./parser.ts";
-import { containsPersistentConfigure, isWriteQuery } from "./query-capabilities.ts";
+import { administratorCommands, containsPersistentConfigure, isWriteQuery } from "./query-capabilities.ts";
 
 function parse(q: string): Query {
   return new EdgeQLParser(q).parse();
@@ -198,4 +198,12 @@ Ende.test("containsPersistentConfigure - a CONFIGURE under a WITH block is found
 Ende.test("isWriteQuery - a persistent CONFIGURE under a WITH block is a write", () => {
   assertEquals(isWriteQuery(parse("WITH x := 1 CONFIGURE SYSTEM SET work_mem := '1GB'")), true);
   assertEquals(isWriteQuery(parse("WITH x := 1 CONFIGURE SESSION SET lock_timeout := '1s'")), false);
+});
+
+Ende.test("administratorCommands - persistent configure and administer, also under a WITH block", () => {
+  assertEquals(administratorCommands(parse("administer statistics_update(User, auth::Session)")), "administration");
+  assertEquals(administratorCommands(parse("with x := 1 administer statistics_update()")), "administration");
+  assertEquals(administratorCommands(parse("configure system set work_mem := '1GB'")), "configuration");
+  assertEquals(administratorCommands(parse("select User { administer := 1 }")), undefined);
+  assertEquals(isWriteQuery(parse("administer statistics_update()")), true);
 });

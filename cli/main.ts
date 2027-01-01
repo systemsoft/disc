@@ -102,6 +102,7 @@ const HELP_TEXT = dedent`
     --jwt-secret ${gray("<key>")} ${gray(".".repeat(7))} JWT signing secret for authentication
     --enable-auth ${gray(".".repeat(12))} Enable authentication system (requires ${bgBrightYellow("--jwt-secret")})
     --enable-access-policies ${gray(".")} Enable access policy enforcement (requires ${bgBrightYellow("--enable-auth")})
+    --deny-by-default ${gray(".".repeat(8))} Refuse types without an access policy (requires ${bgBrightYellow("--enable-access-policies")})
     --binary-port ${gray("<port>")} ${gray(".".repeat(5))} Start binary wire protocol server on this port
     --tls-cert ${gray("<path>")} ${gray(".".repeat(8))} Path to TLS certificate file
     --tls-key ${gray("<path>")} ${gray(".".repeat(9))} Path to TLS private key file
@@ -130,7 +131,7 @@ const HELP_TEXT = dedent`
                                --rollback, --rollback-to, --squash, --squash-{from,to},
                                --unsafe, --backend-dsn
     shell/serve ${gray(".".repeat(14))} --backend-dsn; serve adds --jwt-secret, --enable-auth,
-                               --enable-access-policies, --binary-port, --tls-cert, --tls-key
+                               --enable-access-policies, --deny-by-default, --binary-port, --tls-cert, --tls-key
     codegen ${gray(".".repeat(18))} --schema, --schema-dir, --output, --target, --rust, --go, --no-queries,
                                --no-mutations, --no-client, --no-format, --js
     watch ${gray(".".repeat(20))} --schema, --output
@@ -573,6 +574,7 @@ const COMMAND_HELP: Record<string, string> = {
 
       --backend-dsn ${gray("<url>")} ${gray(".".repeat(6))} External PostgreSQL DSN
       --binary-port ${gray("<port>")} ${gray(".".repeat(5))} Enable binary wire protocol on this port
+      --deny-by-default ${gray(".".repeat(8))} Refuse types without an access policy (with --enable-access-policies)
       --enable-auth ${gray(".".repeat(12))} Enable authentication system
       --enable-access-policies ${gray(".")} Enable row-level access policy enforcement
       --jwt-secret ${gray("<key>")} ${gray(".".repeat(7))} JWT signing secret (enables auth)
@@ -659,6 +661,7 @@ async function main() {
       "auto-approve",
       "clean",
       "create",
+      "deny-by-default",
       "dry-run",
       "enable-access-policies",
       "enable-auth",
@@ -1140,6 +1143,7 @@ async function main() {
             parseInt(args["binary-port"]) :
             undefined,
           config: args.config,
+          denyByDefault: args["deny-by-default"],
           enableAccessPolicies: args["enable-access-policies"],
           enableAuth: args["enable-auth"],
           host: args.host,

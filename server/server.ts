@@ -401,6 +401,7 @@ export class DiscServer {
       jwtSecret: config.jwtSecret,
       enableAuth: config.enableAuth,
       enableAccessPolicies: config.enableAccessPolicies,
+      denyByDefault: config.denyByDefault,
       authConfig: config.authConfig,
       cacheMaxSize: config.cacheMaxSize,
       shutdownDrainTimeout: config.shutdownDrainTimeout,
@@ -445,6 +446,7 @@ export class DiscServer {
       maxConnections: this.config.maxConnections,
       schema: config.schema,
       enableAccessPolicies: config.enableAccessPolicies,
+      denyByDefault: config.denyByDefault,
       cacheMaxSize: config.cacheMaxSize,
       slowQueryThresholdMs: config.slowQueryThresholdMs,
       readOnly: config.readOnly ?? false
@@ -480,6 +482,7 @@ export class DiscServer {
     // Before anything is opened or bound: a bad service token is a
     // configuration error, not a runtime one.
     checkServiceToken(this.config);
+    checkDenyByDefault(this.config);
 
     logger.debug("Starting Disc Database Server");
 
@@ -1074,6 +1077,9 @@ export class DiscServer {
       );
     }
 
+    if (next.denyByDefault !== undefined && next.denyByDefault !== (cur.denyByDefault ?? false))
+      noteIgnored("denyByDefault", cur.denyByDefault, next.denyByDefault);
+
     if (next.enableWebsockets !== undefined && next.enableWebsockets !== cur.enableWebsockets) {
       noteIgnored(
         "enableWebsockets",
@@ -1192,6 +1198,16 @@ export function checkServiceToken(
   }
 }
 
+/*** Without access policies, `denyByDefault` would deny nothing: refuse to start rather than look protected. ***/
+export function checkDenyByDefault(config: Pick<Types.ServerConfig, "denyByDefault" | "enableAccessPolicies">): void {
+  if (config.denyByDefault && config.enableAccessPolicies !== true) {
+    throw new Error(
+      "Deny by default (DISC_DENY_BY_DEFAULT, --deny-by-default) needs access policies: " +
+        "set DISC_ENABLE_ACCESS_POLICIES=true or pass --enable-access-policies"
+    );
+  }
+}
+
 /**
  * Map the server config onto the `AuthProvider` config. Exported so the
  * hand-off (including the email settings from `readAuthEmailEnv`) is
@@ -1277,6 +1293,7 @@ export function buildEnvOptions(
     enableAccessPolicies: enableAccessPolicies !== undefined ?
       enableAccessPolicies !== "false" :
       undefined,
+    denyByDefault: (Ende.env.get("DISC_DENY_BY_DEFAULT") ?? "false") !== "false",
     cacheMaxSize: parseInt(Ende.env.get("DISC_CACHE_MAX_SIZE") || "1000"),
     explainCacheTtlMs: parseInt(
       Ende.env.get("DISC_EXPLAIN_CACHE_TTL") || "300000"

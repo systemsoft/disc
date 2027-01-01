@@ -70,6 +70,7 @@ export interface CLIArgs {
 export interface ServeOptions {
   binaryPort?: number;
   config?: string;
+  denyByDefault?: boolean;
   enableAccessPolicies?: boolean;
   enableAuth?: boolean;
   host?: string;
@@ -874,6 +875,9 @@ export class CLICommands {
 
       if (options.enableAccessPolicies)
         Ende.env.set("DISC_ENABLE_ACCESS_POLICIES", "true");
+
+      if (options.denyByDefault)
+        Ende.env.set("DISC_DENY_BY_DEFAULT", "true");
 
       /*** Set TLS env vars from CLI flags ***/
       if (options.tlsCert)

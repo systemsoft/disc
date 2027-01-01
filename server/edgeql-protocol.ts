@@ -14,7 +14,7 @@ import { withDeclaredCallsInlined } from "../compiler/declared-functions.ts";
 import * as SQL from "../compiler/sql.ts";
 import * as EdgeQL from "../edgeql/mod.ts";
 import { withImplicitIds } from "../edgeql/implicit-ids.ts";
-import { containsPersistentConfigure, isWriteQuery } from "../edgeql/query-capabilities.ts";
+import { administratorCommands, isWriteQuery } from "../edgeql/query-capabilities.ts";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import { sha256Hex } from "../lib/crypto.ts";
 import {
@@ -52,6 +52,8 @@ export interface EdgeQLExecutionOptions {
   databaseUrl?: string;
   connectionPool?: ConnectionPool;
   enableAccessPolicies?: boolean;
+  /** Close types without an access policy (`ServerConfig.denyByDefault`). */
+  denyByDefault?: boolean;
   cacheMaxSize?: number;
   slowQueryThresholdMs?: number;
   requestTimeout?: number;
@@ -77,9 +79,9 @@ interface CachedCompilation {
   /*** Variables cast `<optional T>`: they may be left out of a request. From the query AST, like
        `parameterNames`. ***/
   optionalParameters: string[];
-  /*** The query runs a persistent CONFIGURE, which only an administrator may: the gate runs on every
+  /*** The commands in the query only an administrator may run, if any: the gate runs on every
        request, a cache hit included (the first caller may have been an administrator). ***/
-  persistentConfig: boolean;
+  administrator: ReturnType<typeof administratorCommands>;
   /*** What the response is made of (row set or bare-mutation shape, and the mutated type a
        `RETURNING *` row maps through). From the query AST, so it is kept for cache hits too. ***/
   resultInfo: Compiler.ResultInfo;
@@ -87,16 +89,18 @@ interface CachedCompilation {
   sqlString: string;
 }
 
-/*** Why a non-administrator's persistent CONFIGURE is refused, in the form of Gel's capability errors. ***/
-const PERSISTENT_CONFIG_REFUSED = "cannot execute configuration commands: only an administrator may configure " +
-  "the system or a database (the service token, a user with the admin or superuser role, or a binary " +
-  "connection authenticated with DISC_BINARY_PASSWORD)";
+/*** Why a non-administrator's persistent CONFIGURE or ADMINISTER is refused, in the form of Gel's capability errors. ***/
+function administratorOnly(commands: "administration" | "configuration"): string {
+  return `cannot execute ${commands} commands: only an administrator may ${commands === "configuration" ? "configure" : "administer"} ` +
+    "the system or a database (the service token, a user with the admin or superuser role, or a binary " +
+    "connection authenticated with DISC_BINARY_PASSWORD)";
+}
 
-/*** The response refusing a non-administrator's persistent CONFIGURE (Gel's DisabledCapabilityError; 403 over HTTP). ***/
-function persistentConfigRefused(): Types.QueryResponse {
+/*** The response refusing one (Gel's DisabledCapabilityError; 403 over HTTP). ***/
+function administratorRefusal(commands: "administration" | "configuration"): Types.QueryResponse {
   return {
     errors: [{
-      message: PERSISTENT_CONFIG_REFUSED,
+      message: administratorOnly(commands),
       extensions: { code: "DISABLED_CAPABILITY" }
     }]
   };
@@ -199,7 +203,7 @@ export class EdgeQLProtocolHandler implements Types.ProtocolHandler {
         enableAccessControl: true,
         accessConfig: {
           mode: "permissive",
-          defaultAllow: true,
+          defaultAllow: !this.options.denyByDefault,
           enableRLS: true,
           enableAudit: false
         }
@@ -289,8 +293,8 @@ export class EdgeQLProtocolHandler implements Types.ProtocolHandler {
 
       if (cached) {
         cacheHit = true;
-        if (cached.persistentConfig && !context.admin) {
-          return persistentConfigRefused();
+        if (cached.administrator && !context.admin) {
+          return administratorRefusal(cached.administrator);
         }
         parameterNames = cached.parameterNames;
         optionalParameters = cached.optionalParameters;
@@ -344,11 +348,11 @@ export class EdgeQLProtocolHandler implements Types.ProtocolHandler {
           };
         }
 
-        // Persistent configuration is for administrators (Gel's
-        // PERSISTENT_CONFIG capability); the transport says who is one.
-        const persistentConfig = containsPersistentConfigure(ast);
-        if (persistentConfig && !context.admin) {
-          return persistentConfigRefused();
+        // Persistent configuration (Gel's PERSISTENT_CONFIG capability) and
+        // `administer` are for administrators; the transport says who is one.
+        const administrator = administratorCommands(ast);
+        if (administrator && !context.admin) {
+          return administratorRefusal(administrator);
         }
 
         // Set access context before compilation (affects generated SQL).
@@ -402,7 +406,7 @@ export class EdgeQLProtocolHandler implements Types.ProtocolHandler {
         this.compilationCache.set(compilationKey, {
           optionalParameters,
           parameterNames,
-          persistentConfig,
+          administrator,
           resultInfo,
           sqlAST: sqlStatement,
           sqlString
@@ -1036,6 +1040,7 @@ export class EdgeQLProtocolHandler implements Types.ProtocolHandler {
       "group",
       "describe",
       "configure",
+      "administer",
       "set"
     ];
 
@@ -1189,8 +1194,10 @@ export class EdgeQLProtocolHandler implements Types.ProtocolHandler {
     }
     // Same administrator gate as handleRequest. The binary listener says
     // whether the connection authenticated with its password.
-    if (!caller.admin && containsPersistentConfigure(ast)) {
-      throw new DisabledCapabilityError(PERSISTENT_CONFIG_REFUSED);
+    const administrator = administratorCommands(ast);
+
+    if (!caller.admin && administrator) {
+      throw new DisabledCapabilityError(administratorOnly(administrator));
     }
 
     const parameterIndex = Compiler.buildParameterIndex(ast);

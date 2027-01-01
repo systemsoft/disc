@@ -742,6 +742,8 @@ export class EdgeQLCompiler extends ShapeCompilerLayer {
         return this.compileExplainQuery(query as EdgeQLAST.ExplainQuery);
       case "ConfigureQuery":
         return this.compileConfigureQuery(query as EdgeQLAST.ConfigureQuery);
+      case "AdministerQuery":
+        return this.compileAdministerQuery(query);
       default:
         throw new CompilationError(
           `Unsupported query type: ${(query as { kind: string; }).kind}`
@@ -3617,6 +3619,32 @@ export class EdgeQLCompiler extends ShapeCompilerLayer {
       kind: "RawSQLStatement",
       sql: `EXPLAIN (${options.join(", ")}) ${innerSql}`
     };
+  }
+
+  /**
+   * `administer statistics_update(T, …)` is `ANALYZE` of each type's table,
+   * those of its multi links and, for a type others extend, the subtypes'.
+   * Without a type it is the whole database.
+   */
+  private compileAdministerQuery(query: EdgeQLAST.AdministerQuery): SQL.RawSQLStatement {
+    const tables = new Set<string>();
+    for (const type of query.types) {
+      const name = type.name.parts.join("::");
+      const typeDef = Context.resolveTypeName(this.ctx, name);
+      if (typeDef?.kind !== "object") {
+        throw new InvalidReferenceError(`Type '${name}' not found`, locationOf(type));
+      }
+      for (const analyzed of [typeDef, ...this.concreteSubtypes(typeDef)]) {
+        tables.add(analyzed.tableName);
+        for (const link of analyzed.links.values()) {
+          if (link.junctionTable && !link.computed) {
+            tables.add(link.junctionTable);
+          }
+        }
+      }
+    }
+    const names = [...tables].map(table => this.renderSqlExpr(SQL.createColumnReference(table)));
+    return { kind: "RawSQLStatement", sql: names.length > 0 ? `ANALYZE ${names.join(", ")}` : "ANALYZE" };
   }
 
   private compileConfigureQuery(

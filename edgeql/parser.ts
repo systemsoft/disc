@@ -220,6 +220,9 @@ export class EdgeQLParser {
     } // CONFIGURE query
     else if (this.check(TokenType.CONFIGURE)) {
       query = this.parseConfigureQuery();
+    } // ADMINISTER query (a soft keyword: no other statement starts with a name)
+    else if (this.check(TokenType.IDENT) && this.peek().value.toLowerCase() === "administer") {
+      query = this.parseAdministerQuery();
     } else {
       throw this.error(`Expected query statement, got ${this.peek().value}`);
     }
@@ -685,6 +688,28 @@ export class EdgeQLParser {
     throw this.error(
       `Expected 'SET' or 'RESET' after 'CONFIGURE ${scope}', got '${this.peek().value}'`
     );
+  }
+
+  private parseAdministerQuery(): AST.AdministerQuery {
+    this.advance();
+    const operation = this.parseIdentifier().name;
+
+    if (operation !== "statistics_update") {
+      throw this.error(`Unknown 'ADMINISTER' command '${operation}': expected 'statistics_update(…)'`);
+    }
+
+    this.consume(TokenType.LPAREN, "Expected '(' after 'statistics_update'");
+    const types: AST.TypeName[] = [];
+
+    while (!this.check(TokenType.RPAREN)) {
+      types.push(this.parseTypeName());
+
+      if (!this.match(TokenType.COMMA))
+        break;
+    }
+
+    this.consume(TokenType.RPAREN, "Expected ')' after the types");
+    return { kind: "AdministerQuery", operation, types };
   }
 
   private parseConfigKey(): string {
