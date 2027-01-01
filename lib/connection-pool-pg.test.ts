@@ -61,3 +61,39 @@ Ende.test({
     }
   }
 });
+
+/*** The bug: idle connections were handed out oldest first, so after a burst even light traffic
+     kept every one of them in use within idleTimeout, and the server held them all for good. ***/
+Ende.test({
+  name: "ConnectionPool (PG) - after a burst, light traffic leaves the server holding the minimum",
+  ignore: !canRunPgTests(),
+  fn: async () => {
+    const applicationName = "disc-pool-shrink-test";
+    const dsn = await getTestDsn();
+    const pool = new ConnectionPool({
+      applicationName,
+      cleanupInterval: 50,
+      connectionString: dsn,
+      idleTimeout: 300,
+      maxConnections: MAX_CONNECTIONS,
+      minConnections: 2
+    });
+
+    try {
+      await pool.initialize();
+      await Promise.all(Array.from({ length: CALLERS }, () => pool.query("select pg_sleep(0.05)")));
+      assertEquals(pool.getPoolSize(), MAX_CONNECTIONS);
+
+      const until = Date.now() + 1500;
+      while (Date.now() < until) {
+        await pool.query("select 1");
+        await new Promise(resolve => setTimeout(resolve, 10));
+      }
+
+      const [after] = await queryRows<{ backends: number; }>(dsn, `select ${BACKENDS} as backends`, [applicationName]);
+      assertEquals(after.backends, 2);
+    } finally {
+      await pool.close();
+    }
+  }
+});

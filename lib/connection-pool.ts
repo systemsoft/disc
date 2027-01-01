@@ -92,7 +92,7 @@ export class ConnectionPool {
       connectionTimeout: config.connectionTimeout ?? 30000,
       idleTimeout: config.idleTimeout ?? 600000, // 10 minutes
       validateOnAcquire: config.validateOnAcquire ?? true,
-      maxWaitQueueSize: config.maxWaitQueueSize ?? 50,
+      maxWaitQueueSize: config.maxWaitQueueSize ?? 1000,
       cleanupInterval: config.cleanupInterval ?? 60000, // 1 minute
       leakWarningTimeout: config.leakWarningTimeout ?? 30000 // 30 seconds
     };
@@ -141,9 +141,10 @@ export class ConnectionPool {
   async acquire(): Promise<DatabaseConnection> {
     const acquireStack = new Error().stack;
 
-    // Check if we have idle connections
+    // Check if we have idle connections. The last one used goes first: taking turns would keep
+    // every connection a burst opened in use within idleTimeout, and none would ever be closed.
     while (this.idleConnections.length > 0) {
-      const pooled = this.idleConnections.shift()!;
+      const pooled = this.idleConnections.pop()!;
       pooled.inUse = true;
       pooled.lastUsedAt = new Date();
 
@@ -363,7 +364,7 @@ export class ConnectionPool {
       const idleTime = now.getTime() - pooled.lastUsedAt.getTime();
 
       // Keep minimum connections
-      if (this.connections.size <= this.config.minConnections!) {
+      if (this.connections.size - toDestroy.length <= this.config.minConnections!) {
         return true;
       }
 

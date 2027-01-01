@@ -191,7 +191,7 @@ Connect via WebSocket upgrade on the server URL. Messages are JSON objects with 
 | `host`                 | `string`   | `"localhost"`        | Bind address                            |
 | `port`                 | `number`   | `5656`               | Listen port                             |
 | `databaseUrl`          | `string`   | `"postgresql://..."` | PostgreSQL connection string            |
-| `maxConnections`       | `number`   | `100`                | Max concurrent connections              |
+| `maxConnections`       | `number`   | `40`                 | Max PostgreSQL connections in the pool  |
 | `requestTimeout`       | `number`   | `30000`              | Request timeout in ms                   |
 | `enableCors`           | `boolean`  | `true`               | Enable CORS headers                     |
 | `corsOrigins`          | `string[]` | `undefined`          | Allowed CORS origins                    |

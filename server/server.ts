@@ -37,6 +37,11 @@ import { HttpServer } from "./http.ts";
 import { SimpleEdgeQLProtocolHandler } from "./simple-edgeql-protocol.ts";
 import * as Types from "./types.ts";
 
+/*** The server's PostgreSQL pool when `DISC_MAX_CONNECTIONS` is unset. The bundled PostgreSQL takes
+     100 connections, or 50 on a host under 1 GiB, a few of them reserved: this fits either, beside
+     the auth pool and a migration's. ***/
+const DEFAULT_MAX_CONNECTIONS = 40;
+
 /**
  * Options for constructing a DiscServer.
  * Extends the standard ServerConfig with an optional bundled PostgresInstance.
@@ -369,7 +374,7 @@ export class DiscServer {
       host: config.host || "localhost",
       port: config.port || 5656,
       databaseUrl,
-      maxConnections: config.maxConnections || 100,
+      maxConnections: config.maxConnections || DEFAULT_MAX_CONNECTIONS,
       requestTimeout: config.requestTimeout || 30000,
       maxRequestBodyBytes: config.maxRequestBodyBytes,
       enableCors: config.enableCors !== undefined ? config.enableCors : true,
@@ -1184,7 +1189,7 @@ export function createDefaultConfig(): Types.ServerConfig {
     port: 5656,
     databaseUrl: Ende.env.get("DATABASE_URL") ||
       "postgresql://localhost:5432/disc",
-    maxConnections: 100,
+    maxConnections: DEFAULT_MAX_CONNECTIONS,
     requestTimeout: 30000,
     enableCors: true,
     enableWebsockets: true
@@ -1210,7 +1215,7 @@ export function buildEnvOptions(
     host: Ende.env.get("DISC_HOST") || "localhost",
     port: parseInt(Ende.env.get("DISC_PORT") || "5656"),
     databaseUrl: Ende.env.get("DATABASE_URL") || undefined,
-    maxConnections: parseInt(Ende.env.get("DISC_MAX_CONNECTIONS") || "100"),
+    maxConnections: parseInt(Ende.env.get("DISC_MAX_CONNECTIONS") || String(DEFAULT_MAX_CONNECTIONS)),
     requestTimeout: parseInt(Ende.env.get("DISC_REQUEST_TIMEOUT") || "30000"),
     enableCors: Ende.env.get("DISC_ENABLE_CORS") !== "false",
     enableWebsockets: Ende.env.get("DISC_ENABLE_WEBSOCKETS") !== "false",

@@ -26,7 +26,7 @@ Ende.test("Server Config - Default Values", () => {
   assertEquals(config.port, 5656);
   assertEquals(config.enableCors, true);
   assertEquals(config.enableWebsockets, true);
-  assertEquals(config.maxConnections, 100);
+  assertEquals(config.maxConnections, 40);
 });
 
 Ende.test("Server Config - Custom Values", () => {
@@ -314,9 +314,9 @@ Ende.test("Server Config - S6: the protocol handler's pool is capped by maxConne
   assertEquals(handlerPool(server).getMaxConnections(), 7);
 });
 
-Ende.test("Server Config - S6: the default maxConnections (100) reaches the pool", () => {
+Ende.test("Server Config - S6: the default maxConnections (40) reaches the pool", () => {
   const server = new DiscServer({ databaseUrl: "postgresql://localhost:5432/never_connected", protocol: "full" });
-  assertEquals(handlerPool(server).getMaxConnections(), 100);
+  assertEquals(handlerPool(server).getMaxConnections(), 40);
 });
 
 Ende.test("Server Config - S6: a handler built on its own keeps its own default of 10", () => {

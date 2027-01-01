@@ -866,3 +866,87 @@ Ende.test("ConnectionPool - an idle connection is reused before a new one is ope
     await pool.close();
   }
 });
+
+Ende.test("ConnectionPool - light traffic after a burst lets the pool shrink back to its minimum", async () => {
+  const pool = new ConnectionPool({
+    cleanupInterval: 0,
+    connectionString: "postgresql://test@localhost/test",
+    idleTimeout: 60,
+    maxConnections: 10,
+    minConnections: 2,
+    validateOnAcquire: false
+  });
+  const mocks = mockConnections(() => Promise.resolve());
+
+  try {
+    const burst = await Promise.all(Array.from({ length: 10 }, () => pool.acquire()));
+    burst.forEach(conn => pool.release(conn));
+    assertEquals(pool.getPoolSize(), 10);
+
+    // One caller at a time, often enough that taking turns would touch every connection within idleTimeout.
+    for (let i = 0; i < 40; i++) {
+      pool.release(await pool.acquire());
+      await sleep(3);
+    }
+
+    await pool.cleanupIdleConnections();
+    assertEquals(pool.getPoolSize(), 2);
+  } finally {
+    mocks.restore();
+    await pool.close();
+  }
+});
+
+Ende.test("ConnectionPool - idle cleanup stops at the minimum, however many are past the timeout", async () => {
+  const pool = new ConnectionPool({
+    cleanupInterval: 0,
+    connectionString: "postgresql://test@localhost/test",
+    idleTimeout: 10,
+    maxConnections: 5,
+    minConnections: 2,
+    validateOnAcquire: false
+  });
+  const mocks = mockConnections(() => Promise.resolve());
+
+  try {
+    const burst = await Promise.all(Array.from({ length: 5 }, () => pool.acquire()));
+    burst.forEach(conn => pool.release(conn));
+    await sleep(30);
+
+    await pool.cleanupIdleConnections();
+    assertEquals(pool.getPoolSize(), 2);
+    assertEquals(pool.getIdleConnections(), 2);
+  } finally {
+    mocks.restore();
+    await pool.close();
+  }
+});
+
+Ende.test("ConnectionPool - by default, a burst of several hundred callers queues instead of failing", async () => {
+  const pool = new ConnectionPool({
+    connectionString: "postgresql://test@localhost/test",
+    maxConnections: 4,
+    minConnections: 0,
+    validateOnAcquire: false
+  });
+  const mocks = mockConnections(() => Promise.resolve());
+
+  try {
+    const results = await Promise.all(Array.from({ length: 500 }, () =>
+      settled(pool.acquire()).then(async conn => {
+        if (typeof conn === "string") {
+          return conn;
+        }
+
+        await Promise.resolve();
+        pool.release(conn);
+        return "served";
+      })));
+
+    assertEquals(results.filter(result => result !== "served"), []);
+    assertEquals(mocks.peak, 4);
+  } finally {
+    mocks.restore();
+    await pool.close();
+  }
+});
