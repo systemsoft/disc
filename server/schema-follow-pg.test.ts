@@ -14,10 +14,12 @@
 
 import { assert, assertEquals } from "@ende/assert";
 import { ConnectionPool } from "../lib/connection-pool.ts";
+import { MigrationEngine } from "../migration/engine.ts";
+import { legacySchemaHash } from "../migration/schema-hash.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { canRunPgTests, getTestDsn, resetTestDatabase } from "../tests/pg-test-harness.ts";
 import { handleSchemaApply } from "./admin/schema-apply.ts";
-import { DiscServer } from "./server.ts";
+import { DiscServer, SchemaDriftProviderImpl } from "./server.ts";
 
 const BEFORE = "module default { type Note { required body: str; } }";
 const AFTER = "module default { type Note { required body: str; title: str; } }";
@@ -171,6 +173,65 @@ Ende.test({
       assertEquals([response.status, (await response.json()).applied], [200, []]);
     } finally {
       await Ende.remove(file);
+    }
+  }
+});
+
+/*** What `disc codegen` bakes into a client as its SCHEMA_EPOCH ***/
+function epochOf(sdl: string): string {
+  const parsed = new SchemaManager({}).parseSDL(sdl);
+  assert(parsed.ok);
+  return new MigrationEngine({
+    autoApprove: false,
+    backupBeforeMigration: false,
+    databaseUrl: "",
+    dryRun: true,
+    migrationsDir: "",
+    rollbackOnError: false,
+    schemaFile: ""
+  })
+    .hashSchemaForBaseline(parsed.value);
+}
+
+Ende.test({
+  name: "PG schema drift: a client is told when the server's schema isn't the one it was generated from",
+  ignore: !canRunPgTests(),
+  sanitizeOps: false,
+  sanitizeResources: false,
+  fn: async () => {
+    const dsn = await fresh();
+    const pool = new ConnectionPool({ cleanupInterval: 0, connectionString: dsn, maxConnections: 2, minConnections: 1 });
+    await pool.initialize();
+    const verdict = (sdl: string) => new SchemaDriftProviderImpl(() => pool).classify(epochOf(sdl));
+    const recorded = async () => (await pool.query("SELECT schema_hash FROM disc_migrations ORDER BY applied_order DESC LIMIT 1")).rows[0].schema_hash;
+
+    try {
+      await migrate(dsn, BEFORE);
+      assertEquals(await verdict(BEFORE), "none");
+
+      await migrate(dsn, AFTER);
+      assertEquals([await verdict(BEFORE), await verdict(AFTER), await verdict("module default { type Other; }")], ["compatible", "none", "unknown"]);
+
+      /*** A change without a table change updates the record's hash as well ***/
+      await migrate(dsn, DENIED);
+      assertEquals(await verdict(DENIED), "none");
+      assertEquals(await recorded(), epochOf(DENIED));
+
+      /*** Recorded before hashes told schemas apart: a new client is recognized before the next
+           migrate, an old one is not compared with whichever schema comes first ***/
+      await pool.execute("UPDATE disc_migrations SET schema_hash = '4uky30'");
+      assertEquals(await verdict(DENIED), "none");
+      assertEquals(await new SchemaDriftProviderImpl(() => pool).classify("4uky30"), "unknown");
+      await migrate(dsn, DENIED);
+      assertEquals(await recorded(), epochOf(DENIED));
+
+      /*** Older still, without the schema itself: nothing to compare with, so it counts as unchanged ***/
+      await pool.execute("UPDATE disc_migrations SET schema_hash = $1, schema_modules = NULL", [legacySchemaHash(1)]);
+      await migrate(dsn, DENIED);
+      assertEquals(await recorded(), epochOf(DENIED));
+      assertEquals(await verdict(DENIED), "none");
+    } finally {
+      await pool.close();
     }
   }
 });

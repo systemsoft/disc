@@ -25,6 +25,7 @@ import { PostgresInstance } from "../postgres/instance.ts";
 import { logger } from "../postgres/logger.ts";
 import { BinaryProtocolServer } from "../protocol/binary-server.ts";
 import type { SmtpConfig } from "../smtp/types.ts";
+import { isLegacySchemaHash, schemaHash } from "../migration/schema-hash.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { MigrationEngine } from "../migration/engine.ts";
 import { SchemaDiffer } from "../migration/differ.ts";
@@ -161,7 +162,7 @@ export interface DiscServerOptions extends Partial<Types.ServerConfig> {
  * never throws out of here in a way that blocks a query: the caller wraps
  * every call in try/catch, and lookups degrade to `unknown`.
  */
-class SchemaDriftProviderImpl implements SchemaDriftProvider {
+export class SchemaDriftProviderImpl implements SchemaDriftProvider {
   private readonly engine = new MigrationEngine({
     autoApprove: false,
     backupBeforeMigration: false,
@@ -221,6 +222,11 @@ class SchemaDriftProviderImpl implements SchemaDriftProvider {
       return "none";
     }
 
+    /*** Many different schemas share one of these, so it doesn't say which the client has ***/
+    if (isLegacySchemaHash(expectedEpoch)) {
+      return "unknown";
+    }
+
     const tracker = await this.ensureTracker();
     if (!tracker) {
       return "unknown";
@@ -267,6 +273,14 @@ class SchemaDriftProviderImpl implements SchemaDriftProvider {
 
   private async loadCurrentEpoch(): Promise<string | null> {
     if (this.cachedEpoch !== undefined) {
+      return this.cachedEpoch;
+    }
+
+    /*** From the schema itself: a record from before hashes told schemas apart
+         keeps its old one until the next migrate. ***/
+    const modules = await this.loadCurrentModules();
+    if (modules !== null) {
+      this.cachedEpoch = schemaHash(modules);
       return this.cachedEpoch;
     }
 

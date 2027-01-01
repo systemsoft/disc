@@ -228,14 +228,17 @@ export class SchemaManager {
       this.engine.appliedMigrationCount() > 0
     ) {
       const latestHash = this.engine.getLatestAppliedSchemaHash();
-      const newHash = this.engine.hashSchemaForBaseline(newModules);
-      if (latestHash !== null && latestHash === newHash) {
+      const unchanged = this.engine.matchesLatestAppliedHash(newModules);
+      if (latestHash !== null && unchanged) {
         this.currentModules = newModules;
         this.currentSchema = this.modulesToSchema(newModules);
         this.onSchemaChange?.(this.currentSchema);
+        if (!this.dryRun) {
+          await this.engine.updateLatestAppliedModules(newModules);
+        }
         return Ok([]);
       }
-      if (latestHash !== null && latestHash !== newHash) {
+      if (latestHash !== null && !unchanged) {
         return Err(
           new MigrationError(
             "Schema changes detected but the applied baseline can't be reconstructed: " +
@@ -404,8 +407,8 @@ export class SchemaManager {
       this.engine.appliedMigrationCount() > 0
     ) {
       const latestHash = this.engine.getLatestAppliedSchemaHash();
-      const newHash = this.engine.hashSchemaForBaseline(newModules);
-      if (latestHash !== null && latestHash === newHash) {
+      const unchanged = this.engine.matchesLatestAppliedHash(newModules);
+      if (latestHash !== null && unchanged) {
         // No-op: schema unchanged since last migrate. Adopt newModules
         // as the baseline so subsequent calls on this instance don't
         // re-trigger the fallback, and backfill the row in disc_migrations
@@ -418,7 +421,7 @@ export class SchemaManager {
         }
         return Ok([]);
       }
-      if (latestHash !== null && latestHash !== newHash) {
+      if (latestHash !== null && !unchanged) {
         return Err(
           new MigrationError(
             "Schema changes detected but the applied baseline can't be reconstructed: " +
@@ -536,7 +539,7 @@ export class SchemaManager {
     ) {
       const latestHash = this.engine.getLatestAppliedSchemaHash();
       if (latestHash !== null) {
-        return Ok(latestHash !== this.engine.hashSchemaForBaseline(newModules));
+        return Ok(!this.engine.matchesLatestAppliedHash(newModules));
       }
     }
 

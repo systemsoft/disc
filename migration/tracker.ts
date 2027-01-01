@@ -379,7 +379,7 @@ export class MigrationTracker {
   }
 
   /**
-   * Backfill `schema_modules` on the latest applied migration row.
+   * Update the schema (and its hash) on the latest applied migration row.
    * Called when a migrate has no operations to run. The schema may differ
    * all the same: an access policy, a function or an annotation changes no
    * table. A legacy row that lacks schema_modules gets them too, so later
@@ -387,7 +387,8 @@ export class MigrationTracker {
    * writes nothing: running servers reload when this row changes.
    */
   async updateLatestSchemaModules(
-    modules: Module[]
+    modules: Module[],
+    hash: string
   ): Promise<Result<void, MigrationError>> {
     if (!this.initialized) {
       return Err(new MigrationError("Migration tracker not initialized"));
@@ -397,15 +398,15 @@ export class MigrationTracker {
       await this.pool.execute(
         `
         UPDATE disc_migrations
-        SET schema_modules = $1::jsonb
+        SET schema_modules = $1::jsonb, schema_hash = $2
         WHERE id = (
           SELECT id FROM disc_migrations
           ORDER BY applied_order DESC
           LIMIT 1
         )
-          AND schema_modules IS DISTINCT FROM $1::jsonb
+          AND (schema_modules IS DISTINCT FROM $1::jsonb OR schema_hash <> $2)
         `,
-        [JSON.stringify(modules)]
+        [JSON.stringify(modules), hash]
       );
 
       return Ok(void 0);

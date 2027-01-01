@@ -31,6 +31,7 @@ import {
   type ExistingFiniteChecks,
   type ExistingTriggers
 } from "./reconcile.ts";
+import { legacySchemaHash, schemaHash } from "./schema-hash.ts";
 import { MigrationTracker } from "./tracker.ts";
 import * as Types from "./types.ts";
 
@@ -199,7 +200,24 @@ export class MigrationEngine {
    * hashes to the stored value, the new migrate is a no-op.
    */
   hashSchemaForBaseline(schema: Module[]): string {
-    return this.hashSchema(schema);
+    return schemaHash(schema);
+  }
+
+  /**
+   * Whether `schema` is the one the latest applied migration recorded, going
+   * by its hash: the only baseline of a row without stored schema_modules.
+   * Such a row's hash predates hashes that tell schemas apart, so an edit
+   * since then can't be seen; it is logged, and the schema taken as applied.
+   */
+  matchesLatestAppliedHash(schema: Module[]): boolean {
+    if (this.latestAppliedSchemaHash === legacySchemaHash(schema.length)) {
+      logger.warn(
+        "the latest migration was recorded without its schema, so changes made to the schema since then can't be detected; " +
+          "it is taken to be unchanged"
+      );
+      return true;
+    }
+    return this.latestAppliedSchemaHash === schemaHash(schema);
   }
 
   /**
@@ -221,11 +239,13 @@ export class MigrationEngine {
     if (!this.tracker)
       return;
 
-    const result = await this.tracker.updateLatestSchemaModules(modules);
+    const hash = schemaHash(modules);
+    const result = await this.tracker.updateLatestSchemaModules(modules, hash);
 
-    if (result.ok)
+    if (result.ok) {
       this.latestAppliedModules = modules;
-    else
+      this.latestAppliedSchemaHash = hash;
+    } else
       logger.warn("failed to update schema_modules on latest row", { error: result.error.message });
   }
 
@@ -269,7 +289,7 @@ export class MigrationEngine {
         id: this.generateMigrationId(),
         name: this.generateMigrationName(operations),
         operations,
-        schemaHash: this.hashSchema(newSchema)
+        schemaHash: schemaHash(newSchema)
       };
 
       const plan: Types.MigrationPlan = {
@@ -1749,19 +1769,6 @@ export class MigrationEngine {
       default:
         return operation.kind;
     }
-  }
-
-  private hashSchema(schema: Module[]): string {
-    // Simple hash based on JSON stringification
-    // In production, would use a more robust hashing algorithm
-    const schemaString = JSON.stringify(schema, Object.keys(schema).sort());
-    let hash = 0;
-    for (let i = 0; i < schemaString.length; i++) {
-      const char = schemaString.charCodeAt(i);
-      hash = ((hash << 5) - hash) + char;
-      hash = hash & hash; // Convert to 32bit integer
-    }
-    return Math.abs(hash).toString(36);
   }
 
   private getCurrentSchemaHash(): string {
