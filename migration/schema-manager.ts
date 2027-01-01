@@ -48,6 +48,11 @@ export interface SchemaManagerOptions {
   dryRun?: boolean;
   onSchemaChange?: (schema: Schema) => void;
   /**
+   * Where the project's data migrations (`m<timestamp>_<name>.data.ts`) are,
+   * usually `dbschema/migrations`. Without it, none run.
+   */
+  migrationsDir?: string;
+  /**
    * Optional progress listener forwarded to the underlying MigrationEngine.
    * Receives per-step events for plan/migration/DDL execution.
    * (gh/geldata#7490)
@@ -58,6 +63,7 @@ export interface SchemaManagerOptions {
 export class SchemaManager {
   private pool?: ConnectionPool;
   private dryRun: boolean;
+  private migrationsDir: string;
   private engine?: MigrationEngine;
   private currentModules: Module[] | null = null;
   private currentSchema: Schema | null = null;
@@ -67,6 +73,7 @@ export class SchemaManager {
   constructor(options: SchemaManagerOptions) {
     this.pool = options.pool;
     this.dryRun = options.dryRun ?? false;
+    this.migrationsDir = options.migrationsDir ?? "";
     this.onSchemaChange = options.onSchemaChange;
     this.onProgress = options.onProgress;
   }
@@ -244,7 +251,8 @@ export class SchemaManager {
     // backfill (declared indexes the database lacks — see withIndexBackfill).
     const planResult = await this.backfillIndexes(
       this.engine.planMigration(this.currentModules, newModules),
-      newModules
+      newModules,
+      options?.skipHistory
     );
     if (!planResult.ok) {
       return planResult;
@@ -254,10 +262,14 @@ export class SchemaManager {
     // Early-return for no-op plans (no operations to apply). See
     // applyModules() for the same guard — keeps disc_migrations clean
     // when a fresh process re-applies an unchanged schema.
-    if (plan.operationsCount === 0) {
+    if (Types.isEmptyPlan(plan)) {
       this.currentModules = newModules;
       this.currentSchema = this.modulesToSchema(newModules);
       this.onSchemaChange?.(this.currentSchema);
+
+      if (!this.dryRun && !options?.skipHistory)
+        await this.engine.updateLatestAppliedModules(newModules);
+
       return Ok([]);
     }
 
@@ -402,7 +414,7 @@ export class SchemaManager {
         this.currentSchema = this.modulesToSchema(newModules);
         this.onSchemaChange?.(this.currentSchema);
         if (!this.dryRun) {
-          await this.engine.backfillLatestAppliedModules(newModules);
+          await this.engine.updateLatestAppliedModules(newModules);
         }
         return Ok([]);
       }
@@ -420,7 +432,8 @@ export class SchemaManager {
 
     const planResult = await this.backfillIndexes(
       this.engine.planMigration(this.currentModules, newModules),
-      newModules
+      newModules,
+      options?.skipHistory
     );
     if (!planResult.ok) {
       return planResult;
@@ -432,10 +445,14 @@ export class SchemaManager {
     // executeMigration would still record an empty row in disc_migrations
     // (no DDL runs, but the bookkeeping insert fires), bloating history
     // with synthetic "nothing changed" entries on every re-apply.
-    if (plan.operationsCount === 0) {
+    if (Types.isEmptyPlan(plan)) {
       this.currentModules = newModules;
       this.currentSchema = this.modulesToSchema(newModules);
       this.onSchemaChange?.(this.currentSchema);
+
+      if (!this.dryRun && !options?.skipHistory)
+        await this.engine.updateLatestAppliedModules(newModules);
+
       return Ok([]);
     }
 
@@ -566,7 +583,8 @@ export class SchemaManager {
    *
    * `applySchema()` / `applyModules()` do this themselves. Callers that only
    * plan (`disc migrate --create` / `--dry-run`) call it to preview the same
-   * statements. Only reads the database; a manager without a pool returns the
+   * statements. The data migrations waiting to run join the plan too. Only
+   * reads the database; a manager without a pool returns the
    * plan unchanged.
    */
   withIndexBackfill(
@@ -578,15 +596,21 @@ export class SchemaManager {
 
   private async backfillIndexes(
     planResult: Result<Types.MigrationPlan, MigrationError>,
-    newModules: Module[]
+    newModules: Module[],
+    skipHistory = false
   ): Promise<Result<Types.MigrationPlan, MigrationError>> {
     if (!planResult.ok || !this.engine) {
       return planResult;
     }
 
     try {
-      return Ok(await this.engine.withIndexBackfill(planResult.value, newModules));
+      const plan = await this.engine.withIndexBackfill(planResult.value, newModules);
+      /*** Without a record, a data migration would run again next time ***/
+      return Ok(skipHistory ? plan : await this.engine.withDataMigrations(plan));
     } catch (error) {
+      if (error instanceof MigrationError)
+        return Err(error);
+
       return Err(new MigrationError(`Failed to plan the index backfill: ${error instanceof Error ? error.message : String(error)}`));
     }
   }
@@ -932,7 +956,7 @@ export class SchemaManager {
    */
   async initialize(): Promise<void> {
     const config: Types.MigrationConfig = {
-      migrationsDir: "",
+      migrationsDir: this.migrationsDir,
       schemaFile: "",
       databaseUrl: "",
       dryRun: this.dryRun,

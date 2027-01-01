@@ -184,7 +184,7 @@ Ende.test("DataMigrationRunner - runMigration creates context and calls up()", a
     }
   });
 
-  await runner.runMigration(migration, pool);
+  await pool.transaction((conn: any) => runner.runMigration(migration, conn, pool));
 
   assertEquals(upCalled, true);
   assertEquals(contextReceived !== null, true);
@@ -206,7 +206,7 @@ Ende.test("DataMigrationRunner - runMigration wraps in transaction", async () =>
     }
   });
 
-  await runner.runMigration(migration, pool);
+  await pool.transaction((conn: any) => runner.runMigration(migration, conn, pool));
 
   assertEquals(sqlCalled, true);
   // The SQL call inside the transaction should use tx_query
@@ -226,7 +226,7 @@ Ende.test("DataMigrationRunner - runMigration throws on failure", async () => {
   });
 
   await assertRejects(
-    () => runner.runMigration(migration, pool),
+    () => pool.transaction((conn: any) => runner.runMigration(migration, conn, pool)),
     Error,
     "Data migration"
   );
@@ -245,7 +245,7 @@ Ende.test("DataMigrationRunner - rollbackMigration calls down() when available",
     }
   });
 
-  await runner.rollbackMigration(migration, pool);
+  await pool.transaction((conn: any) => runner.rollbackMigration(migration, conn, pool));
   assertEquals(downCalled, true);
 });
 
@@ -258,7 +258,7 @@ Ende.test("DataMigrationRunner - rollbackMigration throws when down() not define
   delete (migration as any).down;
 
   await assertRejects(
-    () => runner.rollbackMigration(migration, pool),
+    () => pool.transaction((conn: any) => runner.rollbackMigration(migration, conn, pool)),
     Error,
     "does not define a down() function"
   );
@@ -277,7 +277,7 @@ Ende.test("DataMigrationContext - sql() delegates to pool via transaction", asyn
     }
   });
 
-  await runner.runMigration(migration, pool);
+  await pool.transaction((conn: any) => runner.runMigration(migration, conn, pool));
 
   // The transactional query should have been called
   const txQueries = calls.filter(c => c.method === "tx_query");
@@ -301,30 +301,6 @@ Ende.test("DataMigrationContext - log() outputs message", async () => {
     }
   });
 
-  await runner.runMigration(migration, pool);
+  await pool.transaction((conn: any) => runner.runMigration(migration, conn, pool));
   assertEquals(logCalled, true);
-});
-
-// ---- findMatchingDataMigration ----
-
-Ende.test("DataMigrationRunner - findMatchingDataMigration matches by timestamp", () => {
-  const runner = new DataMigrationRunner();
-
-  const migrations: DataMigration[] = [
-    createTestMigration({ name: "first", timestamp: "20240101T120000" }),
-    createTestMigration({ name: "second", timestamp: "20240201T120000" }),
-    createTestMigration({ name: "third", timestamp: "20240301T120000" })
-  ];
-
-  const match = runner.findMatchingDataMigration(
-    migrations,
-    "20240201T120000"
-  );
-  assertEquals(match?.name, "second");
-
-  const noMatch = runner.findMatchingDataMigration(
-    migrations,
-    "20240401T120000"
-  );
-  assertEquals(noMatch, undefined);
 });

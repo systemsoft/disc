@@ -24,6 +24,7 @@
  */
 
 import type { ConnectionPool } from "./connection-pool.ts";
+import type { DatabaseConnection } from "./database.ts";
 import { getLogger } from "./logger.ts";
 
 const log = getLogger("stdlib");
@@ -644,14 +645,39 @@ const STDLIB_SQL = [
  * prevent server boot, since users may not need crypto features.
  */
 export async function bootstrapStdlib(pool: ConnectionPool): Promise<void> {
-  for (const stmt of STDLIB_SQL) {
-    try {
-      await pool.execute(stmt);
-    } catch (err) {
-      log.warn("stdlib bootstrap statement failed", {
-        error: err instanceof Error ? err.message : String(err),
-        statement: stmt.split("\n")[0].slice(0, 80)
-      });
+  await withSetupLock(pool, async connection => {
+    for (const stmt of STDLIB_SQL) {
+      try {
+        await connection.execute(stmt);
+      } catch (err) {
+        log.warn("stdlib bootstrap statement failed", {
+          error: err instanceof Error ? err.message : String(err),
+          statement: stmt.split("\n")[0].slice(0, 80)
+        });
+      }
     }
+  });
+}
+
+/*** "discinit" in ASCII. ***/
+const SETUP_LOCK_KEY = "7235441147155212660";
+
+/*** Runs `setup` on one connection while no other caller, in this process or another, sets up the
+     same database: PostgreSQL fails one of two sessions creating the same table or replacing the
+     same function at once. Only what runs on `connection` is covered, and `setup` must not take
+     another connection from the pool: with one connection, it would wait for itself. ***/
+export async function withSetupLock<T>(pool: ConnectionPool, setup: (connection: DatabaseConnection) => Promise<T>): Promise<T> {
+  const connection = await pool.acquire();
+
+  try {
+    await connection.execute(`SELECT pg_advisory_lock(${SETUP_LOCK_KEY})`);
+
+    try {
+      return await setup(connection);
+    } finally {
+      await connection.execute(`SELECT pg_advisory_unlock(${SETUP_LOCK_KEY})`);
+    }
+  } finally {
+    pool.release(connection);
   }
 }

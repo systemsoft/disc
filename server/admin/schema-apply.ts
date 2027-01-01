@@ -24,6 +24,7 @@
  *   - 500 unexpected
  */
 
+import { dirname, join } from "@ende/path";
 import { ConnectionPool } from "../../lib/connection-pool.ts";
 import { getLogger } from "../../lib/logger.ts";
 import { SchemaManager } from "../../migration/schema-manager.ts";
@@ -44,10 +45,10 @@ export interface SchemaApplyOptions {
   source: SchemaWatchSource;
   databaseUrl: string;
   /**
-   * SDL the server believes is currently applied. When provided, the
-   * SchemaManager is primed with this baseline so the diff that drives
-   * the unsafe-op gate compares against the running schema rather
-   * than starting from scratch (which would treat every drop as an
+   * SDL the server believes is currently applied: the baseline when the
+   * database has no recorded schema, so the diff that drives the
+   * unsafe-op gate compares against the running schema rather than
+   * starting from scratch (which would treat every drop as an
    * "added type" and silently skip the gate).
    */
   appliedSdl?: string;
@@ -108,18 +109,19 @@ export async function handleSchemaApply(
   let manager: SchemaManager | undefined;
   try {
     await pool.initialize();
-    manager = new SchemaManager({ pool, dryRun: false });
+    manager = new SchemaManager({
+      dryRun: false,
+      migrationsDir: join(source.kind === "file" ? dirname(source.path) : source.dir, "migrations"),
+      pool
+    });
     await manager.initialize();
 
-    // Prime the manager's "currently applied" baseline so the
-    // unsafe-op gate compares against the running schema rather than
-    // starting from `null` (which would treat every drop as a new
-    // type-create — silently bypassing the gate). The CLI's `migrate`
-    // path primes its own baseline from `disc_migrations.schema_modules`
-    // inside `SchemaManager.initialize()`; the admin path can't rely on
-    // that because the just-modified SDL hasn't been written into the
-    // tracker yet — so we pass it explicitly here.
-    if (options.appliedSdl !== undefined && options.appliedSdl.length > 0) {
+    // `initialize()` primed the baseline from the latest migration record,
+    // as for `disc migrate`. Without a recorded schema, fall back to the
+    // running one, so the unsafe-op gate doesn't start from `null` (which
+    // would treat every drop as a new type-create — silently bypassing the
+    // gate). The record wins: the running schema may be older than it.
+    if (manager.getModules() === null && options.appliedSdl !== undefined && options.appliedSdl.length > 0) {
       const baselineResult = manager.loadBaseline(options.appliedSdl);
       if (!baselineResult.ok) {
         log.warn("schema-apply: applied-SDL baseline failed to parse", {

@@ -9,6 +9,7 @@
 /*** UTILITY ------------------------------------------ ***/
 
 import * as Codegen from "../codegen/mod.ts";
+import { dirname, join } from "@ende/path";
 
 import { buildCommand, BuildOptions } from "./build.ts";
 import { buildSchemaFromIntrospection } from "../compiler/pg-introspect.ts";
@@ -30,12 +31,13 @@ import { pgUpgradeCommand, PgUpgradeOptions } from "./pg-upgrade.ts";
 import { PostgresManager } from "../postgres/mod.ts";
 import { resolveDsn, resolveProjectContext } from "../lib/project-context.ts";
 import { serializeSchema } from "../compiler/sdl-serializer.ts";
+import { isEmptyPlan } from "../migration/types.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { shellCommand, ShellOptions } from "./shell.ts";
 import { VERSION } from "../mod.ts";
 import { watchCommand, WatchOptions } from "./watch.ts";
 
-import type { MigrationProgressEvent, MigrationProgressListener } from "../migration/types.ts";
+import type { MigrationPlan, MigrationProgressEvent, MigrationProgressListener } from "../migration/types.ts";
 import type { Module } from "../schema/converter.ts";
 import type { Schema } from "../compiler/context.ts";
 
@@ -51,6 +53,11 @@ interface ProjectSchemaLoad {
   schema: Schema;
   singleFile: string | null;
   sources: string[];
+}
+
+/*** Where the project's data migrations are: `migrations`, next to its schema files ***/
+function dataMigrationsDir(schema: { schemaDir?: string; schemaFile?: string; }): string {
+  return schema.schemaFile ? join(dirname(schema.schemaFile), "migrations") : join(schema.schemaDir ?? "./dbschema", "migrations");
 }
 
 /*** EXPORT ------------------------------------------- ***/
@@ -623,6 +630,7 @@ export class CLICommands {
       }
     }
 
+    const migrationsDir = dataMigrationsDir({ schemaDir: args["schema-dir"], schemaFile: args.schema });
     let manager: SchemaManager | undefined;
     let pool: ConnectionPool | undefined;
 
@@ -663,10 +671,10 @@ export class CLICommands {
             );
           }
 
-          manager = new SchemaManager({ dryRun: true, pool });
+          manager = new SchemaManager({ dryRun: true, migrationsDir, pool });
         } else {
           await pool.initialize();
-          manager = new SchemaManager({ dryRun: false, onProgress, pool });
+          manager = new SchemaManager({ dryRun: false, migrationsDir, onProgress, pool });
         }
       }
 
@@ -916,7 +924,7 @@ export class CLICommands {
              instance. The migrate engine is a no-op if the live schema already matches
              the SDL. ***/
         if (ctx?.managed)
-          await this.autoMigrateOnServe(load.modules);
+          await this.autoMigrateOnServe(load.modules, dataMigrationsDir(options));
         else
           getLogger("cli").debug(`External DSN — run "disc migrate" to apply schema changes.`);
       } else {
@@ -1201,7 +1209,7 @@ export class CLICommands {
 
       const plan = planResult.value;
 
-      if (plan.operationsCount === 0) {
+      if (isEmptyPlan(plan)) {
         getLogger("cli").info("No migrations to apply - schema is up to date");
         return;
       }
@@ -1228,21 +1236,20 @@ export class CLICommands {
           getLogger("cli").info(`  ${i + 1}. ${stmt}`);
       });
 
+      this.listDataMigrations(plan);
       getLogger("cli").info("No changes applied (dry-run mode)");
     } else {
       /*** Pre-flight: detect a running Disc server attached to the same database (gh/geldata#9034).
-           Migration applies via the CLI’s direct PG connection and a running server’s in-memory
-           schema cache won’t see the change until it reloads. We surface the warning *before*
-           mutating the schema so the operator can plan a follow-up reload (the server’s
-           schema-watch endpoint or a restart) rather than discover stale-cache failures after
-           the fact. ***/
+           One started by `disc serve` reloads its schema when the migration is recorded (see
+           `SchemaFollower`); said *before* mutating the schema, so the operator knows queries may
+           fail until then. ***/
       try {
         const detected = await manager.detectRunningServers();
 
         if (detected.ok && detected.value.length > 0 && !quiet) {
           getLogger("cli").warn(`Detected ${detected.value.length} active Disc server connection${detected.value.length === 1 ? "" : "s"} on this database.`);
-          getLogger("cli").warn("  Migrate will succeed, but the server’s in-memory schema cache will be stale until reload.");
-          getLogger("cli").warn("  Trigger a schema reload (admin UI Diff page → Apply, or restart the server) after migration.");
+          getLogger("cli").warn("  It reloads its schema within seconds of the migration. A server of an older version, or one");
+          getLogger("cli").warn("  given its schema in code, needs a restart.");
         }
       } catch {
         // Best-effort preflight: a probe failure is not a migration
@@ -1286,7 +1293,7 @@ export class CLICommands {
    * a missing-table situation is recoverable but a server that refuses
    * to start is not.
    */
-  private async autoMigrateOnServe(modules: Module[]): Promise<void> {
+  private async autoMigrateOnServe(modules: Module[], migrationsDir: string): Promise<void> {
     const databaseUrl = Ende.env.get("DATABASE_URL");
 
     if (!databaseUrl)
@@ -1297,7 +1304,7 @@ export class CLICommands {
 
     try {
       await pool.initialize();
-      manager = new SchemaManager({ dryRun: false, pool });
+      manager = new SchemaManager({ dryRun: false, migrationsDir, pool });
       await manager.initialize();
 
       const status = await manager.getMigrationStatus();
@@ -1344,6 +1351,17 @@ export class CLICommands {
     }
   }
 
+  /*** The data migrations `disc migrate` would run with `plan` ***/
+  private listDataMigrations(plan: MigrationPlan): void {
+    for (const migration of plan.migrations) {
+      if (!migration.dataMigrations)
+        continue;
+
+      getLogger("cli").info(migration.skipDataMigrations ? "Data migrations recorded without running (new database):" : "Data migrations that would run:");
+      migration.dataMigrations.forEach((data, i) => getLogger("cli").info(`  ${i + 1}. ${data.file}`));
+    }
+  }
+
   private async createMigration(manager: SchemaManager, modules: Module[]): Promise<void> {
     getLogger("cli").debug("Creating new migration…");
     const diffResult = manager.planModules(modules);
@@ -1359,7 +1377,7 @@ export class CLICommands {
 
     const plan = planResult.value;
 
-    if (plan.operationsCount === 0) {
+    if (isEmptyPlan(plan)) {
       getLogger("cli").debug("No changes detected - schema is up to date");
       return;
     }
@@ -1386,6 +1404,8 @@ export class CLICommands {
       if (stmt.trim())
         getLogger("cli").info(`  ${i + 1}. ${stmt}`);
     });
+
+    this.listDataMigrations(plan);
 
     /*** Validate the migration ***/
     const validationResult = manager.validateMigration(plan);
@@ -1558,7 +1578,7 @@ export class CLICommands {
     return (event: MigrationProgressEvent): void => {
       switch (event.kind) {
         case "data-migration-running": {
-          console.log(`    applying data migration…`);
+          console.log(`    running data migration ${event.name} …`);
           return;
         }
 

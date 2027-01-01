@@ -27,13 +27,16 @@ import { BinaryProtocolServer } from "../protocol/binary-server.ts";
 import type { SmtpConfig } from "../smtp/types.ts";
 import { SchemaManager } from "../migration/schema-manager.ts";
 import { MigrationEngine } from "../migration/engine.ts";
+import { SchemaDiffer } from "../migration/differ.ts";
 import { MigrationTracker } from "../migration/tracker.ts";
 import { ConnectionPool } from "../lib/connection-pool.ts";
 import type { Module } from "../schema/converter.ts";
+import { readOnDiskSdl } from "./admin/schema-watch.ts";
 import type { SchemaDriftProvider } from "./http-base.ts";
 import { DatabaseRegistry } from "./database-registry.ts";
 import { EdgeQLProtocolHandler } from "./edgeql-protocol.ts";
 import { HttpServer } from "./http.ts";
+import { SchemaFollower } from "./schema-follower.ts";
 import { SimpleEdgeQLProtocolHandler } from "./simple-edgeql-protocol.ts";
 import * as Types from "./types.ts";
 
@@ -173,6 +176,7 @@ class SchemaDriftProviderImpl implements SchemaDriftProvider {
   /** `undefined` = not loaded yet; `null` = loaded, nothing recorded. */
   private cachedEpoch?: string | null;
   private cachedModules?: Module[] | null;
+  private trackerSetup?: Promise<MigrationTracker | null>;
   private readonly memo = new Map<
     string,
     "none" | "compatible" | "breaking" | "unknown"
@@ -291,7 +295,18 @@ class SchemaDriftProviderImpl implements SchemaDriftProvider {
     return this.cachedModules;
   }
 
-  private async ensureTracker(): Promise<MigrationTracker | null> {
+  /**
+   * The tracker of the server's database, or null without one. Callers that
+   * ask while it is being set up share that one setup.
+   */
+  ensureTracker(): Promise<MigrationTracker | null> {
+    this.trackerSetup ??= this.setUpTracker().finally(() => {
+      this.trackerSetup = undefined;
+    });
+    return this.trackerSetup;
+  }
+
+  private async setUpTracker(): Promise<MigrationTracker | null> {
     if (this.tracker) {
       return this.tracker;
     }
@@ -340,6 +355,7 @@ export class DiscServer {
    */
   private dataWatchRegistry?: import("./admin/data-watch-registry.ts").DataWatchRegistry;
   private binaryServer?: BinaryProtocolServer;
+  private schemaFollower?: SchemaFollower;
   private binaryPassword?: string;
   private binaryTls?: { certFile: string; keyFile: string; };
   private stopping = false;
@@ -358,7 +374,7 @@ export class DiscServer {
    * server so `updateSchema()` can invalidate its caches on a live
    * schema change. Reads the protocol handler's pool lazily.
    */
-  private schemaDriftProvider: SchemaDriftProvider = new SchemaDriftProviderImpl(
+  private schemaDriftProvider = new SchemaDriftProviderImpl(
     () => (this.protocolHandler as { pool?: ConnectionPool; }).pool
   );
 
@@ -679,6 +695,10 @@ export class DiscServer {
         }
       });
 
+      /*** A server whose schema comes from the project's files follows what is migrated from them ***/
+      if (this.schemaWatchSource)
+        await this.followSchema();
+
       // Register signal handlers for graceful shutdown
       this.signal_handler = () => {
         this.stop();
@@ -748,6 +768,8 @@ export class DiscServer {
       }
       this.sighup_handler = undefined;
     }
+
+    this.schemaFollower?.stop();
 
     // Stop binary protocol server
     if (this.binaryServer) {
@@ -836,6 +858,36 @@ export class DiscServer {
     } catch (err) {
       this.dataWatchRegistry = undefined;
       logger.debug(`data-watch: bootstrap failed; live data subscriptions disabled — ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+
+  /*** Reloads the schema when a migration is recorded, by `disc migrate` or another server. Without
+       a database to follow, the server keeps the schema it has. ***/
+  private async followSchema(): Promise<void> {
+    try {
+      const tracker = await this.schemaDriftProvider.ensureTracker();
+
+      if (!tracker)
+        return;
+
+      this.schemaFollower = new SchemaFollower(tracker, async modules => {
+        this.updateSchema(new SchemaManager({}).modulesToSchema(modules));
+        logger.info("Schema reloaded after a migration");
+
+        /*** Files that say what was migrated are the text the live diff starts from ***/
+        const files = await readOnDiskSdl(this.schemaWatchSource!);
+
+        if (!files.ok)
+          return;
+
+        const manager = new SchemaManager({});
+
+        if (manager.loadBaseline(files.sdl).ok && new SchemaDiffer().diff(modules, manager.getModules()!).length === 0)
+          this.appliedSdl = files.sdl;
+      });
+      await this.schemaFollower.start();
+    } catch (error) {
+      logger.warn(`Not following migrations; restart after each one: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 
@@ -1083,9 +1135,9 @@ export class DiscServer {
     // A reloaded schema is built from the SDL alone. Extension functions and
     // types are merged in again, as at startup, or a call to one becomes an
     // "function … does not exist" after a schema-watch reload.
-    this.protocolHandler.updateSchema?.(
-      mergeSchemaAdditions(schema, this.extensionRegistry.getAllFunctions(), this.extensionRegistry.getAllTypes())
-    );
+    const merged = mergeSchemaAdditions(schema, this.extensionRegistry.getAllFunctions(), this.extensionRegistry.getAllTypes());
+    this.protocolHandler.updateSchema?.(merged);
+    this.binaryServer?.updateSchema(merged);
     // A live schema change invalidates the cached drift epoch/modules and
     // memoized classifications so `/query` drift headers reflect the new
     // schema on the next request (Stage 2).

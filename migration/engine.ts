@@ -11,7 +11,7 @@ import { MigrationError } from "../lib/errors.ts";
 import { Err, Ok, Result } from "../lib/result.ts";
 import { logger } from "../postgres/logger.ts";
 import { Module, normalizeModules } from "../schema/converter.ts";
-import { DataMigrationRunner } from "./data-migration.ts";
+import { DataMigrationRunner, type DataMigration } from "./data-migration.ts";
 import { DDLGenerator } from "./ddl.ts";
 import { SchemaDiffer } from "./differ.ts";
 import {
@@ -83,6 +83,7 @@ function manualRollbackError(migrationId: string, steps: string[]): MigrationErr
 }
 
 export class MigrationEngine {
+  private dataMigrationRunner = new DataMigrationRunner();
   private differ = new SchemaDiffer();
   private ddlGenerator = new DDLGenerator();
   private appliedMigrations = new Set<string>();
@@ -216,16 +217,16 @@ export class MigrationEngine {
    * a no-op against a legacy row — persisting the modules means future
    * runs prime currentModules directly and skip the fallback.
    */
-  async backfillLatestAppliedModules(modules: Module[]): Promise<void> {
+  async updateLatestAppliedModules(modules: Module[]): Promise<void> {
     if (!this.tracker)
       return;
 
-    const result = await this.tracker.backfillLatestSchemaModules(modules);
+    const result = await this.tracker.updateLatestSchemaModules(modules);
 
     if (result.ok)
       this.latestAppliedModules = modules;
     else
-      logger.warn("failed to backfill schema_modules on latest row", { error: result.error.message });
+      logger.warn("failed to update schema_modules on latest row", { error: result.error.message });
   }
 
   /**
@@ -521,18 +522,27 @@ export class MigrationEngine {
           });
         }
 
+        /*** Data migrations are recorded in the transaction they run in: one that committed
+             without its record would run again ***/
+        const recordsInside = !!migration.dataMigrations && !!this.tracker && !options?.skipHistory;
+
         // Execute DDL statements
-        await this.executeStatements(ddlStatements, migration.operations);
+        await this.executeStatements(ddlStatements, migration.operations, async connection => {
+          await this.runDataMigrations(migration, connection);
 
-        // Run matching data migration if one exists
-        const dataMigrationName = await this.runDataMigrationForSchema(migration);
+          if (!recordsInside)
+            return;
 
-        if (dataMigrationName) {
-          this.emit({
-            kind: "data-migration-running",
-            migrationId: migration.id
-          });
-        }
+          const recorded = await this.tracker!.recordMigration(
+            migration,
+            { appliedAt: new Date(), durationMs: Date.now() - startTime, migrationId: migration.id, rollbackSql, success: true },
+            options?.postStateModules ?? null,
+            connection
+          );
+
+          if (!recorded.ok)
+            throw recorded.error;
+        });
 
         const endTime = Date.now();
 
@@ -549,11 +559,13 @@ export class MigrationEngine {
         // Record in tracker unless caller asked to skip history
         // (gh/geldata#3761 — `disc db push` path).
         if (this.tracker && !options?.skipHistory) {
-          await this.tracker.recordMigration(
-            migration,
-            results[results.length - 1],
-            options?.postStateModules ?? null
-          );
+          if (!recordsInside) {
+            await this.tracker.recordMigration(
+              migration,
+              results[results.length - 1],
+              options?.postStateModules ?? null
+            );
+          }
 
           // Refresh the cached baseline so subsequent plan/apply calls
           // on this engine instance see the just-applied state.
@@ -676,6 +688,10 @@ export class MigrationEngine {
   private rollbackSqlFor(migration: Types.Migration, plan: Types.MigrationPlan): string[] | undefined {
     const result = this.generateRollbackSQL(migration, plan);
 
+    /*** Without a statement, the rollback would be refused as one that was never stored ***/
+    if (result.ok && result.value.length === 0 && migration.dataMigrations)
+      return ["-- No schema change to undo"];
+
     if (result.ok)
       return result.value;
 
@@ -732,17 +748,7 @@ export class MigrationEngine {
           });
         }
 
-        await this.executeStatements(ddlStatements, migration.operations);
-
-        // Run matching data migration if one exists
-        const dataMigrationName = await this.runDataMigrationForSchema(migration);
-
-        if (dataMigrationName) {
-          this.emit({
-            kind: "data-migration-running",
-            migrationId: migration.id
-          });
-        }
+        await this.executeStatements(ddlStatements, migration.operations, connection => this.runDataMigrations(migration, connection));
 
         const endTime = Date.now();
 
@@ -874,6 +880,11 @@ export class MigrationEngine {
     if (manualSteps.length > 0)
       return Err(manualRollbackError(migrationId, manualSteps));
 
+    const undo = await this.dataMigrationsToUndo(migrationId);
+
+    if (!undo.ok)
+      return undo;
+
     const snapshot = await this.tracker.getSchemaModulesBefore(migrationId);
 
     if (!snapshot.ok)
@@ -885,6 +896,9 @@ export class MigrationEngine {
       const repairs = await this.pool!.transaction(async conn => {
         for (const stmt of this.transactionPragmas())
           await conn.execute(stmt);
+
+        for (const data of undo.value)
+          await this.dataMigrationRunner.rollbackMigration(data, conn, this.pool!);
 
         return await this.rollBackOn(conn, migrationId, rollbackSql, snapshot.value);
       });
@@ -998,6 +1012,15 @@ export class MigrationEngine {
         refused = true;
       }
 
+      const undo = await this.dataMigrationsToUndo(id);
+
+      if (!undo.ok) {
+        logger.warn(`${undo.error.message}; a real rollback will be refused.`);
+        refused = true;
+      } else if (undo.value.length > 0) {
+        logger.info(`  after down() of ${undo.value.map(data => data.file).join(", ")} (not run in a dry run)`);
+      }
+
       const snapshot = await this.tracker!.getSchemaModulesBefore(id);
 
       if (!snapshot.ok)
@@ -1070,6 +1093,11 @@ export class MigrationEngine {
 
       if (manualSteps.length > 0)
         return Err(manualRollbackError(migration.id, manualSteps));
+
+      const undo = await this.dataMigrationsToUndo(migration.id);
+
+      if (!undo.ok)
+        return undo;
     }
 
     // Migrations are already in DESC order (most recent first) from getMigrationsAfter
@@ -1565,59 +1593,89 @@ export class MigrationEngine {
   }
 
   /**
-   * Discover and run a data migration file that matches a schema migration's timestamp.
-   * Data migration files live in the configured migrationsDir as `m<timestamp>_<name>.data.ts`.
-   *
-   * Returns the matched data migration's name when one was run, or `null`
-   * when no matching file existed (callers use this to decide whether to
-   * emit the `data-migration-running` progress event).
+   * Add the data migrations this database hasn't recorded to a plan: they run
+   * with its last migration, and with an otherwise empty one when the schema
+   * is unchanged. A database without any migration is new, and its tables are
+   * empty: its files are recorded without running, since an old one may name
+   * columns the schema no longer has.
    */
-  private async runDataMigrationForSchema(
-    migration: Types.Migration
-  ): Promise<string | null> {
-    if (!this.pool) {
-      return null;
+  async withDataMigrations(plan: Types.MigrationPlan): Promise<Types.MigrationPlan> {
+    if (!this.tracker || !this.config.migrationsDir || plan.migrations.length === 0)
+      return plan;
+
+    const isNew = this.appliedMigrations.size === 0;
+
+    if (isNew && plan.operationsCount === 0)
+      return plan;
+
+    const files = await this.dataMigrationRunner.discoverMigrations(this.config.migrationsDir);
+
+    if (files.length === 0)
+      return plan;
+
+    const recorded = await this.tracker.getRecordedDataMigrations();
+    const dataMigrations = files.filter(data => !recorded.has(data.file!));
+
+    if (dataMigrations.length === 0)
+      return plan;
+
+    const last = plan.migrations[plan.migrations.length - 1];
+    const only = last.operations.length === 0;
+
+    return {
+      ...plan,
+      migrations: [
+        ...plan.migrations.slice(0, -1),
+        {
+          ...last,
+          dataMigrations,
+          description: only ? `Run ${dataMigrations.map(data => data.name).join(", ")}` : last.description,
+          name: only ? "data_migration" : last.name,
+          skipDataMigrations: isNew
+        }
+      ]
+    };
+  }
+
+  /*** Runs the data migrations of `migration` on `connection`, in the transaction of its DDL. ***/
+  private async runDataMigrations(migration: Types.Migration, connection: DatabaseConnection): Promise<void> {
+    const dataMigrations = migration.dataMigrations ?? [];
+
+    if (migration.skipDataMigrations) {
+      logger.info(`New database: ${dataMigrations.length} data migration(s) recorded without running`);
+      return;
     }
 
-    // Extract timestamp from migration ID: m<timestamp>_<randomSuffix>
-    const match = migration.id.match(/^m(\d{8,}T?\d*)/);
-    if (!match) {
-      return null;
+    for (const data of dataMigrations) {
+      this.emit({ kind: "data-migration-running", migrationId: migration.id, name: data.name });
+      await this.dataMigrationRunner.runMigration(data, connection, this.pool!);
     }
+  }
 
-    const timestamp = match[1];
-    const runner = new DataMigrationRunner();
-    const migrationsDir = this.config.migrationsDir;
+  /*** The data migrations to undo when rolling back `migrationId`, last one first; an error when one
+       can't be. ***/
+  private async dataMigrationsToUndo(migrationId: string): Promise<Result<DataMigration[], MigrationError>> {
+    const ran = await this.tracker!.getDataMigrationsOf(migrationId);
 
-    // No migrationsDir configured → no data migrations to discover.
-    // (SchemaManager-driven flows intentionally leave this blank.)
-    if (!migrationsDir) {
-      return null;
-    }
+    if (ran.length === 0)
+      return Ok([]);
 
     try {
-      const dataMigrations = await runner.discoverMigrations(migrationsDir);
-      const matching = runner.findMatchingDataMigration(
-        dataMigrations,
-        timestamp
-      );
+      const files = new Map((await this.dataMigrationRunner.discoverMigrations(this.config.migrationsDir)).map(data => [data.file!, data]));
+      const missing = ran.filter(file => !files.get(file)?.down);
 
-      if (matching) {
-        logger.info(
-          `Found matching data migration for ${migration.id}: ${matching.name}`
+      if (missing.length > 0) {
+        return Err(
+          new MigrationError(
+            `Migration ${migrationId} cannot be rolled back: undoing its data migration(s) needs a down() function in ` +
+              missing.map(file => `${this.config.migrationsDir || "the migrations directory"}/${file}.data.ts`).join(", ")
+          )
         );
-        await runner.runMigration(matching, this.pool);
-        // Mark the schema migration as having an associated data migration
-        migration.dataMigrationFile = matching.name;
-        return matching.name;
       }
-      return null;
+
+      return Ok(ran.map(file => files.get(file)!).reverse());
     } catch (error) {
-      // If directory doesn't exist, that's fine — no data migrations
-      if (!(error instanceof Ende.errors.NotFound)) {
-        throw error;
-      }
-      return null;
+      return Err(error instanceof MigrationError ? error : new MigrationError(`Failed to load the data migrations of ${migrationId}: ${String(error)}`));
     }
   }
 
@@ -2004,7 +2062,11 @@ export class MigrationEngine {
     return pragmaPrefix;
   }
 
-  private async executeStatements(statements: string[], operations: Types.MigrationOperation[] = []): Promise<void> {
+  private async executeStatements(
+    statements: string[],
+    operations: Types.MigrationOperation[] = [],
+    afterwards?: (connection: DatabaseConnection) => Promise<void>
+  ): Promise<void> {
     // Filter out comment-only lines and empty lines
     const executableStatements = statements.filter(s => s.trim() && !s.trim().startsWith("--"));
 
@@ -2031,6 +2093,8 @@ export class MigrationEngine {
             throw this.describeStatementFailure(error, stmt, operations);
           }
         }
+
+        await afterwards?.(conn);
       });
       return;
     }

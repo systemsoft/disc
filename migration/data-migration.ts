@@ -6,10 +6,13 @@
  *
  * Provides a framework for running custom TypeScript data migrations
  * alongside schema (DDL) migrations. Data migration files are named
- * `m<timestamp>_<name>.data.ts` and live in `dbschema/migrations/`.
+ * `m<timestamp>_<name>.data.ts` and live in `dbschema/migrations/`. Each runs
+ * once per database, in timestamp order, with the first `disc migrate` that
+ * finds it: after the DDL, in the same transaction.
  */
 
 import { ConnectionPool } from "../lib/connection-pool.ts";
+import type { DatabaseConnection } from "../lib/database.ts";
 import { MigrationError } from "../lib/errors.ts";
 import { logger } from "../postgres/logger.ts";
 
@@ -30,19 +33,13 @@ export interface DataMigrationContext {
  * Each `.data.ts` file must export a default object matching this interface.
  */
 export interface DataMigration {
+  /** The file's name without `.data.ts`, which a database remembers it by. Set when it is loaded. */
+  file?: string;
   name: string;
-  timestamp: string;
+  /** Informational: the order comes from the file's name. */
+  timestamp?: string;
   up(context: DataMigrationContext): Promise<void>;
   down?(context: DataMigrationContext): Promise<void>;
-}
-
-/**
- * Internal representation of a discovered data migration file.
- */
-interface DiscoveredDataMigration {
-  filePath: string;
-  timestamp: string;
-  migration: DataMigration;
 }
 
 /**
@@ -50,170 +47,97 @@ interface DiscoveredDataMigration {
  */
 export class DataMigrationRunner {
   /**
-   * Scan a directory for `*.data.ts` files and dynamically import them.
-   * Returns migrations sorted by timestamp (ascending).
+   * Load the `*.data.ts` files of a directory, in timestamp order. One that
+   * can't be loaded is an error: skipped, it would never run and nobody would
+   * know.
    */
   async discoverMigrations(dir: string): Promise<DataMigration[]> {
-    const discovered: DiscoveredDataMigration[] = [];
+    const files: string[] = [];
 
     try {
       for await (const entry of Ende.readDir(dir)) {
-        if (!entry.isFile) {
-          continue;
-        }
-        if (!entry.name.endsWith(".data.ts")) {
-          continue;
-        }
-
-        // Extract timestamp from filename: m<timestamp>_<name>.data.ts
-        const match = entry.name.match(/^m(\d{8,}T?\d*)_/);
-        if (!match) {
-          logger.warn(
-            `Skipping data migration file with invalid name format: ${entry.name}`
-          );
-          continue;
-        }
-
-        const timestamp = match[1];
-        const filePath = `${dir}/${entry.name}`;
-
-        try {
-          const fileUrl = new URL(`file://${Ende.realPathSync(filePath)}`);
-          const mod = await import(fileUrl.href);
-          const migration: DataMigration = mod.default;
-
-          if (!migration || typeof migration.up !== "function") {
-            logger.warn(
-              `Skipping ${entry.name}: missing default export or up() function`
-            );
-            continue;
-          }
-
-          discovered.push({
-            filePath,
-            timestamp,
-            migration: {
-              ...migration,
-              timestamp: migration.timestamp || timestamp
-            }
-          });
-        } catch (error) {
-          logger.warn(
-            `Failed to import data migration ${entry.name}: ${error instanceof Error ? error.message : String(error)}`
-          );
-        }
+        if (entry.isFile && entry.name.endsWith(".data.ts"))
+          files.push(entry.name.slice(0, -".data.ts".length));
       }
     } catch (error) {
-      if (error instanceof Ende.errors.NotFound) {
-        // Directory doesn't exist — no data migrations to discover
+      // No directory — no data migrations
+      if (error instanceof Ende.errors.NotFound)
         return [];
-      }
+
       throw error;
     }
 
-    // Sort by timestamp ascending
-    discovered.sort((a, b) => a.timestamp.localeCompare(b.timestamp));
+    const migrations: DataMigration[] = [];
 
-    return discovered.map(d => d.migration);
+    for (const file of files.sort()) {
+      const timestamp = file.match(/^m(\d{8,}T?\d*)_/)?.[1];
+
+      if (!timestamp)
+        throw new MigrationError(
+          `Data migration ${file}.data.ts: the name must be m<timestamp>_<name>.data.ts, such as m20260131T120000_backfill_roles.data.ts`
+        );
+
+      let migration: DataMigration | undefined;
+
+      try {
+        migration = (await import(new URL(`file://${Ende.realPathSync(`${dir}/${file}.data.ts`)}`).href)).default;
+      } catch (error) {
+        throw new MigrationError(`Data migration ${file}.data.ts can't be loaded: ${error instanceof Error ? error.message : String(error)}`);
+      }
+
+      if (typeof migration?.up !== "function")
+        throw new MigrationError(`Data migration ${file}.data.ts has no default export with an up() function`);
+
+      migrations.push({ ...migration, file, name: migration.name ?? file, timestamp: migration.timestamp ?? timestamp });
+    }
+
+    return migrations;
   }
 
   /**
-   * Run a single data migration's up() function within a transaction.
+   * Run a data migration's up() on `conn`, in the caller's transaction.
    */
-  async runMigration(
-    migration: DataMigration,
-    pool: ConnectionPool
-  ): Promise<void> {
-    const context = this.createContext(pool);
-
+  async runMigration(migration: DataMigration, conn: DatabaseConnection, pool: ConnectionPool): Promise<void> {
     logger.info(`Running data migration: ${migration.name}`);
 
     try {
-      await pool.transaction(async conn => {
-        // Override context.sql to use the transactional connection
-        const txContext: DataMigrationContext = {
-          ...context,
-          sql: async (
-            query: string,
-            params?: unknown[]
-          ): Promise<unknown[]> => {
-            const result = await conn.query(query, params);
-            return result.rows;
-          }
-        };
-
-        await migration.up(txContext);
-      });
-
-      logger.info(`Data migration ${migration.name} completed successfully`);
+      await migration.up(this.createContext(conn, pool));
     } catch (error) {
       throw new MigrationError(
-        `Data migration "${migration.name}" failed: ${error instanceof Error ? error.message : String(error)}`
+        `Data migration "${migration.file ?? migration.name}" failed: ${error instanceof Error ? error.message : String(error)}`
       );
     }
   }
 
   /**
-   * Rollback a single data migration by calling its down() function.
-   * Throws if down() is not defined on the migration.
+   * Undo a data migration with its down() on `conn`, in the caller's
+   * transaction. Throws if down() is not defined on the migration.
    */
-  async rollbackMigration(
-    migration: DataMigration,
-    pool: ConnectionPool
-  ): Promise<void> {
+  async rollbackMigration(migration: DataMigration, conn: DatabaseConnection, pool: ConnectionPool): Promise<void> {
     if (!migration.down) {
       throw new MigrationError(
-        `Data migration "${migration.name}" does not define a down() function and cannot be rolled back`
+        `Data migration "${migration.file ?? migration.name}" does not define a down() function and cannot be rolled back`
       );
     }
-
-    const context = this.createContext(pool);
 
     logger.info(`Rolling back data migration: ${migration.name}`);
 
     try {
-      await pool.transaction(async conn => {
-        const txContext: DataMigrationContext = {
-          ...context,
-          sql: async (
-            query: string,
-            params?: unknown[]
-          ): Promise<unknown[]> => {
-            const result = await conn.query(query, params);
-            return result.rows;
-          }
-        };
-
-        await migration.down!(txContext);
-      });
-
-      logger.info(
-        `Data migration ${migration.name} rolled back successfully`
-      );
+      await migration.down(this.createContext(conn, pool));
     } catch (error) {
       throw new MigrationError(
-        `Data migration "${migration.name}" rollback failed: ${error instanceof Error ? error.message : String(error)}`
+        `Data migration "${migration.file ?? migration.name}" rollback failed: ${error instanceof Error ? error.message : String(error)}`
       );
     }
   }
 
   /**
-   * Find a data migration whose timestamp matches the given schema migration timestamp.
+   * The context of a migration running on `conn`.
    */
-  findMatchingDataMigration(
-    dataMigrations: DataMigration[],
-    schemaTimestamp: string
-  ): DataMigration | undefined {
-    return dataMigrations.find(dm => dm.timestamp === schemaTimestamp);
-  }
-
-  /**
-   * Create a DataMigrationContext for the given pool.
-   */
-  private createContext(pool: ConnectionPool): DataMigrationContext {
+  private createContext(conn: DatabaseConnection, pool: ConnectionPool): DataMigrationContext {
     return {
       sql: async (query: string, params?: unknown[]): Promise<unknown[]> => {
-        const result = await pool.query(query, params);
+        const result = await conn.query(query, params);
         return result.rows;
       },
       edgeql: (

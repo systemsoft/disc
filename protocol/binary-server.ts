@@ -2455,6 +2455,14 @@ export class BinaryProtocolServer {
     this.connections.clear();
   }
 
+  /** Describe query results from `schema`, on open connections too. */
+  updateSchema(schema: Schema): void {
+    this.options.schema = schema;
+
+    for (const connection of this.connections)
+      connection.updateSchema(schema);
+  }
+
   /** The port the server is actually listening on. */
   get port(): number {
     return this._port;
@@ -2537,6 +2545,10 @@ export class BinaryConnection {
     private password?: string,
     private executor?: BinaryQueryExecutor
   ) {}
+
+  updateSchema(schema: Schema): void {
+    this._schema = schema;
+  }
 
   /** Get the current session module context. */
   getModule(): string {

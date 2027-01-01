@@ -6,6 +6,7 @@
  */
 
 import { ConnectionPool } from "../lib/connection-pool.ts";
+import type { DataMigration } from "./data-migration.ts";
 import type { Module } from "../schema/converter.ts";
 
 export interface Migration {
@@ -16,7 +17,10 @@ export interface Migration {
   appliedAt?: Date;
   schemaHash: string;
   operations: MigrationOperation[];
-  dataMigrationFile?: string;
+  /** The data migration files that run with it, in order. */
+  dataMigrations?: DataMigration[];
+  /** The database is new and has no data to migrate: its `dataMigrations` are recorded, not run. */
+  skipDataMigrations?: boolean;
 }
 
 export interface MigrationOperation {
@@ -678,6 +682,11 @@ export interface MigrationPlan {
   toSchema?: Module[];
 }
 
+/*** Whether applying `plan` would do nothing: no schema change and no data migration to run ***/
+export function isEmptyPlan(plan: MigrationPlan): boolean {
+  return plan.operationsCount === 0 && !plan.migrations.some(migration => migration.dataMigrations?.length);
+}
+
 export interface MigrationResult {
   success: boolean;
   migrationId: string;
@@ -693,7 +702,7 @@ export interface MigrationResult {
  *
  * Event ordering: `plan-started` → for each migration:
  *   `migration-started` → `ddl-executing` (if non-empty DDL) →
- *   `data-migration-running` (if a matching data migration exists) →
+ *   `data-migration-running` (for each data migration that runs) →
  *   `migration-completed` (or `migration-failed`)
  * → `plan-completed` (or `plan-failed`).
  */
@@ -707,7 +716,7 @@ export type MigrationProgressEvent =
     total: number;
   }
   | { kind: "ddl-executing"; migrationId: string; statementCount: number; }
-  | { kind: "data-migration-running"; migrationId: string; }
+  | { kind: "data-migration-running"; migrationId: string; name: string; }
   | { kind: "migration-completed"; migrationId: string; durationMs: number; }
   | {
     kind: "migration-failed";

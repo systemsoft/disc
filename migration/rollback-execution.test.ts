@@ -57,7 +57,9 @@ function createMockPool(
           return Promise.resolve({ rows: [], rowCount: 0 });
         }
       });
-    }
+    },
+    acquire: () => Promise.resolve(pool),
+    release: () => {}
   } as unknown as ConnectionPool;
 
   return pool;

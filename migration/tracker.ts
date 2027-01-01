@@ -6,9 +6,10 @@
  */
 
 import { ConnectionPool } from "../lib/connection-pool.ts";
+import type { DatabaseConnection } from "../lib/database.ts";
 import { MigrationError } from "../lib/errors.ts";
 import { Err, Ok, Result } from "../lib/result.ts";
-import { bootstrapStdlib } from "../lib/stdlib-sql.ts";
+import { bootstrapStdlib, withSetupLock } from "../lib/stdlib-sql.ts";
 import { logger } from "../postgres/logger.ts";
 import { Module } from "../schema/converter.ts";
 import * as Types from "./types.ts";
@@ -38,90 +39,98 @@ export class MigrationTracker {
       await this.pool.initialize();
       logger.debug("Initialized migration tracker connection pool");
 
-      // Create migrations tracking table
-      await this.pool.execute(`
-        CREATE TABLE IF NOT EXISTS disc_migrations (
-          id TEXT PRIMARY KEY,
-          name TEXT NOT NULL,
-          description TEXT,
-          schema_hash TEXT NOT NULL,
-          applied_at TIMESTAMP WITH TIME ZONE NOT NULL,
-          duration_ms INTEGER NOT NULL,
-          rollback_sql TEXT[],
-          checksum TEXT NOT NULL,
-          created_at TIMESTAMP WITH TIME ZONE NOT NULL,
-          data_migration BOOLEAN NOT NULL DEFAULT FALSE,
-          applied_order INTEGER NOT NULL DEFAULT 0
-        );
-      `);
+      await withSetupLock(this.pool, async connection => {
+        // Create migrations tracking table
+        await connection.execute(`
+          CREATE TABLE IF NOT EXISTS disc_migrations (
+            id TEXT PRIMARY KEY,
+            name TEXT NOT NULL,
+            description TEXT,
+            schema_hash TEXT NOT NULL,
+            applied_at TIMESTAMP WITH TIME ZONE NOT NULL,
+            duration_ms INTEGER NOT NULL,
+            rollback_sql TEXT[],
+            checksum TEXT NOT NULL,
+            created_at TIMESTAMP WITH TIME ZONE NOT NULL,
+            data_migration BOOLEAN NOT NULL DEFAULT FALSE,
+            applied_order INTEGER NOT NULL DEFAULT 0
+          );
+        `);
 
-      // Add data_migration column if upgrading from an older schema
-      await this.pool.execute(`
-        DO $$
-        BEGIN
-          IF NOT EXISTS (
-            SELECT 1 FROM information_schema.columns
-            WHERE table_name = 'disc_migrations' AND column_name = 'data_migration'
-          ) THEN
-            ALTER TABLE disc_migrations ADD COLUMN data_migration BOOLEAN NOT NULL DEFAULT FALSE;
-          END IF;
-        END $$;
-      `);
+        // Add data_migration column if upgrading from an older schema
+        await connection.execute(`
+          DO $$
+          BEGIN
+            IF NOT EXISTS (
+              SELECT 1 FROM information_schema.columns
+              WHERE table_name = 'disc_migrations' AND column_name = 'data_migration'
+            ) THEN
+              ALTER TABLE disc_migrations ADD COLUMN data_migration BOOLEAN NOT NULL DEFAULT FALSE;
+            END IF;
+          END $$;
+        `);
 
-      // Add applied_order column on instances pre-dating gh/geldata#8773 and
-      // backfill it from applied_at order. Backfill runs once when the column
-      // is first introduced (existing rows all have DEFAULT 0); subsequent
-      // calls find no zero rows and skip.
-      await this.pool.execute(`
-        DO $$
-        BEGIN
-          IF NOT EXISTS (
-            SELECT 1 FROM information_schema.columns
-            WHERE table_name = 'disc_migrations' AND column_name = 'applied_order'
-          ) THEN
-            ALTER TABLE disc_migrations ADD COLUMN applied_order INTEGER NOT NULL DEFAULT 0;
-          END IF;
-        END $$;
-      `);
+        // Add applied_order column on instances pre-dating gh/geldata#8773 and
+        // backfill it from applied_at order. Backfill runs once when the column
+        // is first introduced (existing rows all have DEFAULT 0); subsequent
+        // calls find no zero rows and skip.
+        await connection.execute(`
+          DO $$
+          BEGIN
+            IF NOT EXISTS (
+              SELECT 1 FROM information_schema.columns
+              WHERE table_name = 'disc_migrations' AND column_name = 'applied_order'
+            ) THEN
+              ALTER TABLE disc_migrations ADD COLUMN applied_order INTEGER NOT NULL DEFAULT 0;
+            END IF;
+          END $$;
+        `);
 
-      // Add schema_modules column for baseline reconstruction. Without it,
-      // a fresh `disc migrate` against a previously-migrated DB diffs
-      // against null and emits "create everything" ops that collide with
-      // existing types/tables. Existing rows are left NULL; the engine
-      // falls back to schema_hash comparison when the column is missing.
-      await this.pool.execute(`
-        DO $$
-        BEGIN
-          IF NOT EXISTS (
-            SELECT 1 FROM information_schema.columns
-            WHERE table_name = 'disc_migrations' AND column_name = 'schema_modules'
-          ) THEN
-            ALTER TABLE disc_migrations ADD COLUMN schema_modules JSONB;
-          END IF;
-        END $$;
-      `);
-      await this.pool.execute(`
-        WITH ordered AS (
-          SELECT id, ROW_NUMBER() OVER (ORDER BY applied_at ASC, id ASC) AS rn
-          FROM disc_migrations
-          WHERE applied_order = 0
-        )
-        UPDATE disc_migrations m
-        SET applied_order = o.rn
-        FROM ordered o
-        WHERE m.id = o.id;
-      `);
+        // Add schema_modules column for baseline reconstruction. Without it,
+        // a fresh `disc migrate` against a previously-migrated DB diffs
+        // against null and emits "create everything" ops that collide with
+        // existing types/tables. Existing rows are left NULL; the engine
+        // falls back to schema_hash comparison when the column is missing.
+        await connection.execute(`
+          DO $$
+          BEGIN
+            IF NOT EXISTS (
+              SELECT 1 FROM information_schema.columns
+              WHERE table_name = 'disc_migrations' AND column_name = 'schema_modules'
+            ) THEN
+              ALTER TABLE disc_migrations ADD COLUMN schema_modules JSONB;
+            END IF;
+          END $$;
+        `);
+        // Add data_migrations column: the data migration files recorded with
+        // the migration, so each runs once. `data_migration` says whether they
+        // ran; a new database records them without.
+        await connection.execute(`
+          ALTER TABLE disc_migrations ADD COLUMN IF NOT EXISTS data_migrations TEXT[] NOT NULL DEFAULT '{}';
+        `);
+        await connection.execute(`
+          WITH ordered AS (
+            SELECT id, ROW_NUMBER() OVER (ORDER BY applied_at ASC, id ASC) AS rn
+            FROM disc_migrations
+            WHERE applied_order = 0
+          )
+          UPDATE disc_migrations m
+          SET applied_order = o.rn
+          FROM ordered o
+          WHERE m.id = o.id;
+        `);
 
-      // Create checkpoints table
-      await this.pool.execute(`
-        CREATE TABLE IF NOT EXISTS disc_migration_checkpoints (
-          id TEXT PRIMARY KEY,
-          name TEXT NOT NULL,
-          created_at TIMESTAMP WITH TIME ZONE NOT NULL,
-          schema_state JSONB NOT NULL,
-          migration_state JSONB NOT NULL
-        );
-      `);
+        // Create checkpoints table
+        await connection.execute(`
+          CREATE TABLE IF NOT EXISTS disc_migration_checkpoints (
+            id TEXT PRIMARY KEY,
+            name TEXT NOT NULL,
+            created_at TIMESTAMP WITH TIME ZONE NOT NULL,
+            schema_state JSONB NOT NULL,
+            migration_state JSONB NOT NULL
+          );
+        `);
+      });
 
       // gh/geldata#5065: install pgcrypto + register std::* crypto
       // wrapper functions. Idempotent (CREATE OR REPLACE / IF NOT
@@ -141,12 +150,14 @@ export class MigrationTracker {
   }
 
   /**
-   * Record a migration as applied
+   * Record a migration as applied. On `connection`, the record joins the
+   * transaction open there.
    */
   async recordMigration(
     migration: Types.Migration,
     result: Types.MigrationResult,
-    postStateModules?: Module[] | null
+    postStateModules?: Module[] | null,
+    connection: Pick<DatabaseConnection, "execute"> = this.pool
   ): Promise<Result<void, MigrationError>> {
     if (!this.initialized) {
       return Err(new MigrationError("Migration tracker not initialized"));
@@ -159,16 +170,16 @@ export class MigrationTracker {
       // MVCC ensures distinct rows get distinct numbers as long as the
       // tracker is the sole writer (which it is by construction).
       // (gh/geldata#8773)
-      await this.pool.execute(
+      await connection.execute(
         `
         INSERT INTO disc_migrations (
           id, name, description, schema_hash, applied_at,
           duration_ms, rollback_sql, checksum, created_at, data_migration,
-          applied_order, schema_modules
+          applied_order, schema_modules, data_migrations
         ) VALUES (
           $1, $2, $3, $4, $5, $6, $7, $8, $9, $10,
           (SELECT COALESCE(MAX(applied_order), 0) + 1 FROM disc_migrations),
-          $11
+          $11, $12
         )
       `,
         [
@@ -181,8 +192,9 @@ export class MigrationTracker {
           result.rollbackSql || [],
           this.calculateMigrationChecksum(migration),
           migration.createdAt,
-          !!migration.dataMigrationFile,
-          postStateModules ? JSON.stringify(postStateModules) : null
+          !!migration.dataMigrations?.length && !migration.skipDataMigrations,
+          postStateModules ? JSON.stringify(postStateModules) : null,
+          (migration.dataMigrations ?? []).map(data => data.file)
         ]
       );
 
@@ -238,6 +250,37 @@ export class MigrationTracker {
         )
       );
     }
+  }
+
+  /**
+   * The data migration files this database has recorded, run or not.
+   */
+  async getRecordedDataMigrations(): Promise<Set<string>> {
+    const result = await this.pool.query("SELECT unnest(data_migrations) AS file FROM disc_migrations");
+    return new Set((result.rows as { file: string; }[]).map(row => row.file));
+  }
+
+  /**
+   * The data migration files that ran with `migrationId`, in order.
+   */
+  async getDataMigrationsOf(migrationId: string): Promise<string[]> {
+    const result = await this.pool.query("SELECT data_migrations FROM disc_migrations WHERE id = $1 AND data_migration", [migrationId]);
+    return (result.rows[0] as { data_migrations: string[]; } | undefined)?.data_migrations ?? [];
+  }
+
+  /**
+   * What identifies the schema the latest record holds, or null without one.
+   * It changes when a migration is recorded, rolled back or its schema updated
+   * in place (`xmin` is the transaction that last wrote the row).
+   */
+  async getSchemaVersion(): Promise<string | null> {
+    const result = await this.pool.query(`
+      SELECT id || ':' || xmin::text AS version
+      FROM disc_migrations
+      ORDER BY applied_order DESC
+      LIMIT 1
+    `);
+    return (result.rows[0] as { version: string; } | undefined)?.version ?? null;
   }
 
   /**
@@ -337,12 +380,13 @@ export class MigrationTracker {
 
   /**
    * Backfill `schema_modules` on the latest applied migration row.
-   * Called when the schema-hash fallback detects a no-op against a
-   * legacy row that lacks schema_modules — persisting the modules now
-   * means subsequent `disc migrate` runs prime currentModules directly
-   * from the row and skip the fallback entirely.
+   * Called when a migrate has no operations to run. The schema may differ
+   * all the same: an access policy, a function or an annotation changes no
+   * table. A legacy row that lacks schema_modules gets them too, so later
+   * `disc migrate` runs skip the schema-hash fallback. An identical schema
+   * writes nothing: running servers reload when this row changes.
    */
-  async backfillLatestSchemaModules(
+  async updateLatestSchemaModules(
     modules: Module[]
   ): Promise<Result<void, MigrationError>> {
     if (!this.initialized) {
@@ -359,7 +403,7 @@ export class MigrationTracker {
           ORDER BY applied_order DESC
           LIMIT 1
         )
-          AND schema_modules IS NULL
+          AND schema_modules IS DISTINCT FROM $1::jsonb
         `,
         [JSON.stringify(modules)]
       );
@@ -368,7 +412,7 @@ export class MigrationTracker {
     } catch (error) {
       return Err(
         new MigrationError(
-          `Failed to backfill schema modules: ${error instanceof Error ? error.message : String(error)}`
+          `Failed to update schema modules: ${error instanceof Error ? error.message : String(error)}`
         )
       );
     }
