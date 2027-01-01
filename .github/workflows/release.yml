@@ -30,7 +30,7 @@ permissions:
 env:
   # Same pin as ci.yml (see the rationale there), so releases build on the
   # version CI tested.
-  ENDE_VERSION: v2026.10.20
+  ENDE_VERSION: v2027.01.01
 
 jobs:
   # The UI bundle is platform-independent static output — build it once

@@ -10,4 +10,4 @@
  * separate — that tracks the user's project, not Disc itself.
  */
 
-export const DISC_VERSION = "2026.12.12";
+export const DISC_VERSION = "2027.01.01";

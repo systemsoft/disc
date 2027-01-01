@@ -18,7 +18,7 @@ FROM debian:bookworm-slim AS deps
 # Ende publishes no container image, so install a pinned release with its
 # install script, which verifies the download's checksum. The default
 # matches ENDE_VERSION in .github/workflows/ci.yml; release.yml passes it.
-ARG ENDE_VERSION=v2026.10.20
+ARG ENDE_VERSION=v2027.01.01
 ENV ENDE_INSTALL_ROOT=/opt/ende
 ENV PATH="/opt/ende/bin:$PATH"
 # hadolint ignore=DL3008

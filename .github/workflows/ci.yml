@@ -25,7 +25,7 @@ env:
   # post-`upgradeWebSocket` request access throw). Bump deliberately after
   # verifying the suite against the new release locally, and keep
   # release.yml on the same version.
-  ENDE_VERSION: v2026.10.20
+  ENDE_VERSION: v2027.01.01
 
 jobs:
   lint-and-test:
