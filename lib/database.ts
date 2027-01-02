@@ -8,6 +8,7 @@
 import { Client } from "@db/postgres";
 import { logger } from "../postgres/logger.ts";
 import { parseExactJson } from "./exact-json.ts";
+import { decodeTimestamp } from "./pg-timestamp.ts";
 
 export interface QueryResult {
   /**
@@ -19,11 +20,15 @@ export interface QueryResult {
   rowCount: number;
 }
 
-/*** `json`/`jsonb` values (and arrays of them) keep numbers a double cannot hold, so a shape's `bigint`, `decimal` or large `int64` keeps all its digits. ***/
+/*** `json`/`jsonb` values (and arrays of them) keep numbers a double cannot hold, so a shape's `bigint`, `decimal` or large `int64` keeps all its digits.
+     A `date` stays its text: the driver reads it as midnight UTC, the day before on a host west of it. ***/
 const CLIENT_CONTROLS = {
   decoders: {
+    date: (text: string) => text,
     json: parseExactJson,
-    jsonb: parseExactJson
+    jsonb: parseExactJson,
+    timestamp: decodeTimestamp,
+    timestamptz: decodeTimestamp
   }
 };
 

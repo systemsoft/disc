@@ -113,8 +113,9 @@ function pad(value: number, width = 2): string {
 
 /**
  * A `timestamp` or `date` column (or array of them) as its wall-clock text.
- * deno-postgres decodes both as a `Date` in the server's local time zone (and
- * ±infinity as ±Infinity), which JSON.stringify would write as a UTC instant —
+ * A `date` arrives as its text, and a `timestamp` as a `Date` in the server's
+ * local time zone (±infinity as ±Infinity; see `CLIENT_CONTROLS` in
+ * `lib/database.ts`), which JSON.stringify would write as a UTC instant —
  * another day or hour than the stored one. The local fields give the stored
  * value back, written as a shape writes it (`2026-01-15T10:20:30.5`,
  * `2026-01-15`); the driver keeps milliseconds, so microseconds are lost here.
