@@ -74,6 +74,7 @@ export function generateTypeScript(schema: Context.Schema, config: Partial<Types
          with no config produces output in the same place as `disc codegen`. The published codegen and
          getting-started guides both document this path. ***/
     outputDir: config.outputDir || "./dbschema/disc-client",
+    schemaEpoch: config.schemaEpoch,
     schemaSource: config.schemaSource || "./dbschema/default.disc",
     target: config.target || "client",
     typePrefix: config.typePrefix || ""

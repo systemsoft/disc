@@ -799,3 +799,14 @@ Ende.test("Codegen - all features combined in single generated file", () => {
   assertStringIncludes(queryContent, "Types.PostUpdate");
   assertStringIncludes(queryContent, "Types.PostFilterVars");
 });
+
+Ende.test("generateTypeScript - the client carries the schema's hash and sends it with its queries", () => {
+  const schema = Context.createTestSchema();
+  const client = (config: Partial<Codegen.CodegenConfig>) =>
+    Codegen.generateTypeScript(schema, config).files.find(file => file.path.endsWith("/client.ts"))!.content;
+
+  const generated = client({ schemaEpoch: "abc123" });
+  assertStringIncludes(generated, "static readonly SCHEMA_EPOCH = \"abc123\";");
+  assertStringIncludes(generated, "this.schemaEpoch = DiscClient.SCHEMA_EPOCH;");
+  assertEquals(client({}).includes("SCHEMA_EPOCH"), false);
+});
