@@ -328,6 +328,26 @@ Ende.test("PostgresBinaryDownloader - checksum mismatch discards the download an
   }
 });
 
+Ende.test("PostgresBinaryDownloader - downloads with the global fetch when none is injected", async () => {
+  const baseDir = await Ende.makeTempDir({ prefix: "disc-dl-global-fetch-" });
+  const offline = Ende.env.get("DISC_OFFLINE");
+
+  try {
+    Ende.env.delete("DISC_OFFLINE");
+    const downloader = new PostgresBinaryDownloader({ baseDir });
+    const real = (downloader as any).getManifest("16.4");
+    (downloader as any).getManifest = () => ({ ...real, url: "data:,not-the-real-jar" });
+
+    /*** The built-in fetch throws "Illegal invocation" when called as a method of the downloader.
+         Getting as far as the checksum shows that it ran. ***/
+    await assertRejects(() => downloader.download("16.4"), Error, "Checksum mismatch");
+  } finally {
+    if (offline !== undefined)
+      Ende.env.set("DISC_OFFLINE", offline);
+    await Ende.remove(baseDir, { recursive: true });
+  }
+});
+
 Ende.test("PostgresBinaryDownloader - a download matching the pinned checksum is extracted and cached", async () => {
   const baseDir = await Ende.makeTempDir({ prefix: "disc-dl-match-" });
   const workDir = await Ende.makeTempDir({ prefix: "disc-dl-jar-" });

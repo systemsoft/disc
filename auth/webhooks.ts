@@ -173,7 +173,7 @@ export class WebhookSender {
   private synchronous: boolean;
 
   constructor(subscriptions: WebhookConfig[], options: WebhookSenderOptions = {}) {
-    this.fetchImpl = options.fetchImpl ?? fetch;
+    this.fetchImpl = options.fetchImpl ?? fetch.bind(globalThis);
     this.subscriptions = subscriptions;
     this.synchronous = options.synchronous ?? false;
   }

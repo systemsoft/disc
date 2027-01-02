@@ -158,7 +158,7 @@ export class PostgresClientTools {
 
   constructor(options: PostgresClientToolsOptions = {}) {
     this.baseDir = options.baseDir ?? join(discHome(), "postgres-client");
-    this.fetchFn = options.fetch ?? fetch;
+    this.fetchFn = options.fetch ?? fetch.bind(globalThis);
     this.platform = options.platform ?? detectPgPlatform();
   }
 

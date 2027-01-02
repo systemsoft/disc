@@ -150,11 +150,11 @@ export class PostgresBinaryDownloader {
     const defaultBaseDir = Ende.env.get("DISC_PG_BINARY_DIR") ?? join(discHome(), "postgres");
     if (typeof baseDirOrOpts === "string") {
       this.baseDir = baseDirOrOpts;
-      this.fetchFn = fetch;
+      this.fetchFn = fetch.bind(globalThis);
       this.platform = this.detectPlatform();
     } else {
       this.baseDir = baseDirOrOpts.baseDir ?? defaultBaseDir;
-      this.fetchFn = baseDirOrOpts.fetch ?? fetch;
+      this.fetchFn = baseDirOrOpts.fetch ?? fetch.bind(globalThis);
       this.platform = baseDirOrOpts.platform ?? this.detectPlatform();
     }
   }

@@ -226,6 +226,23 @@ Ende.test("PostgresClientTools - install() rejects a checksum mismatch and cache
   }
 });
 
+Ende.test("PostgresClientTools - downloads with the global fetch when none is injected", async () => {
+  const baseDir = await Ende.makeTempDir();
+
+  try {
+    const manifest: ClientToolsManifest = { ...clientToolsManifest("18.4", "linux-x64")!, url: "data:,not-postgres" };
+    const tools = new PostgresClientTools({ baseDir, platform: "linux-x64" });
+
+    /*** The built-in fetch throws "Illegal invocation" when called as a method of another object.
+         Getting as far as the checksum shows that it ran. ***/
+    await withEnv("DISC_OFFLINE", undefined, async () => {
+      await assertRejects(() => (tools as any).install(manifest), Error, "Checksum mismatch");
+    });
+  } finally {
+    await Ende.remove(baseDir, { recursive: true });
+  }
+});
+
 Ende.test("PostgresClientTools - ensure() rejects a tampered download of the pinned release", async () => {
   const baseDir = await Ende.makeTempDir();
   const calls: string[] = [];

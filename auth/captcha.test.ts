@@ -55,6 +55,19 @@ Ende.test("createCaptchaVerifier — returns RemoteCaptchaVerifier when configur
   assert(v instanceof RemoteCaptchaVerifier);
 });
 
+Ende.test("RemoteCaptchaVerifier — verifies with the global fetch when none is injected", async () => {
+  const provider = Ende.serve({ hostname: "127.0.0.1", onListen() {}, port: 0 }, () => Response.json({ success: true }));
+
+  try {
+    const verifyUrl = `http://127.0.0.1:${provider.addr.port}/`;
+    const v = new RemoteCaptchaVerifier({ provider: "hcaptcha", secret: "x", verifyUrl });
+
+    assertEquals(await v.verify("token"), { success: true });
+  } finally {
+    await provider.shutdown();
+  }
+});
+
 /*** isGated / gate config ***/
 
 Ende.test("RemoteCaptchaVerifier — default gate is register + login only", () => {

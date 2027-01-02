@@ -55,6 +55,30 @@ Ende.test("WebhookSender - dispatches to matching subscription only", async () =
   assertEquals(body.identityId, "u1");
 });
 
+Ende.test("WebhookSender - delivers with the global fetch when none is injected", async () => {
+  const received: string[] = [];
+  const receiver = Ende.serve({ hostname: "127.0.0.1", onListen() {}, port: 0 }, async request => {
+    received.push((await request.json()).eventId);
+    return new Response("ok");
+  });
+
+  try {
+    const url = `http://127.0.0.1:${receiver.addr.port}/`;
+    const sender = new WebhookSender([{ events: ["IdentityCreated"], url }], { synchronous: true });
+
+    await sender.dispatch({
+      eventId: "e1",
+      eventType: "IdentityCreated",
+      identityId: "u1",
+      timestamp: "2026-01-01T00:00:00.000Z"
+    });
+
+    assertEquals(received, ["e1"]);
+  } finally {
+    await receiver.shutdown();
+  }
+});
+
 Ende.test("WebhookSender - dispatches to multiple subscriptions of same event", async () => {
   const { calls, fetchImpl } = makeCapture();
 

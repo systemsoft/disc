@@ -107,7 +107,7 @@ export class RemoteCaptchaVerifier implements CaptchaVerifier {
 
   constructor(config: CaptchaConfig, opts: RemoteCaptchaVerifierOptions = {}) {
     this.config = config;
-    this.fetchImpl = opts.fetchImpl ?? fetch;
+    this.fetchImpl = opts.fetchImpl ?? fetch.bind(globalThis);
     this.gate = new Set(config.gate ?? DEFAULT_GATE);
     this.timeoutMs = config.timeoutMs ?? DEFAULT_TIMEOUT_MS;
     this.verifyUrl = config.verifyUrl ?? VERIFY_URLS[config.provider];
