@@ -6,7 +6,7 @@
  * both Dockerfiles and the `disc deploy` Dockerfile template install this
  * exact version; `lib/runtime.test.ts` fails if any of them drifts.
  */
-export const ENDE_VERSION = "v2026.10.20";
+export const ENDE_VERSION = "v2027.01.01";
 
 /**
  * Which JavaScript runtime binaries to spawn for toolchain subcommands
