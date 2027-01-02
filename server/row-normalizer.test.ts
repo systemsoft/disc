@@ -119,15 +119,14 @@ const DATE = 1082;
 const DATE_ARRAY = 1182;
 
 Ende.test("normalizeRows - timestamp (cal::local_datetime) and date (cal::local_date) keep their wall-clock text, as in a shape", () => {
-  // The driver decodes both as a Date in the server's local time zone, which
-  // JSON.stringify would shift to UTC; they are written back as the local text.
+  // A date arrives as its text, a timestamp as a Date whose UTC fields are the stored ones.
   const columnTypes = { day: DATE, days: DATE_ARRAY, local: TIMESTAMP, locals: TIMESTAMP_ARRAY, whole: TIMESTAMP };
   const [row] = normalizeRows([{
-    day: new Date(2026, 0, 15),
-    days: [new Date(2026, 11, 31), null],
-    local: new Date(2026, 0, 15, 10, 20, 30, 500),
-    locals: [new Date(2026, 0, 15, 23, 59, 59, 123)],
-    whole: new Date(2026, 0, 15, 10, 20, 30)
+    day: "2026-01-15",
+    days: ["2026-12-31", null],
+    local: new Date("2026-01-15T10:20:30.500Z"),
+    locals: [new Date("2026-01-15T23:59:59.123Z")],
+    whole: new Date("2026-01-15T10:20:30Z")
   }], columnTypes);
 
   assertEquals(row, {
@@ -137,7 +136,7 @@ Ende.test("normalizeRows - timestamp (cal::local_datetime) and date (cal::local_
     locals: ["2026-01-15T23:59:59.123"],
     whole: "2026-01-15T10:20:30"
   });
-  assertEquals(normalizeRows([{ day: Infinity, local: -Infinity }], columnTypes), [{ day: "infinity", local: "-infinity" }]);
+  assertEquals(normalizeRows([{ day: "infinity", local: -Infinity }], columnTypes), [{ day: "infinity", local: "-infinity" }]);
 });
 
 /*** PostgreSQL type OIDs of `interval` and `interval[]`. ***/

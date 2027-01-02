@@ -34,11 +34,11 @@ async function inEachZone(fn: (zone: string) => void | Promise<void>): Promise<v
   }
 }
 
-Ende.test("decodeTimestamp - a timestamp is that wall-clock time on the host, in any zone", async () => {
+Ende.test("decodeTimestamp - a timestamp is that wall-clock time in UTC, in any zone", async () => {
   await inEachZone(zone => {
-    assertEquals(decodeTimestamp("2024-12-31 20:00:00"), new Date(2024, 11, 31, 20), zone);
-    assertEquals(decodeTimestamp("2025-01-01 03:00:00.57"), new Date(2025, 0, 1, 3, 0, 0, 570), zone);
-    assertEquals((decodeTimestamp("0001-01-01 00:00:00") as Date).getFullYear(), 1, zone);
+    assertEquals(decodeTimestamp("2024-12-31 20:00:00"), new Date("2024-12-31T20:00:00Z"), zone);
+    assertEquals(decodeTimestamp("2025-01-01 03:00:00.57"), new Date("2025-01-01T03:00:00.570Z"), zone);
+    assertEquals(decodeTimestamp("0001-01-01 00:00:00"), new Date("0001-01-01T00:00:00Z"), zone);
   });
 });
 
@@ -75,6 +75,7 @@ Ende.test({
             ARRAY['2024-02-29', NULL]::date[] AS days,
             'infinity'::date AS never,
             '2024-12-31T20:00'::timestamp AS eve,
+            '2024-03-10T02:30'::timestamp AS gap,
             ARRAY['2025-01-01T03:00', NULL]::timestamp[] AS mornings,
             '2025-01-01T04:00Z'::timestamptz AS instant,
             ARRAY['2024-12-31T18:00Z', NULL]::timestamptz[] AS instants`);
@@ -83,6 +84,7 @@ Ende.test({
             day: "2024-01-02",
             days: ["2024-02-29", null],
             eve: "2024-12-31T20:00:00",
+            gap: "2024-03-10T02:30:00", /*** skipped by daylight saving time in Los Angeles ***/
             instant: "2025-01-01T04:00:00.000Z",
             instants: ["2024-12-31T18:00:00.000Z", null],
             mornings: ["2025-01-01T03:00:00", null],

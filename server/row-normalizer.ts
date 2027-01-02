@@ -92,9 +92,6 @@ function numericValue(value: unknown): unknown {
 /*** PostgreSQL type OIDs of `timestamp` and `timestamp[]` (`cal::local_datetime`). ***/
 const TIMESTAMP_OIDS = new Set([1114, 1115]);
 
-/*** PostgreSQL type OIDs of `date` and `date[]` (`cal::local_date`). ***/
-const DATE_OIDS = new Set([1082, 1182]);
-
 /*** PostgreSQL type OID of `interval[]`. ***/
 const INTERVAL_ARRAY_OID = 1187;
 
@@ -112,27 +109,22 @@ function pad(value: number, width = 2): string {
 }
 
 /**
- * A `timestamp` or `date` column (or array of them) as its wall-clock text.
- * A `date` arrives as its text, and a `timestamp` as a `Date` in the server's
- * local time zone (±infinity as ±Infinity; see `CLIENT_CONTROLS` in
- * `lib/database.ts`), which JSON.stringify would write as a UTC instant —
- * another day or hour than the stored one. The local fields give the stored
- * value back, written as a shape writes it (`2026-01-15T10:20:30.5`,
- * `2026-01-15`); the driver keeps milliseconds, so microseconds are lost here.
+ * A `timestamp` column (or array of them) as its wall-clock text. It arrives as
+ * a `Date` whose UTC fields are the stored ones (±infinity as ±Infinity; see `lib/pg-timestamp.ts`),
+ * which JSON.stringify would write with a `Z`, as an instant. It is written as a
+ * shape writes it (`2026-01-15T10:20:30.5`); a `Date` keeps milliseconds, so
+ * microseconds are lost here.
  */
-function localValue(value: unknown, withTime: boolean): unknown {
+function localValue(value: unknown): unknown {
   if (value instanceof Date) {
-    const date = `${pad(value.getFullYear(), 4)}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}`;
-    if (!withTime) {
-      return date;
-    }
-    const ms = value.getMilliseconds() === 0 ? "" : `.${pad(value.getMilliseconds(), 3)}`.replace(/0+$/, "");
-    return `${date}T${pad(value.getHours())}:${pad(value.getMinutes())}:${pad(value.getSeconds())}${ms}`;
+    const date = `${pad(value.getUTCFullYear(), 4)}-${pad(value.getUTCMonth() + 1)}-${pad(value.getUTCDate())}`;
+    const ms = value.getUTCMilliseconds() === 0 ? "" : `.${pad(value.getUTCMilliseconds(), 3)}`.replace(/0+$/, "");
+    return `${date}T${pad(value.getUTCHours())}:${pad(value.getUTCMinutes())}:${pad(value.getUTCSeconds())}${ms}`;
   }
   if (value === Infinity || value === -Infinity) {
     return value > 0 ? "infinity" : "-infinity";
   }
-  return Array.isArray(value) ? value.map(item => localValue(item, withTime)) : value;
+  return Array.isArray(value) ? value.map(item => localValue(item)) : value;
 }
 
 /*** Only column values and PostgreSQL arrays are visited: json/jsonb columns arrive already
@@ -159,8 +151,8 @@ export function normalizeRows(rows: Record<string, unknown>[], columnTypes: Reco
         numericValue(value) :
         FLOAT_OIDS.has(oid) ?
         floatValue(value) :
-        TIMESTAMP_OIDS.has(oid) || DATE_OIDS.has(oid) ?
-        localValue(value, TIMESTAMP_OIDS.has(oid)) :
+        TIMESTAMP_OIDS.has(oid) ?
+        localValue(value) :
         oid === INTERVAL_ARRAY_OID ?
         intervalArrayValue(value) :
         normalizeValue(value);

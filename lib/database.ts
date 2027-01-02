@@ -34,8 +34,9 @@ const CLIENT_CONTROLS = {
 
 /*** Session settings sent at connection startup (so `RESET ALL` keeps them). `iso_8601` writes every interval — a
      `duration`, `cal::relative_duration` or `cal::date_duration`, alone, in a `<str>` cast or inside JSON — as Gel does
-     (`PT1H2M`, not `01:02:00`); interval input is read the same in every style. ***/
-const SESSION_OPTIONS = { intervalstyle: "iso_8601" };
+     (`PT1H2M`, not `01:02:00`); interval input is read the same in every style. Time zone `UTC`, as the bundled PostgreSQL has and Gel uses,
+     keeps an external one's own out of results and comparisons: auth stores when a session ends as a UTC `timestamp`. ***/
+const SESSION_OPTIONS = { intervalstyle: "iso_8601", timezone: "UTC" };
 
 export interface DatabaseConfig {
   connectionString?: string;

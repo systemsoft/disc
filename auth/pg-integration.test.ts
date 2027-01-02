@@ -29,6 +29,65 @@ import { PgDatabaseAdapter } from "./pg-database-adapter.ts";
 Ende.test({
   fn: async () => {
     const dsn = await getTestDsn();
+    const admin = new DatabaseConnection(dsn);
+    await admin.connect();
+    const previous = Ende.env.get("TZ");
+    const now = Date.now;
+
+    try {
+      for (const host of ["UTC", "America/Los_Angeles", "Asia/Tokyo"]) {
+        for (const database of ["UTC", "America/Los_Angeles", "Asia/Tokyo"]) {
+          const where = `host ${host}, database ${database}`;
+          Ende.env.set("TZ", host);
+          await admin.execute(`ALTER DATABASE disc_test SET timezone = '${database}'`);
+          await cleanupAuthTables(dsn);
+
+          const conn = new DatabaseConnection(dsn);
+          await conn.connect();
+
+          try {
+            const provider = new AuthProvider({ jwtSecret: "pg-test-secret-must-be-at-least-32-bytes-long" }, new PgDatabaseAdapter(conn));
+            await provider.initialize();
+            await provider.register({ email: "zone@example.com", password: "securepassword123", username: "zone" });
+
+            /*** A link lasts 15 minutes: good now, expired after 16 ***/
+            const late = await provider.requestMagicLink("zone@example.com");
+            const { token } = requireAuthResponse(await provider.consumeMagicLink(await provider.requestMagicLink("zone@example.com")));
+            Date.now = () => now() + 16 * 60 * 1000;
+            const expired = await assertRejects(() => provider.consumeMagicLink(late), AuthError, undefined, where);
+            assertEquals(expired.code, "TOKEN_EXPIRED", where);
+            Date.now = now;
+
+            /*** A session is checked by PostgreSQL: good until the time it was given ***/
+            await provider.verifyToken(token);
+            await conn.execute("UPDATE sessions SET expires_at = $1", [new Date(now() - 60_000).toISOString()]);
+            await assertRejects(() => provider.verifyToken(token), AuthError, "Session expired", where);
+          } finally {
+            Date.now = now;
+            await conn.close();
+          }
+        }
+      }
+    } finally {
+      if (previous === undefined)
+        Ende.env.delete("TZ");
+      else
+        Ende.env.set("TZ", previous);
+
+      await admin.execute("ALTER DATABASE disc_test RESET timezone");
+      await admin.close();
+      await cleanupAuthTables(dsn);
+    }
+  },
+  ignore: !canRunPgTests(),
+  name: "PG Auth: links and sessions expire on time, in any time zone of the host and the database",
+  sanitizeOps: false,
+  sanitizeResources: false
+});
+
+Ende.test({
+  fn: async () => {
+    const dsn = await getTestDsn();
     await cleanupAuthTables(dsn);
 
     const conn = new DatabaseConnection(dsn);
